@@ -783,9 +783,17 @@ const cityLookupCache = new Map();
 function initializeFooterNavigation() {
   document.querySelectorAll(".site-footer").forEach((footer) => {
     const mainHeading = footer.querySelector('.footer-links strong[data-i18n="footerExplore"]');
+    const mainNav = mainHeading?.closest(".footer-links");
     if (mainHeading) {
       mainHeading.dataset.i18n = "footerMain";
       mainHeading.textContent = translations.en.footerMain;
+    }
+    if (mainNav && !mainNav.querySelector('[data-i18n="contentHome"]')) {
+      const homeLink = document.createElement("a");
+      homeLink.href = "./index.html";
+      homeLink.dataset.i18n = "contentHome";
+      homeLink.textContent = translations.en.contentHome;
+      mainHeading.after(homeLink);
     }
 
     if (footer.querySelector(".footer-contact-links")) return;
@@ -2369,10 +2377,12 @@ window.habbatyPageController.onPopState((urlLanguage) => {
 });
 
 const initialView = new URLSearchParams(window.location.search).get("view");
+initializeFooterNavigation();
 setLanguage(language, false);
 const savedTheme = localStorage.getItem("habbaty-theme");
 setTheme(savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
 if (authScreen && (initialView === "login" || initialView === "register")) showView(initialView, false);
+if (contactDialog && window.location.hash === "#contact") contactDialog.showModal();
 
 if ("IntersectionObserver" in window) {
   const revealObserver = new IntersectionObserver((entries, observer) => {
