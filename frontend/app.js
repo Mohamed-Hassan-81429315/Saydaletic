@@ -218,7 +218,7 @@ const translations = {
     articleOperationsNotice: "This article offers general operational suggestions, not legal or clinical advice. Follow your local regulations, product storage instructions, and pharmacy procedures.",
     articlePublishedDate: "Published December 17, 2026",
     closingEyebrow: "A smoother day starts now",
-    closingTitle: "Ready to put your pharmacy in your hand?",
+    closingTitle: "Ready to manage your pharmacy with ease, wherever you are?",
     closingCta: "Get started for free",
     footerTagline: "Smarter pharmacy management for pharmacists.",
     footerExplore: "Explore",
@@ -389,7 +389,7 @@ const translations = {
     articleSoftwareMetaDescription: "قارن برامج الصيدليات باختبار سير العمل والمخزون وصلاحيات الفريق وحماية البيانات والدعم وخطة الانتقال.",
     contentBackToArticles: "العودة للمقالات",
     contentHome: "الرئيسية",
-    contentReadGuide: "اقرأ الدليل",
+    contentReadGuide: "اقرأ المزيد",
     contentCreateAccount: "أنشئ حساب الصيدلية",
     contentLearnHow: "اعرف كيف تعمل فارمورا",
     featuresCalloutTitle: "يوم عمل أهدأ",
@@ -572,7 +572,7 @@ const translations = {
     articleOperationsNotice: "هذا المقال يقدم اقتراحات تنظيمية عامة وليس نصيحة قانونية أو طبية. اتبع القوانين المحلية وتعليمات تخزين المنتجات وإجراءات الصيدلية.",
     articlePublishedDate: "نُشر في ١٧ ديسمبر ٢٠٢٦",
     closingEyebrow: "يوم أسهل يبدأ الآن",
-    closingTitle: "مستعد تتابع شغل الصيدلية من إيدك؟",
+    closingTitle: "مستعد تتابع شغل الصيدلية من مكانك بكل سهولة؟",
     closingCta: "ابدأ مجاناً",
     footerTagline: "إدارة أذكى للصيدليات.",
     footerExplore: "استكشف",
@@ -1381,6 +1381,7 @@ function renderAddressSuggestions(fields, selectName) {
     item.setAttribute("role", "option");
     item.setAttribute("aria-selected", index === 0 ? "true" : "false");
     item.tabIndex = -1;
+    item.dataset.optionValue = option.value;
     item.textContent = option.textContent;
     item.addEventListener("pointerdown", (event) => event.preventDefault());
     item.addEventListener("click", () => selectAddressOption(fields, selectName, option));
@@ -1459,11 +1460,12 @@ function handleAddressInputKeydown(fields, selectName, event) {
     options.forEach((option) => option.setAttribute("aria-selected", "false"));
     options[nextIndex].setAttribute("aria-selected", "true");
     input.setAttribute("aria-activedescendant", options[nextIndex].id);
+    options[nextIndex].scrollIntoView({ block: "nearest" });
   } else if (event.key === "Enter" && input.hasAttribute("aria-activedescendant")) {
     event.preventDefault();
     const activeOption = document.getElementById(input.getAttribute("aria-activedescendant"));
     const select = fields.querySelector(`select[name="${selectName}"]`);
-    const option = Array.from(select.options).find(({ textContent }) => textContent === activeOption?.textContent);
+    const option = Array.from(select.options).find(({ value }) => value === activeOption?.dataset.optionValue);
     if (option) selectAddressOption(fields, selectName, option);
   } else if (event.key === "Escape" && !listbox.hidden) {
     listbox.hidden = true;
@@ -1486,6 +1488,16 @@ function setAddressFieldDisabled(fields, selectName, disabled) {
   }
 }
 
+function nextAddressLookupId(select) {
+  const requestId = Number(select.dataset.addressLookupId || 0) + 1;
+  select.dataset.addressLookupId = String(requestId);
+  return requestId;
+}
+
+function isCurrentAddressLookup(fields, select, requestId) {
+  return fields.isConnected && select.dataset.addressLookupId === String(requestId);
+}
+
 function updateRegisterPhoneLength(fields, countryCode) {
   const phoneInput = fields.querySelector('input[name="phone"]');
   if (!phoneInput || !countryCode) return;
@@ -1501,14 +1513,21 @@ function updateLocationStatus(fields, message, retryKind = "") {
 }
 
 async function getLocationLookup(url) {
-  const response = await fetch(url, {
-    headers: { Accept: "application/json" },
-    credentials: "omit",
-  });
-  if (!response.ok) throw new Error(`Location lookup returned ${response.status}.`);
-  const result = await response.json();
-  if (result.error) throw new Error(result.msg || "Location lookup failed.");
-  return result.data;
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      credentials: "omit",
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Location lookup returned ${response.status}.`);
+    const result = await response.json();
+    if (result.error) throw new Error(result.msg || "Location lookup failed.");
+    return result.data;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }
 
 function normalizeRegionMatch(value) {
@@ -1606,6 +1625,9 @@ async function getCities(countryName, stateName) {
 async function loadRegisterRegions(fields, countryCode) {
   const stateSelect = fields.querySelector('select[name="state"]');
   const citySelect = fields.querySelector('select[name="city"]');
+  const countrySelect = fields.querySelector('select[name="country_code"]');
+  const requestId = nextAddressLookupId(stateSelect);
+  nextAddressLookupId(citySelect);
   setSelectPlaceholder(stateSelect, "registerStatePlaceholder");
   setSelectPlaceholder(citySelect, "registerCityPlaceholder");
   setAddressFieldDisabled(fields, "state", true);
@@ -1618,7 +1640,10 @@ async function loadRegisterRegions(fields, countryCode) {
   updateLocationStatus(fields, translations[language].registerLocationLoading);
   try {
     const { countryName, states } = await getRegions(countryCode);
-    if (!fields.isConnected) return;
+    if (
+      !isCurrentAddressLookup(fields, stateSelect, requestId)
+      || countrySelect.value !== countryCode
+    ) return;
     stateSelect.dataset.countryName = countryName;
     stateSelect.dataset.countryCode = countryCode;
     states.forEach((state) => {
@@ -1634,7 +1659,10 @@ async function loadRegisterRegions(fields, countryCode) {
     updateLocationStatus(fields, "");
   } catch (error) {
     console.error("Could not load pharmacy address regions.", error);
-    if (fields.isConnected) {
+    if (
+      isCurrentAddressLookup(fields, stateSelect, requestId)
+      && countrySelect.value === countryCode
+    ) {
       updateLocationStatus(
         fields,
         translations[language].registerLocationFailed,
@@ -1647,15 +1675,23 @@ async function loadRegisterRegions(fields, countryCode) {
 async function loadRegisterCities(fields) {
   const stateSelect = fields.querySelector('select[name="state"]');
   const citySelect = fields.querySelector('select[name="city"]');
+  const requestId = nextAddressLookupId(citySelect);
+  const stateName = stateSelect.value;
+  const countryCode = stateSelect.dataset.countryCode;
+  const countryName = stateSelect.dataset.countryName;
   setSelectPlaceholder(citySelect, "registerCityPlaceholder");
   setAddressFieldDisabled(fields, "city", true);
   updateLocationStatus(fields, "");
-  if (!stateSelect.value) return;
+  if (!stateName) return;
 
   updateLocationStatus(fields, translations[language].registerLocationLoading);
   try {
-    const cities = await getCities(stateSelect.dataset.countryName, stateSelect.value);
-    if (!fields.isConnected) return;
+    const cities = await getCities(countryName, stateName);
+    if (
+      !isCurrentAddressLookup(fields, citySelect, requestId)
+      || stateSelect.value !== stateName
+      || stateSelect.dataset.countryCode !== countryCode
+    ) return;
     cities.forEach((name) => {
       const option = document.createElement("option");
       option.value = name;
@@ -1666,7 +1702,11 @@ async function loadRegisterCities(fields) {
     updateLocationStatus(fields, "");
   } catch (error) {
     console.error("Could not load pharmacy address cities.", error);
-    if (fields.isConnected) {
+    if (
+      isCurrentAddressLookup(fields, citySelect, requestId)
+      && stateSelect.value === stateName
+      && stateSelect.dataset.countryCode === countryCode
+    ) {
       updateLocationStatus(
         fields,
         translations[language].registerLocationFailed,
