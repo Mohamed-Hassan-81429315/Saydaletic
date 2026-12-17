@@ -69,6 +69,8 @@ DATABASE_URL=mysql://habbaty:habbaty_local_password@127.0.0.1:3307/habbaty?encod
 
 Set `frontend/api-config.js` to `http://127.0.0.1:8000/api/v1` for Laravel or
 `http://127.0.0.1:8001/api/v1` for CakePHP.
+Both APIs allow the local frontend origins `http://127.0.0.1:8766` and
+`http://localhost:8766` for cross-origin requests during development.
 
 ## Initial platform owner
 

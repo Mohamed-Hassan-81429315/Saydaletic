@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS pharmacies (
     owner_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(160) NOT NULL,
     brand_image_path VARCHAR(255) NULL,
+    country_code CHAR(2) NULL,
+    state VARCHAR(120) NULL,
     city VARCHAR(120) NULL,
     phone VARCHAR(32) NULL,
     license_number VARCHAR(100) NULL,

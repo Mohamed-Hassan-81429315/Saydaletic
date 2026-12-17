@@ -2,52 +2,59 @@
 <html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/pharmora-icon.png" />
+    <link rel="apple-touch-icon" href="/assets/pharmora-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Pharmacy management software for independent pharmacies. Organize stock, expiry dates, staff shifts, and daily operations in one clear workspace."
+      content="Pharmacy management software for pharmacists to track inventory, monitor medicine expiry dates, coordinate staff, and organize daily sales in one workspace."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#f5fbf9" />
+    <meta name="theme-color" content="#0b2f6b" />
     <link rel="canonical" href="./" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Habbaty" />
-    <meta property="og:title" content="Habbaty | Pharmacy management, made simple" />
-    <meta property="og:description" content="Bring pharmacy stock, expiry dates, and team routines into one clear workspace." />
+    <meta property="og:site_name" content="Pharmora" />
+    <meta property="og:title" content="Pharmacy Management Software for Pharmacists | Pharmora" />
+    <meta property="og:description" content="Pharmacy management software for pharmacists to track inventory, monitor medicine expiry dates, coordinate staff, and organize daily sales in one workspace." />
+    <meta property="og:image" content="./assets/pharmora-logo.png" />
     <meta property="og:url" content="./" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Habbaty | Pharmacy management, made simple" />
-    <meta name="twitter:description" content="Bring pharmacy stock, expiry dates, and team routines into one clear workspace." />
+    <meta name="twitter:title" content="Pharmacy Management Software for Pharmacists | Pharmora" />
+    <meta name="twitter:description" content="Pharmacy management software for pharmacists to track inventory, monitor medicine expiry dates, coordinate staff, and organize daily sales in one workspace." />
+    <meta name="twitter:image" content="./assets/pharmora-logo.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "Habbaty",
+        "name": "Pharmora",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
-        "description": "Pharmacy management software for organizing stock, expiry dates, staff shifts, and daily operations."
+        "description": "Pharmacy management software for pharmacists to track inventory, monitor medicine expiry dates, coordinate staff, and organize daily sales.",
+        "audience": {
+          "@type": "Audience",
+          "audienceType": "Pharmacists and pharmacy teams"
+        },
+        "featureList": [
+          "Pharmacy inventory tracking",
+          "Medicine expiry monitoring",
+          "Pharmacy staff coordination",
+          "Daily pharmacy operations"
+        ],
+        "inLanguage": ["en", "ar"]
       }
     </script>
-    <title>Habbaty | Pharmacy Management Software for Independent Pharmacies</title>
-    <link rel="stylesheet" href="./styles.css?v=9" />
+    <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
+    <link rel="stylesheet" href="./styles.css?v=21" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=2" defer></script>
-    <script src="./page-controller.js?v=1" defer></script>
-    <script src="./app.js?v=11" defer></script>
+    <script src="./form-data-bundle.js?v=3" defer></script>
+    <script src="./locales-west.js?v=1" defer></script><script src="./locales-east.js?v=1" defer></script><script src="./locales-south.js?v=1" defer></script><script src="./locales-other.js?v=1" defer></script><script src="./page-controller.js?v=3" defer></script>
+    <script src="./app.js?v=27" defer></script>
   </head>
   <body>
     <div class="page-shell">
       <header class="site-header">
-        <a class="brand" href="#home" data-view="home" aria-label="Habbaty home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 42 42" fill="none">
-              <rect x="4" y="4" width="34" height="34" rx="12" fill="currentColor" />
-              <path d="M21 11v20M11 21h20" stroke="#fff" stroke-width="4" stroke-linecap="round" />
-              <circle cx="31.5" cy="10.5" r="4.5" fill="#FF8A65" stroke="#fff" stroke-width="2" />
-            </svg>
-          </span>
-          <span class="brand-name">Habbaty<span class="brand-dot">.</span></span>
-        </a>
+        <a class="brand" href="#home" data-view="home" aria-label="Pharmora — فارمورا"><img class="brand-logo" src="./assets/pharmora-icon.png" alt="" /><span class="brand-copy"><strong class="brand-name" data-i18n="brandName">Pharmora</strong><small class="brand-tagline" data-i18n="brandTagline">Smarter Pharmacy Management</small></span></a>
 
         <nav class="main-nav" aria-label="Main navigation">
           <a href="./features.html" data-i18n="navFeatures">Features</a>
@@ -84,11 +91,11 @@
           <div class="hero-copy">
             <p class="eyebrow">
               <span class="eyebrow-dot" aria-hidden="true"></span>
-              <span data-i18n="eyebrow">Pharmacy management, made simple</span>
+              <span data-i18n="eyebrow">Smarter Pharmacy Management</span>
             </p>
-            <h1 data-i18n="heroTitle">Your pharmacy.<br />All in <span>one place.</span></h1>
+            <h1 data-i18n="heroTitle">Pharmacy management software.<br />Built for <span>pharmacists.</span></h1>
             <p class="hero-description" data-i18n="heroDescription">
-              Take the busywork out of running your pharmacy. Keep your team, stock, expiry dates, and daily sales in view.
+              Manage pharmacy inventory, medicine expiry dates, staff, and daily sales in one workspace—so pharmacists can focus on patient care.
             </p>
             <div class="hero-actions">
               <button class="button button-primary button-large" type="button" data-view="register">
@@ -107,7 +114,7 @@
             </div>
           </div>
 
-          <div class="hero-art" aria-label="Illustrative preview of the Habbaty pharmacy dashboard">
+          <div class="hero-art" aria-label="Illustrative preview of the Pharmora pharmacy dashboard">
             <div class="art-orbit orbit-one"></div>
             <div class="art-orbit orbit-two"></div>
             <span class="dashboard-preview-label" data-i18n="previewLabel">A sample workspace</span>
@@ -189,16 +196,7 @@
 
       <footer class="site-footer">
         <div class="footer-main">
-          <a class="brand footer-brand" href="#home" data-view="home">
-            <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 42 42" fill="none">
-                <rect x="4" y="4" width="34" height="34" rx="12" fill="currentColor" />
-                <path d="M21 11v20M11 21h20" stroke="#fff" stroke-width="4" stroke-linecap="round" />
-                <circle cx="31.5" cy="10.5" r="4.5" fill="#FF8A65" stroke="#fff" stroke-width="2" />
-              </svg>
-            </span>
-            <span class="brand-name">Habbaty<span class="brand-dot">.</span></span>
-          </a>
+          <a class="brand footer-brand" href="#home" data-view="home" aria-label="Pharmora — فارمورا"><img class="brand-logo" src="./assets/pharmora-icon.png" alt="" /><span class="brand-copy"><strong class="brand-name" data-i18n="brandName">Pharmora</strong><small class="brand-tagline" data-i18n="brandTagline">Smarter Pharmacy Management</small></span></a>
           <p data-i18n="footerTagline">Your pharmacy, in your hand.</p>
         </div>
         <nav class="footer-links" aria-label="Footer navigation">
@@ -216,21 +214,18 @@
           <button type="button" class="footer-link" data-view="login" data-i18n="footerLogin">Sign in</button>
           <button type="button" class="button button-primary footer-cta" data-view="register" data-i18n="footerRegister">Create your pharmacy</button>
         </div>
-        <p class="footer-copyright" data-i18n="footerCopyright">© 2026 Habbaty. All rights reserved.</p>
+        <p class="footer-copyright" data-i18n="footerCopyright">© 2026 Pharmora. All rights reserved.</p>
       </footer>
 
       <section class="auth-screen" aria-labelledby="auth-title" hidden>
         <button class="auth-back" type="button" data-view="home"><span aria-hidden="true">←</span> <span data-i18n="backHome">Back to home</span></button>
         <div class="auth-card">
           <a class="brand auth-brand" href="#home" data-view="home">
-            <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 42 42" fill="none">
-                <rect x="4" y="4" width="34" height="34" rx="12" fill="currentColor" />
-                <path d="M21 11v20M11 21h20" stroke="#fff" stroke-width="4" stroke-linecap="round" />
-                <circle cx="31.5" cy="10.5" r="4.5" fill="#FF8A65" stroke="#fff" stroke-width="2" />
-              </svg>
+            <img class="brand-logo" src="./assets/pharmora-icon.png" alt="" />
+            <span class="brand-copy">
+              <strong class="brand-name" data-i18n="brandName">Pharmora</strong>
+              <small class="brand-tagline" data-i18n="brandTagline">Smarter Pharmacy Management</small>
             </span>
-            <span class="brand-name">Habbaty<span class="brand-dot">.</span></span>
           </a>
           <p class="auth-kicker" data-i18n="authKicker">YOUR PHARMACY, IN YOUR HAND</p>
           <h1 id="auth-title" data-i18n="loginTitle">Welcome back</h1>
@@ -283,7 +278,7 @@
             <p class="form-notice" role="status" aria-live="polite"></p>
           </form>
 
-          <p class="auth-switch"><span data-i18n="noAccount">New to Habbaty?</span> <button type="button" data-view="register" data-i18n="createPharmacy">Create your pharmacy</button></p>
+          <p class="auth-switch"><span data-i18n="noAccount">New to Pharmora?</span> <button type="button" data-view="register" data-i18n="createPharmacy">Create your pharmacy</button></p>
           <section class="staff-manager" aria-labelledby="staff-manager-title" hidden>
             <h2 id="staff-manager-title" data-i18n="staffManagerTitle">Manage your pharmacy team</h2>
             <p class="staff-manager-intro" data-i18n="staffManagerIntro">Create a staff account and issue a private QR badge. Badges expire after 90 days.</p>

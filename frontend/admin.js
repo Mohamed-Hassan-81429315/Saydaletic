@@ -1,5 +1,6 @@
 const copy = {
   en: {
+    brandName: "Pharmora", brandTagline: "Smarter Pharmacy Management",
     brandSubtitle: "Owner console", ownerName: "Platform owner", ownerRole: "Platform administrator",
     navOverview: "Overview", navPharmacies: "Pharmacies", navRequests: "Join requests",
     navLicenses: "Licenses", navReports: "Reports", navActivity: "Activity log",
@@ -66,6 +67,7 @@ const copy = {
     themeToDark: "Switch to dark mode", themeToLight: "Switch to light mode"
   },
   ar: {
+    brandName: "فارمورا", brandTagline: "إدارة أذكى للصيدليات",
     brandSubtitle: "لوحة المالك", ownerName: "مالك المنصة", ownerRole: "مسؤول المنصة",
     navOverview: "نظرة عامة", navPharmacies: "الصيدليات", navRequests: "طلبات التسجيل",
     navLicenses: "التراخيص", navReports: "التقارير", navActivity: "سجل النشاط",
@@ -134,6 +136,11 @@ const copy = {
   }
 };
 
+for (const [locale, bundle] of Object.entries(window.PHARMORA_LOCALES || {})) {
+  if (!bundle.admin) throw new Error(`Missing admin translations for locale: ${locale}`);
+  copy[locale] = bundle.admin;
+}
+
 const apiBaseUrl = (window.HABBATY_API_BASE_URL || "http://127.0.0.1:8000/api/v1").replace(/\/+$/, "");
 const tokenKey = "habbaty_owner_api_token";
 const pageSize = 20;
@@ -187,28 +194,46 @@ function escapeHtml(value) {
 }
 
 function setLanguage(language, updateUrl = true) {
+  if (!copy[language]) throw new RangeError(`Missing admin translations for locale: ${language}`);
   state.language = language;
-  if (updateUrl) window.habbatyPageController.syncLanguagePath(language);
-  document.documentElement.lang = language;
-  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  document.title = language === "ar" ? "لوحة إدارة حبّتي" : "Habbaty owner console";
+  if (updateUrl) {
+    window.habbatyPageController.rememberLanguagePreference(language);
+    window.habbatyPageController.syncLanguagePath(language);
+  }
+  document.documentElement.lang = window.habbatyPageController.getLanguageTag(language);
+  document.documentElement.dir = window.habbatyPageController.getLanguageDirection(language);
+  document.title = `${copy[language].brandName} | ${copy[language].brandSubtitle}`;
+  document.querySelector('meta[name="description"]').setAttribute("content", text("overviewSubtitle"));
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     if (!element.dataset.arText) element.dataset.arText = element.textContent;
-    element.textContent = language === "ar"
-      ? element.dataset.arText
-      : (copy.en[element.dataset.i18n] || element.dataset.arText);
+    element.textContent = copy[language][element.dataset.i18n]
+      || copy.en[element.dataset.i18n]
+      || element.dataset.arText;
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     if (!element.dataset.arPlaceholder) element.dataset.arPlaceholder = element.placeholder;
-    element.placeholder = language === "ar"
-      ? element.dataset.arPlaceholder
-      : (copy.en[element.dataset.i18nPlaceholder] || element.dataset.arPlaceholder);
+    element.placeholder = copy[language][element.dataset.i18nPlaceholder]
+      || copy.en[element.dataset.i18nPlaceholder]
+      || element.dataset.arPlaceholder;
   });
   document.querySelectorAll(".language-button").forEach((button) => {
-    button.textContent = language === "ar" ? "EN" : "عربي";
-    button.setAttribute("aria-label", language === "ar" ? "Change language" : "تغيير اللغة");
+    window.habbatyPageController.attachLanguagePicker(
+      button,
+      () => state.language,
+      setLanguage,
+      window.habbatyPageController.getLanguagePickerLabel(language)
+    );
   });
-  document.querySelector(".mobile-menu").setAttribute("aria-label", language === "ar" ? "فتح القائمة" : "Open menu");
+  document.querySelectorAll(".admin-brand, .gate-brand").forEach((brand) => {
+    brand.setAttribute("aria-label", `${text("brandName")} · ${text("backHome")}`);
+  });
+  document.querySelector(".admin-sidebar").setAttribute("aria-label", text("navOverview"));
+  document.querySelector(".admin-nav").setAttribute("aria-label", text("navOverview"));
+  document.querySelector(".metric-grid").setAttribute("aria-label", text("overviewTitle"));
+  document.querySelector(".mobile-menu").setAttribute(
+    "aria-label",
+    window.habbatyPageController.getOpenMenuLabel(language)
+  );
   document.querySelector(".notification-button").setAttribute("aria-label", text("notificationsTitle"));
   const passwordVisible = document.querySelector('[name="owner-password"]').type !== "password";
   document.querySelectorAll(".gate-password-toggle").forEach((button) => {
@@ -219,10 +244,33 @@ function setLanguage(language, updateUrl = true) {
   document.querySelectorAll(".chart-controls").forEach((group) => group.setAttribute("aria-label", text("chartPeriod")));
   document.querySelectorAll(".filter-tabs").forEach((group) => group.setAttribute("aria-label", text("pharmacyFilters")));
   document.querySelectorAll(".activity-panel .more-button").forEach((button) => button.setAttribute("aria-label", text("activityOpen")));
+  document.querySelectorAll(".distribution-panel .more-button").forEach((button) => button.setAttribute("aria-label", text("seeAll")));
+  document.querySelectorAll(".line-chart").forEach((chart) => chart.setAttribute("aria-label", text("growthTitle")));
+  document.querySelectorAll(".owner-lock").forEach((button) => button.title = text("signOutLabel"));
   document.querySelectorAll('[data-page="prev"]').forEach((button) => button.setAttribute("aria-label", text("previousPage")));
   document.querySelectorAll('[data-page="next"]').forEach((button) => button.setAttribute("aria-label", text("nextPage")));
   updateThemeToggle();
   renderVisibleData();
+  updateEmptyGrowthChartLabels();
+}
+
+function updateEmptyGrowthChartLabels() {
+  if (state.monthlyRegistrations.length) return;
+  const locale = state.language === "ar"
+    ? "ar-EG"
+    : window.habbatyPageController.getLanguageTag(state.language);
+  const monthFormatter = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
+  const months = [0, 2, 4, 6, 8, 10, 11].map((month) =>
+    monthFormatter.format(new Date(Date.UTC(2024, month, 1)))
+  );
+  document.querySelectorAll(".line-chart").forEach((chart) => {
+    chart.querySelectorAll(".chart-y-labels span").forEach((label, index) => {
+      label.textContent = [150, 100, 50, 0][index].toLocaleString(state.language);
+    });
+    chart.querySelectorAll(".chart-x-labels span").forEach((label, index) => {
+      label.textContent = months[index] || "";
+    });
+  });
 }
 
 function updateThemeToggle() {
@@ -313,7 +361,8 @@ function dateValue(value, options = {}) {
   if (!value) return "—";
   const parsed = new Date(`${String(value).slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return escapeHtml(value);
-  return new Intl.DateTimeFormat(state.language === "ar" ? "ar-EG" : "en", {
+  const dateLocale = state.language === "ar" ? "ar-EG" : window.habbatyPageController.getLanguageTag(state.language);
+  return new Intl.DateTimeFormat(dateLocale, {
     year: "numeric", month: "short", day: "numeric", ...options
   }).format(parsed);
 }
@@ -325,7 +374,7 @@ function dateTimeValue(value) {
   const date = new Date(withZone);
   if (Number.isNaN(date.getTime())) return escapeHtml(value);
   const minutes = Math.round((date.getTime() - Date.now()) / 60000);
-  return new Intl.RelativeTimeFormat(state.language === "ar" ? "ar" : "en", { numeric: "auto" })
+  return new Intl.RelativeTimeFormat(window.habbatyPageController.getLanguageTag(state.language), { numeric: "auto" })
     .format(minutes, "minute");
 }
 
@@ -563,7 +612,7 @@ function updateGrowthChart() {
   const area = `${path} L720 180 L0 180 Z`;
   const labels = selected === "quarterly"
     ? ["Q1", "Q2", "Q3", "Q4"]
-    : source.map((item) => new Intl.DateTimeFormat(state.language === "ar" ? "ar-EG" : "en", { month: "short", timeZone: "UTC" })
+    : source.map((item) => new Intl.DateTimeFormat(state.language === "ar" ? "ar-EG" : window.habbatyPageController.getLanguageTag(state.language), { month: "short", timeZone: "UTC" })
       .format(new Date(`${item.month}-01T00:00:00Z`)));
   chartPanels.forEach((panel) => {
     const line = panel.querySelector(".chart-line");
@@ -691,7 +740,7 @@ async function loadSection(section) {
     }
     setStatus(text("demoBanner"));
   } catch (error) {
-    console.error("Habbaty owner console data request failed.", error);
+    console.error("Pharmora owner console data request failed.", error);
     setStatus(error.message || text("statusError"), true);
     toast(error.message || text("statusError"));
   }
@@ -737,7 +786,7 @@ async function updatePharmacy(id, action) {
     toast(text("actionSaved"));
     setStatus(text("demoBanner"));
   } catch (error) {
-    console.error("Habbaty pharmacy review action failed.", error);
+    console.error("Pharmora pharmacy review action failed.", error);
     toast(error.message || text("actionFailed"));
     setStatus(error.message || text("actionFailed"), true);
   }
@@ -746,9 +795,10 @@ async function updatePharmacy(id, action) {
 function exportCsv() {
   const rows = state.section === "requests" ? state.requests
     : state.section === "licenses" ? state.licenses : state.pharmacies;
-  const columns = state.language === "ar"
-    ? ["الصيدلية", "المالك", "البريد الإلكتروني", "المحافظة", "الخطة", "انتهاء الترخيص", "الحالة"]
-    : ["Pharmacy", "Owner", "Email", "City", "Plan", "License expiry", "Status"];
+  const columns = [
+    text("navPharmacies"), text("ownerName"), text("gateEmail"), text("tableCity"),
+    text("tablePlan"), text("tableLicense"), text("tableStatus")
+  ];
   const data = rows.map((pharmacy) => [
     pharmacy.name, pharmacy.owner_name, pharmacy.owner_email, pharmacy.city,
     pharmacy.plan, pharmacy.license_expires_at || "", statusLabel(pharmacy.status)
@@ -782,7 +832,7 @@ async function login(email, password) {
   }
   sessionStorage.setItem(tokenKey, token);
   document.querySelector("#owner-name").textContent = user.name;
-  document.querySelector("#owner-role").textContent = state.language === "ar" ? "مالك المنصة" : "Platform owner";
+  document.querySelector("#owner-role").textContent = text("ownerRole");
   setGate(false);
   showSection("overview");
 }
@@ -801,12 +851,12 @@ async function verifySession() {
       throw new Error(text("ownerRequired"));
     }
     document.querySelector("#owner-name").textContent = result.data.user.name;
-    document.querySelector("#owner-role").textContent = state.language === "ar" ? "مالك المنصة" : "Platform owner";
+    document.querySelector("#owner-role").textContent = text("ownerRole");
     setGate(false);
     showSection("overview");
   } catch (error) {
     sessionStorage.removeItem(tokenKey);
-    console.error("Habbaty owner session verification failed.", error);
+    console.error("Pharmora owner session verification failed.", error);
     setGate(true);
     gateStatus.textContent = error.status === 401 ? text("loginRequired") : error.message;
   }
@@ -819,7 +869,7 @@ async function logout() {
     try {
       await request("/auth/logout", { token, method: "POST" });
     } catch (error) {
-      console.error("Habbaty owner sign-out request failed.", error);
+      console.error("Pharmora owner sign-out request failed.", error);
     }
   }
   setGate(true);
@@ -902,7 +952,6 @@ document.addEventListener("click", (event) => {
   }
   if (target.closest("[data-export]")) exportCsv();
   if (target.closest("[data-refresh]")) void loadSection(state.section);
-  if (target.closest(".language-button")) setLanguage(state.language === "ar" ? "en" : "ar");
   if (target.closest(".theme-button")) setTheme(!document.body.classList.contains("admin-dark"));
   if (target.closest("[data-logout]")) void logout();
   if (target.closest(".notification-button")) {
@@ -940,7 +989,7 @@ gateForm.addEventListener("submit", async (event) => {
     await login(gateForm.elements["owner-email"].value.trim(), gateForm.elements["owner-password"].value);
     gateForm.reset();
   } catch (error) {
-    console.error("Habbaty owner sign-in failed.", error);
+    console.error("Pharmora owner sign-in failed.", error);
     gateStatus.textContent = error.status === 401 ? text("loginInvalid") : (error.message || text("statusError"));
   } finally {
     submit.disabled = false;

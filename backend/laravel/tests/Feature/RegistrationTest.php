@@ -29,6 +29,9 @@ class RegistrationTest extends TestCase
             $table->unsignedBigInteger('owner_id');
             $table->string('name', 160);
             $table->string('brand_image_path')->nullable();
+            $table->char('country_code', 2)->nullable();
+            $table->string('state', 120)->nullable();
+            $table->string('city', 120)->nullable();
             $table->string('phone', 32)->nullable();
             $table->string('status')->default('review');
             $table->timestamps();
@@ -58,7 +61,10 @@ class RegistrationTest extends TestCase
         $response = $this->post('/api/v1/auth/register', [
             'name' => 'Test Pharmacist',
             'pharmacy_name' => 'Test Pharmacy',
-            'phone' => '+15550000071',
+            'phone' => '4155550171',
+            'country_code' => 'US',
+            'state' => 'California',
+            'city' => 'Los Angeles',
             'email' => 'pharmacist@example.test',
             'password' => 'initial-test-password',
             'pharmacy_brand' => UploadedFile::fake()->createWithContent(
@@ -75,6 +81,9 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseHas('pharmacies', [
             'name' => 'Test Pharmacy',
             'brand_image_path' => $imagePath,
+            'country_code' => 'US',
+            'state' => 'California',
+            'city' => 'Los Angeles',
         ]);
     }
 
@@ -83,7 +92,10 @@ class RegistrationTest extends TestCase
         $this->postJson('/api/v1/auth/register', [
             'name' => 'Test Pharmacist',
             'pharmacy_name' => 'Test Pharmacy',
-            'phone' => '+15550000072',
+            'phone' => '4155550172',
+            'country_code' => 'US',
+            'state' => 'California',
+            'city' => 'Los Angeles',
             'email' => 'pharmacist@example.test',
             'password' => 'initial-test-password',
         ])->assertCreated()
@@ -100,14 +112,68 @@ class RegistrationTest extends TestCase
         $this->post('/api/v1/auth/register', [
             'name' => 'Test Pharmacist',
             'pharmacy_name' => 'Test Pharmacy',
-            'phone' => '+15550000073',
+            'phone' => '4155550173',
+            'country_code' => 'US',
+            'state' => 'California',
+            'city' => 'Los Angeles',
             'email' => 'pharmacist@example.test',
             'password' => 'initial-test-password',
             'pharmacy_brand' => UploadedFile::fake()->create('brand.txt', 1, 'text/plain'),
         ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('pharmacy_brand');
+            ->assertJsonPath(
+                'errors.pharmacy_brand.0',
+                'ONLY IMAGE TYPE ARE ALLOWED TO BE BRAND ,  CHECK YOUR DATA THEN TRY AGAIN',
+            );
 
         $this->assertSame(0, DB::table('users')->count());
+    }
+
+    public function test_registration_rejects_non_image_content_with_an_image_extension(): void
+    {
+        $this->post('/api/v1/auth/register', [
+            'name' => 'Test Pharmacist',
+            'pharmacy_name' => 'Test Pharmacy',
+            'phone' => '4155550175',
+            'country_code' => 'US',
+            'state' => 'California',
+            'city' => 'Los Angeles',
+            'email' => 'pharmacist-content@example.test',
+            'password' => 'initial-test-password',
+            'pharmacy_brand' => UploadedFile::fake()->createWithContent('brand.png', 'not an image'),
+        ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonPath(
+                'errors.pharmacy_brand.0',
+                'ONLY IMAGE TYPE ARE ALLOWED TO BE BRAND ,  CHECK YOUR DATA THEN TRY AGAIN',
+            );
+
+        $this->assertSame(0, DB::table('users')->count());
+    }
+
+    public function test_registration_rejects_non_numeric_phone_numbers(): void
+    {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Test Pharmacist',
+            'pharmacy_name' => 'Test Pharmacy',
+            'phone' => '415CALL0174',
+            'country_code' => 'US',
+            'state' => 'California',
+            'city' => 'Los Angeles',
+            'email' => 'pharmacist@example.test',
+            'password' => 'initial-test-password',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('phone');
+
+        $this->assertSame(0, DB::table('users')->count());
+    }
+
+    public function test_login_rejects_letters_in_phone_identifiers(): void
+    {
+        $this->postJson('/api/v1/auth/login', [
+            'identifier' => '415CALL0174',
+            'password' => 'initial-test-password',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('identifier');
     }
 }

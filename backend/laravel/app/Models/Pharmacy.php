@@ -11,6 +11,8 @@ class Pharmacy extends Model
         'owner_id',
         'name',
         'brand_image_path',
+        'country_code',
+        'state',
         'city',
         'phone',
         'license_number',

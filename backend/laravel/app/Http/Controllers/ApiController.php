@@ -18,6 +18,16 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ApiController extends Controller
 {
+    private const INVALID_BRAND_IMAGE_MESSAGE = 'ONLY IMAGE TYPE ARE ALLOWED TO BE BRAND ,  CHECK YOUR DATA THEN TRY AGAIN';
+
+    private const BRAND_IMAGE_MIMES = [
+        'image/jpeg',
+        'image/png',
+        'image/gif',
+        'image/webp',
+        'image/bmp',
+    ];
+
     public function health(): JsonResponse
     {
         DB::select('SELECT 1');
@@ -35,10 +45,41 @@ class ApiController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:120'],
             'pharmacy_name' => ['required', 'string', 'max:160'],
-            'phone' => ['required', 'string', 'max:32', 'unique:users,phone'],
+            'phone' => ['required', 'string', 'max:15', 'regex:/^[0-9]{4,15}$/', 'unique:users,phone'],
+            'country_code' => ['required', 'string', 'regex:/^[A-Z]{2}$/'],
+            'state' => ['required', 'string', 'max:120'],
+            'city' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'max:128'],
-            'pharmacy_brand' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp', 'max:2048'],
+            'pharmacy_brand' => [
+                'sometimes',
+                'nullable',
+                'bail',
+                'file',
+                'image',
+                'mimes:jpg,jpeg,png,gif,webp,bmp',
+                'max:2048',
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! $value instanceof \Illuminate\Http\UploadedFile) {
+                        return;
+                    }
+
+                    $path = $value->getPathname();
+                    $detectedMime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+                    $image = @getimagesize($path);
+                    if (
+                        ! in_array($detectedMime, self::BRAND_IMAGE_MIMES, true)
+                        || ! is_array($image)
+                        || ! in_array($image['mime'] ?? null, self::BRAND_IMAGE_MIMES, true)
+                    ) {
+                        $fail(self::INVALID_BRAND_IMAGE_MESSAGE);
+                    }
+                },
+            ],
+        ], [
+            'pharmacy_brand.file' => self::INVALID_BRAND_IMAGE_MESSAGE,
+            'pharmacy_brand.image' => self::INVALID_BRAND_IMAGE_MESSAGE,
+            'pharmacy_brand.mimes' => self::INVALID_BRAND_IMAGE_MESSAGE,
         ]);
 
         if ($validator->fails()) {
@@ -60,6 +101,9 @@ class ApiController extends Controller
                 $pharmacyData = [
                     'owner_id' => $user->id,
                     'name' => $data['pharmacy_name'],
+                    'country_code' => $data['country_code'],
+                    'state' => $data['state'],
+                    'city' => $data['city'],
                     'phone' => $data['phone'],
                     'status' => 'review',
                 ];
@@ -107,6 +151,16 @@ class ApiController extends Controller
         }
 
         $identifier = $validator->validated()['identifier'];
+        $validIdentifier = str_contains($identifier, '@')
+            ? filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false
+            : preg_match('/^\+?[0-9][0-9().\s-]{2,30}$/', $identifier) === 1;
+        if (! $validIdentifier) {
+            return response()->json([
+                'message' => 'The given data was invalid.',
+                'errors' => ['identifier' => ['Enter a valid email address or phone number.']],
+            ], 422);
+        }
+
         $user = User::query()
             ->where(str_contains($identifier, '@') ? 'email' : 'phone', $identifier)
             ->first();

@@ -14,6 +14,8 @@ class ApiCorsMiddleware implements MiddlewareInterface
     private const ALLOWED_ORIGINS = [
         'http://127.0.0.1:4173',
         'http://localhost:4173',
+        'http://127.0.0.1:8766',
+        'http://localhost:8766',
     ];
 
     /** Add CORS headers and handle API preflight requests. */

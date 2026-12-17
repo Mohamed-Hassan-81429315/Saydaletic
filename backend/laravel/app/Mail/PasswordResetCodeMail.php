@@ -16,7 +16,7 @@ class PasswordResetCodeMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Your Habbaty password reset code');
+        return new Envelope(subject: 'Your password reset code for Pharmora');
     }
 
     public function content(): Content

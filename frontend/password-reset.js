@@ -1,5 +1,8 @@
 const resetTranslations = {
   en: {
+    brandName: "Pharmora",
+    brandTagline: "Smarter Pharmacy Management",
+    pageTitle: "Reset your password | Pharmora",
     backHome: "Back to home",
     kicker: "ACCOUNT RECOVERY",
     title: "Forgot your password?",
@@ -24,7 +27,7 @@ const resetTranslations = {
     mismatch: "The passwords do not match.",
     invalid: "That code is invalid or has expired. Request a new code and try again.",
     unavailable: "Email delivery is temporarily unavailable. Please try again later.",
-    connectionError: "We couldn’t connect to Habbaty. Please try again.",
+    connectionError: "We couldn’t connect to Pharmora. Please try again.",
     wait: "Send a new code in {seconds}s",
     language: "عربي",
     languageAria: "Change language",
@@ -32,6 +35,9 @@ const resetTranslations = {
     themeToLight: "Switch to light mode"
   },
   ar: {
+    brandName: "فارمورا",
+    brandTagline: "إدارة أذكى للصيدليات",
+    pageTitle: "إعادة تعيين كلمة المرور | فارمورا",
     backHome: "العودة للرئيسية",
     kicker: "استعادة الحساب",
     title: "هل نسيت كلمة المرور؟",
@@ -56,7 +62,7 @@ const resetTranslations = {
     mismatch: "كلمتا المرور غير متطابقتين.",
     invalid: "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً وحاول مرة أخرى.",
     unavailable: "إرسال البريد غير متاح مؤقتاً. حاول مرة أخرى لاحقاً.",
-    connectionError: "تعذّر الاتصال بحبّتي. حاول مرة أخرى.",
+    connectionError: "تعذّر الاتصال بفارمورا. حاول مرة أخرى.",
     wait: "يمكنك إرسال رمز جديد خلال {seconds} ثانية",
     language: "EN",
     languageAria: "Change language",
@@ -64,6 +70,11 @@ const resetTranslations = {
     themeToLight: "تفعيل الوضع الفاتح"
   }
 };
+
+for (const [locale, bundle] of Object.entries(window.PHARMORA_LOCALES || {})) {
+  if (!bundle.reset) throw new Error(`Missing password-reset translations for locale: ${locale}`);
+  resetTranslations[locale] = bundle.reset;
+}
 
 const apiBaseUrl = window.HABBATY_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
 const requestForm = document.querySelector("#request-code-form");
@@ -83,16 +94,26 @@ function translate(key, values = {}) {
 }
 
 function setLanguage(nextLanguage, updateUrl = true) {
+  if (!resetTranslations[nextLanguage]) {
+    throw new RangeError(`Missing password-reset translations for locale: ${nextLanguage}`);
+  }
   const previousLanguage = language;
   language = nextLanguage;
-  if (updateUrl) window.habbatyPageController.syncLanguagePath(language);
-  document.documentElement.lang = language;
-  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  if (updateUrl) {
+    window.habbatyPageController.rememberLanguagePreference(language);
+    window.habbatyPageController.syncLanguagePath(language);
+  }
+  document.documentElement.lang = window.habbatyPageController.getLanguageTag(language);
+  document.documentElement.dir = window.habbatyPageController.getLanguageDirection(language);
+  document.title = resetTranslations[language].pageTitle;
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     element.textContent = resetTranslations[language][element.dataset.i18n];
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     element.placeholder = resetTranslations[language][element.dataset.i18nPlaceholder];
+  });
+  document.querySelectorAll(".reset-brand").forEach((brand) => {
+    brand.setAttribute("aria-label", resetTranslations[language].brandName);
   });
   if (!verifyForm.hidden) {
     document.querySelector("#reset-title").textContent = resetTranslations[language].codeSent;
@@ -104,8 +125,12 @@ function setLanguage(nextLanguage, updateUrl = true) {
     if (noticeKey) notice.textContent = resetTranslations[language][noticeKey];
   }
   const toggle = document.querySelector(".reset-language");
-  toggle.querySelector(".language-label").textContent = resetTranslations[language].language;
-  toggle.setAttribute("aria-label", resetTranslations[language].languageAria);
+  window.habbatyPageController.attachLanguagePicker(
+    toggle,
+    () => language,
+    setLanguage,
+    resetTranslations[language].languageAria
+  );
   document.querySelectorAll(".reset-password-toggle").forEach((passwordToggle) => {
     const input = passwordToggle.parentElement.querySelector("input");
     const isVisible = input.type !== "password";
@@ -183,7 +208,7 @@ requestForm.addEventListener("submit", async (event) => {
   try {
     await sendCode(emailInput.value.trim());
   } catch (error) {
-    console.error("Habbaty password reset request failed.", error);
+    console.error("Pharmora password reset request failed.", error);
     notice.textContent = resetTranslations[language].connectionError;
   } finally {
     button.disabled = false;
@@ -222,7 +247,7 @@ verifyForm.addEventListener("submit", async (event) => {
       ? resetTranslations[language].invalid
       : result.message || resetTranslations[language].connectionError;
   } catch (error) {
-    console.error("Habbaty password reset confirmation failed.", error);
+    console.error("Pharmora password reset confirmation failed.", error);
     notice.textContent = resetTranslations[language].connectionError;
   } finally {
     button.disabled = false;
@@ -234,14 +259,10 @@ resendButton.addEventListener("click", async () => {
   try {
     await sendCode(verifyEmail.value);
   } catch (error) {
-    console.error("Habbaty password reset resend failed.", error);
+    console.error("Pharmora password reset resend failed.", error);
     notice.textContent = resetTranslations[language].connectionError;
     resendButton.disabled = false;
   }
-});
-
-document.querySelector(".reset-language").addEventListener("click", () => {
-  setLanguage(language === "en" ? "ar" : "en");
 });
 
 window.habbatyPageController.onPopState((urlLanguage) => {

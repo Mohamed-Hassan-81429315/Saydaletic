@@ -14,6 +14,8 @@ use Psr\Http\Message\UploadedFileInterface;
 
 class ApiController extends AppController
 {
+    private const INVALID_BRAND_IMAGE_MESSAGE = 'ONLY IMAGE TYPE ARE ALLOWED TO BE BRAND ,  CHECK YOUR DATA THEN TRY AGAIN';
+
     /** Check whether the API and database are available. */
     public function health(): Response
     {
@@ -77,7 +79,7 @@ class ApiController extends AppController
                     'image/bmp' => 'bmp',
                 ];
                 if ($contents === '' || strlen($contents) !== $brandImage->getSize() || !isset($imageTypes[$mime])) {
-                    $errors['pharmacy_brand'] = 'Choose a valid JPEG, PNG, GIF, WebP, or BMP image.';
+                    $errors['pharmacy_brand'] = self::INVALID_BRAND_IMAGE_MESSAGE;
                 } else {
                     $brandImageContents = $contents;
                     $brandImageExtension = $imageTypes[$mime];
@@ -561,11 +563,11 @@ class ApiController extends AppController
             try {
                 (new Mailer('default'))
                     ->setTo($email)
-                    ->setSubject('Your Habbaty password reset code')
+                    ->setSubject('Your password reset code for Pharmora')
                     ->deliver(
-                        "Your Habbaty password reset code is {$reset['code']}.\n"
+                        "Your password reset code for Pharmora is {$reset['code']}.\n"
                         . "It expires in 10 minutes. If you did not request it, you can ignore this email.\n\n"
-                        . "رمز إعادة تعيين كلمة المرور لحبّتي هو {$reset['code']}.\n"
+                        . "رمز إعادة تعيين كلمة المرور لفارمورا هو {$reset['code']}.\n"
                         . 'تنتهي صلاحيته خلال ١٠ دقائق. إذا لم تطلبه، يمكنك تجاهل هذه الرسالة.',
                     );
             } catch (CakeException | SocketException $exception) {

@@ -1,6 +1,6 @@
 RewriteEngine On
 
-RewriteRule ^(en|ar)/?$ index.html [L]
+RewriteRule ^(en|ar|fr|es|de|it|pt|ru|zh|ja|ko|hi|tr|nl|ur|id|fa|el|pl|vi|th)/?$ index.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^(en|ar)/([^/.]+)/?$ $2.html [L]
-RewriteRule ^(en|ar)/(.+)$ $2 [L]
+RewriteRule ^(en|ar|fr|es|de|it|pt|ru|zh|ja|ko|hi|tr|nl|ur|id|fa|el|pl|vi|th)/([^/.]+)/?$ $2.html [L]
+RewriteRule ^(en|ar|fr|es|de|it|pt|ru|zh|ja|ko|hi|tr|nl|ur|id|fa|el|pl|vi|th)/(.+)$ $2 [L]
