@@ -653,7 +653,8 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .site-header { height: 76px; gap: 16px; }
   .main-nav { gap: 14px; }
   .main-nav a { font-size: 11px; }
-  .site-footer { padding-inline: max(24px, calc((100vw - 700px) / 2)); }
+  .site-footer { grid-template-columns: minmax(190px, 1.4fr) repeat(3, minmax(90px, 1fr)); gap: 24px 18px; padding-inline: max(24px, calc((100vw - 700px) / 2)); }
+  .footer-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
   .hero { min-height: auto; grid-template-columns: 1fr 1fr; gap: 14px; padding-block: 65px; }
   .hero h1 { font-size: clamp(39px, 6vw, 53px); }
   .hero-art { min-height: 390px; }

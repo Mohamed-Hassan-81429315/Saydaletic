@@ -239,6 +239,7 @@ const translations = {
     contactSending: "Sending...",
     contactSuccess: "Thanks. Your message is now in the Pharmora owner inbox.",
     contactError: "We couldn't send your message. Check your connection and try again.",
+    contactValidationError: "Please review the form fields and try again.",
     contactRateLimited: "Too many messages were sent. Please wait a moment and try again.",
     footerLogin: "Sign in",
     footerRegister: "Create your pharmacy",
@@ -599,7 +600,7 @@ const translations = {
     contactOpen: "تواصل معنا",
     contactClose: "إغلاق نموذج التواصل",
     contactEyebrow: "تواصل مع فارمورا",
-    contactTitle: "كيف نقدر نساعدك؟",
+    contactTitle: "ازاى نقدر نساعدك؟",
     contactIntro: "أرسل سؤالك إلى صندوق رسائل مالك فارمورا لمراجعته.",
     contactName: "اسمك",
     contactEmail: "البريد الإلكتروني",
@@ -610,6 +611,7 @@ const translations = {
     contactSending: "جارٍ الإرسال...",
     contactSuccess: "شكراً لك. وصلت رسالتك إلى صندوق مالك فارمورا.",
     contactError: "تعذر إرسال الرسالة. تحقق من اتصالك وحاول مرة أخرى.",
+    contactValidationError: "راجع البيانات المدخلة وحاول مرة أخرى.",
     contactRateLimited: "تم إرسال رسائل كثيرة. انتظر قليلاً ثم حاول مرة أخرى.",
     footerLogin: "تسجيل الدخول",
     footerRegister: "أنشئ حساب الصيدلية",
@@ -748,6 +750,39 @@ for (const [locale, bundle] of Object.entries(window.PHARMORA_LOCALES || {})) {
   translations[locale] = bundle.app;
 }
 
+const contactLocaleKeys = [
+  "footerMain", "footerContact", "contactOpen", "contactClose", "contactEyebrow",
+  "contactTitle", "contactIntro", "contactName", "contactEmail", "contactSubject",
+  "contactMessage", "contactSensitiveNote", "contactSubmit", "contactSending",
+  "contactSuccess", "contactError", "contactValidationError", "contactRateLimited"
+];
+const contactLocaleValues = {
+  fr: ["Accueil", "Contact et aide", "Nous contacter", "Fermer le formulaire", "Contacter Pharmora", "Comment pouvons-nous vous aider ?", "Envoyez votre question dans la boîte de réception du propriétaire de Pharmora. Votre message y sera examiné.", "Votre nom", "Adresse e-mail", "Objet", "Votre message", "N'incluez pas d'informations sur les patients ni de données médicales sensibles.", "Envoyer le message", "Envoi en cours...", "Merci. Votre message est dans la boîte de réception du propriétaire de Pharmora.", "Impossible d'envoyer votre message. Vérifiez votre connexion et réessayez.", "Vérifiez les champs du formulaire et réessayez.", "Trop de messages ont été envoyés. Attendez un instant avant de réessayer."],
+  es: ["Inicio", "Contacto y ayuda", "Contáctanos", "Cerrar el formulario", "Contactar con Pharmora", "¿Cómo podemos ayudarte?", "Envía tu pregunta a la bandeja de entrada del propietario de Pharmora. Allí revisaremos tu mensaje.", "Tu nombre", "Correo electrónico", "Asunto", "Tu mensaje", "No incluyas información de pacientes ni datos médicos confidenciales.", "Enviar mensaje", "Enviando...", "Gracias. Tu mensaje está en la bandeja de entrada del propietario de Pharmora.", "No se pudo enviar el mensaje. Comprueba tu conexión e inténtalo de nuevo.", "Revisa los campos del formulario e inténtalo de nuevo.", "Se han enviado demasiados mensajes. Espera un momento e inténtalo de nuevo."],
+  de: ["Start", "Kontakt und Hilfe", "Kontakt aufnehmen", "Kontaktformular schließen", "Pharmora kontaktieren", "Wie können wir helfen?", "Sende deine Frage an den Pharmora-Eigentümer-Posteingang. Dort wird deine Nachricht geprüft.", "Dein Name", "E-Mail-Adresse", "Betreff", "Deine Nachricht", "Bitte keine Patienteninformationen oder sensiblen medizinischen Daten senden.", "Nachricht senden", "Wird gesendet...", "Danke. Deine Nachricht ist im Pharmora-Eigentümer-Posteingang eingegangen.", "Nachricht konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.", "Bitte überprüfe die Formularfelder und versuche es erneut.", "Zu viele Nachrichten wurden gesendet. Bitte warte kurz und versuche es erneut."],
+  it: ["Home", "Contatti e assistenza", "Contattaci", "Chiudi il modulo", "Contatta Pharmora", "Come possiamo aiutarti?", "Invia la tua domanda alla casella del proprietario di Pharmora. La tua richiesta sarà esaminata lì.", "Il tuo nome", "Indirizzo e-mail", "Oggetto", "Il tuo messaggio", "Non includere informazioni sui pazienti o dati medici sensibili.", "Invia messaggio", "Invio in corso...", "Grazie. Il tuo messaggio è nella casella del proprietario di Pharmora.", "Impossibile inviare il messaggio. Controlla la connessione e riprova.", "Controlla i campi del modulo e riprova.", "Sono stati inviati troppi messaggi. Attendi un momento e riprova."],
+  pt: ["Início", "Contato e ajuda", "Fale conosco", "Fechar formulário", "Fale com a Pharmora", "Como podemos ajudar?", "Envie sua pergunta para a caixa de entrada do proprietário da Pharmora. Sua mensagem será analisada lá.", "Seu nome", "E-mail", "Assunto", "Sua mensagem", "Não inclua informações de pacientes nem dados médicos confidenciais.", "Enviar mensagem", "Enviando...", "Obrigado. Sua mensagem está na caixa de entrada do proprietário da Pharmora.", "Não foi possível enviar sua mensagem. Verifique a conexão e tente novamente.", "Revise os campos do formulário e tente novamente.", "Muitas mensagens foram enviadas. Aguarde um momento e tente novamente."],
+  ru: ["Главная", "Контакты и помощь", "Связаться с нами", "Закрыть форму", "Связаться с Pharmora", "Чем мы можем помочь?", "Отправьте вопрос в почтовый ящик владельца Pharmora. Там мы рассмотрим ваше сообщение.", "Ваше имя", "Электронная почта", "Тема", "Ваше сообщение", "Не указывайте данные пациентов или конфиденциальную медицинскую информацию.", "Отправить сообщение", "Отправка...", "Спасибо. Ваше сообщение доставлено владельцу Pharmora.", "Не удалось отправить сообщение. Проверьте подключение и повторите попытку.", "Проверьте поля формы и повторите попытку.", "Отправлено слишком много сообщений. Подождите немного и попробуйте снова."],
+  zh: ["主页", "联系与帮助", "联系我们", "关闭联系表单", "联系 Pharmora", "我们能为您提供什么帮助？", "请将问题发送到 Pharmora 管理员收件箱，我们会在那里查看您的消息。", "您的姓名", "电子邮箱", "主题", "您的消息", "请勿填写患者信息或敏感医疗数据。", "发送消息", "正在发送...", "谢谢，您的消息已发送到 Pharmora 管理员收件箱。", "消息发送失败。请检查网络连接后重试。", "请检查表单内容后重试。", "发送的消息过多，请稍等片刻再试。"],
+  ja: ["ホーム", "お問い合わせ・ヘルプ", "お問い合わせ", "フォームを閉じる", "Pharmoraへのお問い合わせ", "どのようなことでお困りですか？", "ご質問はPharmoraオーナーの受信箱に送信され、そこで確認されます。", "お名前", "メールアドレス", "件名", "メッセージ", "患者情報や機密性の高い医療情報は記載しないでください。", "メッセージを送信", "送信中...", "ありがとうございます。メッセージはPharmoraオーナーの受信箱に届きました。", "送信できませんでした。接続を確認して再度お試しください。", "入力内容を確認して再度お試しください。", "送信回数が多すぎます。しばらくしてから再度お試しください。"],
+  ko: ["홈", "문의 및 도움말", "문의하기", "문의 양식 닫기", "Pharmora에 문의하기", "어떤 도움이 필요하신가요?", "질문을 Pharmora 소유자 받은 편지함으로 보내 주세요. 해당 받은 편지함에서 메시지를 확인합니다.", "이름", "이메일 주소", "제목", "메시지", "환자 정보나 민감한 의료 정보는 포함하지 마세요.", "메시지 보내기", "전송 중...", "감사합니다. 메시지가 Pharmora 소유자 받은 편지함에 접수되었습니다.", "메시지를 보내지 못했습니다. 연결을 확인하고 다시 시도하세요.", "양식 입력 내용을 확인하고 다시 시도하세요.", "메시지가 너무 많이 전송되었습니다. 잠시 후 다시 시도하세요."],
+  hi: ["मुख्य पृष्ठ", "संपर्क और सहायता", "हमसे संपर्क करें", "संपर्क फ़ॉर्म बंद करें", "Pharmora से संपर्क करें", "हम आपकी कैसे सहायता कर सकते हैं?", "अपना प्रश्न Pharmora के मालिक के इनबॉक्स में भेजें। वहाँ आपके संदेश की समीक्षा की जाएगी।", "आपका नाम", "ईमेल पता", "विषय", "आपका संदेश", "कृपया मरीजों की जानकारी या संवेदनशील चिकित्सा डेटा शामिल न करें।", "संदेश भेजें", "भेजा जा रहा है...", "धन्यवाद। आपका संदेश Pharmora के मालिक के इनबॉक्स में पहुँच गया है।", "संदेश नहीं भेजा जा सका। कनेक्शन जाँचकर फिर कोशिश करें।", "फ़ॉर्म के विवरण जाँचकर फिर कोशिश करें।", "बहुत अधिक संदेश भेजे गए हैं। कृपया थोड़ी देर बाद कोशिश करें।"],
+  tr: ["Ana Sayfa", "İletişim ve yardım", "Bize ulaşın", "İletişim formunu kapat", "Pharmora ile iletişim", "Size nasıl yardımcı olabiliriz?", "Sorunuzu Pharmora sahibi gelen kutusuna gönderin. Mesajınız orada incelenecektir.", "Adınız", "E-posta adresi", "Konu", "Mesajınız", "Lütfen hasta bilgilerini veya hassas tıbbi verileri eklemeyin.", "Mesaj gönder", "Gönderiliyor...", "Teşekkürler. Mesajınız Pharmora sahibi gelen kutusuna ulaştı.", "Mesajınız gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.", "Form alanlarını kontrol edip tekrar deneyin.", "Çok fazla mesaj gönderildi. Lütfen biraz bekleyip tekrar deneyin."],
+  nl: ["Start", "Contact en hulp", "Contact opnemen", "Contactformulier sluiten", "Contact met Pharmora", "Hoe kunnen we je helpen?", "Stuur je vraag naar de inbox van de Pharmora-eigenaar. Je bericht wordt daar bekeken.", "Je naam", "E-mailadres", "Onderwerp", "Je bericht", "Vermeld geen patiëntgegevens of gevoelige medische informatie.", "Bericht verzenden", "Verzenden...", "Bedankt. Je bericht staat in de inbox van de Pharmora-eigenaar.", "Je bericht kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.", "Controleer de formuliervelden en probeer het opnieuw.", "Er zijn te veel berichten verzonden. Wacht even en probeer het opnieuw."],
+  ur: ["مرکزی صفحہ", "رابطہ اور مدد", "ہم سے رابطہ کریں", "رابطہ فارم بند کریں", "Pharmora سے رابطہ", "ہم آپ کی کیا مدد کر سکتے ہیں؟", "اپنا سوال Pharmora کے مالک کے اِن باکس میں بھیجیں۔ وہاں آپ کے پیغام کا جائزہ لیا جائے گا۔", "آپ کا نام", "ای میل ایڈریس", "موضوع", "آپ کا پیغام", "مریضوں کی معلومات یا حساس طبی ڈیٹا شامل نہ کریں۔", "پیغام بھیجیں", "بھیجا جا رہا ہے...", "شکریہ۔ آپ کا پیغام Pharmora کے مالک کے اِن باکس میں پہنچ گیا ہے۔", "پیغام نہیں بھیجا جا سکا۔ اپنا کنکشن چیک کر کے دوبارہ کوشش کریں۔", "فارم کی معلومات چیک کر کے دوبارہ کوشش کریں۔", "بہت زیادہ پیغامات بھیجے گئے ہیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔"],
+  id: ["Beranda", "Kontak dan bantuan", "Hubungi kami", "Tutup formulir kontak", "Hubungi Pharmora", "Bagaimana kami dapat membantu?", "Kirim pertanyaan Anda ke kotak masuk pemilik Pharmora. Pesan Anda akan ditinjau di sana.", "Nama Anda", "Alamat email", "Subjek", "Pesan Anda", "Jangan sertakan informasi pasien atau data medis sensitif.", "Kirim pesan", "Mengirim...", "Terima kasih. Pesan Anda telah masuk ke kotak masuk pemilik Pharmora.", "Pesan tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.", "Periksa isian formulir dan coba lagi.", "Terlalu banyak pesan telah dikirim. Tunggu sebentar lalu coba lagi."],
+  fa: ["صفحه اصلی", "تماس و راهنما", "تماس با ما", "بستن فرم تماس", "تماس با Pharmora", "چطور می‌توانیم کمک کنیم؟", "سؤال خود را به صندوق ورودی مالک Pharmora بفرستید تا در همان‌جا بررسی شود.", "نام شما", "نشانی ایمیل", "موضوع", "پیام شما", "اطلاعات بیماران یا داده‌های پزشکی حساس را وارد نکنید.", "ارسال پیام", "در حال ارسال...", "سپاسگزاریم. پیام شما به صندوق ورودی مالک Pharmora رسیده است.", "ارسال پیام ناموفق بود. اتصال را بررسی و دوباره تلاش کنید.", "فیلدهای فرم را بررسی و دوباره تلاش کنید.", "پیام‌های زیادی ارسال شده است. کمی صبر کنید و دوباره تلاش کنید."],
+  el: ["Αρχική", "Επικοινωνία και βοήθεια", "Επικοινωνήστε μαζί μας", "Κλείσιμο φόρμας επικοινωνίας", "Επικοινωνία με τη Pharmora", "Πώς μπορούμε να βοηθήσουμε;", "Στείλτε την ερώτησή σας στα εισερχόμενα του ιδιοκτήτη της Pharmora. Το μήνυμά σας θα εξεταστεί εκεί.", "Το όνομά σας", "Διεύθυνση email", "Θέμα", "Το μήνυμά σας", "Μην συμπεριλάβετε στοιχεία ασθενών ή ευαίσθητα ιατρικά δεδομένα.", "Αποστολή μηνύματος", "Αποστολή...", "Ευχαριστούμε. Το μήνυμά σας έφτασε στα εισερχόμενα του ιδιοκτήτη της Pharmora.", "Δεν ήταν δυνατή η αποστολή. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.", "Ελέγξτε τα πεδία της φόρμας και δοκιμάστε ξανά.", "Έχουν σταλεί πάρα πολλά μηνύματα. Περιμένετε λίγο και δοκιμάστε ξανά."],
+  pl: ["Strona główna", "Kontakt i pomoc", "Skontaktuj się z nami", "Zamknij formularz", "Kontakt z Pharmora", "Jak możemy pomóc?", "Wyślij pytanie do skrzynki właściciela Pharmora. Tam przejrzymy Twoją wiadomość.", "Twoje imię", "Adres e-mail", "Temat", "Twoja wiadomość", "Nie podawaj informacji o pacjentach ani wrażliwych danych medycznych.", "Wyślij wiadomość", "Wysyłanie...", "Dziękujemy. Wiadomość trafiła do skrzynki właściciela Pharmora.", "Nie udało się wysłać wiadomości. Sprawdź połączenie i spróbuj ponownie.", "Sprawdź pola formularza i spróbuj ponownie.", "Wysłano zbyt wiele wiadomości. Poczekaj chwilę i spróbuj ponownie."],
+  vi: ["Trang chính", "Liên hệ và trợ giúp", "Liên hệ với chúng tôi", "Đóng biểu mẫu liên hệ", "Liên hệ Pharmora", "Chúng tôi có thể giúp gì cho bạn?", "Gửi câu hỏi đến hộp thư của chủ sở hữu Pharmora. Tin nhắn của bạn sẽ được xem xét tại đó.", "Tên của bạn", "Địa chỉ email", "Chủ đề", "Tin nhắn của bạn", "Vui lòng không gửi thông tin bệnh nhân hoặc dữ liệu y tế nhạy cảm.", "Gửi tin nhắn", "Đang gửi...", "Cảm ơn bạn. Tin nhắn đã được gửi vào hộp thư của chủ sở hữu Pharmora.", "Không thể gửi tin nhắn. Hãy kiểm tra kết nối và thử lại.", "Vui lòng kiểm tra các trường và thử lại.", "Bạn đã gửi quá nhiều tin nhắn. Vui lòng đợi một chút rồi thử lại."],
+  th: ["หน้าหลัก", "ติดต่อและช่วยเหลือ", "ติดต่อเรา", "ปิดแบบฟอร์มติดต่อ", "ติดต่อ Pharmora", "เราช่วยคุณได้อย่างไร?", "ส่งคำถามไปยังกล่องข้อความของเจ้าของ Pharmora ข้อความของคุณจะได้รับการตรวจสอบที่นั่น", "ชื่อของคุณ", "ที่อยู่อีเมล", "หัวข้อ", "ข้อความของคุณ", "โปรดอย่าใส่ข้อมูลผู้ป่วยหรือข้อมูลทางการแพทย์ที่ละเอียดอ่อน", "ส่งข้อความ", "กำลังส่ง...", "ขอบคุณ ข้อความของคุณถูกส่งไปยังกล่องข้อความของเจ้าของ Pharmora แล้ว", "ส่งข้อความไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง", "โปรดตรวจสอบข้อมูลในแบบฟอร์มแล้วลองอีกครั้ง", "ส่งข้อความมากเกินไป โปรดรอสักครู่แล้วลองอีกครั้ง."]
+};
+for (const [locale, values] of Object.entries(contactLocaleValues)) {
+  Object.assign(translations[locale], Object.fromEntries(
+    contactLocaleKeys.map((key, index) => [key, values[index]])
+  ));
+}
+
 const page = document.body;
 const authScreen = document.querySelector(".auth-screen");
 const contactDialog = document.querySelector(".contact-dialog");
@@ -787,6 +822,8 @@ function initializeFooterNavigation() {
     if (mainHeading) {
       mainHeading.dataset.i18n = "footerMain";
       mainHeading.textContent = translations.en.footerMain;
+      mainNav.setAttribute("aria-label", translations.en.footerMain);
+      mainNav.dataset.i18nAriaLabel = "footerMain";
     }
     if (mainNav && !mainNav.querySelector('[data-i18n="contentHome"]')) {
       const homeLink = document.createElement("a");
@@ -2229,6 +2266,8 @@ if (contactDialog && contactForm) {
       console.error("Pharmora contact form submission failed.", error);
       status.textContent = error.status === 429
         ? translations[language].contactRateLimited
+        : error.status === 422
+          ? translations[language].contactValidationError
         : error instanceof TypeError
           ? translations[language].contactError
           : error.message || translations[language].contactError;
