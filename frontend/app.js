@@ -974,7 +974,9 @@ async function requestApi(path, options = {}) {
   }
   if (!response.ok) {
     const firstValidationError = Object.values(result.errors || {}).flat()[0];
-    throw new Error(firstValidationError || result.message || translations[language].apiConnectionError);
+    const error = new Error(firstValidationError || result.message || translations[language].apiConnectionError);
+    error.status = response.status;
+    throw error;
   }
   return result;
 }
@@ -2002,6 +2004,7 @@ function updateAuthView() {
 function showView(view, updateHistory = true) {
   currentView = view === "login" || view === "register" ? view : "home";
   authMode = currentView === "register" ? "register" : "login";
+  if (currentView !== "home" && contactDialog.open) contactDialog.close();
   stopQrScanner();
   updatePageMetadata();
   const isAuth = currentView !== "home";
@@ -2051,6 +2054,13 @@ document.addEventListener("click", (event) => {
   if (viewButton && authScreen) {
     event.preventDefault();
     showView(viewButton.dataset.view);
+  }
+
+  if (event.target.closest("[data-open-contact]")) {
+    contactDialog.showModal();
+  }
+  if (event.target.closest("[data-close-contact]")) {
+    contactDialog.close();
   }
 
   if (event.target.closest(".theme-toggle")) {
@@ -2141,6 +2151,49 @@ document.addEventListener("click", (event) => {
 
   if (event.target.closest(".auth-logout")) {
     void signOut();
+  }
+});
+
+contactDialog.addEventListener("click", (event) => {
+  if (event.target === contactDialog) contactDialog.close();
+});
+
+contactForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!contactForm.reportValidity()) return;
+
+  const submitButton = contactForm.querySelector('button[type="submit"]');
+  const status = contactForm.querySelector(".contact-status");
+  const values = new FormData(contactForm);
+  submitButton.disabled = true;
+  submitButton.textContent = translations[language].contactSending;
+  status.textContent = "";
+  status.classList.remove("is-error");
+
+  try {
+    await requestApi("/contact", {
+      method: "POST",
+      body: {
+        name: String(values.get("name") || "").trim(),
+        email: String(values.get("email") || "").trim(),
+        subject: String(values.get("subject") || "").trim(),
+        message: String(values.get("message") || "").trim(),
+        website: String(values.get("website") || "").trim()
+      }
+    });
+    contactForm.reset();
+    status.textContent = translations[language].contactSuccess;
+  } catch (error) {
+    console.error("Pharmora contact form submission failed.", error);
+    status.textContent = error.status === 429
+      ? translations[language].contactRateLimited
+      : error instanceof TypeError
+        ? translations[language].contactError
+        : error.message || translations[language].contactError;
+    status.classList.add("is-error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = translations[language].contactSubmit;
   }
 });
 
