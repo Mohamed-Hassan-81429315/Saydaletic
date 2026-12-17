@@ -44,7 +44,7 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=22" />
+    <link rel="stylesheet" href="./styles.css?v=23" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=2" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
@@ -180,7 +180,7 @@
           </div>
         </section>
 
-        <section class="home-guides section-wrap" aria-label="Pharmacy guides">
+        <section class="home-guides section-wrap" aria-label="Practical guides for everyday pharmacy work." data-i18n-aria-label="articlesTitle">
           <div class="home-guide-grid">
             <article class="article-card content-card home-guide-card">
               <span class="article-category" data-i18n="guideAccountLabel">GETTING STARTED</span>
@@ -250,8 +250,8 @@
       </footer>
 
       <section class="auth-screen" aria-labelledby="auth-title" hidden>
-        <button class="auth-back" type="button" data-view="home"><span aria-hidden="true">←</span> <span data-i18n="backHome">Back to home</span></button>
         <div class="auth-card">
+          <button class="auth-back" type="button" data-view="home"><span class="auth-back-arrow" aria-hidden="true">←</span> <span data-i18n="backHome">Back to home</span></button>
           <a class="brand auth-brand" href="#home" data-view="home">
             <img class="brand-logo" src="./assets/pharmora-icon.png" alt="" />
             <span class="brand-copy">

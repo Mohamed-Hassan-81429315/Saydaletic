@@ -189,11 +189,13 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .home-guide-card { min-height: 300px; }
 .home-guide-card h2 { margin: 13px 0 8px; color: var(--deep-teal); font-size: 18px; line-height: 1.45; }
 .home-guide-intro { min-height: 58px; }
-.home-guide-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--deep-teal); text-decoration: none; transition: translate 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.home-guide-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--deep-teal); text-decoration: none; transition: translate 180ms ease, scale 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
 .home-guide-link:hover, .home-guide-link:focus-visible { translate: 0 -2px; border-color: var(--teal); box-shadow: 0 8px 20px rgb(17 153 158 / 14%); text-decoration: none; }
-.home-guide-arrow { display: inline-block; transition: transform 180ms ease; }
-.home-guide-link:hover .home-guide-arrow, .home-guide-link:focus-visible .home-guide-arrow { transform: translateX(4px); }
-[dir="rtl"] .home-guide-link:hover .home-guide-arrow, [dir="rtl"] .home-guide-link:focus-visible .home-guide-arrow { transform: translateX(-4px); }
+.home-guide-link:active { scale: .97; }
+.home-guide-arrow { display: inline-block; transition: translate 180ms ease, transform 180ms ease; }
+.home-guide-link:hover .home-guide-arrow, .home-guide-link:focus-visible .home-guide-arrow { translate: 4px 0; }
+[dir="rtl"] .home-guide-arrow { transform: scaleX(-1); }
+[dir="rtl"] .home-guide-link:hover .home-guide-arrow, [dir="rtl"] .home-guide-link:focus-visible .home-guide-arrow { translate: -4px 0; }
 
 .how-section { padding-block: 91px 83px; }
 .how-section .section-heading, .faq-section .section-heading { margin-bottom: 34px; }
@@ -349,8 +351,14 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .auth-screen { min-height: calc(100vh - 88px); position: relative; display: grid; place-items: center; padding: 60px 20px; }
 .auth-screen[hidden] { display: none; }
 .auth-screen::before { position: absolute; z-index: 0; width: min(620px, 85vw); aspect-ratio: 1; border: 1px solid rgb(17 153 158 / 8%); border-radius: 50%; content: ""; pointer-events: none; }
-.auth-back { position: absolute; top: 28px; inset-inline-start: 0; padding: 9px 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
-.auth-back:hover { color: var(--teal); }
+.auth-back { display: flex; align-items: center; gap: 9px; width: fit-content; min-height: 40px; margin: 0 0 20px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--page) 55%, var(--surface)); color: var(--deep-teal); font-size: 11px; font-weight: 700; cursor: pointer; transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease; }
+.auth-back:hover { transform: translateY(-1px); border-color: var(--teal); background: var(--mint); box-shadow: 0 8px 20px rgb(17 153 158 / 13%); }
+.auth-back:active { transform: scale(.98); }
+.auth-back:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.auth-back-arrow { width: 22px; height: 22px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: var(--mint); color: var(--teal); transition: translate 160ms ease, transform 160ms ease; }
+.auth-back:hover .auth-back-arrow { translate: -3px 0; }
+[dir="rtl"] .auth-back-arrow { transform: rotate(180deg); }
+[dir="rtl"] .auth-back:hover .auth-back-arrow { translate: 3px 0; }
 .auth-card { position: relative; z-index: 1; width: min(100%, 460px); padding: 38px 40px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: 0 22px 65px rgb(27 77 85 / 10%); transition: width 180ms ease; }
 .auth-card.staff-manager-active { width: min(100%, 760px); }
 .auth-brand { margin-bottom: 30px; }
@@ -726,7 +734,7 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .footer-cta { white-space: normal; text-align: center; }
   .footer-copyright { grid-column: 1 / -1; }
   .auth-screen { min-height: calc(100vh - 70px); align-items: start; padding: 58px 0 30px; }
-  .auth-back { top: 15px; }
+  .auth-back { margin-bottom: 16px; }
   .auth-card { padding: 28px 23px; border-radius: 18px; }
   .auth-card.staff-manager-active { width: min(100%, 460px); }
   .staff-manager > h2 { font-size: 19px; }
