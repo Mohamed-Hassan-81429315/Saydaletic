@@ -184,6 +184,16 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .trust-items { display: flex; flex-wrap: wrap; justify-content: end; gap: 24px; }
 .trust-items > span { display: flex; align-items: center; gap: 7px; color: var(--deep-teal); font-size: 11px; font-weight: 600; }
 .trust-check { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: #dcf6ec; color: #179e7e; font-size: 10px; font-style: normal; font-weight: 800; }
+.home-guides { padding-block: 34px 74px; }
+.home-guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 17px; }
+.home-guide-card { min-height: 300px; }
+.home-guide-card h2 { margin: 13px 0 8px; color: var(--deep-teal); font-size: 18px; line-height: 1.45; }
+.home-guide-intro { min-height: 58px; }
+.home-guide-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--deep-teal); text-decoration: none; transition: translate 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.home-guide-link:hover, .home-guide-link:focus-visible { translate: 0 -2px; border-color: var(--teal); box-shadow: 0 8px 20px rgb(17 153 158 / 14%); text-decoration: none; }
+.home-guide-arrow { display: inline-block; transition: transform 180ms ease; }
+.home-guide-link:hover .home-guide-arrow, .home-guide-link:focus-visible .home-guide-arrow { transform: translateX(4px); }
+[dir="rtl"] .home-guide-link:hover .home-guide-arrow, [dir="rtl"] .home-guide-link:focus-visible .home-guide-arrow { transform: translateX(-4px); }
 
 .how-section { padding-block: 91px 83px; }
 .how-section .section-heading, .faq-section .section-heading { margin-bottom: 34px; }
@@ -669,6 +679,8 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .section-heading > p:last-child { font-size: 12px; }
   .feature-grid { grid-template-columns: 1fr; gap: 11px; }
   .about-grid, .article-grid { grid-template-columns: 1fr; gap: 11px; }
+  .home-guide-grid { grid-template-columns: 1fr; gap: 11px; }
+  .home-guide-card { min-height: 260px; }
   .page-hero { padding-block: 50px 30px; text-align: start; }
   .page-hero .eyebrow { justify-content: flex-start; }
   .page-hero h1 { font-size: clamp(35px, 10vw, 46px); letter-spacing: -1.5px; }

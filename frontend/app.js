@@ -35,7 +35,7 @@ const translations = {
     articleSoftwareMetaDescription: "Compare pharmacy software by checking real workflows, inventory tools, staff access, data handling, support, and migration needs.",
     contentBackToArticles: "Back to articles",
     contentHome: "Home",
-    contentReadGuide: "Read this guide",
+    contentReadGuide: "Read More",
     contentCreateAccount: "Create your pharmacy account",
     contentLearnHow: "See how it works",
     featuresCalloutTitle: "A calmer way to run the day",
