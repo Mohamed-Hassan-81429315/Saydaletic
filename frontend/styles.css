@@ -332,7 +332,7 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
   width: 100%;
   margin: 0;
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) repeat(2, minmax(115px, .55fr)) auto;
+  grid-template-columns: minmax(190px, 1fr) repeat(3, minmax(105px, .5fr)) auto;
   align-items: center;
   gap: 24px 36px;
   padding: 34px max(18px, calc((100vw - 1120px) / 2)) 18px;
@@ -352,8 +352,30 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .site-footer .footer-links a:hover, .site-footer .footer-link:hover { color: #fff; }
 .footer-actions { display: grid; justify-items: end; gap: 9px; }
 .site-footer .footer-link { padding: 5px 0; border: 0; background: transparent; color: #c1d9d4; font-size: 11px; font-weight: 700; cursor: pointer; }
+.site-footer .footer-link:hover { color: #fff; }
 .footer-cta { min-height: 39px; padding-inline: 14px; font-size: 11px; }
 .footer-copyright { grid-column: 1 / -1; padding-top: 15px; border-top: 1px solid rgb(255 255 255 / 16%); font-size: 10px; }
+.contact-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: 0 28px 90px rgb(3 23 48 / 35%); }
+.contact-dialog[open] { animation: contact-dialog-enter 240ms cubic-bezier(.2, .8, .2, 1) both; }
+.contact-dialog::backdrop { background: rgb(5 26 54 / 64%); backdrop-filter: blur(5px); }
+.contact-card { position: relative; padding: 34px; }
+.contact-close { position: absolute; top: 16px; inset-inline-end: 16px; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--page); color: var(--deep-teal); font-size: 22px; line-height: 1; cursor: pointer; transition: transform 160ms ease, background 160ms ease; }
+.contact-close:hover { transform: rotate(90deg); background: var(--mint); }
+.contact-card > .eyebrow { margin-inline-end: 36px; }
+.contact-card h2 { margin: 0; color: var(--deep-teal); font: 800 26px "Manrope", "Tajawal", sans-serif; letter-spacing: -.4px; }
+.contact-intro { margin: 9px 0 23px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.contact-field { display: grid; gap: 7px; color: var(--deep-teal); font-size: 11px; font-weight: 700; }
+.contact-field:nth-of-type(3), .contact-field:nth-of-type(4) { grid-column: 1 / -1; }
+.contact-field input, .contact-field textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #dfebe7; border-radius: 10px; outline: 0; background: var(--surface); color: var(--ink); font: 400 12px/1.6 "Tajawal", sans-serif; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.contact-field textarea { min-height: 125px; resize: vertical; }
+.contact-field input:focus, .contact-field textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb(17 153 158 / 10%); }
+.contact-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.contact-note, .contact-status { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.contact-status { min-height: 16px; color: var(--deep-teal); }
+.contact-status.is-error { color: #b13e35; }
+.contact-submit { grid-column: 1 / -1; justify-self: start; min-height: 44px; }
+@keyframes contact-dialog-enter { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 .auth-screen { min-height: calc(100vh - 88px); position: relative; display: grid; place-items: center; padding: 60px 20px; }
 .auth-screen[hidden] { display: none; }
@@ -741,6 +763,9 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .footer-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
   .footer-cta { white-space: normal; text-align: center; }
   .footer-copyright { grid-column: 1 / -1; }
+  .contact-card { padding: 29px 22px 23px; }
+  .contact-form { grid-template-columns: 1fr; gap: 12px; }
+  .contact-field:nth-of-type(3), .contact-field:nth-of-type(4), .contact-note, .contact-status, .contact-submit { grid-column: 1; }
   .auth-screen { min-height: calc(100vh - 70px); align-items: start; padding: 58px 0 30px; }
   .auth-back { margin-bottom: 16px; }
   .auth-card { padding: 28px 23px; border-radius: 18px; }
