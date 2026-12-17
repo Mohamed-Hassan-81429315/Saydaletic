@@ -3,7 +3,7 @@ const copy = {
     brandName: "Pharmora", brandTagline: "Smarter Pharmacy Management",
     brandSubtitle: "Owner console", ownerName: "Platform owner", ownerRole: "Platform administrator",
     navOverview: "Overview", navPharmacies: "Pharmacies", navRequests: "Join requests",
-    navLicenses: "Licenses", navReports: "Reports", navActivity: "Activity log",
+    navLicenses: "Licenses", navReports: "Reports", navActivity: "Activity log", navMessages: "Contact inbox",
     restrictedLabel: "Owner access", restrictedText: "Live, protected data", globalSearch: "Search pharmacy or owner...",
     demoChip: "Live data", backHome: "Back to website", notificationsTitle: "Notifications",
     notificationOne: "License expiry alerts", notificationOneTemplate: "{count} licenses expire within 30 days.",
@@ -64,13 +64,16 @@ const copy = {
     nextPage: "Next page", previousPage: "Previous page", loading: "Loading database records…",
     statusError: "Database request failed. Check the API connection and try again.",
     chartPeriod: "Time range", pharmacyFilters: "Filter pharmacies", activityOpen: "View activity",
+    messagesTitle: "Contact inbox", messagesSubtitle: "Messages submitted from the public contact form.",
+    messagesEmpty: "There are no contact messages yet.",
+    messagesCount: "Showing {start}–{end} of {total} messages",
     themeToDark: "Switch to dark mode", themeToLight: "Switch to light mode"
   },
   ar: {
     brandName: "فارمورا", brandTagline: "إدارة أذكى للصيدليات",
     brandSubtitle: "لوحة المالك", ownerName: "مالك المنصة", ownerRole: "مسؤول المنصة",
     navOverview: "نظرة عامة", navPharmacies: "الصيدليات", navRequests: "طلبات التسجيل",
-    navLicenses: "التراخيص", navReports: "التقارير", navActivity: "سجل النشاط",
+    navLicenses: "التراخيص", navReports: "التقارير", navActivity: "سجل النشاط", navMessages: "صندوق التواصل",
     restrictedLabel: "وصول المالك", restrictedText: "بيانات مباشرة ومحمية", globalSearch: "ابحث عن صيدلية أو مالك...",
     demoChip: "بيانات مباشرة", backHome: "العودة للموقع", notificationsTitle: "الإشعارات",
     notificationOne: "تنبيهات انتهاء الترخيص", notificationOneTemplate: "{count} ترخيصاً تنتهي خلال ٣٠ يوماً.",
@@ -132,6 +135,9 @@ const copy = {
     previousPage: "الصفحة السابقة", loading: "جارٍ تحميل السجلات…",
     statusError: "تعذر جلب البيانات. تحقق من اتصال API ثم حاول مجدداً.",
     chartPeriod: "الفترة الزمنية", pharmacyFilters: "تصفية الصيدليات", activityOpen: "عرض سجل النشاط",
+    messagesTitle: "صندوق التواصل", messagesSubtitle: "الرسائل الواردة من نموذج التواصل بالموقع.",
+    messagesEmpty: "لا توجد رسائل تواصل حتى الآن.",
+    messagesCount: "عرض {start}–{end} من {total} رسالة",
     themeToDark: "تفعيل الوضع الداكن", themeToLight: "تفعيل الوضع الفاتح"
   }
 };
@@ -148,7 +154,7 @@ const state = {
   language: window.habbatyPageController.getCurrentLanguage(),
   section: "overview",
   filters: { pharmacies: "all", requests: "review" },
-  pages: { pharmacies: 1, requests: 1, licenses: 1 },
+  pages: { pharmacies: 1, requests: 1, licenses: 1, messages: 1 },
   search: "",
   detailSearch: "",
   detailFilter: "all",
@@ -159,13 +165,15 @@ const state = {
   licenses: [],
   pickerPharmacies: [],
   activities: [],
+  contactMessages: [],
   detailActivities: [],
   monthlyRegistrations: [],
   currentPageData: [],
   metas: {
     pharmacies: { page: 1, limit: pageSize, total: 0, pages: 0 },
     requests: { page: 1, limit: pageSize, total: 0, pages: 0 },
-    licenses: { page: 1, limit: pageSize, total: 0, pages: 0 }
+    licenses: { page: 1, limit: pageSize, total: 0, pages: 0 },
+    messages: { page: 1, limit: pageSize, total: 0, pages: 0 }
   }
 };
 
@@ -653,6 +661,51 @@ function renderVisibleData() {
   }
 }
 
+function renderContactMessages() {
+  const list = document.querySelector("#contact-message-list");
+  const count = document.querySelector("#contact-message-count");
+  const meta = state.metas.messages;
+  const start = meta.total ? (meta.page - 1) * meta.limit + 1 : 0;
+  const end = Math.min(meta.page * meta.limit, meta.total);
+  const numberFormat = new Intl.NumberFormat(window.habbatyPageController.getLanguageTag(state.language));
+  count.textContent = text("messagesCount", {
+    start: numberFormat.format(start),
+    end: numberFormat.format(end),
+    total: numberFormat.format(meta.total)
+  });
+  list.replaceChildren();
+
+  if (!state.contactMessages.length) {
+    const empty = document.createElement("p");
+    empty.className = "contact-message-empty";
+    empty.textContent = text("messagesEmpty");
+    list.append(empty);
+    return;
+  }
+
+  state.contactMessages.forEach((message) => {
+    const card = document.createElement("article");
+    card.className = "contact-message-card";
+    const heading = document.createElement("div");
+    heading.className = "contact-message-heading";
+    const subject = document.createElement("h2");
+    subject.textContent = message.subject;
+    const sentAt = document.createElement("time");
+    sentAt.dateTime = message.created_at;
+    sentAt.textContent = dateTimeValue(message.created_at);
+    heading.append(subject, sentAt);
+
+    const sender = document.createElement("p");
+    sender.className = "contact-message-sender";
+    sender.textContent = `${message.name} · ${message.email}`;
+    const body = document.createElement("p");
+    body.className = "contact-message-body";
+    body.textContent = message.message;
+    card.append(heading, sender, body);
+    list.append(card);
+  });
+}
+
 function updatePagination(section, meta) {
   const view = document.querySelector(`.admin-view[data-view="${section}"]`);
   if (!view) return;
@@ -702,6 +755,14 @@ async function loadPharmacyPage(section) {
   renderVisibleData();
 }
 
+async function loadContactMessages() {
+  const result = await request(`/contact-messages?page=${state.pages.messages}`);
+  state.contactMessages = result.data || [];
+  state.metas.messages = result.meta || { page: 1, limit: pageSize, total: 0, pages: 0 };
+  renderContactMessages();
+  updatePagination("messages", state.metas.messages);
+}
+
 async function loadPicker() {
   const result = await request("/pharmacies?page=1&limit=100");
   state.pickerPharmacies = (result.data || []).map(normalizePharmacy);
@@ -729,6 +790,8 @@ async function loadSection(section) {
       state.activities = await loadActivities();
       await loadSummary();
       renderVisibleData();
+    } else if (section === "messages") {
+      await loadContactMessages();
     } else if (section === "detail") {
       const selected = state.selectedId;
       if (!selected) {
@@ -910,7 +973,10 @@ document.addEventListener("click", (event) => {
   const pageButton = target.closest("[data-page]");
   if (pageButton && !pageButton.disabled) {
     const view = pageButton.closest(".admin-view")?.dataset.view;
-    if (["pharmacies", "requests", "licenses"].includes(view)) {
+    if (view === "messages") {
+      state.pages.messages = Math.max(1, state.pages.messages + (pageButton.dataset.page === "next" ? 1 : -1));
+      void loadSection("messages");
+    } else if (["pharmacies", "requests", "licenses"].includes(view)) {
       state.pages[view] = Math.max(1, (state.pages[view] || 1) + (pageButton.dataset.page === "next" ? 1 : -1));
       void loadPharmacyPage(view);
     }

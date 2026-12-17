@@ -221,8 +221,25 @@ const translations = {
     closingTitle: "Ready to manage your pharmacy with ease, wherever you are?",
     closingCta: "Get started for free",
     footerTagline: "Smarter pharmacy management for pharmacists.",
+    footerMain: "Main",
     footerExplore: "Explore",
     footerLearn: "Learn",
+    footerContact: "Contact & help",
+    contactOpen: "Contact us",
+    contactClose: "Close contact form",
+    contactEyebrow: "Contact Pharmora",
+    contactTitle: "How can we help?",
+    contactIntro: "Send your question to the Pharmora owner inbox. We'll review your message there.",
+    contactName: "Your name",
+    contactEmail: "Email address",
+    contactSubject: "Subject",
+    contactMessage: "Your message",
+    contactSensitiveNote: "Please don't include patient or sensitive medical information.",
+    contactSubmit: "Send message",
+    contactSending: "Sending...",
+    contactSuccess: "Thanks. Your message is now in the Pharmora owner inbox.",
+    contactError: "We couldn't send your message. Check your connection and try again.",
+    contactRateLimited: "Too many messages were sent. Please wait a moment and try again.",
     footerLogin: "Sign in",
     footerRegister: "Create your pharmacy",
     footerCopyright: "© 2026 Pharmora. All rights reserved.",
@@ -575,8 +592,25 @@ const translations = {
     closingTitle: "مستعد تتابع شغل الصيدلية من مكانك بكل سهولة؟",
     closingCta: "ابدأ مجاناً",
     footerTagline: "إدارة أذكى للصيدليات.",
+    footerMain: "الرئيسية",
     footerExplore: "استكشف",
     footerLearn: "اتعلّم",
+    footerContact: "تواصل ومساعدة",
+    contactOpen: "تواصل معنا",
+    contactClose: "إغلاق نموذج التواصل",
+    contactEyebrow: "تواصل مع فارمورا",
+    contactTitle: "كيف نقدر نساعدك؟",
+    contactIntro: "أرسل سؤالك إلى صندوق رسائل مالك فارمورا لمراجعته.",
+    contactName: "اسمك",
+    contactEmail: "البريد الإلكتروني",
+    contactSubject: "الموضوع",
+    contactMessage: "رسالتك",
+    contactSensitiveNote: "من فضلك لا ترسل معلومات المرضى أو أي بيانات طبية حساسة.",
+    contactSubmit: "إرسال الرسالة",
+    contactSending: "جارٍ الإرسال...",
+    contactSuccess: "شكراً لك. وصلت رسالتك إلى صندوق مالك فارمورا.",
+    contactError: "تعذر إرسال الرسالة. تحقق من اتصالك وحاول مرة أخرى.",
+    contactRateLimited: "تم إرسال رسائل كثيرة. انتظر قليلاً ثم حاول مرة أخرى.",
     footerLogin: "تسجيل الدخول",
     footerRegister: "أنشئ حساب الصيدلية",
     footerCopyright: "© 2026 فارمورا. جميع الحقوق محفوظة.",
@@ -716,6 +750,8 @@ for (const [locale, bundle] of Object.entries(window.PHARMORA_LOCALES || {})) {
 
 const page = document.body;
 const authScreen = document.querySelector(".auth-screen");
+const contactDialog = document.querySelector(".contact-dialog");
+const contactForm = document.querySelector(".contact-form");
 const homeContent = [...document.querySelectorAll("main, .site-footer")];
 const authCard = document.querySelector(".auth-card");
 const authForm = document.querySelector(".auth-form");
@@ -743,6 +779,47 @@ let selectedPharmacyId = null;
 let phoneCountryCode = "EG";
 const regionLookupCache = new Map();
 const cityLookupCache = new Map();
+
+function initializeFooterNavigation() {
+  document.querySelectorAll(".site-footer").forEach((footer) => {
+    const mainHeading = footer.querySelector('.footer-links strong[data-i18n="footerExplore"]');
+    const mainNav = mainHeading?.closest(".footer-links");
+    if (mainHeading) {
+      mainHeading.dataset.i18n = "footerMain";
+      mainHeading.textContent = translations.en.footerMain;
+    }
+    if (mainNav && !mainNav.querySelector('[data-i18n="contentHome"]')) {
+      const homeLink = document.createElement("a");
+      homeLink.href = "./index.html";
+      homeLink.dataset.i18n = "contentHome";
+      homeLink.textContent = translations.en.contentHome;
+      mainHeading.after(homeLink);
+    }
+
+    if (footer.querySelector(".footer-contact-links")) return;
+    const contactNav = document.createElement("nav");
+    contactNav.className = "footer-links footer-contact-links";
+    contactNav.setAttribute("aria-label", translations.en.footerContact);
+    contactNav.dataset.i18nAriaLabel = "footerContact";
+
+    const heading = document.createElement("strong");
+    heading.dataset.i18n = "footerContact";
+    heading.textContent = translations.en.footerContact;
+    const contactLink = document.createElement("a");
+    contactLink.href = "./index.html#contact";
+    contactLink.dataset.i18n = "contactOpen";
+    contactLink.textContent = translations.en.contactOpen;
+    const faqLink = document.createElement("a");
+    faqLink.href = "./faq.html";
+    faqLink.dataset.i18n = "navFaq";
+    faqLink.textContent = translations.en.navFaq;
+    contactNav.append(heading, contactLink, faqLink);
+
+    const actions = footer.querySelector(".footer-actions");
+    if (actions) actions.before(contactNav);
+    else footer.append(contactNav);
+  });
+}
 
 function setLanguage(nextLanguage, updateUrl = true) {
   if (!translations[nextLanguage]) {
@@ -938,7 +1015,9 @@ async function requestApi(path, options = {}) {
   }
   if (!response.ok) {
     const firstValidationError = Object.values(result.errors || {}).flat()[0];
-    throw new Error(firstValidationError || result.message || translations[language].apiConnectionError);
+    const error = new Error(firstValidationError || result.message || translations[language].apiConnectionError);
+    error.status = response.status;
+    throw error;
   }
   return result;
 }
@@ -1966,6 +2045,7 @@ function updateAuthView() {
 function showView(view, updateHistory = true) {
   currentView = view === "login" || view === "register" ? view : "home";
   authMode = currentView === "register" ? "register" : "login";
+  if (currentView !== "home" && contactDialog?.open) contactDialog.close();
   stopQrScanner();
   updatePageMetadata();
   const isAuth = currentView !== "home";
@@ -2015,6 +2095,13 @@ document.addEventListener("click", (event) => {
   if (viewButton && authScreen) {
     event.preventDefault();
     showView(viewButton.dataset.view);
+  }
+
+  if (event.target.closest("[data-open-contact]") && contactDialog) {
+    contactDialog.showModal();
+  }
+  if (event.target.closest("[data-close-contact]") && contactDialog?.open) {
+    contactDialog.close();
   }
 
   if (event.target.closest(".theme-toggle")) {
@@ -2107,6 +2194,51 @@ document.addEventListener("click", (event) => {
     void signOut();
   }
 });
+
+if (contactDialog && contactForm) {
+  contactDialog.addEventListener("click", (event) => {
+    if (event.target === contactDialog) contactDialog.close();
+  });
+
+  contactForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!contactForm.reportValidity()) return;
+
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+    const status = contactForm.querySelector(".contact-status");
+    const values = new FormData(contactForm);
+    submitButton.disabled = true;
+    submitButton.textContent = translations[language].contactSending;
+    status.textContent = "";
+    status.classList.remove("is-error");
+
+    try {
+      await requestApi("/contact", {
+        method: "POST",
+        body: {
+          name: String(values.get("name") || "").trim(),
+          email: String(values.get("email") || "").trim(),
+          subject: String(values.get("subject") || "").trim(),
+          message: String(values.get("message") || "").trim(),
+          website: String(values.get("website") || "").trim()
+        }
+      });
+      contactForm.reset();
+      status.textContent = translations[language].contactSuccess;
+    } catch (error) {
+      console.error("Pharmora contact form submission failed.", error);
+      status.textContent = error.status === 429
+        ? translations[language].contactRateLimited
+        : error instanceof TypeError
+          ? translations[language].contactError
+          : error.message || translations[language].contactError;
+      status.classList.add("is-error");
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = translations[language].contactSubmit;
+    }
+  });
+}
 
 if (authForm) authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -2245,10 +2377,12 @@ window.habbatyPageController.onPopState((urlLanguage) => {
 });
 
 const initialView = new URLSearchParams(window.location.search).get("view");
+initializeFooterNavigation();
 setLanguage(language, false);
 const savedTheme = localStorage.getItem("habbaty-theme");
 setTheme(savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
 if (authScreen && (initialView === "login" || initialView === "register")) showView(initialView, false);
+if (contactDialog && window.location.hash === "#contact") contactDialog.showModal();
 
 if ("IntersectionObserver" in window) {
   const revealObserver = new IntersectionObserver((entries, observer) => {

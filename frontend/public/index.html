@@ -237,16 +237,21 @@
           <a class="brand footer-brand" href="#home" data-view="home" aria-label="Pharmora — فارمورا"><img class="brand-logo" src="./assets/pharmora-icon.png" alt="" /><span class="brand-copy"><strong class="brand-name" data-i18n="brandName">Pharmora</strong><small class="brand-tagline" data-i18n="brandTagline">Smarter Pharmacy Management</small></span></a>
           <p data-i18n="footerTagline">Your pharmacy, in your hand.</p>
         </div>
-        <nav class="footer-links" aria-label="Footer navigation">
-          <strong data-i18n="footerExplore">Explore</strong>
+        <nav class="footer-links" aria-label="Main navigation">
+          <strong data-i18n="footerMain">Main</strong>
+          <a href="#home" data-view="home" data-i18n="contentHome">Home</a>
           <a href="./features.html" data-i18n="navFeatures">Features</a>
           <a href="./how-it-works.html" data-i18n="navHow">How it works</a>
-          <a href="./faq.html" data-i18n="navFaq">FAQ</a>
         </nav>
         <nav class="footer-links" aria-label="Learning resources">
           <strong data-i18n="footerLearn">Learn</strong>
           <a href="./about.html" data-i18n="navAbout">About us</a>
           <a href="./articles.html" data-i18n="navArticles">Articles &amp; guides</a>
+        </nav>
+        <nav class="footer-links footer-contact-links" aria-label="Contact and help">
+          <strong data-i18n="footerContact">Contact &amp; help</strong>
+          <button type="button" class="footer-link" data-open-contact data-i18n="contactOpen">Contact us</button>
+          <a href="./faq.html" data-i18n="navFaq">FAQ</a>
         </nav>
         <div class="footer-actions">
           <button type="button" class="footer-link" data-view="login" data-i18n="footerLogin">Sign in</button>
@@ -254,6 +259,40 @@
         </div>
         <p class="footer-copyright" data-i18n="footerCopyright">© 2026 Pharmora. All rights reserved.</p>
       </footer>
+
+      <dialog id="contact" class="contact-dialog" aria-labelledby="contact-title">
+        <section class="contact-card">
+          <button type="button" class="contact-close" data-close-contact data-i18n-aria-label="contactClose" aria-label="Close contact form">×</button>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="contactEyebrow">Contact Pharmora</span></p>
+          <h2 id="contact-title" data-i18n="contactTitle">How can we help?</h2>
+          <p class="contact-intro" data-i18n="contactIntro">Send your question to the Pharmora owner inbox. We'll review your message there.</p>
+          <form class="contact-form">
+            <label class="contact-field">
+              <span data-i18n="contactName">Your name</span>
+              <input name="name" autocomplete="name" maxlength="120" required />
+            </label>
+            <label class="contact-field">
+              <span data-i18n="contactEmail">Email address</span>
+              <input name="email" type="email" autocomplete="email" maxlength="190" required />
+            </label>
+            <label class="contact-field">
+              <span data-i18n="contactSubject">Subject</span>
+              <input name="subject" maxlength="160" required />
+            </label>
+            <label class="contact-field">
+              <span data-i18n="contactMessage">Your message</span>
+              <textarea name="message" rows="5" maxlength="5000" required></textarea>
+            </label>
+            <label class="contact-honeypot" aria-hidden="true">
+              <span>Website</span>
+              <input name="website" tabindex="-1" autocomplete="off" />
+            </label>
+            <p class="contact-note" data-i18n="contactSensitiveNote">Please don't include patient or sensitive medical information.</p>
+            <p class="contact-status" role="status" aria-live="polite"></p>
+            <button type="submit" class="button button-primary contact-submit" data-i18n="contactSubmit">Send message</button>
+          </form>
+        </section>
+      </dialog>
 
       <section class="auth-screen" aria-labelledby="auth-title" hidden>
         <div class="auth-card">
