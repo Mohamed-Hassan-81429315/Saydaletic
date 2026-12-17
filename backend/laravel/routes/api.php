@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::get('/health', [ApiController::class, 'health']);
+    Route::post('/contact', [ApiController::class, 'submitContact'])->middleware('throttle:5,1');
     Route::post('/auth/register', [ApiController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/auth/login', [ApiController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/auth/staff/qr', [ApiController::class, 'staffQrLogin'])->middleware('throttle:10,1');
@@ -29,6 +30,7 @@ Route::prefix('v1')->group(function (): void {
             ->whereNumber('staffId');
 
         Route::middleware('api.owner')->group(function (): void {
+            Route::get('/contact-messages', [ApiController::class, 'contactMessages']);
             Route::patch('/pharmacies/{pharmacyId}/review', [ApiController::class, 'reviewPharmacy'])
                 ->whereNumber('pharmacyId');
             Route::get('/dashboard/summary', [ApiController::class, 'summary']);

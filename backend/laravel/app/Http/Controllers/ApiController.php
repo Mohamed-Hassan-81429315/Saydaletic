@@ -35,6 +35,42 @@ class ApiController extends Controller
         return response()->json(['status' => 'ok', 'database' => 'connected']);
     }
 
+    public function submitContact(Request $request): JsonResponse
+    {
+        $request->merge([
+            'email' => is_string($request->input('email'))
+                ? strtolower(trim($request->input('email')))
+                : $request->input('email'),
+        ]);
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190'],
+            'subject' => ['required', 'string', 'max:160'],
+            'message' => ['required', 'string', 'max:5000'],
+            'website' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $data = $validator->validated();
+        if (trim($data['website'] ?? '') !== '') {
+            return response()->json(['message' => 'The given data was invalid.'], 422);
+        }
+
+        DB::table('contact_messages')->insert([
+            'name' => trim($data['name']),
+            'email' => $data['email'],
+            'subject' => trim($data['subject']),
+            'message' => trim($data['message']),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return response()->json(['message' => 'Your message has been received.'], 201);
+    }
+
     public function register(Request $request): JsonResponse
     {
         $request->merge([
@@ -695,6 +731,25 @@ class ApiController extends Controller
         $activities = $query->limit(100)->get();
 
         return response()->json(['data' => $activities]);
+    }
+
+    public function contactMessages(Request $request): JsonResponse
+    {
+        $messages = DB::table('contact_messages')
+            ->select(['id', 'name', 'email', 'subject', 'message', 'created_at'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(20, ['*'], 'page', max(1, (int) $request->query('page', 1)));
+
+        return response()->json([
+            'data' => $messages->items(),
+            'meta' => [
+                'page' => $messages->currentPage(),
+                'limit' => $messages->perPage(),
+                'total' => $messages->total(),
+                'pages' => $messages->lastPage(),
+            ],
+        ]);
     }
 
     private function issueToken(User $user): string
