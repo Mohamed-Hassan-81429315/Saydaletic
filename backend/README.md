@@ -67,10 +67,23 @@ For CakePHP, use:
 DATABASE_URL=mysql://habbaty:habbaty_local_password@127.0.0.1:3307/habbaty?encoding=utf8mb4&timezone=UTC
 ```
 
-Set `frontend/api-config.js` to `http://127.0.0.1:8000/api/v1` for Laravel or
-`http://127.0.0.1:8001/api/v1` for CakePHP.
+The Next.js frontend proxies `/api/v1` to Laravel at `http://127.0.0.1:8000`
+by default. Set `PHARMORA_API_ORIGIN=http://127.0.0.1:8001` before building
+and starting Next.js to use CakePHP instead.
 Both APIs allow the local frontend origins `http://127.0.0.1:8766` and
 `http://localhost:8766` for cross-origin requests during development.
+
+## Run the website locally
+
+Start the selected PHP API, then run the frontend:
+
+```sh
+cd frontend
+npm run dev
+```
+
+Open `http://127.0.0.1:3000`. For production, set `PHARMORA_API_ORIGIN`
+before running `npm run build`, then use `npm start`.
 
 ## Initial platform owner
 
@@ -117,9 +130,9 @@ the deployed HTTPS host before launch; localhost is not indexable by search
 engines. Public page URLs include the selected language (for example,
 `/en/features` or `/ar/features`). The shared
 `frontend/page-controller.js` keeps language paths and browser history in sync
-across the public site, password reset, and admin pages. Keep Apache rewrite
-support enabled for `frontend/.htaccess` and allow overrides for the frontend
-directory so language-prefixed routes serve the existing HTML pages and assets.
+across the public site, password reset, and admin pages. Next.js handles
+language-prefixed routes and their static assets; Apache rewrite rules are not
+required when using the Next.js server.
 
 ## API
 

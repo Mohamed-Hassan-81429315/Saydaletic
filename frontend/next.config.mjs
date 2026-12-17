@@ -1,3 +1,6 @@
+import { fileURLToPath } from "node:url";
+
+const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 const locales = [
   "en", "ar", "fr", "es", "de", "it", "pt", "ru", "zh", "ja", "ko",
   "hi", "tr", "nl", "ur", "id", "fa", "el", "pl", "vi", "th",
@@ -31,6 +34,9 @@ const localizedPageRewrites = locales.flatMap((locale) =>
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  turbopack: {
+    root: projectRoot,
+  },
   async rewrites() {
     return {
       beforeFiles: [

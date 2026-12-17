@@ -370,11 +370,12 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .register-address-title { margin: 0 0 13px; color: var(--deep-teal); font-size: 12px; font-weight: 700; }
 .register-address-fields .form-field { margin-bottom: 12px; }
 .register-address-control { position: relative; }
+.register-address-control:focus-within { z-index: 1; }
 .register-address-control .register-address-search { width: 100%; height: 38px; padding: 0 12px; border: 1px solid #dfebe7; border-radius: 10px; outline: 0; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 400; }
 .register-address-control .register-address-search:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb(17 153 158 / 10%); }
 .register-address-control .register-address-search:disabled { cursor: not-allowed; opacity: .65; }
 .register-address-select { display: none; }
-.register-address-options { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; left: 0; max-height: 190px; overflow-y: auto; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 12px 28px rgb(11 47 107 / 16%); }
+.register-address-options { position: absolute; z-index: 1; top: calc(100% + 4px); right: 0; left: 0; max-height: 190px; overflow-y: auto; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 12px 28px rgb(11 47 107 / 16%); }
 .register-address-option { width: 100%; display: block; padding: 9px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); text-align: start; font: inherit; font-size: 12px; font-weight: 400; cursor: pointer; }
 .register-address-option:hover, .register-address-option[aria-selected="true"] { background: var(--mint); color: var(--deep-teal); }
 .register-address-empty { display: block; padding: 9px 10px; color: var(--muted); font-size: 11px; font-weight: 400; }
