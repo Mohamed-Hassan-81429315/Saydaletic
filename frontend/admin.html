@@ -32,6 +32,7 @@
           <button type="button" class="nav-item" data-section="licenses"><span class="nav-icon">◷</span><span data-i18n="navLicenses">التراخيص</span><span class="nav-count count-coral" data-count="licenses_expiring_30_days">0</span></button>
           <button type="button" class="nav-item" data-section="reports"><span class="nav-icon">▥</span><span data-i18n="navReports">التقارير</span></button>
           <button type="button" class="nav-item" data-section="activity"><span class="nav-icon">↻</span><span data-i18n="navActivity">سجل النشاط</span></button>
+          <button type="button" class="nav-item" data-section="messages"><span class="nav-icon">✉</span><span data-i18n="navMessages">صندوق التواصل</span></button>
         </nav>
 
         <div class="sidebar-footer">
@@ -227,6 +228,24 @@
           <section class="admin-view" data-view="activity" hidden>
             <div class="page-heading"><div><p class="date-line" data-i18n="activitySubtitle">آخر التحديثات على المنصة</p><h1 data-i18n="activityTitle">سجل النشاط</h1><p data-i18n="activityFullSubtitle">إجراءات المالك وتغييرات حالة الحسابات.</p></div></div>
             <article class="panel full-activity-panel"><ul id="activity-full" class="activity-list"></ul></article>
+          </section>
+
+          <section class="admin-view" data-view="messages" hidden>
+            <div class="page-heading">
+              <div><p class="date-line" data-i18n="messagesSubtitle">Messages submitted from the public contact form.</p><h1 data-i18n="messagesTitle">Contact inbox</h1></div>
+              <button type="button" class="button button-outline" data-refresh data-i18n="refreshData">Refresh data</button>
+            </div>
+            <article class="panel registry-panel contact-inbox-panel">
+              <div id="contact-message-list" class="contact-message-list"></div>
+              <div class="table-footer">
+                <span id="contact-message-count"></span>
+                <div class="pagination-controls">
+                  <button type="button" data-page="prev" aria-label="Previous page">‹</button>
+                  <span id="message-page-label"></span>
+                  <button type="button" data-page="next" aria-label="Next page">›</button>
+                </div>
+              </div>
+            </article>
           </section>
 
           <section class="admin-view detail-view" data-view="detail" hidden>

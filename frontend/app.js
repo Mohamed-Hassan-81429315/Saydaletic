@@ -780,6 +780,39 @@ let phoneCountryCode = "EG";
 const regionLookupCache = new Map();
 const cityLookupCache = new Map();
 
+function initializeFooterNavigation() {
+  document.querySelectorAll(".site-footer").forEach((footer) => {
+    const mainHeading = footer.querySelector('.footer-links strong[data-i18n="footerExplore"]');
+    if (mainHeading) {
+      mainHeading.dataset.i18n = "footerMain";
+      mainHeading.textContent = translations.en.footerMain;
+    }
+
+    if (footer.querySelector(".footer-contact-links")) return;
+    const contactNav = document.createElement("nav");
+    contactNav.className = "footer-links footer-contact-links";
+    contactNav.setAttribute("aria-label", translations.en.footerContact);
+    contactNav.dataset.i18nAriaLabel = "footerContact";
+
+    const heading = document.createElement("strong");
+    heading.dataset.i18n = "footerContact";
+    heading.textContent = translations.en.footerContact;
+    const contactLink = document.createElement("a");
+    contactLink.href = "./index.html#contact";
+    contactLink.dataset.i18n = "contactOpen";
+    contactLink.textContent = translations.en.contactOpen;
+    const faqLink = document.createElement("a");
+    faqLink.href = "./faq.html";
+    faqLink.dataset.i18n = "navFaq";
+    faqLink.textContent = translations.en.navFaq;
+    contactNav.append(heading, contactLink, faqLink);
+
+    const actions = footer.querySelector(".footer-actions");
+    if (actions) actions.before(contactNav);
+    else footer.append(contactNav);
+  });
+}
+
 function setLanguage(nextLanguage, updateUrl = true) {
   if (!translations[nextLanguage]) {
     throw new RangeError(`Missing public-site translations for locale: ${nextLanguage}`);
@@ -2004,7 +2037,7 @@ function updateAuthView() {
 function showView(view, updateHistory = true) {
   currentView = view === "login" || view === "register" ? view : "home";
   authMode = currentView === "register" ? "register" : "login";
-  if (currentView !== "home" && contactDialog.open) contactDialog.close();
+  if (currentView !== "home" && contactDialog?.open) contactDialog.close();
   stopQrScanner();
   updatePageMetadata();
   const isAuth = currentView !== "home";
@@ -2056,10 +2089,10 @@ document.addEventListener("click", (event) => {
     showView(viewButton.dataset.view);
   }
 
-  if (event.target.closest("[data-open-contact]")) {
+  if (event.target.closest("[data-open-contact]") && contactDialog) {
     contactDialog.showModal();
   }
-  if (event.target.closest("[data-close-contact]")) {
+  if (event.target.closest("[data-close-contact]") && contactDialog?.open) {
     contactDialog.close();
   }
 
@@ -2154,48 +2187,50 @@ document.addEventListener("click", (event) => {
   }
 });
 
-contactDialog.addEventListener("click", (event) => {
-  if (event.target === contactDialog) contactDialog.close();
-});
+if (contactDialog && contactForm) {
+  contactDialog.addEventListener("click", (event) => {
+    if (event.target === contactDialog) contactDialog.close();
+  });
 
-contactForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!contactForm.reportValidity()) return;
+  contactForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!contactForm.reportValidity()) return;
 
-  const submitButton = contactForm.querySelector('button[type="submit"]');
-  const status = contactForm.querySelector(".contact-status");
-  const values = new FormData(contactForm);
-  submitButton.disabled = true;
-  submitButton.textContent = translations[language].contactSending;
-  status.textContent = "";
-  status.classList.remove("is-error");
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+    const status = contactForm.querySelector(".contact-status");
+    const values = new FormData(contactForm);
+    submitButton.disabled = true;
+    submitButton.textContent = translations[language].contactSending;
+    status.textContent = "";
+    status.classList.remove("is-error");
 
-  try {
-    await requestApi("/contact", {
-      method: "POST",
-      body: {
-        name: String(values.get("name") || "").trim(),
-        email: String(values.get("email") || "").trim(),
-        subject: String(values.get("subject") || "").trim(),
-        message: String(values.get("message") || "").trim(),
-        website: String(values.get("website") || "").trim()
-      }
-    });
-    contactForm.reset();
-    status.textContent = translations[language].contactSuccess;
-  } catch (error) {
-    console.error("Pharmora contact form submission failed.", error);
-    status.textContent = error.status === 429
-      ? translations[language].contactRateLimited
-      : error instanceof TypeError
-        ? translations[language].contactError
-        : error.message || translations[language].contactError;
-    status.classList.add("is-error");
-  } finally {
-    submitButton.disabled = false;
-    submitButton.textContent = translations[language].contactSubmit;
-  }
-});
+    try {
+      await requestApi("/contact", {
+        method: "POST",
+        body: {
+          name: String(values.get("name") || "").trim(),
+          email: String(values.get("email") || "").trim(),
+          subject: String(values.get("subject") || "").trim(),
+          message: String(values.get("message") || "").trim(),
+          website: String(values.get("website") || "").trim()
+        }
+      });
+      contactForm.reset();
+      status.textContent = translations[language].contactSuccess;
+    } catch (error) {
+      console.error("Pharmora contact form submission failed.", error);
+      status.textContent = error.status === 429
+        ? translations[language].contactRateLimited
+        : error instanceof TypeError
+          ? translations[language].contactError
+          : error.message || translations[language].contactError;
+      status.classList.add("is-error");
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = translations[language].contactSubmit;
+    }
+  });
+}
 
 if (authForm) authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
