@@ -1,0 +1,161 @@
+# Habbaty backend
+
+This workspace contains two equivalent PHP API implementations:
+
+- `laravel/` — Laravel API
+- `cakephp/` — CakePHP API
+
+Both use the MySQL schema in `database/schema.sql`. Use one API server at a time
+against the shared database.
+
+## Start local services
+
+From `backend/`:
+
+```sh
+docker compose up -d
+```
+
+MySQL is available on `127.0.0.1:3307`; phpMyAdmin is at
+`http://127.0.0.1:8080`. The local SMTP inbox is at `http://127.0.0.1:8025`
+and accepts mail on port `1025`. It captures OTP emails and does not deliver
+them externally. For this local-only stack, sign in to phpMyAdmin with user
+`habbaty` and password `habbaty_local_password`. The schema is loaded when the
+MySQL volume is first created. For an existing database, import
+`database/schema.sql` in phpMyAdmin.
+If the existing `pharmacies.status` column does not include `rejected`, apply
+`database/migrations/2026_12_16_add_rejected_pharmacy_status.sql` once before
+using the owner console's reject action.
+For an existing database, also apply
+`database/migrations/2026_12_18_add_staff_qr_badges.sql` once to enable pharmacy
+staff accounts and QR badges.
+Apply `database/migrations/2026_12_18_add_pharmacy_brand_image.sql` once to add
+optional pharmacy brand-image storage to an existing database.
+
+The compose defaults are for local development only. Set
+`MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` in the environment before deploying.
+
+## Configure and run Laravel
+
+In `backend/laravel`, set the database values shown below in `.env`, then run
+`php artisan key:generate` if `APP_KEY` is empty. The example config sends mail
+to the local inbox; configure `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`,
+`MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_FROM_ADDRESS` for production SMTP.
+Then run `php artisan serve`.
+Laravel serves on `http://127.0.0.1:8000`.
+
+## Configure and run CakePHP
+
+In `backend/cakephp`, copy `config/.env.example` to `config/.env`, set the
+database URL shown below, and configure `EMAIL_HOST`, `EMAIL_PORT`,
+`EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_TLS`, and `EMAIL_FROM_ADDRESS` for
+your SMTP provider before production. Then run
+`bin/cake server -H 127.0.0.1 -p 8001`.
+CakePHP serves on `http://127.0.0.1:8001`.
+
+```text
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_DATABASE=habbaty
+DB_USERNAME=habbaty
+DB_PASSWORD=habbaty_local_password
+```
+
+For CakePHP, use:
+
+```text
+DATABASE_URL=mysql://habbaty:habbaty_local_password@127.0.0.1:3307/habbaty?encoding=utf8mb4&timezone=UTC
+```
+
+Set `frontend/api-config.js` to `http://127.0.0.1:8000/api/v1` for Laravel or
+`http://127.0.0.1:8001/api/v1` for CakePHP.
+
+## Initial platform owner
+
+Set `HABBATY_OWNER_PASSWORD` in the selected backend's local `.env` file to a
+unique password of at least 12 characters. Replace the example value with a
+real local secret. Then create the first owner using
+one of:
+
+```sh
+cd backend/laravel
+php artisan habbaty:create-owner "Platform Owner" owner@example.com +15550000000
+```
+
+```sh
+cd backend/cakephp
+bin/cake create_owner "Platform Owner" owner@example.com +15550000000
+```
+
+Owner accounts are never created by public registration. The API stores only
+hashed passwords and hashed, expiring bearer tokens.
+
+Password reset codes are emailed, expire after 10 minutes, allow at most five
+verification attempts, and are stored as hashes. A successful reset revokes
+all existing API tokens for that account. The request response does not reveal
+whether an email address belongs to an account. Import the updated
+`database/schema.sql` on existing MySQL volumes to create the reset-code table.
+
+Staff QR badges are opaque, randomly generated credentials. The database stores
+only their SHA-256 hashes; each badge expires after 90 days and can be reissued
+or revoked by a pharmacy owner. Reissuing or revoking a badge also invalidates
+the staff member's existing API sessions. A badge can be issued only for an
+approved pharmacy, and its credential is returned only when first issued or
+reissued. Staff can scan the badge from a secure browser context (HTTPS or
+localhost); when camera access is unavailable, the same credential can be
+entered manually. Camera permission is granted by the browser and does not
+require an API setting.
+
+## Public website SEO
+
+The public landing page includes structured metadata and is indexable. Login,
+registration, password-reset, and admin pages are marked `noindex`. Replace
+`YOUR-PUBLIC-DOMAIN` in `frontend/robots.txt` and `frontend/sitemap.xml` with
+the deployed HTTPS host before launch; localhost is not indexable by search
+engines. Public page URLs include the selected language (for example,
+`/en/features` or `/ar/features`). The shared
+`frontend/page-controller.js` keeps language paths and browser history in sync
+across the public site, password reset, and admin pages. Keep Apache rewrite
+support enabled for `frontend/.htaccess` and allow overrides for the frontend
+directory so language-prefixed routes serve the existing HTML pages and assets.
+
+## API
+
+Both apps expose the same `/api/v1` routes:
+
+- `GET /health`
+- `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`
+- `POST /auth/staff/qr` (staff badge sign-in)
+- `POST /auth/forgot-password`, `POST /auth/reset-password`
+- `GET /me`, `GET /pharmacies`, `GET /pharmacies/{id}`
+- Pharmacy owner: `GET|POST /pharmacies/{id}/staff`,
+  `POST|DELETE /pharmacies/{id}/staff/{staffId}/qr-badge`
+- Owner-only: `PATCH /pharmacies/{id}/review`, `GET /dashboard/summary`,
+  `GET /activities`
+
+The pharmacy list supports `status`, `search`, `page`, `limit`, and
+`license_within_days` query parameters and returns pagination metadata. The
+owner console at `frontend/admin.html` uses owner login, verifies the account
+role, and reads pharmacy, license, summary, and activity data from these
+protected endpoints. Review actions are persisted and recorded in the activity
+log. The console does not show weekly order history, uploaded documents, or
+send reminders because those features are not represented by the current API.
+
+Registration creates a pharmacist account and a pharmacy in review status. An
+email address is required so the account can receive password-reset codes.
+The registration form optionally accepts a JPEG, PNG, GIF, WebP, or BMP brand
+image up to 2 MB; uploaded images are stored outside the database and their
+relative path is saved on the pharmacy record. For Laravel, run
+`php artisan storage:link` to serve images from the public storage disk.
+Review actions accept `{"action":"accept"}`, `{"action":"reject"}`, or
+`{"action":"suspend"}`. Login and registration return bearer tokens; send them
+as `Authorization: Bearer <token>` on protected routes. The frontend auth form
+and owner console use the configured API base URL and require an owner account
+for administrative access.
+
+From the pharmacy sign-in screen, an approved pharmacy owner can create staff
+accounts and download their QR badges. Staff can scan a badge with the
+camera or enter its code manually. Build the local QR tools after installing
+frontend dependencies with `cd frontend && npm install && npm run build:qr`.
+
+Never commit `.env` files or production credentials.

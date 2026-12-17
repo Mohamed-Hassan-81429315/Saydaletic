@@ -1,0 +1,161 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Pharmacy;
+use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class OwnerConsoleApiTest extends TestCase
+{
+    private string $ownerToken = 'owner-console-test-token';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Schema::create('users', function (Blueprint $table): void {
+            $table->id();
+            $table->string('name', 120);
+            $table->string('email', 190)->nullable()->unique();
+            $table->string('phone', 32)->unique();
+            $table->string('password');
+            $table->string('role')->default('pharmacist');
+            $table->timestamp('email_verified_at')->nullable();
+            $table->rememberToken();
+            $table->timestamps();
+        });
+        Schema::create('pharmacies', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('owner_id');
+            $table->string('name', 160);
+            $table->string('city', 120)->nullable();
+            $table->string('phone', 32)->nullable();
+            $table->string('license_number', 100)->nullable();
+            $table->date('license_expires_at')->nullable();
+            $table->string('plan', 40)->default('Basic');
+            $table->string('status')->default('review');
+            $table->unsignedSmallInteger('employees')->default(0);
+            $table->unsignedInteger('orders_this_month')->default(0);
+            $table->decimal('rating', 3, 2)->nullable();
+            $table->timestamps();
+        });
+        Schema::create('api_tokens', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->string('token_hash', 64)->unique();
+            $table->string('name', 80);
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamp('expires_at');
+            $table->timestamps();
+        });
+        Schema::create('activity_logs', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('actor_id')->nullable();
+            $table->unsignedBigInteger('pharmacy_id')->nullable();
+            $table->string('action', 80);
+            $table->json('metadata')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+        });
+
+        $owner = User::query()->create([
+            'name' => 'Console Owner',
+            'email' => 'owner@example.test',
+            'phone' => '+15550000101',
+            'password' => Hash::make('test-password'),
+            'role' => 'owner',
+        ]);
+        $pharmacist = User::query()->create([
+            'name' => 'Pharmacist',
+            'email' => 'pharmacist@example.test',
+            'phone' => '+15550000102',
+            'password' => Hash::make('test-password'),
+            'role' => 'pharmacist',
+        ]);
+
+        DB::table('api_tokens')->insert([
+            [
+                'user_id' => $owner->id,
+                'token_hash' => hash('sha256', $this->ownerToken),
+                'name' => 'test',
+                'expires_at' => now()->addDay(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'user_id' => $pharmacist->id,
+                'token_hash' => hash('sha256', 'pharmacist-test-token'),
+                'name' => 'test',
+                'expires_at' => now()->addDay(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+
+        Pharmacy::query()->create([
+            'owner_id' => $owner->id,
+            'name' => 'Review Pharmacy',
+            'city' => 'Cairo',
+            'license_number' => 'LIC-100',
+            'license_expires_at' => today()->addDays(14),
+            'status' => 'review',
+        ]);
+        Pharmacy::query()->create([
+            'owner_id' => $owner->id,
+            'name' => 'Active Pharmacy',
+            'city' => 'Giza',
+            'license_expires_at' => today()->addDays(45),
+            'status' => 'active',
+        ]);
+        Pharmacy::query()->create([
+            'owner_id' => $owner->id,
+            'name' => 'Suspended Pharmacy',
+            'city' => 'Alexandria',
+            'status' => 'suspended',
+        ]);
+    }
+
+    public function test_owner_console_reads_database_and_persists_review_actions(): void
+    {
+        $this->getJson('/api/v1/dashboard/summary')->assertUnauthorized();
+        $this->withToken('pharmacist-test-token')
+            ->getJson('/api/v1/dashboard/summary')
+            ->assertForbidden();
+
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/dashboard/summary')
+            ->assertOk()
+            ->assertJsonPath('data.total', 3)
+            ->assertJsonPath('data.active', 1)
+            ->assertJsonPath('data.pending', 1)
+            ->assertJsonPath('data.suspended', 1)
+            ->assertJsonPath('data.licenses_expiring_30_days', 1)
+            ->assertJsonPath('data.licenses_expiring_60_days', 2);
+
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/pharmacies?status=review&page=1&limit=10')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.owner_name', 'Console Owner');
+
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/pharmacies/1')
+            ->assertOk()
+            ->assertJsonPath('data.license_number', 'LIC-100');
+
+        $this->withToken($this->ownerToken)
+            ->patchJson('/api/v1/pharmacies/1/review', ['action' => 'reject'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'rejected');
+
+        $this->assertDatabaseHas('pharmacies', ['id' => 1, 'status' => 'rejected']);
+        $this->assertDatabaseHas('activity_logs', [
+            'pharmacy_id' => 1,
+            'action' => 'pharmacy.rejected',
+        ]);
+    }
+}

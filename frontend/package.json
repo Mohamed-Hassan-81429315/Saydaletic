@@ -1,0 +1,26 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "admin.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:qr": "esbuild qr-auth-entry.js --bundle --minify --platform=browser --format=iife --outfile=qr-auth-bundle.js",
+    "build:forms": "esbuild form-data-entry.js --bundle --minify --platform=browser --format=iife --outfile=form-data-bundle.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@zxing/browser": "^0.1.5",
+    "country-region-data": "^4.1.0",
+    "libphonenumber-js": "^1.13.19",
+    "next": "^16.5.2",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

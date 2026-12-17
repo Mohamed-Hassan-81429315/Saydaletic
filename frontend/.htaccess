@@ -1,0 +1,6 @@
+RewriteEngine On
+
+RewriteRule ^(en|ar)/?$ index.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(en|ar)/([^/.]+)/?$ $2.html [L]
+RewriteRule ^(en|ar)/(.+)$ $2 [L]

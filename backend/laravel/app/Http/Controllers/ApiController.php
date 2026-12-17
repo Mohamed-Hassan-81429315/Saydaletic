@@ -1,0 +1,701 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Mail\PasswordResetCodeMail;
+use App\Models\Pharmacy;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+
+class ApiController extends Controller
+{
+    public function health(): JsonResponse
+    {
+        DB::select('SELECT 1');
+
+        return response()->json(['status' => 'ok', 'database' => 'connected']);
+    }
+
+    public function register(Request $request): JsonResponse
+    {
+        $request->merge([
+            'email' => is_string($request->input('email'))
+                ? strtolower(trim($request->input('email')))
+                : $request->input('email'),
+        ]);
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:120'],
+            'pharmacy_name' => ['required', 'string', 'max:160'],
+            'phone' => ['required', 'string', 'max:32', 'unique:users,phone'],
+            'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'max:128'],
+            'pharmacy_brand' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp,bmp', 'max:2048'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $data = $validator->validated();
+        $brandImagePath = null;
+        try {
+            [$user, $pharmacy, $token] = DB::transaction(function () use ($data, &$brandImagePath): array {
+                $user = User::create([
+                    'name' => $data['name'],
+                    'email' => $data['email'] ?? null,
+                    'phone' => $data['phone'],
+                    'password' => Hash::make($data['password']),
+                    'role' => 'pharmacist',
+                ]);
+
+                $pharmacyData = [
+                    'owner_id' => $user->id,
+                    'name' => $data['pharmacy_name'],
+                    'phone' => $data['phone'],
+                    'status' => 'review',
+                ];
+                if (isset($data['pharmacy_brand'])) {
+                    $brandImagePath = $data['pharmacy_brand']->store('pharmacy-brands', 'public');
+                    if ($brandImagePath === false) {
+                        throw new \RuntimeException('Unable to store the pharmacy brand image.');
+                    }
+                    $pharmacyData['brand_image_path'] = $brandImagePath;
+                }
+
+                $pharmacy = Pharmacy::create($pharmacyData);
+                $token = $this->issueToken($user);
+                DB::table('activity_logs')->insert([
+                    'actor_id' => $user->id,
+                    'pharmacy_id' => $pharmacy->id,
+                    'action' => 'pharmacy.registered',
+                    'metadata' => json_encode(['status' => 'review'], JSON_THROW_ON_ERROR),
+                    'created_at' => now(),
+                ]);
+
+                return [$user, $pharmacy, $token];
+            });
+        } catch (\Throwable $error) {
+            if ($brandImagePath !== null) {
+                Storage::disk('public')->delete($brandImagePath);
+            }
+            throw $error;
+        }
+
+        return response()->json([
+            'data' => ['user' => $this->userData($user), 'pharmacy' => $pharmacy, 'token' => $token],
+        ], 201);
+    }
+
+    public function login(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'identifier' => ['required', 'string', 'max:190'],
+            'password' => ['required', 'string', 'max:128'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $identifier = $validator->validated()['identifier'];
+        $user = User::query()
+            ->where(str_contains($identifier, '@') ? 'email' : 'phone', $identifier)
+            ->first();
+
+        if (! $user || ! Hash::check($validator->validated()['password'], $user->password)) {
+            return response()->json(['message' => 'The provided credentials are incorrect.'], 401);
+        }
+
+        return response()->json(['data' => ['user' => $this->userData($user), 'token' => $this->issueToken($user)]]);
+    }
+
+    public function staffQrLogin(Request $request): JsonResponse
+    {
+        $credential = $request->input('credential');
+        if (! is_string($credential)
+            || ! preg_match('/^HABBATY-STAFF:v1:([a-f0-9]{64})$/i', $credential, $matches)) {
+            return response()->json(['message' => 'This staff QR badge is invalid or expired.'], 401);
+        }
+
+        $result = DB::transaction(function () use ($matches): ?array {
+            $badge = DB::table('staff_qr_badges')
+                ->join('pharmacy_staff', 'pharmacy_staff.user_id', '=', 'staff_qr_badges.user_id')
+                ->join('users', 'users.id', '=', 'staff_qr_badges.user_id')
+                ->join('pharmacies', 'pharmacies.id', '=', 'staff_qr_badges.pharmacy_id')
+                ->where('staff_qr_badges.token_hash', hash('sha256', strtolower($matches[1])))
+                ->whereColumn('pharmacy_staff.pharmacy_id', 'staff_qr_badges.pharmacy_id')
+                ->whereNull('staff_qr_badges.revoked_at')
+                ->where('staff_qr_badges.expires_at', '>', now())
+                ->where('pharmacies.status', 'active')
+                ->where('users.role', 'staff')
+                ->select('users.*')
+                ->lockForUpdate()
+                ->first();
+
+            if ($badge === null) {
+                return null;
+            }
+
+            $user = User::find($badge->id);
+            if ($user === null) {
+                return null;
+            }
+
+            return ['user' => $this->userData($user), 'token' => $this->issueToken($user)];
+        });
+
+        if ($result === null) {
+            return response()->json(['message' => 'This staff QR badge is invalid or expired.'], 401);
+        }
+
+        return response()->json(['data' => $result]);
+    }
+
+    public function staff(Request $request, int $pharmacyId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+
+        $staff = DB::table('pharmacy_staff')
+            ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
+            ->leftJoin('staff_qr_badges', 'staff_qr_badges.user_id', '=', 'users.id')
+            ->where('pharmacy_staff.pharmacy_id', $pharmacyId)
+            ->select(
+                'users.id',
+                'users.name',
+                'users.email',
+                'users.phone',
+                'staff_qr_badges.expires_at as badge_expires_at',
+                'staff_qr_badges.revoked_at as badge_revoked_at',
+            )
+            ->orderBy('users.name')
+            ->get()
+            ->map(static function (object $member): array {
+                $member->badge_active = $member->badge_revoked_at === null
+                    && $member->badge_expires_at !== null
+                    && now()->lt($member->badge_expires_at);
+
+                return (array) $member;
+            });
+
+        return response()->json(['data' => $staff]);
+    }
+
+    public function createStaff(Request $request, int $pharmacyId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+        if ($pharmacy->status !== 'active') {
+            return response()->json(['message' => 'Staff access is available after the pharmacy is approved.'], 409);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:32', 'unique:users,phone'],
+            'email' => ['nullable', 'email', 'max:190', 'unique:users,email'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $data = $validator->validated();
+        $issued = DB::transaction(function () use ($data, $pharmacy, $actor): array {
+            $staffUser = User::create([
+                'name' => trim($data['name']),
+                'email' => isset($data['email']) ? strtolower(trim($data['email'])) : null,
+                'phone' => trim($data['phone']),
+                'password' => Hash::make(bin2hex(random_bytes(32))),
+                'role' => 'staff',
+            ]);
+            DB::table('pharmacy_staff')->insert([
+                'user_id' => $staffUser->id,
+                'pharmacy_id' => $pharmacy->id,
+                'created_by' => $actor->id,
+                'created_at' => now(),
+            ]);
+            $badge = $this->newStaffBadge($staffUser->id, $pharmacy->id, $actor->id);
+            DB::table('activity_logs')->insert([
+                'actor_id' => $actor->id,
+                'pharmacy_id' => $pharmacy->id,
+                'action' => 'staff.qr_badge_issued',
+                'metadata' => json_encode(['staff_id' => $staffUser->id], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+            ]);
+
+            return ['user' => $this->userData($staffUser), 'badge' => $badge];
+        });
+
+        return response()->json(['data' => $issued], 201);
+    }
+
+    public function issueStaffBadge(Request $request, int $pharmacyId, int $staffId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+        if ($pharmacy->status !== 'active') {
+            return response()->json(['message' => 'Staff access is available after the pharmacy is approved.'], 409);
+        }
+        $staffUser = DB::table('pharmacy_staff')
+            ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
+            ->where('pharmacy_staff.pharmacy_id', $pharmacyId)
+            ->where('users.id', $staffId)
+            ->where('users.role', 'staff')
+            ->select('users.id')
+            ->first();
+        if ($staffUser === null) {
+            return response()->json(['message' => 'Staff member not found.'], 404);
+        }
+
+        $badge = DB::transaction(function () use ($staffId, $pharmacyId, $actor): array {
+            $badge = $this->newStaffBadge($staffId, $pharmacyId, $actor->id);
+            DB::table('api_tokens')->where('user_id', $staffId)->delete();
+            DB::table('activity_logs')->insert([
+                'actor_id' => $actor->id,
+                'pharmacy_id' => $pharmacyId,
+                'action' => 'staff.qr_badge_reissued',
+                'metadata' => json_encode(['staff_id' => $staffId], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+            ]);
+
+            return $badge;
+        });
+
+        return response()->json(['data' => ['badge' => $badge]]);
+    }
+
+    public function revokeStaffBadge(Request $request, int $pharmacyId, int $staffId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+
+        $revoked = DB::transaction(function () use ($actor, $pharmacyId, $staffId): bool {
+            $updated = DB::table('staff_qr_badges')
+                ->where('user_id', $staffId)
+                ->where('pharmacy_id', $pharmacyId)
+                ->whereNull('revoked_at')
+                ->update(['revoked_at' => now(), 'updated_at' => now()]);
+            if ($updated === 0) {
+                return false;
+            }
+
+            DB::table('api_tokens')->where('user_id', $staffId)->delete();
+            DB::table('activity_logs')->insert([
+                'actor_id' => $actor->id,
+                'pharmacy_id' => $pharmacyId,
+                'action' => 'staff.qr_badge_revoked',
+                'metadata' => json_encode(['staff_id' => $staffId], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+            ]);
+
+            return true;
+        });
+        if (! $revoked) {
+            return response()->json(['message' => 'No active QR badge was found for this staff member.'], 404);
+        }
+
+        return response()->json(['message' => 'Staff QR badge revoked.']);
+    }
+
+    public function sendPasswordResetCode(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => ['required', 'email', 'max:190'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Enter a valid email address.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $email = strtolower(trim($validator->validated()['email']));
+        $emailHash = hash('sha256', $email);
+        $now = now();
+        $reset = DB::transaction(function () use ($email, $emailHash, $now): ?array {
+            $recentRequest = DB::table('password_reset_codes')
+                ->where('email_hash', $emailHash)
+                ->where('created_at', '>=', $now->copy()->subMinute())
+                ->lockForUpdate()
+                ->exists();
+            if ($recentRequest) {
+                return null;
+            }
+
+            DB::table('password_reset_codes')
+                ->where('email_hash', $emailHash)
+                ->whereNull('used_at')
+                ->update(['used_at' => $now]);
+
+            $user = User::query()->where('email', $email)->first();
+            $code = $user ? (string) random_int(100000, 999999) : null;
+            $id = DB::table('password_reset_codes')->insertGetId([
+                'user_id' => $user?->id,
+                'email_hash' => $emailHash,
+                'code_hash' => $code === null ? null : Hash::make($code),
+                'attempts' => 0,
+                'expires_at' => $user ? $now->copy()->addMinutes(10) : $now,
+                'created_at' => $now,
+            ]);
+
+            return $user ? ['id' => $id, 'code' => $code] : null;
+        });
+
+        if ($reset !== null) {
+            try {
+                Mail::to($email)->send(new PasswordResetCodeMail($reset['code']));
+            } catch (TransportExceptionInterface $exception) {
+                DB::table('password_reset_codes')->where('id', $reset['id'])->delete();
+                Log::error('Password reset email delivery failed.', ['exception' => $exception::class]);
+
+                return response()->json([
+                    'message' => 'Password reset email is temporarily unavailable. Please try again later.',
+                ], 503);
+            }
+        }
+
+        return response()->json([
+            'message' => 'If an account exists for this email, a verification code has been sent.',
+        ], 202);
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => ['required', 'email', 'max:190'],
+            'code' => ['required', 'regex:/^[0-9]{6}$/'],
+            'password' => ['required', 'string', 'min:8', 'max:128'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'The reset details are invalid.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $data = $validator->validated();
+        $emailHash = hash('sha256', strtolower(trim($data['email'])));
+        $now = now();
+        $result = DB::transaction(function () use ($data, $emailHash, $now): string {
+            $reset = DB::table('password_reset_codes')
+                ->where('email_hash', $emailHash)
+                ->whereNotNull('code_hash')
+                ->whereNull('used_at')
+                ->where('expires_at', '>', $now)
+                ->orderByDesc('id')
+                ->lockForUpdate()
+                ->first();
+
+            if ($reset === null || $reset->attempts >= 5) {
+                return 'invalid';
+            }
+            if (! Hash::check($data['code'], $reset->code_hash)) {
+                DB::table('password_reset_codes')->where('id', $reset->id)->increment('attempts');
+
+                return 'invalid';
+            }
+
+            $user = User::query()->lockForUpdate()->find($reset->user_id);
+            if ($user === null) {
+                DB::table('password_reset_codes')->where('id', $reset->id)->update(['used_at' => $now]);
+
+                return 'invalid';
+            }
+
+            $user->forceFill([
+                'password' => Hash::make($data['password']),
+                'email_verified_at' => $user->email_verified_at ?? $now,
+            ])->save();
+            DB::table('api_tokens')->where('user_id', $user->id)->delete();
+            DB::table('password_reset_codes')->where('id', $reset->id)->update(['used_at' => $now]);
+
+            return 'updated';
+        });
+
+        if ($result !== 'updated') {
+            return response()->json(['message' => 'The code is invalid or has expired.'], 422);
+        }
+
+        return response()->json(['message' => 'Password updated. Please sign in with your new password.']);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        DB::table('api_tokens')->where('id', $request->attributes->get('apiTokenId'))->delete();
+
+        return response()->json(['message' => 'Signed out.']);
+    }
+
+    public function me(Request $request): JsonResponse
+    {
+        $user = $request->attributes->get('apiUser');
+
+        return response()->json([
+            'data' => [
+                'user' => $this->userData($user),
+                'pharmacies' => $user->role === 'staff'
+                    ? $user->staffPharmacies()->get()
+                    : $user->pharmacies()->get(),
+            ],
+        ]);
+    }
+
+    public function pharmacies(Request $request): JsonResponse
+    {
+        $user = $request->attributes->get('apiUser');
+        $query = DB::table('pharmacies')
+            ->join('users', 'users.id', '=', 'pharmacies.owner_id')
+            ->select('pharmacies.*', 'users.name as owner_name', 'users.email as owner_email');
+
+        if ($user->role === 'staff') {
+            $query->whereIn('pharmacies.id', DB::table('pharmacy_staff')
+                ->select('pharmacy_id')
+                ->where('user_id', $user->id));
+        } elseif ($user->role !== 'owner') {
+            $query->where('pharmacies.owner_id', $user->id);
+        }
+
+        $validator = Validator::make($request->query(), [
+            'status' => ['nullable', Rule::in(['review', 'active', 'suspended', 'rejected'])],
+            'search' => ['nullable', 'string', 'max:120'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'license_within_days' => ['nullable', 'integer', 'min:1', 'max:365'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+        $filters = $validator->validated();
+
+        if (isset($filters['status'])) {
+            $query->where('pharmacies.status', $filters['status']);
+        }
+        if (! empty($filters['search'])) {
+            $search = '%'.addcslashes($filters['search'], '%_\\').'%';
+            $query->where(function ($builder) use ($search): void {
+                $builder->where('pharmacies.name', 'like', $search)
+                    ->orWhere('pharmacies.city', 'like', $search)
+                    ->orWhere('users.name', 'like', $search)
+                    ->orWhere('users.email', 'like', $search);
+            });
+        }
+
+        if (isset($filters['license_within_days'])) {
+            $query->whereBetween('pharmacies.license_expires_at', [
+                today(),
+                today()->addDays($filters['license_within_days']),
+            ]);
+        }
+
+        $limit = $filters['limit'] ?? 50;
+        $page = $filters['page'] ?? 1;
+        $total = (clone $query)->count('pharmacies.id');
+
+        return response()->json([
+            'data' => $query
+                ->orderByDesc('pharmacies.created_at')
+                ->offset(($page - 1) * $limit)
+                ->limit($limit)
+                ->get(),
+            'meta' => [
+                'page' => $page,
+                'limit' => $limit,
+                'total' => $total,
+                'pages' => (int) ceil($total / $limit),
+            ],
+        ]);
+    }
+
+    public function pharmacy(Request $request, int $pharmacyId): JsonResponse
+    {
+        $user = $request->attributes->get('apiUser');
+        $query = DB::table('pharmacies')
+            ->join('users', 'users.id', '=', 'pharmacies.owner_id')
+            ->select('pharmacies.*', 'users.name as owner_name', 'users.email as owner_email');
+
+        if ($user->role === 'staff') {
+            $query->whereIn('pharmacies.id', DB::table('pharmacy_staff')
+                ->select('pharmacy_id')
+                ->where('user_id', $user->id));
+        } elseif ($user->role !== 'owner') {
+            $query->where('pharmacies.owner_id', $user->id);
+        }
+
+        $pharmacy = $query->where('pharmacies.id', $pharmacyId)->first();
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+
+        return response()->json(['data' => $pharmacy]);
+    }
+
+    public function reviewPharmacy(Request $request, int $pharmacyId): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'action' => ['required', Rule::in(['accept', 'reject', 'suspend'])],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $pharmacy = Pharmacy::findOrFail($pharmacyId);
+        $action = $validator->validated()['action'];
+        $allowed = $pharmacy->status === 'review'
+            ? in_array($action, ['accept', 'reject'], true)
+            : ($pharmacy->status === 'active' && $action === 'suspend');
+
+        if (! $allowed) {
+            return response()->json(['message' => 'This action is not valid for the pharmacy status.'], 409);
+        }
+
+        $pharmacy->status = match ($action) {
+            'accept' => 'active',
+            'reject' => 'rejected',
+            'suspend' => 'suspended',
+        };
+        DB::transaction(function () use ($pharmacy, $action, $request): void {
+            $pharmacy->save();
+            DB::table('activity_logs')->insert([
+                'actor_id' => $request->attributes->get('apiUser')->id,
+                'pharmacy_id' => $pharmacy->id,
+                'action' => 'pharmacy.'.($action === 'suspend' ? 'suspended' : ($action === 'accept' ? 'approved' : 'rejected')),
+                'metadata' => json_encode(['status' => $pharmacy->status], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+            ]);
+        });
+
+        return response()->json(['data' => $pharmacy->fresh()]);
+    }
+
+    public function summary(): JsonResponse
+    {
+        $total = DB::table('pharmacies')->count();
+        $month = now()->startOfMonth();
+        $monthlyRegistrations = [];
+        for ($offset = 11; $offset >= 0; $offset--) {
+            $start = $month->copy()->subMonths($offset);
+            $monthlyRegistrations[] = [
+                'month' => $start->format('Y-m'),
+                'count' => DB::table('pharmacies')
+                    ->where('created_at', '>=', $start)
+                    ->where('created_at', '<', $start->copy()->addMonth())
+                    ->count(),
+            ];
+        }
+
+        return response()->json([
+            'data' => [
+                'total' => $total,
+                'active' => DB::table('pharmacies')->where('status', 'active')->count(),
+                'pending' => DB::table('pharmacies')->where('status', 'review')->count(),
+                'suspended' => DB::table('pharmacies')->where('status', 'suspended')->count(),
+                'rejected' => DB::table('pharmacies')->where('status', 'rejected')->count(),
+                'licenses_expiring_30_days' => DB::table('pharmacies')
+                    ->whereBetween('license_expires_at', [today(), today()->addDays(30)])
+                    ->count(),
+                'licenses_expiring_60_days' => DB::table('pharmacies')
+                    ->whereBetween('license_expires_at', [today(), today()->addDays(60)])
+                    ->count(),
+                'monthly_registrations' => $monthlyRegistrations,
+            ],
+        ]);
+    }
+
+    public function activities(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->query(), [
+            'pharmacy_id' => ['nullable', 'integer', 'min:1'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $query = DB::table('activity_logs')
+            ->leftJoin('users', 'users.id', '=', 'activity_logs.actor_id')
+            ->leftJoin('pharmacies', 'pharmacies.id', '=', 'activity_logs.pharmacy_id')
+            ->select('activity_logs.*', 'users.name as actor_name', 'pharmacies.name as pharmacy_name')
+            ->orderByDesc('activity_logs.created_at');
+        if ($request->filled('pharmacy_id')) {
+            $query->where('activity_logs.pharmacy_id', $validator->validated()['pharmacy_id']);
+        }
+        $activities = $query->limit(100)->get();
+
+        return response()->json(['data' => $activities]);
+    }
+
+    private function issueToken(User $user): string
+    {
+        $plainTextToken = bin2hex(random_bytes(32));
+        DB::table('api_tokens')->insert([
+            'user_id' => $user->id,
+            'token_hash' => hash('sha256', $plainTextToken),
+            'name' => 'web',
+            'expires_at' => now()->addDays(30),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $plainTextToken;
+    }
+
+    private function managedPharmacy(User $actor, int $pharmacyId): ?Pharmacy
+    {
+        $query = Pharmacy::query()->whereKey($pharmacyId);
+        if ($actor->role !== 'owner') {
+            if ($actor->role !== 'pharmacist') {
+                return null;
+            }
+            $query->where('owner_id', $actor->id);
+        }
+
+        return $query->first();
+    }
+
+    private function newStaffBadge(int $staffId, int $pharmacyId, int $issuedBy): array
+    {
+        $token = bin2hex(random_bytes(32));
+        $expiresAt = now()->addDays(90);
+        DB::table('staff_qr_badges')->updateOrInsert(
+            ['user_id' => $staffId],
+            [
+                'pharmacy_id' => $pharmacyId,
+                'token_hash' => hash('sha256', $token),
+                'issued_by' => $issuedBy,
+                'expires_at' => $expiresAt,
+                'revoked_at' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        );
+
+        return [
+            'credential' => 'HABBATY-STAFF:v1:'.$token,
+            'expires_at' => $expiresAt->toISOString(),
+        ];
+    }
+
+    private function userData(User $user): array
+    {
+        return $user->only(['id', 'name', 'email', 'phone', 'role']);
+    }
+}

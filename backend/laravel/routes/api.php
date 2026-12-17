@@ -1,0 +1,38 @@
+<?php
+
+use App\Http\Controllers\ApiController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function (): void {
+    Route::get('/health', [ApiController::class, 'health']);
+    Route::post('/auth/register', [ApiController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/auth/login', [ApiController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/auth/staff/qr', [ApiController::class, 'staffQrLogin'])->middleware('throttle:10,1');
+    Route::post('/auth/forgot-password', [ApiController::class, 'sendPasswordResetCode'])->middleware('throttle:5,1');
+    Route::post('/auth/reset-password', [ApiController::class, 'resetPassword'])->middleware('throttle:10,1');
+
+    Route::middleware('api.token')->group(function (): void {
+        Route::post('/auth/logout', [ApiController::class, 'logout']);
+        Route::get('/me', [ApiController::class, 'me']);
+        Route::get('/pharmacies', [ApiController::class, 'pharmacies']);
+        Route::get('/pharmacies/{pharmacyId}', [ApiController::class, 'pharmacy'])
+            ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'staff'])
+            ->whereNumber('pharmacyId');
+        Route::post('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'createStaff'])
+            ->whereNumber('pharmacyId');
+        Route::post('/pharmacies/{pharmacyId}/staff/{staffId}/qr-badge', [ApiController::class, 'issueStaffBadge'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
+        Route::delete('/pharmacies/{pharmacyId}/staff/{staffId}/qr-badge', [ApiController::class, 'revokeStaffBadge'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
+
+        Route::middleware('api.owner')->group(function (): void {
+            Route::patch('/pharmacies/{pharmacyId}/review', [ApiController::class, 'reviewPharmacy'])
+                ->whereNumber('pharmacyId');
+            Route::get('/dashboard/summary', [ApiController::class, 'summary']);
+            Route::get('/activities', [ApiController::class, 'activities']);
+        });
+    });
+});
