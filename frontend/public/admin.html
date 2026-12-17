@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/pharmora-icon.png" />
+    <link rel="apple-touch-icon" href="/assets/pharmora-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0b2f6b" />
+    <meta name="description" content="لوحة إدارة آمنة لفارمورا لمتابعة حسابات الصيدليات والتسجيلات والتراخيص والنشاط." />
+    <title>فارمورا | لوحة الإدارة</title>
+    <link rel="stylesheet" href="./admin.css?v=5" />
+    <script src="./api-config.js?v=2" defer></script>
+    <script src="./locales-west.js?v=1" defer></script><script src="./locales-east.js?v=1" defer></script><script src="./locales-south.js?v=1" defer></script><script src="./locales-other.js?v=1" defer></script><script src="./page-controller.js?v=3" defer></script>
+    <script src="./admin.js?v=10" defer></script>
+  </head>
+  <body>
+    <div class="admin-app">
+      <aside class="admin-sidebar" aria-label="القائمة الرئيسية">
+        <a class="admin-brand" href="./index.html" aria-label="العودة إلى فارمورا"><img class="admin-brand-logo" src="./assets/pharmora-icon.png" alt="" /><span><strong data-i18n="brandName">فارمورا</strong><small data-i18n="brandTagline">إدارة أذكى للصيدليات</small></span></a>
+
+        <div class="owner-card">
+          <span class="owner-avatar">م ع</span>
+          <span class="owner-copy"><strong id="owner-name" data-i18n="ownerName">المالك</strong><small id="owner-role" data-i18n="ownerRole">مسؤول المنصة</small></span>
+          <button type="button" class="owner-lock" aria-label="تسجيل الخروج" data-logout title="Sign out">↪</button>
+        </div>
+
+        <nav class="admin-nav" aria-label="التنقل">
+          <button type="button" class="nav-item is-active" data-section="overview"><span class="nav-icon">◫</span><span data-i18n="navOverview">نظرة عامة</span></button>
+          <button type="button" class="nav-item" data-section="pharmacies"><span class="nav-icon">⌂</span><span data-i18n="navPharmacies">الصيدليات</span><span class="nav-count" data-count="total">0</span></button>
+          <button type="button" class="nav-item" data-section="requests"><span class="nav-icon">♙</span><span data-i18n="navRequests">طلبات التسجيل</span><span class="nav-count count-coral" data-count="pending">0</span></button>
+          <button type="button" class="nav-item" data-section="licenses"><span class="nav-icon">◷</span><span data-i18n="navLicenses">التراخيص</span><span class="nav-count count-coral" data-count="licenses_expiring_30_days">0</span></button>
+          <button type="button" class="nav-item" data-section="reports"><span class="nav-icon">▥</span><span data-i18n="navReports">التقارير</span></button>
+          <button type="button" class="nav-item" data-section="activity"><span class="nav-icon">↻</span><span data-i18n="navActivity">سجل النشاط</span></button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="restricted-mark">✓</span>
+          <span><strong data-i18n="restrictedLabel">وصول المالك</strong><small data-i18n="restrictedText">بيانات مباشرة ومحمية</small></span>
+        </div>
+      </aside>
+
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <button type="button" class="mobile-menu" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+          <label class="global-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="global-search" type="search" data-i18n-placeholder="globalSearch" placeholder="ابحث عن صيدلية أو مالك..." />
+            <kbd>⌘ K</kbd>
+          </label>
+          <div class="topbar-actions">
+            <span class="demo-chip"><i></i><span data-i18n="demoChip">بيانات مباشرة</span></span>
+            <button type="button" class="topbar-button notification-button" aria-label="الإشعارات" aria-expanded="false">♧<span class="notification-dot"></span></button>
+            <button type="button" class="topbar-button theme-button" aria-label="تفعيل الوضع الداكن" aria-pressed="false">
+              <svg class="admin-sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+              <svg class="admin-moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>
+            </button>
+            <button type="button" class="language-button" aria-label="Change language">EN</button>
+            <a class="back-home" href="./index.html" data-i18n="backHome">العودة للموقع</a>
+          </div>
+          <div class="notification-popover" hidden>
+            <strong data-i18n="notificationsTitle">الإشعارات</strong>
+            <p data-i18n="notificationOne">١٧ ترخيصاً تنتهي خلال ٣٠ يوماً.</p>
+            <p data-i18n="notificationTwo">٢٤ طلب تسجيل بانتظار المراجعة.</p>
+          </div>
+        </header>
+
+        <main class="admin-content">
+          <div class="demo-banner" id="admin-status" role="status" aria-live="polite"><span>●</span><span id="admin-status-text">جارٍ الاتصال بقاعدة البيانات…</span></div>
+
+          <section class="admin-view" data-view="overview">
+            <div class="page-heading">
+              <div>
+                <p class="date-line" data-i18n="dateLine">ديسمبر ٢٠٢٦ · آخر تحديث منذ دقيقتين</p>
+                <h1 data-i18n="overviewTitle">لوحة إدارة الصيدليات</h1>
+                <p data-i18n="overviewSubtitle">تابع حالة الشبكة وطلبات التسجيل والتراخيص من مكان واحد.</p>
+              </div>
+              <button type="button" class="button button-outline export-button" data-export><span>⇩</span><span data-i18n="export">تصدير التقرير</span></button>
+            </div>
+
+            <section class="insights-banner" aria-labelledby="insights-title">
+              <div class="insights-heading">
+                <span class="sparkle">✣</span>
+                <div><h2 id="insights-title" data-i18n="insightsTitle">مساعد فارمورا الذكي</h2><p data-i18n="insightsSubtitle">٣ توصيات تحتاج قرارك اليوم</p></div>
+              </div>
+              <div class="insight-items">
+                <button type="button" class="insight-item insight-warning" data-insight="licenses">
+                  <span class="insight-symbol">!</span><span data-i18n="insightLicenses">تراخيص تقترب من الانتهاء</span><b id="insight-license-count">0</b>
+                </button>
+                <button type="button" class="insight-item insight-positive" data-insight="requests">
+                  <span class="insight-symbol">✓</span><span data-i18n="insightReady">طلبات التسجيل قيد المراجعة</span><b id="insight-pending-count">0</b>
+                </button>
+                <button type="button" class="insight-item insight-neutral" data-insight="activity">
+                  <span class="insight-symbol">↻</span><span data-i18n="insightQuiet">آخر إجراءات المالك</span><b data-i18n="viewDetails">عرض السجل</b>
+                </button>
+              </div>
+            </section>
+
+            <section class="metric-grid" aria-label="مؤشرات الصيدليات">
+              <article class="metric-card">
+                <span class="metric-icon icon-pharmacy">⌂</span>
+                <p data-i18n="metricTotal">إجمالي الصيدليات</p><strong id="metric-total">0</strong>
+                <small class="metric-positive" data-i18n="metricGrowth">↑ ٣٦ هذا الشهر</small>
+              </article>
+              <article class="metric-card">
+                <span class="metric-icon icon-active">✓</span>
+                <p data-i18n="metricActive">الصيدليات النشطة</p><strong id="metric-active">0</strong>
+                <small data-i18n="metricShare">٨٨٪ من إجمالي الصيدليات</small>
+              </article>
+              <article class="metric-card">
+                <span class="metric-icon icon-pending">♙</span>
+                <p data-i18n="metricPending">طلبات قيد المراجعة</p><strong id="metric-pending">0</strong>
+                <small data-i18n="metricResponse">متوسط الرد ٤ ساعات</small>
+              </article>
+              <article class="metric-card">
+                <span class="metric-icon icon-license">◷</span>
+                <p data-i18n="metricExpiring">تراخيص تنتهي خلال ٣٠ يوماً</p><strong id="metric-expiring">0</strong>
+                <small class="metric-warning" data-i18n="metricReminder">تحتاج تذكيراً قبل التوقف</small>
+              </article>
+            </section>
+
+            <section class="analytics-grid">
+              <article class="panel chart-panel">
+                <div class="panel-heading">
+                  <div><h2 data-i18n="growthTitle">نمو التسجيلات</h2><p data-i18n="growthSubtitle">صيدليات جديدة خلال آخر ١٢ شهراً</p></div>
+                  <div class="chart-controls" role="group" aria-label="الفترة الزمنية">
+                    <button class="chart-range is-active" type="button" data-range="monthly" data-i18n="monthly">شهري</button>
+                    <button class="chart-range" type="button" data-range="quarterly" data-i18n="quarterly">ربع سنوي</button>
+                  </div>
+                </div>
+                <div class="line-chart" role="img" aria-label="نمو التسجيلات على مدى الاثني عشر شهراً">
+                  <div class="chart-y-labels"><span>١٥٠</span><span>١٠٠</span><span>٥٠</span><span>٠</span></div>
+                  <svg viewBox="0 0 720 188" preserveAspectRatio="none" aria-hidden="true">
+                    <defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#35b8a5" stop-opacity=".2"/><stop offset="1" stop-color="#35b8a5" stop-opacity="0"/></linearGradient></defs>
+                    <path class="grid-line" d="M0 22H720M0 68H720M0 114H720M0 160H720" />
+                    <path class="chart-area" d="M0 133 C45 119 52 128 90 105 S150 112 185 87 S242 91 276 68 S333 78 365 53 S425 60 455 47 S513 61 545 35 S598 54 630 25 S684 41 720 11 V180 H0Z" />
+                    <path class="chart-line" d="M0 133 C45 119 52 128 90 105 S150 112 185 87 S242 91 276 68 S333 78 365 53 S425 60 455 47 S513 61 545 35 S598 54 630 25 S684 41 720 11" />
+                    <circle cx="90" cy="105" r="4"/><circle cx="185" cy="87" r="4"/><circle cx="276" cy="68" r="4"/><circle cx="365" cy="53" r="4"/><circle cx="455" cy="47" r="4"/><circle cx="545" cy="35" r="4"/><circle cx="630" cy="25" r="4"/><circle cx="720" cy="11" r="4"/>
+                  </svg>
+                  <div class="chart-x-labels"><span>يناير</span><span>مارس</span><span>مايو</span><span>يوليو</span><span>سبتمبر</span><span>نوفمبر</span><span>ديسمبر</span></div>
+                </div>
+              </article>
+              <article class="panel distribution-panel">
+                <div class="panel-heading"><div><h2 data-i18n="distributionTitle">توزيع الحالات</h2><p data-i18n="distributionSubtitle">من ١٬٢٤٨ صيدلية</p></div><button class="more-button" type="button" aria-label="المزيد">···</button></div>
+                <div class="distribution-body">
+                  <div class="donut-chart"><div><strong id="distribution-total">0</strong><span data-i18n="pharmaciesLabel">صيدلية</span></div></div>
+                  <ul class="legend">
+                    <li><i class="legend-active"></i><span data-i18n="legendActive">نشطة</span><b data-stat="active">0</b></li>
+                    <li><i class="legend-pending"></i><span data-i18n="legendPending">قيد المراجعة</span><b data-stat="pending">0</b></li>
+                    <li><i class="legend-trial"></i><span data-i18n="legendRejected">مرفوضة</span><b data-stat="rejected">0</b></li>
+                    <li><i class="legend-paused"></i><span data-i18n="legendPaused">موقوفة</span><b data-stat="suspended">0</b></li>
+                  </ul>
+                </div>
+              </article>
+            </section>
+
+            <section class="bottom-grid">
+              <article class="panel request-panel">
+                <div class="panel-heading"><div><h2 data-i18n="requestsTitle">طلبات تنتظر قرارك</h2><p data-i18n="requestsSubtitle">مرتبة حسب الأولوية والاكتمال</p></div><button type="button" class="text-button" data-section="requests" data-i18n="seeAll">عرض الكل</button></div>
+                <div id="request-preview" class="request-list"></div>
+              </article>
+              <article class="panel activity-panel">
+                <div class="panel-heading"><div><h2 data-i18n="activityTitle">سجل النشاط</h2><p data-i18n="activitySubtitle">آخر التحديثات على المنصة</p></div><button type="button" class="more-button" data-section="activity" aria-label="عرض سجل النشاط">···</button></div>
+                <ul id="activity-preview" class="activity-list"></ul>
+              </article>
+            </section>
+          </section>
+
+          <section class="admin-view" data-view="pharmacies" hidden>
+            <div class="page-heading">
+              <div><p class="date-line" data-i18n="pharmacyCount">١٬٢٤٨ صيدلية مسجلة</p><h1 data-i18n="pharmaciesTitle">كل الصيدليات</h1><p data-i18n="pharmaciesSubtitle">إدارة الحسابات والتراخيص والاشتراكات.</p></div>
+              <button type="button" class="button button-outline" data-export><span>⇩</span><span data-i18n="export">تصدير التقرير</span></button>
+            </div>
+            <article class="panel registry-panel">
+              <div class="registry-toolbar">
+                <div class="filter-tabs" role="group" aria-label="تصفية الصيدليات">
+                  <button type="button" class="filter-tab is-active" data-filter="all" data-i18n="filterAll">الكل</button>
+                  <button type="button" class="filter-tab" data-filter="active" data-i18n="filterActive">نشطة</button>
+                  <button type="button" class="filter-tab" data-filter="review" data-i18n="filterReview">قيد المراجعة</button>
+                  <button type="button" class="filter-tab" data-filter="suspended" data-i18n="filterSuspended">موقوفة</button>
+                  <button type="button" class="filter-tab" data-filter="rejected" data-i18n="filterRejected">مرفوضة</button>
+                </div>
+                <label class="table-search"><span aria-hidden="true">⌕</span><input id="pharmacy-search" type="search" data-i18n-placeholder="tableSearch" placeholder="ابحث بالاسم أو المالك..." /></label>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th data-i18n="tablePharmacy">الصيدلية والمالك</th><th data-i18n="tableCity">المحافظة</th><th data-i18n="tablePlan">الخطة</th><th data-i18n="tableLicense">انتهاء الترخيص</th><th data-i18n="tableStatus">الحالة</th><th data-i18n="tableAction">الإجراء</th></tr></thead>
+                  <tbody id="pharmacy-rows"></tbody>
+                </table>
+              </div>
+              <div class="table-footer"><span id="table-count"></span><div class="pagination-controls"><button type="button" data-page="prev" aria-label="Previous page">‹</button><span id="page-label"></span><button type="button" data-page="next" aria-label="Next page">›</button></div></div>
+            </article>
+          </section>
+
+          <section class="admin-view" data-view="requests" hidden>
+            <div class="page-heading"><div><p class="date-line" data-i18n="requestsPendingDate">٢٤ طلباً بانتظار المراجعة</p><h1 data-i18n="requestsPageTitle">طلبات التسجيل</h1><p data-i18n="requestsPageSubtitle">راجع بيانات الصيدليات الجديدة واتخذ الإجراء المناسب.</p></div></div>
+            <article class="panel registry-panel">
+              <div class="registry-toolbar"><div class="filter-tabs"><button type="button" class="filter-tab is-active" data-filter="review" data-i18n="filterReview">قيد المراجعة</button><button type="button" class="filter-tab" data-filter="all" data-i18n="filterAll">الكل</button></div><span class="results-hint" data-i18n="requestsHint">الطلبات المكتملة تظهر أولاً</span></div>
+              <div class="table-wrap"><table><thead><tr><th data-i18n="tablePharmacy">الصيدلية والمالك</th><th data-i18n="tableCity">المحافظة</th><th data-i18n="tableDate">تاريخ الطلب</th><th data-i18n="tableStatus">الحالة</th><th data-i18n="tableAction">الإجراء</th></tr></thead><tbody id="request-rows"></tbody></table></div>
+              <div class="table-footer"><span id="request-count"></span><div class="pagination-controls"><button type="button" data-page="prev" aria-label="Previous page">‹</button><span id="request-page-label"></span><button type="button" data-page="next" aria-label="Next page">›</button></div></div>
+            </article>
+          </section>
+
+          <section class="admin-view" data-view="licenses" hidden>
+            <div class="page-heading"><div><p class="date-line" data-i18n="licenseDate">متابعة تراخيص الشبكة</p><h1 data-i18n="licensesTitle">التراخيص والتنبيهات</h1><p data-i18n="licensesSubtitle">الصيدليات التي تنتهي تراخيصها خلال ٦٠ يوماً.</p></div><button type="button" class="button button-outline" data-refresh data-i18n="refreshData">تحديث البيانات</button></div>
+            <div class="license-summary"><article><span>!</span><div><small data-i18n="licenseSoon">تنتهي خلال ٣٠ يوماً</small><strong id="licenses-30">0</strong></div></article><article><span>◷</span><div><small data-i18n="licenseLater">من ٣١ إلى ٦٠ يوماً</small><strong id="licenses-31-60">0</strong></div></article><article><span>✓</span><div><small data-i18n="licenseOk">خارج فترة التنبيه</small><strong id="licenses-current">0</strong></div></article></div>
+            <article class="panel registry-panel"><div class="panel-heading standalone-heading"><div><h2 data-i18n="licenseTableTitle">تراخيص تحتاج متابعة</h2><p data-i18n="licenseTableSubtitle">الأقرب انتهاءً في الأعلى</p></div></div><div class="table-wrap"><table><thead><tr><th data-i18n="tablePharmacy">الصيدلية والمالك</th><th data-i18n="tableCity">المحافظة</th><th data-i18n="tableLicense">انتهاء الترخيص</th><th data-i18n="tableStatus">الحالة</th><th data-i18n="tableAction">الإجراء</th></tr></thead><tbody id="license-rows"></tbody></table></div><div class="table-footer"><span id="license-count"></span><div class="pagination-controls"><button type="button" data-page="prev" aria-label="Previous page">‹</button><span id="license-page-label"></span><button type="button" data-page="next" aria-label="Next page">›</button></div></div></article>
+          </section>
+
+          <section class="admin-view" data-view="reports" hidden>
+            <div class="page-heading"><div><p class="date-line" data-i18n="reportsDate">ديسمبر ٢٠٢٦</p><h1 data-i18n="reportsTitle">تقارير الشبكة</h1><p data-i18n="reportsSubtitle">نظرة عامة على التسجيلات وتوزيع الصيدليات.</p></div><button type="button" class="button button-outline" data-export><span>⇩</span><span data-i18n="export">تصدير التقرير</span></button></div>
+            <section class="analytics-grid reports-analytics">
+              <article class="panel chart-panel">
+                <div class="panel-heading"><div><h2 data-i18n="growthTitle">نمو التسجيلات</h2><p data-i18n="growthSubtitle">صيدليات جديدة خلال آخر ١٢ شهراً</p></div><span class="chart-caption">0 <small data-i18n="thisMonth">هذا الشهر</small></span></div>
+                <div class="line-chart"><div class="chart-y-labels"><span>١٥٠</span><span>١٠٠</span><span>٥٠</span><span>٠</span></div><svg viewBox="0 0 720 188" preserveAspectRatio="none" aria-hidden="true"><path class="grid-line" d="M0 22H720M0 68H720M0 114H720M0 160H720"/><path class="chart-area" d="M0 133 C45 119 52 128 90 105 S150 112 185 87 S242 91 276 68 S333 78 365 53 S425 60 455 47 S513 61 545 35 S598 54 630 25 S684 41 720 11 V180 H0Z"/><path class="chart-line" d="M0 133 C45 119 52 128 90 105 S150 112 185 87 S242 91 276 68 S333 78 365 53 S425 60 455 47 S513 61 545 35 S598 54 630 25 S684 41 720 11"/></svg><div class="chart-x-labels"><span>يناير</span><span>مارس</span><span>مايو</span><span>يوليو</span><span>سبتمبر</span><span>نوفمبر</span><span>ديسمبر</span></div></div>
+              </article>
+              <article class="panel distribution-panel"><div class="panel-heading"><div><h2 data-i18n="distributionTitle">توزيع الحالات</h2><p data-i18n="distributionSubtitle">حالات الصيدليات المسجلة</p></div></div><div class="distribution-body"><div class="donut-chart"><div><strong>0</strong><span data-i18n="pharmaciesLabel">صيدلية</span></div></div><ul class="legend"><li><i class="legend-active"></i><span data-i18n="legendActive">نشطة</span><b data-stat="active">0</b></li><li><i class="legend-pending"></i><span data-i18n="legendPending">قيد المراجعة</span><b data-stat="pending">0</b></li><li><i class="legend-trial"></i><span data-i18n="legendRejected">مرفوضة</span><b data-stat="rejected">0</b></li><li><i class="legend-paused"></i><span class="legend-paused-label" data-i18n="legendPaused">موقوفة</span><b data-stat="suspended">0</b></li></ul></div></article>
+            </section>
+            <section class="metric-grid report-metrics">
+              <article class="metric-card"><span class="metric-icon icon-pharmacy">⌂</span><p data-i18n="metricTotal">إجمالي الصيدليات</p><strong data-report-total>0</strong><small class="metric-positive" data-i18n="metricGrowth">٠ تسجيل هذا الشهر</small></article>
+              <article class="metric-card"><span class="metric-icon icon-active">✓</span><p data-i18n="metricActive">الصيدليات النشطة</p><strong data-stat="active">0</strong><small data-i18n="metricShare">٠٪ من إجمالي الصيدليات</small></article>
+              <article class="metric-card"><span class="metric-icon icon-pending">♙</span><p data-i18n="metricPending">طلبات قيد المراجعة</p><strong data-stat="pending">0</strong><small data-i18n="metricResponse">العدد المسجل حالياً</small></article>
+              <article class="metric-card"><span class="metric-icon icon-license">◷</span><p data-i18n="metricExpiring">تراخيص تنتهي خلال ٣٠ يوماً</p><strong data-report-expiring>0</strong><small class="metric-warning" data-i18n="metricReminder">راجع سجلات هذه الصيدليات</small></article>
+            </section>
+          </section>
+
+          <section class="admin-view" data-view="activity" hidden>
+            <div class="page-heading"><div><p class="date-line" data-i18n="activitySubtitle">آخر التحديثات على المنصة</p><h1 data-i18n="activityTitle">سجل النشاط</h1><p data-i18n="activityFullSubtitle">إجراءات المالك وتغييرات حالة الحسابات.</p></div></div>
+            <article class="panel full-activity-panel"><ul id="activity-full" class="activity-list"></ul></article>
+          </section>
+
+          <section class="admin-view detail-view" data-view="detail" hidden>
+            <div class="page-heading detail-page-heading"><div><button class="back-to-list" type="button" data-section="pharmacies"><span>→</span><span data-i18n="backToRegistry">العودة إلى الصيدليات</span></button><p class="date-line" data-i18n="detailCaption">ملف الصيدلية · لوحة الإدارة</p><h1 id="detail-title">—</h1><p id="detail-subtitle">—</p></div><div class="detail-heading-actions"><span id="detail-status" class="status-badge status-active">—</span><button type="button" class="button button-primary" data-detail-accept hidden data-i18n="actionAccept">قبول</button><button type="button" class="button button-danger" data-detail-reject hidden data-i18n="actionReject">رفض</button><button type="button" class="button button-danger" data-suspend-selected data-i18n="suspendAccount">تعليق الحساب</button></div></div>
+            <div class="detail-layout">
+              <aside class="panel pharmacy-picker"><div class="picker-top"><h2 data-i18n="registryTitle">الصيدليات</h2><label class="table-search"><span>⌕</span><input id="detail-search" type="search" data-i18n-placeholder="tableSearch" placeholder="ابحث بالاسم أو المالك..." /></label><div class="filter-tabs small-filters"><button type="button" class="filter-tab is-active" data-detail-filter="all" data-i18n="filterAll">الكل</button><button type="button" class="filter-tab" data-detail-filter="active" data-i18n="filterActive">نشطة</button><button type="button" class="filter-tab" data-detail-filter="review" data-i18n="filterReview">مراجعة</button></div></div><ul id="detail-pharmacy-list" class="pharmacy-pick-list"></ul></aside>
+              <div class="detail-main">
+                <article class="panel detail-profile">
+                  <div class="detail-profile-main"><span class="detail-avatar" id="detail-avatar">—</span><div><h2 id="detail-name">—</h2><p id="detail-owner">—</p><span id="detail-plan" class="plan-badge">—</span></div></div>
+                  <div class="smart-summary"><span>✣</span><div><strong data-i18n="pharmacyRecord">سجل الصيدلية</strong><p id="smart-summary-text">—</p></div></div>
+                  <div class="detail-stats"><div><small data-i18n="ordersMonth">طلبات هذا الشهر</small><strong id="detail-orders">—</strong></div><div><small data-i18n="rating">متوسط التقييم</small><strong id="detail-rating">—</strong></div><div><small data-i18n="employees">عدد الموظفين</small><strong id="detail-employees">—</strong></div><div><small data-i18n="lastActivity">آخر نشاط</small><strong id="detail-last-activity">—</strong></div></div>
+                </article>
+                <section class="analytics-grid detail-analytics">
+                  <article class="panel license-progress"><div class="panel-heading"><div><h2 data-i18n="licenseDetails">بيانات الترخيص</h2><p data-i18n="licenseRecordSubtitle">القيم المسجلة في قاعدة البيانات</p></div></div><dl class="license-record"><div><dt data-i18n="licenseNumber">رقم الترخيص</dt><dd id="detail-license-number">—</dd></div><div><dt data-i18n="tableLicense">انتهاء الترخيص</dt><dd id="detail-license-expiry">—</dd></div><div><dt data-i18n="tableDate">تاريخ التسجيل</dt><dd id="detail-created">—</dd></div></dl></article>
+                  <article class="panel license-progress"><div class="panel-heading"><div><h2 data-i18n="activityTitle">سجل النشاط</h2><p data-i18n="activityFullSubtitle">آخر التحديثات على الحساب</p></div></div><ul id="detail-activity" class="activity-list"></ul></article>
+                </section>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+      <div class="gate-overlay">
+        <div class="gate-backdrop"></div>
+        <section class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-description">
+          <div class="gate-header">
+            <a class="gate-brand" href="./index.html" aria-label="Pharmora — فارمورا"><img class="gate-brand-logo" src="./assets/pharmora-icon.png" alt="" /><span><strong data-i18n="brandName">فارمورا</strong><small data-i18n="brandTagline">إدارة أذكى للصيدليات</small></span></a>
+            <div class="gate-controls">
+              <button type="button" class="topbar-button theme-button" aria-label="تفعيل الوضع الداكن" aria-pressed="false">
+                <svg class="admin-sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                <svg class="admin-moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>
+              </button>
+              <button type="button" class="language-button" aria-label="Change language">EN</button>
+            </div>
+          </div>
+          <span class="gate-tag"><i>⌑</i><span data-i18n="gateTag">وصول مقيّد · للمالك فقط</span></span>
+          <h1 id="gate-title" data-i18n="gateTitle">منطقة مقيّدة</h1>
+          <p id="gate-description" data-i18n="gateDescription">سجّل الدخول بحساب مالك المنصة لعرض البيانات والإجراءات الإدارية.</p>
+          <form class="gate-form">
+            <label class="gate-field"><span data-i18n="gateEmail">البريد الإلكتروني للمالك</span><input type="email" name="owner-email" autocomplete="username" placeholder="name@example.com" data-ar-placeholder="name@example.com" data-i18n-placeholder="gateEmailPlaceholder" required /></label>
+            <label class="gate-field"><span data-i18n="gatePassword">كلمة المرور</span><span class="gate-password-wrap"><input type="password" name="owner-password" autocomplete="current-password" placeholder="أدخل كلمة المرور" data-ar-placeholder="أدخل كلمة المرور" data-i18n-placeholder="gatePasswordPlaceholder" required minlength="8" /><button type="button" class="gate-password-toggle" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="password-eye-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.6" /><path class="password-eye-slash" d="m3 3 18 18" /></svg></button></span></label>
+            <button type="submit" class="button button-primary gate-submit" data-i18n="gateSubmit">تسجيل الدخول</button>
+            <p class="gate-status" role="status" aria-live="polite"></p>
+          </form>
+          <p class="gate-session" data-i18n="gateSession">يجب أن يكون الحساب مسجلاً بدور مالك المنصة.</p>
+        </section>
+      </div>
+      <div class="admin-toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>

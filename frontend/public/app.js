@@ -1,0 +1,2228 @@
+const translations = {
+  en: {
+    brandName: "Pharmora",
+    brandTagline: "Smarter Pharmacy Management",
+    navFeatures: "Features",
+    navHow: "How it works",
+    navAbout: "About us",
+    navArticles: "Articles & guides",
+    navFaq: "FAQ",
+    siteTitle: "Pharmacy Management Software for Pharmacists | Pharmora",
+    siteDescription: "Pharmacy management software for pharmacists to track inventory, monitor medicine expiry dates, coordinate staff, and organize daily sales in one workspace.",
+    featuresMetaTitle: "Pharmacy Management Features | Pharmora",
+    featuresMetaDescription: "Explore inventory tracking, medicine expiry alerts, staff access, and daily workflow tools for independent pharmacies.",
+    howMetaTitle: "How it works | Pharmora",
+    howMetaDescription: "A simple, step-by-step guide to registering your pharmacy and getting started with Pharmora.",
+    aboutMetaTitle: "About Pharmora",
+    aboutMetaDescription: "Learn about Pharmora's goal of making pharmacy work easier to understand and organize.",
+    articlesMetaTitle: "Articles & Guides | Pharmora",
+    articlesMetaDescription: "Explore practical, plain-language guides to pharmacy stock control, expiry-date routines, daily operations, and getting started with Pharmora.",
+    faqMetaTitle: "Frequently Asked Questions | Pharmora",
+    faqMetaDescription: "Answers to common questions about creating a pharmacy account, password recovery, and using Pharmora.",
+    guideAccountMetaTitle: "Create Your Pharmacy Account | Pharmora",
+    guideAccountMetaDescription: "Follow this beginner-friendly guide to register your pharmacy with Pharmora.",
+    guideAccessMetaTitle: "Sign In & Recover Your Password | Pharmora",
+    guideAccessMetaDescription: "Learn how to sign in to Pharmora or reset your password using a one-time email code.",
+    guideWebsiteMetaTitle: "Pharmora Website Tour | Pharmora",
+    guideWebsiteMetaDescription: "A simple tour of the Pharmora website, its pages, language setting, and appearance controls.",
+    articleInventoryMetaTitle: "A Practical Pharmacy Inventory Checklist | Pharmora",
+    articleInventoryMetaDescription: "A practical pharmacy inventory checklist for cleaner stock records, smarter reorder points, careful receiving, and regular counts.",
+    articleExpiryMetaTitle: "How to Reduce Medicine Expiry Waste | Pharmora",
+    articleExpiryMetaDescription: "Use a simple expiry review, stock rotation, and ordering routine to help reduce avoidable medicine waste in your pharmacy.",
+    articleRoutineMetaTitle: "Daily Pharmacy Opening and Closing Checklist | Pharmora",
+    articleRoutineMetaDescription: "Build a clear pharmacy opening, shift, and closing checklist that supports safer handovers and more consistent daily operations.",
+    articleSoftwareMetaTitle: "How to Choose Pharmacy Management Software | Pharmora",
+    articleSoftwareMetaDescription: "Compare pharmacy software by checking real workflows, inventory tools, staff access, data handling, support, and migration needs.",
+    contentBackToArticles: "Back to articles",
+    contentHome: "Home",
+    contentReadGuide: "Read this guide",
+    contentCreateAccount: "Create your pharmacy account",
+    contentLearnHow: "See how it works",
+    featuresCalloutTitle: "A calmer way to run the day",
+    featuresCalloutText: "Explore the step-by-step guide to see how to create an account and find your way around the site.",
+    howPageIntro: "A friendly walkthrough of the parts of Pharmora you can use today, from creating an account to finding help.",
+    howSignInText: "After access is approved, return to sign in with the email or phone number and password you registered.",
+    howHelpTitle: "Need help with a step?",
+    howHelpText: "Read the detailed guides or open the FAQ. You can change the language and page appearance from the top bar.",
+    aboutStoryTitle: "Our story",
+    aboutStoryText: "Independent pharmacies handle many important details every day. Our goal is to make the digital side feel approachable, with clear steps, familiar language, and tools shaped around pharmacy routines.",
+    aboutNextTitle: "Get to know the service",
+    aboutNextText: "See the features, learn the steps, or browse our plain-language guides.",
+    loginPageTitle: "Sign in | Pharmora",
+    registerPageTitle: "Create your pharmacy | Pharmora",
+    authPageDescription: "Sign in or create your pharmacy account with Pharmora.",
+    signIn: "Sign in",
+    getStarted: "Get started",
+    eyebrow: "Smarter Pharmacy Management",
+    heroTitle: 'Pharmacy management software.<br />Built for <span>pharmacists.</span>',
+    heroDescription: "Manage pharmacy inventory, medicine expiry dates, staff, and daily sales in one workspace—so pharmacists can focus on patient care.",
+    heroCta: "Start with your pharmacy, free",
+    heroLogin: "I already have an account",
+    proofStrong: "Made for local pharmacies",
+    proofText: "A clearer day starts here.",
+    stockLabel: "items in stock",
+    dashGreeting: "Good morning,",
+    dashPharmacy: "El Amal Pharmacy",
+    dashToday: "Today at a glance",
+    salesLabel: "Today's sales",
+    vsYesterday: "vs. yesterday",
+    expiryLabel: "Expiry alerts",
+    medicines: "medicines",
+    expiryTime: "Within 30 days",
+    stockHealthy: "Stock is looking good",
+    stockSub: "Only 3 items need a restock",
+    teamLabel: "team members",
+    teamOnline: "All on shift today",
+    previewLabel: "A sample workspace",
+    trustIntro: "Everything your pharmacy needs, working together",
+    trustOne: "Simple to set up",
+    trustTwo: "Made for your team",
+    trustThree: "Always in the know",
+    howEyebrow: "A clear start, a calmer day",
+    howTitle: "Your pharmacy workflow, in three simple steps.",
+    howDescription: "Bring the important daily details together without adding complexity to your team's routine.",
+    stepOneTitle: "Set up your pharmacy",
+    stepOneText: "Create your pharmacy profile and keep essential business details in one organized place.",
+    stepTwoTitle: "Bring your team together",
+    stepTwoText: "Give your staff a shared view of the routines and tasks that keep the day moving.",
+    stepThreeTitle: "Stay ahead of stock",
+    stepThreeText: "Review stock levels and upcoming expiry dates before they become last-minute surprises.",
+    featuresEyebrow: "A better way to manage",
+    featuresTitle: "Tools to manage pharmacy inventory and everyday work.",
+    featuresDescription: "Track stock and expiry dates, coordinate pharmacy staff, and keep daily operations organized in one workspace.",
+    featureTeamTitle: "Your team, in sync",
+    featureTeamText: "Add staff with their own secure QR sign-in and keep everyone's shift organized.",
+    featureExpiryTitle: "No more expiry surprises",
+    featureExpiryText: "Get a heads-up at 30, 60, and 90 days so you can act before stock goes to waste.",
+    featureStockTitle: "Stock you can trust",
+    featureStockText: "Know what's on the shelf, catch low stock early, and keep orders on track.",
+    faqEyebrow: "Good to know",
+    faqTitle: "Questions about pharmacy management?",
+    faqDescription: "A few quick answers about getting started with Pharmora.",
+    faqOneQuestion: "What is Pharmora?",
+    faqOneAnswer: "Pharmora is a pharmacy management workspace designed to help independent pharmacies organize stock, expiry dates, and team routines.",
+    faqTwoQuestion: "Can I keep track of medicine expiry dates?",
+    faqTwoAnswer: "Yes. Pharmora is designed to make approaching expiry dates easier to review, so your team can plan ahead and reduce avoidable waste.",
+    faqThreeQuestion: "Is Pharmora suitable for a small pharmacy team?",
+    faqThreeAnswer: "Pharmora is built around the everyday needs of local pharmacies, with a clear workspace for owners and their teams.",
+    faqFourQuestion: "How do I create an account for my pharmacy?",
+    faqFourAnswer: "Choose Get started, enter your name, pharmacy name, email, phone number, and password, then submit the form.",
+    faqFiveQuestion: "Why is my pharmacy account awaiting review?",
+    faqFiveAnswer: "New pharmacy registrations are reviewed before access is approved. The website confirms when your registration is awaiting review.",
+    faqSixQuestion: "What should I do if I forget my password?",
+    faqSixAnswer: "Open Forgot password from the sign-in page, enter the email address on your account, and follow the one-time code instructions.",
+    faqSevenQuestion: "Can I use Pharmora in Arabic and English?",
+    faqSevenAnswer: "Yes. Use the language control in the top navigation to switch between Arabic and English.",
+    faqEightQuestion: "How do I change the page appearance?",
+    faqEightAnswer: "Select the sun or moon control in the top navigation to switch between light and dark appearance.",
+    aboutEyebrow: "About Pharmora",
+    aboutTitle: "Technology that feels simple and close to home.",
+    aboutDescription: "Pharmora is designed to make the everyday work of a local pharmacy easier to understand and organize.",
+    aboutOneTitle: "Made for local pharmacies",
+    aboutOneText: "A clear, practical starting point for pharmacy owners and the people who work alongside them.",
+    aboutTwoTitle: "Clear, everyday language",
+    aboutTwoText: "Simple steps and familiar words help you get started without needing technical experience.",
+    aboutThreeTitle: "Built around useful routines",
+    aboutThreeText: "The goal is to bring important pharmacy tasks and information together in one easier-to-follow place.",
+    articlesEyebrow: "Practical advice for running a pharmacy",
+    articlesTitle: "Practical guides for everyday pharmacy work.",
+    articlesDescription: "Explore practical, plain-language advice on pharmacy stock, expiry routines, daily operations, and getting started with Pharmora.",
+    guideAccountLabel: "GETTING STARTED",
+    guideAccountTitle: "Create your pharmacy account",
+    guideAccountIntro: "Have your pharmacy details ready, then follow these steps.",
+    guideAccountStepOneTitle: "Open registration",
+    guideAccountStepOneText: "Select Get started or Create your pharmacy on this page.",
+    guideAccountStepTwoTitle: "Enter your details",
+    guideAccountStepTwoText: "Add your name, pharmacy name, email address, and phone number.",
+    guideAccountStepThreeTitle: "Choose a password",
+    guideAccountStepThreeText: "Use a password with at least eight characters and keep it somewhere safe.",
+    guideAccountStepFourTitle: "Send your registration",
+    guideAccountStepFourText: "Submit the form. You will see a message when your pharmacy is awaiting review.",
+    guideAccountAction: "Create an account",
+    guideAccessLabel: "SIGN-IN & PASSWORDS",
+    guideAccessTitle: "Sign in or get back into your account",
+    guideAccessIntro: "If you can sign in, you only need your email or phone and password.",
+    guideAccessStepOneTitle: "Open sign-in",
+    guideAccessStepOneText: "Choose Sign in and select the pharmacist sign-in option.",
+    guideAccessStepTwoTitle: "Enter your sign-in details",
+    guideAccessStepTwoText: "Use the email address or phone number linked to your account and your password.",
+    guideAccessStepThreeTitle: "Request a reset code",
+    guideAccessStepThreeText: "If you forgot your password, choose Forgot password and enter your account email.",
+    guideAccessStepFourTitle: "Use your one-time code",
+    guideAccessStepFourText: "Follow the reset page instructions. Never share your one-time code with anyone.",
+    guideAccessAction: "Open password recovery",
+    guideWebsiteLabel: "USING THIS WEBSITE",
+    guideWebsiteTitle: "Find your way around Pharmora",
+    guideWebsiteIntro: "The page is arranged to help you learn what Pharmora does before you create an account.",
+    guideWebsiteStepOneTitle: "Explore the features",
+    guideWebsiteStepOneText: "Read the Features and How it works sections for a quick introduction.",
+    guideWebsiteStepTwoTitle: "Learn about Pharmora",
+    guideWebsiteStepTwoText: "Visit About and these guides to understand the service and registration steps.",
+    guideWebsiteStepThreeTitle: "Get an answer",
+    guideWebsiteStepThreeText: "Open a question in the FAQ section to read its answer.",
+    guideWebsiteStepFourTitle: "Choose your view",
+    guideWebsiteStepFourText: "Use the language and sun/moon controls in the top bar whenever you need them.",
+    guideWebsiteAction: "Read the frequently asked questions",
+    articleInventoryLabel: "PHARMACY OPERATIONS",
+    articleInventoryTitle: "A practical pharmacy inventory checklist",
+    articleInventoryIntro: "A repeatable process for clearer stock records, timely orders, and fewer inventory surprises.",
+    articleInventorySectionOneTitle: "Start with a reliable item list",
+    articleInventorySectionOneText: "Keep one clear record for each item. Use consistent product names and pack sizes, and include the supplier, storage location, and details your team needs to reorder. Clean up duplicate records before counting.",
+    articleInventorySectionTwoTitle: "Set reorder points from real demand",
+    articleInventorySectionTwoText: "Choose a reorder point using sales history, supplier lead time, and an agreed buffer. Review seasonal or slow-moving items separately; one rule for every product can create over-ordering.",
+    articleInventorySectionThreeTitle: "Check deliveries before shelving",
+    articleInventorySectionThreeText: "Compare each delivery with its invoice and order: item, quantity, pack, and visible condition. Record discrepancies before shelving goods, and enter new stock promptly so records match what is physically on hand.",
+    articleInventorySectionFourTitle: "Rotate stock and count regularly",
+    articleInventorySectionFourText: "Where applicable, place stock with the earliest expiry date in front and move new deliveries behind it. Follow product storage instructions and local procedures. Count a small group of items regularly and investigate differences instead of silently adjusting totals.",
+    articleInventorySectionFiveTitle: "Make the review a team habit",
+    articleInventorySectionFiveText: "A short weekly review of low stock, upcoming expiry, delayed supply, and count differences helps catch issues early. Assign an owner to each follow-up and record the decision.",
+    articleExpiryLabel: "STOCK & EXPIRY",
+    articleExpiryTitle: "How to reduce medicine expiry waste in your pharmacy",
+    articleExpiryIntro: "A few consistent stock habits can help pharmacies spot approaching expiry dates early and make better ordering decisions.",
+    articleExpirySectionOneTitle: "Review dates before they become urgent",
+    articleExpirySectionOneText: "Choose a regular schedule for checking expiry dates, such as a weekly review of near-date stock and a broader monthly shelf check. Keep a simple list of item, quantity, expiry date, and next action so nothing depends on memory.",
+    articleExpirySectionTwoTitle: "Rotate stock using the earliest date",
+    articleExpirySectionTwoText: "When products are suitable for the same storage location, place the earliest-expiring stock where staff will pick it first and put newer deliveries behind it. Always follow the product label, storage requirements, and your pharmacy's written procedures.",
+    articleExpirySectionThreeTitle: "Order in line with demand and lead time",
+    articleExpirySectionThreeText: "Use actual movement and supplier lead times to guide order quantities. Revisit minimum and maximum levels after seasonal changes, supplier delays, or repeated overstock; avoid ordering extra just because a discount is available.",
+    articleExpirySectionFourTitle: "Separate expired, damaged, or recalled stock",
+    articleExpirySectionFourText: "Remove affected items from saleable stock and place them in the designated area according to local law and pharmacy policy. Follow the required return, recall, and disposal process; never rely on a software reminder as permission to supply an item.",
+    articleExpirySectionFiveTitle: "Learn from every write-off",
+    articleExpirySectionFiveText: "Record the item, quantity, reason, and date for stock that cannot be used. Reviewing these records can reveal patterns in ordering, storage, or supplier performance and help the team adjust its process.",
+    articleRoutineLabel: "DAILY WORKFLOW",
+    articleRoutineTitle: "A daily pharmacy opening and closing checklist",
+    articleRoutineIntro: "A short checklist can make shift changes clearer, help the team notice exceptions, and reduce reliance on memory during a busy day.",
+    articleRoutineSectionOneTitle: "At opening: prepare the workspace",
+    articleRoutineSectionOneText: "Confirm the team and handover notes, check that required records and systems are available, and review any urgent stock or delivery messages. Complete temperature or controlled-storage checks when required by your local procedures.",
+    articleRoutineSectionTwoTitle: "During the shift: record changes as they happen",
+    articleRoutineSectionTwoText: "When deliveries arrive, compare them with the order and update stock records promptly. Pass on shortages, damaged goods, and unresolved tasks to the right colleague rather than leaving them for the next shift to discover.",
+    articleRoutineSectionThreeTitle: "Before closing: reconcile and secure",
+    articleRoutineSectionThreeText: "Complete the close-of-day records used by your pharmacy, put documents and sensitive items away securely, and make sure storage areas are left according to policy. Note anything that still needs attention.",
+    articleRoutineSectionFourTitle: "Leave a useful handover",
+    articleRoutineSectionFourText: "Keep handover notes short and specific: what happened, what remains, who owns the next step, and when it is due. Avoid including unnecessary customer or patient details in general notes.",
+    articleRoutineSectionFiveTitle: "Review the checklist as the pharmacy changes",
+    articleRoutineSectionFiveText: "Revisit the routine when staffing, suppliers, opening hours, or local requirements change. Ask the people using it what is unclear, and remove steps that no longer serve a purpose.",
+    articleSoftwareLabel: "BUYER'S GUIDE",
+    articleSoftwareTitle: "How to choose pharmacy management software",
+    articleSoftwareIntro: "A practical evaluation starts with your pharmacy's daily work—not with a long list of features or a sales promise.",
+    articleSoftwareSectionOneTitle: "Write down the problems you need to solve",
+    articleSoftwareSectionOneText: "List the recurring tasks that take time or are easy to miss: stock updates, expiry reviews, shift handovers, or reporting. Separate essential needs from features that would simply be nice to have.",
+    articleSoftwareSectionTwoTitle: "Test your real inventory workflow",
+    articleSoftwareSectionTwoText: "Ask how the product handles receiving, stock adjustments, low-stock review, expiry checks, and corrections. Try a realistic example with your own team and confirm what happens when information is missing or a count does not match.",
+    articleSoftwareSectionThreeTitle: "Check access, backups, and data ownership",
+    articleSoftwareSectionThreeText: "Look for individual staff accounts, role-based permissions, secure sign-in, audit history, and a clear process for backups and data export. Ask who can access your information, how long it is retained, and what happens if you change providers.",
+    articleSoftwareSectionFourTitle: "Review support and local requirements",
+    articleSoftwareSectionFourText: "Confirm what support is included, which devices and connectivity are needed, and whether the product fits your local record-keeping and privacy obligations. Ask for written answers instead of assuming a feature is available.",
+    articleSoftwareSectionFiveTitle: "Pilot before moving all your work",
+    articleSoftwareSectionFiveText: "Test the software with a small, non-sensitive sample and a few representative tasks. Agree on a migration plan, staff training, and a fallback before moving live records, then review the results with the people who will use it every day.",
+    articleOperationsNotice: "This article offers general operational suggestions, not legal or clinical advice. Follow your local regulations, product storage instructions, and pharmacy procedures.",
+    articlePublishedDate: "Published December 17, 2026",
+    closingEyebrow: "A smoother day starts now",
+    closingTitle: "Ready to put your pharmacy in your hand?",
+    closingCta: "Get started for free",
+    footerTagline: "Smarter pharmacy management for pharmacists.",
+    footerExplore: "Explore",
+    footerLearn: "Learn",
+    footerLogin: "Sign in",
+    footerRegister: "Create your pharmacy",
+    footerCopyright: "© 2026 Pharmora. All rights reserved.",
+    backToTop: "Back to top ↑",
+    backHome: "Back to home",
+    authKicker: "YOUR PHARMACY, IN YOUR HAND",
+    loginTitle: "Welcome back",
+    loginSubtitle: "Sign in to pick up where you left off.",
+    pharmacist: "Pharmacist",
+    staffQr: "Staff with QR",
+    emailPhone: "Mobile number or email",
+    emailPhonePlaceholder: "Email address or mobile number",
+    password: "Password",
+    passwordPlaceholder: "At least 8 characters",
+    showPassword: "Show",
+    hidePassword: "Hide",
+    remember: "Remember me",
+    forgotPassword: "Forgot password?",
+    qrHelp: "Scan the QR code provided by your pharmacy to sign in securely.",
+    scanQr: "Scan badge with camera",
+    staffQrContinue: "Continue with QR badge",
+    stopQr: "Stop camera",
+    qrCodeLabel: "Or enter the badge code",
+    badgeCodePlaceholder: "Paste or type badge code",
+    qrManualHelper: "You can type or paste the code printed with your QR badge.",
+    qrCameraUnsupported: "Camera scanning is not available in this browser. Enter the code printed with your badge instead.",
+    qrCameraSecureContext: "Camera scanning requires a secure connection (HTTPS or localhost). Use manual code entry on other connections.",
+    qrCameraPermission: "Allow camera access for this site in your browser settings, then try again or enter the badge code manually.",
+    qrCameraNotFound: "No camera was found on this device. Enter the badge code manually.",
+    qrCameraBusy: "The camera is already in use by another app. Close it and try again, or enter the badge code manually.",
+    qrCameraError: "The camera could not be started. Check browser permissions and try again, or enter the badge code manually.",
+    qrCameraStarting: "Requesting camera access…",
+    qrScanReady: "Camera ready. Hold the badge QR code in view.",
+    qrInvalidFormat: "This is not a valid Pharmora staff badge. Try scanning or entering the badge code again.",
+    qrCodeRequired: "Scan a staff badge or enter its code to continue.",
+    qrRenderFailed: "The QR image could not be generated. Copy the badge code below instead.",
+    staffManagerTitle: "Manage your pharmacy team",
+    staffManagerIntro: "Create a staff account and issue a private QR badge. Badges expire after 90 days.",
+    staffSelectPharmacy: "Choose a pharmacy",
+    staffName: "Staff member name",
+    staffNamePlaceholder: "e.g. Sara Ahmed",
+    staffPhone: "Staff mobile number",
+    staffPhonePlaceholder: "e.g. 01XXXXXXXXX",
+    staffEmail: "Email address (optional)",
+    staffEmailPlaceholder: "name@example.com",
+    staffCreateButton: "Create staff badge",
+    staffListTitle: "Staff badges",
+    staffNoMembers: "No staff members yet. Create an account above.",
+    staffBadgeActive: "Active",
+    staffBadgeExpired: "Expired",
+    staffBadgeRevoked: "Revoked",
+    staffBadgeMissing: "No badge",
+    staffBadgeIssue: "Issue badge",
+    staffBadgeReissue: "Reissue badge",
+    staffBadgeRevoke: "Revoke badge",
+    staffBadgeCreated: "Staff account created. Save this QR badge now; its code will not be shown again.",
+    staffBadgeReissued: "A new badge was issued. The previous badge and its active sessions are no longer valid.",
+    staffBadgeRevokedNotice: "The staff badge has been revoked, along with all active staff sessions.",
+    staffBadgeIssued: "Badge ready",
+    staffBadgeExpires: "Valid until {date}",
+    staffBadgeCode: "Badge code (keep private)",
+    staffBadgePlaceholder: "Issued badge code",
+    staffBadgeCopy: "Copy badge code",
+    staffBadgeDownload: "Download QR badge",
+    staffBadgeCopied: "Badge code copied.",
+    staffBadgeCopyFailed: "Could not copy the code. Select and copy it manually.",
+    staffManagerFailed: "Could not load team details. Check your connection and sign in again.",
+    staffNoPharmacies: "No pharmacy is available for this account.",
+    staffNeedsApproval: "Staff badges can be managed after the pharmacy is approved.",
+    staffLogoutFailed: "Could not confirm sign-out with the server. Your local session was cleared.",
+    staffSignedIn: "You are signed in with your pharmacy staff badge.",
+    authLogout: "Sign out",
+    loginButton: "Sign in",
+    noAccount: "New to Pharmora?",
+    createPharmacy: "Create your pharmacy",
+    loginSuccess: "Signed in. The pharmacy workspace is the next step.",
+    registerTitle: "Get your pharmacy started",
+    registerSubtitle: "Create an account to bring your pharmacy together.",
+    registerName: "Your name",
+    registerNamePlaceholder: "e.g. Sara Ahmed",
+    registerNameHint: "So we know who owns this account.",
+    registerPharmacy: "Pharmacy name",
+    registerPharmacyPlaceholder: "e.g. Al Noor Pharmacy",
+    registerPharmacyHint: "To identify your pharmacy for review.",
+    registerBrand: "Pharmacy brand image (optional)",
+    registerBrandHint: "Optional. Choose an image file.",
+    registerEmail: "Email address (for password recovery)",
+    registerEmailPlaceholder: "name@example.com",
+    registerEmailHint: "For sign-in and password recovery.",
+    registerPhone: "Mobile number",
+    registerPhonePlaceholder: "01100011000",
+    registerPhoneHint: "For account-related contact.",
+    registerAddress: "Pharmacy address",
+    registerCountry: "Country",
+    registerCountryPlaceholder: "Select a country",
+    registerCountrySearchPlaceholder: "Type to search countries",
+    registerCountrySearchAria: "Search countries",
+    registerLocationOptionRequired: "Choose an option from the suggestions.",
+    registerLocationNoMatches: "No matching locations found.",
+    registerState: "State / Governorate",
+    registerStatePlaceholder: "Select a state or governorate",
+    registerStateSearchPlaceholder: "Type to search states or governorates",
+    registerStateSearchAria: "Search states or governorates",
+    registerCity: "City / Town",
+    registerCityPlaceholder: "Select a city or town",
+    registerCitySearchPlaceholder: "Type to search cities or towns",
+    registerCitySearchAria: "Search cities or towns",
+    registerLocationLoading: "Loading locations…",
+    registerLocationFailed: "Could not load locations. Please try again.",
+    registerCountryDetectionFailed: "Could not detect your country. Select it manually.",
+    registerAddressRequired: "Select a country, state/governorate, and city.",
+    locationRetry: "Retry",
+    registerPhoneInvalid: "Enter a valid phone number for the selected country.",
+    loginIdentifierInvalid: "Enter a valid email address or phone number.",
+    registerPasswordHint: "To keep your account secure.",
+    registerButton: "Create account",
+    haveAccount: "Already have an account?",
+    loginLink: "Sign in",
+    registerSuccess: "Account created. Your pharmacy is awaiting review.",
+    apiConnectionError: "Couldn't reach the backend. Start the selected PHP API server and MySQL.",
+    language: "عربي",
+    languageAria: "Change language",
+    themeAria: "Toggle dark mode",
+    showAria: "Show password",
+    hideAria: "Hide password",
+    themeToDark: "Switch to dark mode",
+    themeToLight: "Switch to light mode",
+    switchToLogin: "Switching to sign in",
+    switchToRegister: "Switching to create an account"
+  },
+  ar: {
+    brandName: "فارمورا",
+    brandTagline: "إدارة أذكى للصيدليات",
+    navFeatures: "المميزات",
+    navHow: "كيف يعمل",
+    navAbout: "من نحن",
+    navArticles: "مقالات ودليل الاستخدام",
+    navFaq: "أسئلة شائعة",
+    siteTitle: "فارمورا | برنامج إدارة الصيدليات للصيادلة",
+    siteDescription: "برنامج إدارة الصيدليات من فارمورا يساعد الصيادلة على متابعة المخزون وصلاحية الأدوية وتنظيم الفريق والمبيعات اليومية في مساحة واحدة.",
+    featuresMetaTitle: "مميزات برنامج إدارة الصيدليات | فارمورا",
+    featuresMetaDescription: "اكتشف أدوات متابعة المخزون وصلاحية الأدوية وتنظيم الفريق والعمليات اليومية للصيدليات المستقلة.",
+    howMetaTitle: "كيف تعمل فارمورا؟",
+    howMetaDescription: "دليل بسيط خطوة بخطوة لإعداد الصيدلية والبدء باستخدام فارمورا.",
+    aboutMetaTitle: "عن فارمورا",
+    aboutMetaDescription: "تعرف على فارمورا، منصة تساعد الصيادلة على تنظيم العمل اليومي وإدارة الصيدلية بوضوح.",
+    articlesMetaTitle: "مقالات وإرشادات | فارمورا",
+    articlesMetaDescription: "إرشادات عملية للصيادلة حول المخزون والصلاحية والعمليات اليومية والبدء باستخدام فارمورا.",
+    faqMetaTitle: "الأسئلة الشائعة | فارمورا",
+    faqMetaDescription: "إجابات عن إنشاء حساب الصيدلية واستعادة كلمة المرور واستخدام فارمورا.",
+    guideAccountMetaTitle: "إنشاء حساب الصيدلية | فارمورا",
+    guideAccountMetaDescription: "اتبع هذا الدليل البسيط لإعداد حساب الصيدلية على فارمورا.",
+    guideAccessMetaTitle: "تسجيل الدخول واستعادة كلمة المرور | فارمورا",
+    guideAccessMetaDescription: "تعرّف على تسجيل الدخول أو إعادة تعيين كلمة المرور باستخدام رمز يصل إلى بريدك.",
+    guideWebsiteMetaTitle: "جولة في موقع فارمورا",
+    guideWebsiteMetaDescription: "جولة بسيطة في صفحات فارمورا وإعدادات اللغة وشكل الموقع.",
+    articleInventoryMetaTitle: "قائمة عملية لمخزون الصيدلية | فارمورا",
+    articleInventoryMetaDescription: "خطوات عملية لتنظيم سجلات المخزون وتحديد إعادة الطلب وفحص الاستلام والجرد الدوري في الصيدلية.",
+    articleExpiryMetaTitle: "تقليل هدر الأدوية بسبب انتهاء الصلاحية | فارمورا",
+    articleExpiryMetaDescription: "نظّم مراجعة الصلاحية وتدوير المخزون وقرارات الشراء لتقليل الهدر الممكن في الصيدلية.",
+    articleRoutineMetaTitle: "قائمة فتح وإغلاق الصيدلية اليومية | فارمورا",
+    articleRoutineMetaDescription: "أنشئ قائمة واضحة لفتح الصيدلية وتبديل النوبات والإغلاق لتسهيل تسليم المهام وتنظيم العمل.",
+    articleSoftwareMetaTitle: "كيف تختار برنامج إدارة الصيدلية؟ | فارمورا",
+    articleSoftwareMetaDescription: "قارن برامج الصيدليات باختبار سير العمل والمخزون وصلاحيات الفريق وحماية البيانات والدعم وخطة الانتقال.",
+    contentBackToArticles: "العودة للمقالات",
+    contentHome: "الرئيسية",
+    contentReadGuide: "اقرأ الدليل",
+    contentCreateAccount: "أنشئ حساب الصيدلية",
+    contentLearnHow: "اعرف كيف تعمل فارمورا",
+    featuresCalloutTitle: "يوم عمل أهدأ",
+    featuresCalloutText: "اقرأ الدليل خطوة بخطوة عشان تعرف تعمل حساب وتتنقل في الموقع.",
+    howPageIntro: "جولة بسيطة في أقسام فارمورا، من إنشاء الحساب لحد ما تلاقي المساعدة.",
+    howSignInText: "بعد الموافقة على الحساب، ارجع سجّل الدخول بالبريد الإلكتروني أو رقم الموبايل وكلمة المرور.",
+    howHelpTitle: "محتاج مساعدة في خطوة؟",
+    howHelpText: "اقرأ الإرشادات التفصيلية أو افتح الأسئلة الشائعة. تقدر تغيّر اللغة وشكل الصفحة من الشريط العلوي.",
+    aboutStoryTitle: "قصة فارمورا",
+    aboutStoryText: "الصيدليات المحلية بتتعامل مع تفاصيل مهمة كتير كل يوم. هدف فارمورا إن إدارة الجزء الرقمي تبقى سهلة وواضحة، بخطوات بسيطة وأدوات مناسبة لروتين الصيدلية.",
+    aboutNextTitle: "اتعرّف على الخدمة",
+    aboutNextText: "شوف المميزات، اعرف الخطوات، أو اقرأ الإرشادات البسيطة.",
+    loginPageTitle: "تسجيل الدخول | فارمورا",
+    registerPageTitle: "ابدأ مع فارمورا",
+    authPageDescription: "سجّل الدخول أو أنشئ حساباً لإدارة الصيدلية باستخدام فارمورا.",
+    signIn: "تسجيل الدخول",
+    getStarted: "ابدأ الآن",
+    eyebrow: "إدارة أذكى للصيدليات",
+    heroTitle: "برنامج إدارة الصيدليات.<br /><span>مصمم لفريقك.</span>",
+    heroDescription: "نظّم مخزون الصيدلية وصلاحية الأدوية والفريق والمبيعات اليومية في مساحة واحدة، ليتفرغ الصيادلة لخدمة المرضى.",
+    heroCta: "ابدأ مع فارمورا مجاناً",
+    heroLogin: "عندي حساب بالفعل",
+    proofStrong: "مصمّم للصيدليات المحلية",
+    proofText: "يوم أوضح يبدأ من هنا.",
+    stockLabel: "صنف في المخزون",
+    dashGreeting: "صباح الخير،",
+    dashPharmacy: "صيدلية الأمل",
+    dashToday: "ملخص اليوم",
+    salesLabel: "مبيعات اليوم",
+    vsYesterday: "مقارنة بالأمس",
+    expiryLabel: "تنبيهات الصلاحية",
+    medicines: "أدوية",
+    expiryTime: "خلال ٣٠ يوم",
+    stockHealthy: "مخزونك بحالة جيدة",
+    stockSub: "٣ أصناف فقط تحتاج لإعادة الطلب",
+    teamLabel: "أفراد الفريق",
+    teamOnline: "الجميع في نوبة اليوم",
+    previewLabel: "مساحة عمل توضيحية",
+    trustIntro: "كل ما تحتاجه الصيدلية، يعمل معاً",
+    trustOne: "إعداد سهل",
+    trustTwo: "مصمم لفريقك",
+    trustThree: "ابقَ على اطلاع",
+    howEyebrow: "بداية واضحة ويوم أهدأ",
+    howTitle: "خطوات بسيطة لتنظيم عمل الصيدلية.",
+    howDescription: "اجمع تفاصيل اليوم المهمة من غير ما تعقّد روتين فريقك.",
+    stepOneTitle: "جهّز بيانات الصيدلية",
+    stepOneText: "أنشئ ملف الصيدلية واحتفظ بتفاصيل العمل الأساسية في مكان منظم.",
+    stepTwoTitle: "اجمع فريقك",
+    stepTwoText: "شارك فريقك نظرة واضحة على المهام والروتين اليومي.",
+    stepThreeTitle: "تابع المخزون مبكراً",
+    stepThreeText: "راجع مستويات المخزون ومواعيد الصلاحية القادمة قبل أن تصبح مفاجأة.",
+    featuresEyebrow: "طريقة أفضل للإدارة",
+    featuresTitle: "أدوات لإدارة مخزون الصيدلية وتنظيم العمل اليومي.",
+    featuresDescription: "تابع المخزون والصلاحية، ونظّم فريق الصيدلية والعمليات اليومية في مساحة واحدة.",
+    featureTeamTitle: "فريقك على تواصل",
+    featureTeamText: "أضف الموظفين وسجّل دخولهم بأمان عبر رمز QR ونظّم نوبات العمل.",
+    featureExpiryTitle: "لا مفاجآت مع الصلاحية",
+    featureExpiryText: "تنبيهات قبل ٣٠ و٦٠ و٩٠ يوماً لتتصرف قبل انتهاء صلاحية المخزون.",
+    featureStockTitle: "مخزون يمكنك الاعتماد عليه",
+    featureStockText: "تابع الأصناف المتوفرة واعرف النواقص مبكراً وحافظ على سير الطلبات.",
+    faqEyebrow: "معلومات تهمك",
+    faqTitle: "أسئلة عن إدارة الصيدليات؟",
+    faqDescription: "إجابات سريعة تساعدك على البدء باستخدام فارمورا.",
+    faqOneQuestion: "ما هي فارمورا؟",
+    faqOneAnswer: "فارمورا منصة لإدارة الصيدليات تساعد الصيادلة على تنظيم المخزون ومواعيد الصلاحية وروتين الفريق.",
+    faqTwoQuestion: "هل يمكنني متابعة تواريخ صلاحية الأدوية؟",
+    faqTwoAnswer: "نعم. تساعدك فارمورا على مراجعة الأصناف التي تقترب صلاحيتها والتخطيط مبكراً لتقليل الهدر.",
+    faqThreeQuestion: "هل تناسب فارمورا فريق الصيدلية الصغير؟",
+    faqThreeAnswer: "صُممت فارمورا لتناسب احتياجات الصيدليات اليومية وتوفّر مساحة واضحة للمالك وفريقه.",
+    faqFourQuestion: "إزاي أعمل حساب لصيدليتي؟",
+    faqFourAnswer: "اختار ابدأ الآن، واكتب اسمك واسم الصيدلية والبريد الإلكتروني ورقم الموبايل وكلمة المرور، وبعدها ابعت الطلب.",
+    faqFiveQuestion: "ليه حساب صيدليتي بانتظار المراجعة؟",
+    faqFiveAnswer: "طلبات تسجيل الصيدليات بتتراجع قبل الموافقة على الدخول. الموقع هيعرض لك رسالة إن الطلب بانتظار المراجعة.",
+    faqSixQuestion: "أعمل إيه لو نسيت كلمة المرور؟",
+    faqSixAnswer: "من صفحة تسجيل الدخول اختار نسيت كلمة المرور، واكتب البريد الإلكتروني المسجّل، واتبع تعليمات رمز التحقق لمرة واحدة.",
+    faqSevenQuestion: "هل أقدر أستخدم فارمورا بالعربي والإنجليزي؟",
+    faqSevenAnswer: "أيوه. استخدم زر اللغة في الشريط العلوي للتبديل بين العربي والإنجليزي.",
+    faqEightQuestion: "إزاي أغيّر شكل الصفحة؟",
+    faqEightAnswer: "اختار زر الشمس أو القمر في الشريط العلوي للتبديل بين الوضع الفاتح والداكن.",
+    aboutEyebrow: "عن فارمورا",
+    aboutTitle: "تكنولوجيا بسيطة وقريبة من احتياجاتك.",
+    aboutDescription: "فارمورا مصممة عشان تخلي شغل الصيدلية اليومي أوضح وأسهل في التنظيم.",
+    aboutOneTitle: "للصيدليات المحلية",
+    aboutOneText: "بداية واضحة وعملية لأصحاب الصيدليات والناس اللي بيشتغلوا معاهم.",
+    aboutTwoTitle: "كلام واضح وخطوات بسيطة",
+    aboutTwoText: "خطوات سهلة وكلام مألوف يساعدوك تبدأ من غير خبرة تقنية.",
+    aboutThreeTitle: "روتين يومي أسهل",
+    aboutThreeText: "هدفنا نجمع المهام والمعلومات المهمة للصيدلية في مكان واحد سهل المتابعة.",
+    articlesEyebrow: "إرشادات عملية لإدارة الصيدلية",
+    articlesTitle: "إرشادات عملية للعمل اليومي في الصيدلية.",
+    articlesDescription: "اقرأ نصائح عملية وواضحة عن مخزون الصيدلية ومواعيد الصلاحية وتنظيم العمل اليومي والبدء مع فارمورا.",
+    guideAccountLabel: "بداية الاستخدام",
+    guideAccountTitle: "أنشئ حساب الصيدلية",
+    guideAccountIntro: "جهّز بيانات الصيدلية، وبعدها اتبع الخطوات دي.",
+    guideAccountStepOneTitle: "افتح صفحة التسجيل",
+    guideAccountStepOneText: "اختار ابدأ الآن أو أنشئ حساب الصيدلية من الصفحة دي.",
+    guideAccountStepTwoTitle: "اكتب بياناتك",
+    guideAccountStepTwoText: "اكتب اسمك واسم الصيدلية والبريد الإلكتروني ورقم الموبايل.",
+    guideAccountStepThreeTitle: "اختار كلمة مرور",
+    guideAccountStepThreeText: "استخدم كلمة مرور من ٨ أحرف على الأقل واحتفظ بيها في مكان آمن.",
+    guideAccountStepFourTitle: "ابعت طلب التسجيل",
+    guideAccountStepFourText: "ابعت النموذج. هتظهر لك رسالة إن الصيدلية بانتظار المراجعة.",
+    guideAccountAction: "إنشاء حساب",
+    guideAccessLabel: "الدخول وكلمة المرور",
+    guideAccessTitle: "سجّل الدخول أو استرجع حسابك",
+    guideAccessIntro: "لتسجيل الدخول، هتحتاج البريد الإلكتروني أو رقم الموبايل وكلمة المرور.",
+    guideAccessStepOneTitle: "افتح صفحة الدخول",
+    guideAccessStepOneText: "اختار تسجيل الدخول وبعدها اختار دخول الصيدلي.",
+    guideAccessStepTwoTitle: "اكتب بيانات الدخول",
+    guideAccessStepTwoText: "استخدم البريد الإلكتروني أو رقم الموبايل المرتبط بالحساب وكلمة المرور.",
+    guideAccessStepThreeTitle: "اطلب رمز استعادة",
+    guideAccessStepThreeText: "لو نسيت كلمة المرور، اختار نسيت كلمة المرور واكتب البريد المسجّل.",
+    guideAccessStepFourTitle: "استخدم الرمز مرة واحدة",
+    guideAccessStepFourText: "اتبع التعليمات في صفحة الاستعادة. ما تشاركش رمز التحقق مع أي حد.",
+    guideAccessAction: "فتح استعادة كلمة المرور",
+    guideWebsiteLabel: "استخدام الموقع",
+    guideWebsiteTitle: "اتعرّف على أقسام فارمورا",
+    guideWebsiteIntro: "ترتيب الصفحة بيساعدك تعرف فارمورا بتقدم إيه قبل ما تعمل حساب.",
+    guideWebsiteStepOneTitle: "استكشف المميزات",
+    guideWebsiteStepOneText: "اقرأ قسمي المميزات وكيف يعمل عشان تاخد فكرة سريعة.",
+    guideWebsiteStepTwoTitle: "اعرف أكتر عن فارمورا",
+    guideWebsiteStepTwoText: "زور قسمي من نحن ودليل الاستخدام عشان تفهم الخدمة وخطوات التسجيل.",
+    guideWebsiteStepThreeTitle: "دور على إجابة",
+    guideWebsiteStepThreeText: "اضغط على أي سؤال في الأسئلة الشائعة عشان تظهر إجابته.",
+    guideWebsiteStepFourTitle: "اختار الشكل المناسب ليك",
+    guideWebsiteStepFourText: "استخدم أزرار اللغة والشمس والقمر في الشريط العلوي وقت ما تحتاجها.",
+    guideWebsiteAction: "اقرأ الأسئلة الشائعة",
+    articleInventoryLabel: "إدارة الصيدلية",
+    articleInventoryTitle: "قائمة عملية لمخزون الصيدلية",
+    articleInventoryIntro: "خطوات ثابتة تساعد على وضوح سجلات المخزون والطلب في الوقت المناسب وتقليل المفاجآت.",
+    articleInventorySectionOneTitle: "ابدأ بقائمة أصناف واضحة",
+    articleInventorySectionOneText: "احتفظ بسجل واضح لكل صنف، واستخدم أسماء وأحجام عبوات موحدة. أضف بيانات المورد ومكان التخزين والمعلومات التي يحتاجها الفريق لإعادة الطلب، وراجع السجلات المكررة قبل الجرد.",
+    articleInventorySectionTwoTitle: "حدّد إعادة الطلب بناءً على الاستخدام",
+    articleInventorySectionTwoText: "استند إلى حركة البيع ومدة توريد المورد والكمية الاحتياطية المتفق عليها. راجع الأصناف الموسمية أو بطيئة الحركة بشكل منفصل، لأن قاعدة واحدة لكل الأصناف قد تؤدي إلى شراء كميات زائدة.",
+    articleInventorySectionThreeTitle: "افحص التوريدات قبل ترتيبها",
+    articleInventorySectionThreeText: "قارن كل توريد بالفاتورة والطلب من حيث الصنف والكمية والعبوة والحالة الظاهرة. سجّل أي اختلاف قبل ترتيب البضاعة، وأدخل المخزون الجديد بسرعة حتى تطابق السجلات الكميات الموجودة فعلياً.",
+    articleInventorySectionFourTitle: "رتّب المخزون واجرد بانتظام",
+    articleInventorySectionFourText: "عند ملاءمة ظروف التخزين، ضع الأصناف الأقرب انتهاءً في المقدمة والجديدة خلفها. اتبع تعليمات التخزين وإجراءات الصيدلية المحلية. جرد مجموعة صغيرة بانتظام وابحث عن سبب الفروق بدلاً من تعديل الأرقام بلا تفسير.",
+    articleInventorySectionFiveTitle: "اجعل المراجعة عادة للفريق",
+    articleInventorySectionFiveText: "مراجعة أسبوعية قصيرة للأصناف الناقصة وقرب انتهاء الصلاحية والتوريدات المتأخرة وفروق الجرد تساعد على اكتشاف المشكلات مبكراً. حدّد مسؤولاً عن كل متابعة وسجّل القرار.",
+    articleExpiryLabel: "المخزون والصلاحية",
+    articleExpiryTitle: "كيف تقلل هدر الأدوية بسبب انتهاء الصلاحية؟",
+    articleExpiryIntro: "عادات بسيطة ومنتظمة تساعد الصيدلية على اكتشاف قرب انتهاء الصلاحية مبكراً وتحسين قرارات الشراء.",
+    articleExpirySectionOneTitle: "راجع التواريخ قبل أن يصبح الوقت ضيقاً",
+    articleExpirySectionOneText: "حدّد موعداً ثابتاً لمراجعة الصلاحية، مثل مراجعة أسبوعية للأصناف القريبة ومراجعة أوسع للأرفف كل شهر. استخدم قائمة توضح الصنف والكمية وتاريخ الصلاحية والخطوة التالية حتى لا تعتمد المتابعة على الذاكرة.",
+    articleExpirySectionTwoTitle: "رتّب الأصناف حسب أقرب تاريخ",
+    articleExpirySectionTwoText: "إذا كانت ظروف التخزين مناسبة، ضع العبوات الأقرب انتهاءً في مكان يسهل التقاطها أولاً، والجديدة خلفها. اتبع دائماً ملصق المنتج ومتطلبات التخزين وإجراءات الصيدلية المكتوبة.",
+    articleExpirySectionThreeTitle: "اشترِ حسب الطلب ومدة التوريد",
+    articleExpirySectionThreeText: "استخدم حركة الصنف الفعلية ومدة وصول المورد لتحديد الكميات. راجع الحدود الدنيا والعليا بعد تغير الموسم أو تأخر المورد أو تكرار زيادة المخزون، ولا تشترِ كمية زائدة لمجرد وجود خصم.",
+    articleExpirySectionFourTitle: "افصل المنتهي أو التالف أو المسترجع",
+    articleExpirySectionFourText: "أخرج الأصناف المعنية من المخزون المتاح للبيع وضعها في المكان المحدد وفق القانون المحلي وسياسة الصيدلية. اتبع إجراءات الإرجاع والاستدعاء والتخلص المطلوبة، ولا تعتبر تنبيه البرنامج إذناً بصرف صنف.",
+    articleExpirySectionFiveTitle: "استفد من كل كمية مهدرة",
+    articleExpirySectionFiveText: "سجّل الصنف والكمية والسبب والتاريخ لأي مخزون لم يعد صالحاً للاستخدام. مراجعة السجلات قد تكشف نمطاً في الطلب أو التخزين أو أداء المورد وتساعد الفريق على تحسين طريقته.",
+    articleRoutineLabel: "روتين العمل اليومي",
+    articleRoutineTitle: "قائمة يومية لفتح الصيدلية وإغلاقها",
+    articleRoutineIntro: "قائمة قصيرة تجعل تبديل النوبات أوضح وتساعد الفريق على ملاحظة الأمور المهمة دون الاعتماد على الذاكرة في يوم مزدحم.",
+    articleRoutineSectionOneTitle: "عند الفتح: جهّز مكان العمل",
+    articleRoutineSectionOneText: "تأكد من وجود الفريق وملاحظات التسليم، وأن السجلات والأنظمة المطلوبة متاحة، وراجع رسائل المخزون أو التوريدات العاجلة. سجّل درجات الحرارة أو افحص التخزين الخاص عندما تتطلب إجراءاتكم المحلية ذلك.",
+    articleRoutineSectionTwoTitle: "أثناء النوبة: سجّل التغييرات وقت حدوثها",
+    articleRoutineSectionTwoText: "عند وصول التوريدات، قارنها بالطلب وحدّث سجلات المخزون بسرعة. أبلغ الزميل المناسب عن النواقص أو البضاعة التالفة أو المهام غير المحسومة بدلاً من تركها للنوبة التالية.",
+    articleRoutineSectionThreeTitle: "قبل الإغلاق: راجع السجلات وأمّن المكان",
+    articleRoutineSectionThreeText: "أكمل سجلات نهاية اليوم المعتمدة في الصيدلية، واحفظ المستندات والأصناف الحساسة بأمان، واترك أماكن التخزين وفق السياسة. دوّن الأمور التي ما زالت تحتاج إلى متابعة.",
+    articleRoutineSectionFourTitle: "اترك ملاحظة تسليم مفيدة",
+    articleRoutineSectionFourText: "اجعل ملاحظات التسليم قصيرة ومحددة: ماذا حدث، وما المتبقي، ومن سيتابعه، ومتى. لا تضف بيانات شخصية غير ضرورية للعملاء أو المرضى إلى الملاحظات العامة.",
+    articleRoutineSectionFiveTitle: "حدّث القائمة عندما تتغير الصيدلية",
+    articleRoutineSectionFiveText: "راجع الروتين عند تغير الفريق أو الموردين أو ساعات العمل أو المتطلبات المحلية. اسأل مستخدمي القائمة عما يحتاج إلى توضيح واحذف الخطوات التي لم تعد مفيدة.",
+    articleSoftwareLabel: "دليل الاختيار",
+    articleSoftwareTitle: "كيف تختار برنامجاً لإدارة الصيدلية؟",
+    articleSoftwareIntro: "يبدأ الاختيار الجيد من عمل الصيدلية اليومي، وليس من قائمة طويلة من المميزات أو الوعود التسويقية.",
+    articleSoftwareSectionOneTitle: "اكتب المشكلات التي تريد حلها",
+    articleSoftwareSectionOneText: "حدّد المهام المتكررة التي تستغرق وقتاً أو يسهل نسيانها، مثل تحديث المخزون ومراجعة الصلاحية وتسليم النوبات والتقارير. افصل الاحتياجات الأساسية عن المميزات الإضافية.",
+    articleSoftwareSectionTwoTitle: "اختبر طريقة عمل المخزون الحقيقية",
+    articleSoftwareSectionTwoText: "اسأل كيف يتعامل البرنامج مع استلام البضاعة وتعديل المخزون ومراجعة النواقص وفحص الصلاحية وتصحيح الأخطاء. جرّبه مع فريقك على مثال واقعي، وتأكد مما يحدث عند نقص البيانات أو اختلاف الجرد.",
+    articleSoftwareSectionThreeTitle: "راجع الصلاحيات والنسخ والملكية",
+    articleSoftwareSectionThreeText: "ابحث عن حساب مستقل لكل موظف وصلاحيات حسب الدور وتسجيل دخول آمن وسجل للأنشطة وطريقة واضحة للنسخ الاحتياطي وتصدير البيانات. اسأل من يستطيع الوصول لبياناتك ومدة الاحتفاظ بها وما الذي يحدث إذا غيرت مزود الخدمة.",
+    articleSoftwareSectionFourTitle: "تحقق من الدعم والمتطلبات المحلية",
+    articleSoftwareSectionFourText: "تأكد من الدعم المتاح والأجهزة والاتصال المطلوبين ومدى ملاءمة البرنامج لقواعد حفظ السجلات والخصوصية المحلية. اطلب إجابات مكتوبة ولا تفترض أن ميزة معينة متاحة.",
+    articleSoftwareSectionFiveTitle: "جرّب البرنامج قبل نقل كل أعمالك",
+    articleSoftwareSectionFiveText: "اختبر البرنامج ببيانات بسيطة غير حساسة وببعض المهام الواقعية. اتفق على خطة نقل البيانات وتدريب الفريق وخطة بديلة قبل نقل السجلات الفعلية، ثم راجع النتائج مع الأشخاص الذين سيستخدمونه يومياً.",
+    articleOperationsNotice: "هذا المقال يقدم اقتراحات تنظيمية عامة وليس نصيحة قانونية أو طبية. اتبع القوانين المحلية وتعليمات تخزين المنتجات وإجراءات الصيدلية.",
+    articlePublishedDate: "نُشر في ١٧ ديسمبر ٢٠٢٦",
+    closingEyebrow: "يوم أسهل يبدأ الآن",
+    closingTitle: "مستعد تتابع شغل الصيدلية من إيدك؟",
+    closingCta: "ابدأ مجاناً",
+    footerTagline: "إدارة أذكى للصيدليات.",
+    footerExplore: "استكشف",
+    footerLearn: "اتعلّم",
+    footerLogin: "تسجيل الدخول",
+    footerRegister: "أنشئ حساب الصيدلية",
+    footerCopyright: "© 2026 فارمورا. جميع الحقوق محفوظة.",
+    backToTop: "العودة للأعلى ↑",
+    backHome: "العودة للرئيسية",
+    authKicker: "فارمورا في إيدك",
+    loginTitle: "أهلاً بعودتك",
+    loginSubtitle: "سجّل دخولك عشان تتابع شغل الصيدلية.",
+    pharmacist: "الصيدلي",
+    staffQr: "موظف برمز QR",
+    emailPhone: "رقم الموبايل أو البريد الإلكتروني",
+    emailPhonePlaceholder: "البريد الإلكتروني أو رقم الموبايل",
+    password: "كلمة المرور",
+    passwordPlaceholder: "٨ أحرف على الأقل",
+    showPassword: "إظهار",
+    hidePassword: "إخفاء",
+    remember: "افتكرني",
+    forgotPassword: "نسيت كلمة المرور؟",
+    qrHelp: "امسح رمز QR المخصّص للموظفين عشان تسجّل دخولك بأمان.",
+    scanQr: "امسح البادج بالكاميرا",
+    staffQrContinue: "المتابعة ببادج QR",
+    stopQr: "إيقاف الكاميرا",
+    qrCodeLabel: "أو اكتب رمز البادج",
+    badgeCodePlaceholder: "اكتب أو الصق رمز البادج",
+    qrManualHelper: "تقدر تكتب أو تلصق الرمز المطبوع مع بادج QR.",
+    qrCameraUnsupported: "مسح الرموز بالكاميرا غير متاح في المتصفح ده. اكتب الرمز المطبوع مع البادج.",
+    qrCameraSecureContext: "مسح QR بالكاميرا يحتاج اتصالاً آمناً (HTTPS أو localhost). استخدم إدخال الرمز يدوياً على الاتصالات الأخرى.",
+    qrCameraPermission: "اسمح للموقع باستخدام الكاميرا من إعدادات المتصفح، ثم حاول تاني أو اكتب رمز البادج يدوياً.",
+    qrCameraNotFound: "ملقيناش كاميرا على الجهاز ده. اكتب رمز البادج يدوياً.",
+    qrCameraBusy: "الكاميرا مستخدمة في تطبيق تاني. اقفله وحاول تاني أو اكتب رمز البادج يدوياً.",
+    qrCameraError: "ماقدرناش نشغّل الكاميرا. راجع أذونات المتصفح وحاول تاني أو اكتب رمز البادج يدوياً.",
+    qrCameraStarting: "بنطلب إذن الكاميرا…",
+    qrScanReady: "الكاميرا جاهزة. خلي رمز QR واضح قدامها.",
+    qrInvalidFormat: "ده مش بادج موظف صالح من فارمورا. جرّب تمسح أو تكتب الرمز تاني.",
+    qrCodeRequired: "امسح بادج الموظف أو اكتب رمزه للمتابعة.",
+    qrRenderFailed: "تعذّر إنشاء صورة QR. انسخ رمز البادج من الحقل أدناه.",
+    staffManagerTitle: "إدارة فريق الصيدلية",
+    staffManagerIntro: "أنشئ حساب موظف واطبع له بادج QR خاص. صلاحية البادج ٩٠ يوم.",
+    staffSelectPharmacy: "اختار الصيدلية",
+    staffName: "اسم الموظف",
+    staffNamePlaceholder: "مثال: سارة أحمد",
+    staffPhone: "رقم موبايل الموظف",
+    staffPhonePlaceholder: "مثال: 01XXXXXXXXX",
+    staffEmail: "البريد الإلكتروني (اختياري)",
+    staffEmailPlaceholder: "name@example.com",
+    staffCreateButton: "إنشاء بادج موظف",
+    staffListTitle: "بادجات الموظفين",
+    staffNoMembers: "لسه مفيش موظفين. أنشئ حساباً من النموذج أعلاه.",
+    staffBadgeActive: "فعّال",
+    staffBadgeExpired: "منتهي",
+    staffBadgeRevoked: "ملغي",
+    staffBadgeMissing: "بدون بادج",
+    staffBadgeIssue: "إصدار بادج",
+    staffBadgeReissue: "إصدار بادج جديد",
+    staffBadgeRevoke: "إلغاء البادج",
+    staffBadgeCreated: "تم إنشاء حساب الموظف. احفظ البادج الآن، مش هيتعرض الرمز مرة تانية.",
+    staffBadgeReissued: "تم إصدار بادج جديد، والبادج القديم وكل جلساته لم تعد صالحة.",
+    staffBadgeRevokedNotice: "تم إلغاء بادج الموظف وجميع جلساته النشطة.",
+    staffBadgeIssued: "البادج جاهز",
+    staffBadgeExpires: "صالح حتى {date}",
+    staffBadgeCode: "رمز البادج (احتفظ به سرياً)",
+    staffBadgePlaceholder: "رمز البادج الصادر",
+    staffBadgeCopy: "نسخ رمز البادج",
+    staffBadgeDownload: "تنزيل بادج QR",
+    staffBadgeCopied: "تم نسخ رمز البادج.",
+    staffBadgeCopyFailed: "تعذّر نسخ الرمز. حدده وانسخه يدوياً.",
+    staffManagerFailed: "تعذّر تحميل بيانات الفريق. راجع اتصالك وسجّل الدخول مرة أخرى.",
+    staffNoPharmacies: "مفيش صيدلية متاحة للحساب ده.",
+    staffNeedsApproval: "تقدر تدير بادجات الموظفين بعد الموافقة على الصيدلية.",
+    staffLogoutFailed: "ماقدرناش نأكد تسجيل الخروج من الخادم. تم مسح الجلسة من الجهاز.",
+    staffSignedIn: "تم تسجيل دخولك ببادج موظف الصيدلية.",
+    authLogout: "تسجيل الخروج",
+    loginButton: "دخول",
+    noAccount: "لسه جديد في فارمورا؟",
+    createPharmacy: "أنشئ حساب الصيدلية",
+    loginSuccess: "تم تسجيل الدخول. مساحة عمل الصيدلية هي الخطوة التالية.",
+    registerTitle: "ابدأ مع فارمورا",
+    registerSubtitle: "أنشئ حساباً واجمع كل تفاصيل الصيدلية في مكان واحد.",
+    registerName: "اسمك",
+    registerNamePlaceholder: "مثال: سارة أحمد",
+    registerNameHint: "للتعرّف على صاحب الحساب.",
+    registerPharmacy: "اسم الصيدلية",
+    registerPharmacyPlaceholder: "مثال: صيدلية النور",
+    registerPharmacyHint: "لمعرفة الصيدلية ومراجعة طلبها.",
+    registerBrand: "صورة العلامة التجارية للصيدلية (اختياري)",
+    registerBrandHint: "اختياري. اختر ملف صورة.",
+    registerEmail: "البريد الإلكتروني (لاستعادة كلمة المرور)",
+    registerEmailPlaceholder: "name@example.com",
+    registerEmailHint: "لتسجيل الدخول واستعادة كلمة المرور.",
+    registerPhone: "رقم الموبايل",
+    registerPhonePlaceholder: "01100011000",
+    registerPhoneHint: "للتواصل معك بخصوص الحساب.",
+    registerAddress: "عنوان الصيدلية",
+    registerCountry: "الدولة",
+    registerCountryPlaceholder: "اختر الدولة",
+    registerCountrySearchPlaceholder: "اكتب للبحث عن دولة",
+    registerCountrySearchAria: "البحث عن دولة",
+    registerLocationOptionRequired: "اختر أحد الخيارات المقترحة.",
+    registerLocationNoMatches: "لم يتم العثور على نتائج مطابقة.",
+    registerState: "المحافظة / الولاية",
+    registerStatePlaceholder: "اختر المحافظة أو الولاية",
+    registerStateSearchPlaceholder: "اكتب للبحث عن محافظة أو ولاية",
+    registerStateSearchAria: "البحث عن محافظة أو ولاية",
+    registerCity: "المدينة",
+    registerCityPlaceholder: "اختر المدينة",
+    registerCitySearchPlaceholder: "اكتب للبحث عن مدينة",
+    registerCitySearchAria: "البحث عن مدينة",
+    registerLocationLoading: "جارٍ تحميل المواقع…",
+    registerLocationFailed: "تعذّر تحميل المواقع. حاول مرة أخرى.",
+    registerCountryDetectionFailed: "تعذّر تحديد دولتك. اخترها يدوياً.",
+    registerAddressRequired: "اختر الدولة والمحافظة أو الولاية والمدينة.",
+    locationRetry: "إعادة المحاولة",
+    registerPhoneInvalid: "أدخل رقم هاتف صحيحاً حسب الدولة المختارة.",
+    loginIdentifierInvalid: "أدخل بريداً إلكترونياً أو رقم هاتف صحيحاً.",
+    registerPasswordHint: "لحماية حسابك.",
+    registerButton: "إنشاء حساب",
+    haveAccount: "عندك حساب بالفعل؟",
+    loginLink: "سجّل الدخول",
+    registerSuccess: "تم إنشاء الحساب، والصيدلية بانتظار المراجعة.",
+    apiConnectionError: "تعذّر الاتصال بالخادم. شغّل واجهة PHP المختارة وقاعدة MySQL.",
+    language: "EN",
+    languageAria: "تغيير اللغة",
+    themeAria: "تبديل الوضع الليلي",
+    showAria: "إظهار كلمة المرور",
+    hideAria: "إخفاء كلمة المرور",
+    themeToDark: "تفعيل الوضع الداكن",
+    themeToLight: "تفعيل الوضع الفاتح",
+    switchToLogin: "الانتقال لتسجيل الدخول",
+    switchToRegister: "الانتقال لإنشاء حساب"
+  }
+};
+
+for (const [locale, bundle] of Object.entries(window.PHARMORA_LOCALES || {})) {
+  if (!bundle.app) throw new Error(`Missing public-site translations for locale: ${locale}`);
+  translations[locale] = bundle.app;
+}
+
+const page = document.body;
+const authScreen = document.querySelector(".auth-screen");
+const homeContent = [...document.querySelectorAll("main, .site-footer")];
+const authCard = document.querySelector(".auth-card");
+const authForm = document.querySelector(".auth-form");
+const notice = document.querySelector(".form-notice");
+const staffManager = document.querySelector(".staff-manager");
+const staffSignedIn = document.querySelector(".staff-signed-in");
+const apiBaseUrl = window.HABBATY_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
+const invalidPharmacyBrandMessage = "ONLY IMAGE TYPE ARE ALLOWED TO BE BRAND ,  CHECK YOUR DATA THEN TRY AGAIN";
+const allowedPharmacyBrandTypes = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+]);
+let language = window.habbatyPageController.getCurrentLanguage();
+let currentView = "home";
+let authMode = "login";
+let qrScannerControls = null;
+let qrScannerStream = null;
+let qrScannerStarting = false;
+let qrScannerGeneration = 0;
+let managerPharmacies = [];
+let selectedPharmacyId = null;
+let phoneCountryCode = "EG";
+const regionLookupCache = new Map();
+const cityLookupCache = new Map();
+
+function setLanguage(nextLanguage, updateUrl = true) {
+  if (!translations[nextLanguage]) {
+    throw new RangeError(`Missing public-site translations for locale: ${nextLanguage}`);
+  }
+  language = nextLanguage;
+  if (updateUrl) {
+    window.habbatyPageController.rememberLanguagePreference(language);
+    window.habbatyPageController.syncLanguagePath(language);
+  }
+  document.documentElement.lang = window.habbatyPageController.getLanguageTag(language);
+  document.documentElement.dir = window.habbatyPageController.getLanguageDirection(language);
+
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    const text = translations[language][element.dataset.i18n];
+    if (text) element.innerHTML = text;
+  });
+  updateCountryOptionLabels();
+  updateInputPlaceholders();
+  document.querySelectorAll(".brand").forEach((brand) => {
+    brand.setAttribute("aria-label", translations[language].brandName);
+  });
+
+  const languageButton = document.querySelector(".language-toggle");
+  window.habbatyPageController.attachLanguagePicker(
+    languageButton,
+    () => language,
+    setLanguage,
+    translations[language].languageAria
+  );
+  const qrButton = document.querySelector(".qr-scan");
+  if (qrButton && (qrScannerControls || qrScannerStarting)) qrButton.textContent = translations[language].stopQr;
+  const pharmacySelect = document.querySelector(".staff-pharmacy-select");
+  if (pharmacySelect) pharmacySelect.setAttribute("aria-label", translations[language].staffSelectPharmacy);
+  updateThemeToggle();
+  updatePageMetadata();
+  const passwordToggle = document.querySelector(".password-toggle");
+  const passwordInput = document.querySelector(".password-control input");
+  if (passwordToggle && passwordInput) {
+    passwordToggle.setAttribute(
+      "aria-label",
+      passwordInput.type === "password"
+        ? translations[language].showAria
+        : translations[language].hideAria
+    );
+    passwordToggle.setAttribute("aria-pressed", String(passwordInput.type !== "password"));
+  }
+  if (authForm) updateAuthView();
+}
+
+function updateInputPlaceholders() {
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    const placeholder = translations[language][element.dataset.i18nPlaceholder];
+    if (placeholder) element.placeholder = placeholder;
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+    const ariaLabel = translations[language][element.dataset.i18nAriaLabel];
+    if (ariaLabel) element.setAttribute("aria-label", ariaLabel);
+  });
+}
+
+function updateThemeToggle() {
+  const isDark = page.classList.contains("dark-mode");
+  const toggle = document.querySelector(".theme-toggle");
+  toggle.setAttribute("aria-label", translations[language][isDark ? "themeToLight" : "themeToDark"]);
+  toggle.setAttribute("aria-pressed", String(isDark));
+}
+
+function setTheme(isDark) {
+  page.classList.toggle("dark-mode", isDark);
+  localStorage.setItem("habbaty-theme", isDark ? "dark" : "light");
+  updateThemeToggle();
+}
+
+function updatePageMetadata() {
+  const contentPage = Boolean(page.dataset.pageTitleKey);
+  const isLanding = currentView === "home" && !contentPage;
+  const pageTitle = contentPage
+    ? translations[language][page.dataset.pageTitleKey]
+    : isLanding
+      ? translations[language].siteTitle
+      : translations[language][authMode === "register" ? "registerPageTitle" : "loginPageTitle"];
+  const description = contentPage
+    ? translations[language][page.dataset.pageDescriptionKey]
+    : isLanding
+      ? translations[language].siteDescription
+      : translations[language].authPageDescription;
+  document.title = pageTitle;
+  document.querySelector('meta[name="description"]').setAttribute("content", description);
+  document.querySelector('meta[name="robots"]').setAttribute("content", isLanding || contentPage ? "index, follow, max-image-preview:large" : "noindex, follow");
+  document.querySelector('meta[property="og:title"]').setAttribute("content", pageTitle);
+  document.querySelector('meta[property="og:description"]').setAttribute("content", description);
+  document.querySelector('meta[property="og:site_name"]')?.setAttribute(
+    "content",
+    translations[language].brandName
+  );
+  document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", pageTitle);
+  document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
+  const canonicalUrl = page.dataset.canonicalUrl
+    ? new URL(page.dataset.canonicalUrl, window.location.href).href
+    : new URL("./", window.location.href).href;
+  const canonicalPath = new URL(canonicalUrl).pathname;
+  const localizedCanonicalUrl = new URL(
+    window.habbatyPageController.localizedCanonicalPath(language, canonicalPath),
+    window.location.origin
+  ).href;
+  document.querySelector('link[rel="canonical"]').setAttribute("href", localizedCanonicalUrl);
+  document.querySelector('meta[property="og:url"]').setAttribute("content", localizedCanonicalUrl);
+  window.habbatyPageController.languages.forEach((locale) => {
+    const languageTag = window.habbatyPageController.getLanguageTag(locale);
+    let alternate = document.querySelector(`link[rel="alternate"][hreflang="${languageTag}"]`);
+    if (!alternate) {
+      alternate = document.createElement("link");
+      alternate.rel = "alternate";
+      alternate.hreflang = languageTag;
+      document.head.append(alternate);
+    }
+    alternate.href = new URL(
+      window.habbatyPageController.localizedCanonicalPath(locale, canonicalPath),
+      window.location.origin
+    ).href;
+  });
+  document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
+    const structuredData = JSON.parse(script.textContent);
+    if (!structuredData.inLanguage) return;
+    if (Array.isArray(structuredData.inLanguage)) {
+      structuredData.inLanguage = window.habbatyPageController.languages
+        .map((locale) => window.habbatyPageController.getLanguageTag(locale));
+      if (structuredData["@type"] === "SoftwareApplication") {
+        structuredData.name = translations[language].brandName;
+        structuredData.description = description;
+        structuredData.featureList = [
+          translations[language].featureStockTitle,
+          translations[language].featureExpiryTitle,
+          translations[language].featureTeamTitle,
+          translations[language].featuresDescription
+        ];
+      }
+      script.textContent = JSON.stringify(structuredData);
+      return;
+    }
+    structuredData.inLanguage = window.habbatyPageController.getLanguageTag(language);
+    if (structuredData["@type"] === "Article") {
+      structuredData.headline = pageTitle;
+      structuredData.description = description;
+    }
+    script.textContent = JSON.stringify(structuredData);
+  });
+}
+
+function normalizeBadgeCredential(value) {
+  const badgeCode = value.trim();
+  const match = badgeCode.match(/^(?:HABBATY-STAFF:v1:)?([a-f0-9]{64})$/i);
+  return match ? `HABBATY-STAFF:v1:${match[1].toLowerCase()}` : null;
+}
+
+function stopQrScanner() {
+  qrScannerGeneration += 1;
+  qrScannerStarting = false;
+  qrScannerControls?.stop();
+  qrScannerControls = null;
+  qrScannerStream?.getTracks().forEach((track) => track.stop());
+  qrScannerStream = null;
+  const video = document.querySelector(".qr-video");
+  video?.srcObject?.getTracks().forEach((track) => track.stop());
+  if (video) {
+    video.pause();
+    video.srcObject = null;
+  }
+  const cameraPanel = document.querySelector(".qr-camera-panel");
+  if (cameraPanel) cameraPanel.hidden = true;
+  const scanButton = document.querySelector(".qr-scan");
+  if (scanButton) scanButton.textContent = translations[language].scanQr;
+}
+
+async function requestApi(path, options = {}) {
+  const headers = { Accept: "application/json" };
+  const token = sessionStorage.getItem("habbaty_api_token");
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const isFormData = options.body instanceof FormData;
+  if (options.body && !isFormData) headers["Content-Type"] = "application/json";
+
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    method: options.method || "GET",
+    headers,
+    body: options.body ? isFormData ? options.body : JSON.stringify(options.body) : undefined
+  });
+  let result;
+  try {
+    result = await response.json();
+  } catch (error) {
+    throw new Error(translations[language].apiConnectionError, { cause: error });
+  }
+  if (!response.ok) {
+    const firstValidationError = Object.values(result.errors || {}).flat()[0];
+    throw new Error(firstValidationError || result.message || translations[language].apiConnectionError);
+  }
+  return result;
+}
+
+function addTranslatedButton(container, action, labelKey, staffId) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button button-outline staff-action";
+  button.dataset.staffAction = action;
+  button.dataset.staffId = String(staffId);
+  button.dataset.i18n = labelKey;
+  button.textContent = translations[language][labelKey];
+  container.append(button);
+}
+
+async function loadStaffRoster() {
+  const list = document.querySelector(".staff-list");
+  const pharmacyId = selectedPharmacyId;
+  list.replaceChildren();
+  if (!pharmacyId) return;
+
+  const result = await requestApi(`/pharmacies/${pharmacyId}/staff`);
+  if (!result.data.length) {
+    const empty = document.createElement("li");
+    empty.className = "staff-list-empty";
+    empty.dataset.i18n = "staffNoMembers";
+    empty.textContent = translations[language].staffNoMembers;
+    list.append(empty);
+    return;
+  }
+
+  result.data.forEach((staff) => {
+    const row = document.createElement("li");
+    row.className = "staff-row";
+    const details = document.createElement("div");
+    details.className = "staff-row-details";
+    const name = document.createElement("strong");
+    name.textContent = staff.name;
+    const contact = document.createElement("span");
+    contact.textContent = staff.phone;
+    const status = document.createElement("span");
+    status.className = `staff-badge-status${staff.badge_active ? " is-active" : ""}`;
+    status.dataset.i18n = staff.badge_active
+      ? "staffBadgeActive"
+      : staff.badge_revoked_at
+        ? "staffBadgeRevoked"
+        : staff.badge_expires_at
+          ? "staffBadgeExpired"
+          : "staffBadgeMissing";
+    status.textContent = translations[language][status.dataset.i18n];
+    details.append(name, contact, status);
+    const actions = document.createElement("div");
+    actions.className = "staff-row-actions";
+    addTranslatedButton(actions, "reissue", "staffBadgeReissue", staff.id);
+    if (staff.badge_active) addTranslatedButton(actions, "revoke", "staffBadgeRevoke", staff.id);
+    row.append(details, actions);
+    list.append(row);
+  });
+}
+
+async function showIssuedBadge(badge, staffName, successKey) {
+  const panel = document.querySelector(".issued-badge");
+  const codeInput = document.querySelector(".issued-badge-code");
+  const expiry = document.querySelector(".issued-badge-expiry");
+  const expiryDate = new Date(badge.expires_at);
+  const formattedDate = Number.isNaN(expiryDate.getTime())
+    ? badge.expires_at
+    : new Intl.DateTimeFormat(window.habbatyPageController.getLanguageTag(language), { dateStyle: "medium" }).format(expiryDate);
+  codeInput.value = badge.credential;
+  expiry.textContent = `${translations[language].staffBadgeExpires.replace("{date}", formattedDate)} · ${staffName}`;
+  panel.hidden = false;
+  document.querySelector(".staff-manager-notice").textContent = translations[language][successKey];
+
+  if (!window.HabbatyQr) {
+    throw new Error(translations[language].qrRenderFailed);
+  }
+  await window.HabbatyQr.renderBadge(document.querySelector(".issued-badge-qr"), badge.credential);
+}
+
+async function loadStaffManager() {
+  authCard.classList.add("staff-manager-active");
+  staffManager.hidden = false;
+  staffSignedIn.hidden = true;
+  authForm.hidden = true;
+  document.querySelector(".auth-tabs").hidden = true;
+  document.querySelector(".auth-switch").hidden = true;
+  const noticeElement = document.querySelector(".staff-manager-notice");
+  const selector = document.querySelector(".staff-pharmacy-select");
+  const createForm = document.querySelector(".staff-create-form");
+  noticeElement.textContent = "";
+  selector.replaceChildren();
+  document.querySelector(".issued-badge").hidden = true;
+  document.querySelector(".staff-list").replaceChildren();
+
+  try {
+    const result = await requestApi("/pharmacies?limit=100");
+    managerPharmacies = result.data;
+    if (!managerPharmacies.length) {
+      noticeElement.textContent = translations[language].staffNoPharmacies;
+      createForm.hidden = true;
+      return;
+    }
+
+    managerPharmacies.forEach((pharmacy) => {
+      const option = document.createElement("option");
+      option.value = String(pharmacy.id);
+      option.textContent = pharmacy.name;
+      selector.append(option);
+    });
+    selector.setAttribute("aria-label", translations[language].staffSelectPharmacy);
+    selectedPharmacyId = selector.value;
+    selector.onchange = async () => {
+      selectedPharmacyId = selector.value;
+      await refreshSelectedPharmacy();
+    };
+    await refreshSelectedPharmacy();
+  } catch (error) {
+    console.error("Pharmora staff management request failed.", error);
+    noticeElement.textContent = error instanceof TypeError
+      ? translations[language].apiConnectionError
+      : error.message || translations[language].staffManagerFailed;
+    createForm.hidden = true;
+  }
+}
+
+async function refreshSelectedPharmacy() {
+  const pharmacy = managerPharmacies.find((item) => String(item.id) === selectedPharmacyId);
+  const createForm = document.querySelector(".staff-create-form");
+  createForm.hidden = pharmacy?.status !== "active";
+  document.querySelector(".issued-badge").hidden = true;
+  const noticeElement = document.querySelector(".staff-manager-notice");
+  noticeElement.textContent = pharmacy?.status === "active"
+    ? ""
+    : translations[language].staffNeedsApproval;
+  try {
+    await loadStaffRoster();
+  } catch (error) {
+    console.error("Pharmora staff roster request failed.", error);
+    noticeElement.textContent = error instanceof TypeError
+      ? translations[language].apiConnectionError
+      : error.message || translations[language].staffManagerFailed;
+  }
+}
+
+async function startQrScanner() {
+  if (!window.HabbatyQr?.BrowserQRCodeReader) {
+    notice.textContent = translations[language].qrCameraUnsupported;
+    return;
+  }
+
+  const cameraPanel = document.querySelector(".qr-camera-panel");
+  const cameraStatus = document.querySelector(".qr-scan-status");
+  const scanButton = document.querySelector(".qr-scan");
+  const codeInput = authForm.querySelector('input[name="badge_code"]');
+  if (!window.isSecureContext) {
+    cameraPanel.hidden = false;
+    cameraStatus.textContent = translations[language].qrCameraSecureContext;
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    cameraPanel.hidden = false;
+    cameraStatus.textContent = translations[language].qrCameraUnsupported;
+    return;
+  }
+
+  if (qrScannerStarting || qrScannerControls) return;
+  const scannerGeneration = ++qrScannerGeneration;
+  qrScannerStarting = true;
+  cameraPanel.hidden = false;
+  cameraStatus.textContent = translations[language].qrCameraStarting;
+  scanButton.textContent = translations[language].stopQr;
+
+  try {
+    const reader = new window.HabbatyQr.BrowserQRCodeReader();
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: "environment" } }
+      });
+    } catch (error) {
+      if (error?.name !== "OverconstrainedError") throw error;
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+    }
+
+    if (scannerGeneration !== qrScannerGeneration) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    qrScannerStream = stream;
+    const controls = await reader.decodeFromStream(
+      stream,
+      document.querySelector(".qr-video"),
+      (result) => {
+        if (scannerGeneration !== qrScannerGeneration) return;
+        if (!result) return;
+        const credential = normalizeBadgeCredential(result.getText());
+        if (!credential) {
+          cameraStatus.textContent = translations[language].qrInvalidFormat;
+          return;
+        }
+        codeInput.value = credential;
+        stopQrScanner();
+        authForm.requestSubmit();
+      }
+    );
+    if (scannerGeneration !== qrScannerGeneration) {
+      controls.stop();
+      return;
+    }
+    qrScannerControls = controls;
+    qrScannerStarting = false;
+    cameraStatus.textContent = translations[language].qrScanReady;
+  } catch (error) {
+    console.error("Pharmora camera scanner failed.", error);
+    if (scannerGeneration !== qrScannerGeneration) return;
+    stopQrScanner();
+    cameraPanel.hidden = false;
+    cameraStatus.textContent = getQrCameraErrorMessage(error);
+  }
+}
+
+function getQrCameraErrorMessage(error) {
+  if (!window.isSecureContext || error?.name === "SecurityError") {
+    return translations[language].qrCameraSecureContext;
+  }
+  if (["NotAllowedError", "PermissionDeniedError"].includes(error?.name)) {
+    return translations[language].qrCameraPermission;
+  }
+  if (["NotFoundError", "DevicesNotFoundError", "OverconstrainedError"].includes(error?.name)) {
+    return translations[language].qrCameraNotFound;
+  }
+  if (["NotReadableError", "TrackStartError", "AbortError"].includes(error?.name)) {
+    return translations[language].qrCameraBusy;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return translations[language].qrCameraUnsupported;
+  }
+  return translations[language].qrCameraError;
+}
+
+async function signOut() {
+  const token = sessionStorage.getItem("habbaty_api_token");
+  let serverSignOutFailed = false;
+  stopQrScanner();
+  if (token) {
+    try {
+      await requestApi("/auth/logout", { method: "POST" });
+    } catch (error) {
+      console.error("Pharmora sign-out request failed.", error);
+      serverSignOutFailed = true;
+    }
+  }
+  sessionStorage.removeItem("habbaty_api_token");
+  managerPharmacies = [];
+  selectedPharmacyId = null;
+  document.querySelector(".issued-badge-code").value = "";
+  document.querySelector(".issued-badge-qr").getContext("2d").clearRect(0, 0, 220, 220);
+  authCard.classList.remove("staff-manager-active");
+  staffManager.hidden = true;
+  staffSignedIn.hidden = true;
+  authForm.hidden = false;
+  showView("login", false);
+  if (serverSignOutFailed) notice.textContent = translations[language].staffLogoutFailed;
+}
+
+function getFormDataHelper() {
+  if (!window.HabbatyFormData) {
+    throw new Error("The registration form data helper is unavailable.");
+  }
+  return window.HabbatyFormData;
+}
+
+const uaeEmirateCodes = ["AZ", "AJ", "DU", "FU", "RK", "SH", "UQ"];
+const uaeEmirateNameIndexes = {
+  "abu dhabi": 0, "abu dhabi emirate": 0, "ajman": 1, "ajman emirate": 1,
+  "dubai": 2, "fujairah": 3, "fujairah emirate": 3, "ras al-khaimah": 4,
+  "ras al khaimah": 4, "ras al-khaimah emirate": 4, "sharjah": 5, "sharjah emirate": 5,
+  "umm al-quwain": 6, "umm al quwain": 6, "umm al-quwain emirate": 6
+};
+const localizedUaeEmirates = {
+  ar: ["إمارة أبوظبي", "إمارة عجمان", "دبي", "إمارة الفجيرة", "إمارة رأس الخيمة", "إمارة الشارقة", "إمارة أم القيوين"],
+  fr: ["Émirat d’Abou Dabi", "Émirat d’Ajman", "Dubaï", "Émirat de Fujaïrah", "Émirat de Ras el-Khaïmah", "Émirat de Charjah", "Émirat d’Oumm al-Qaïwaïn"],
+  es: ["Emirato de Abu Dabi", "Emirato de Ajmán", "Dubái", "Emirato de Fuyaira", "Emirato de Ras al Jaima", "Emirato de Sharjah", "Emirato de Umm al Qaywayn"],
+  de: ["Emirat Abu Dhabi", "Emirat Adschman", "Dubai", "Emirat Fudschaira", "Emirat Ras al-Chaima", "Emirat Schardscha", "Emirat Umm al-Qaiwain"],
+  it: ["Emirato di Abu Dhabi", "Emirato di Ajman", "Dubai", "Emirato di Fujairah", "Emirato di Ras al-Khaima", "Emirato di Sharjah", "Emirato di Umm al-Quwain"],
+  pt: ["Emirado de Abu Dhabi", "Emirado de Ajman", "Dubai", "Emirado de Fujairah", "Emirado de Ras al-Khaimah", "Emirado de Sharjah", "Emirado de Umm al-Quwain"],
+  ru: ["Эмират Абу-Даби", "Эмират Аджман", "Дубай", "Эмират Эль-Фуджейра", "Эмират Рас-эль-Хайма", "Эмират Шарджа", "Эмират Умм-эль-Кайвайн"],
+  zh: ["阿布扎比酋长国", "阿治曼酋长国", "迪拜", "富查伊拉酋长国", "哈伊马角酋长国", "沙迦酋长国", "乌姆盖万酋长国"],
+  ja: ["アブダビ首長国", "アジュマーン首長国", "ドバイ", "フジャイラ首長国", "ラス・アル・ハイマ首長国", "シャルジャ首長国", "ウンム・アル・カイワイン首長国"],
+  ko: ["아부다비 토후국", "아지만 토후국", "두바이", "푸자이라 토후국", "라스알카이마 토후국", "샤르자 토후국", "움알쿠와인 토후국"],
+  hi: ["अबू धाबी अमीरात", "अजमान अमीरात", "दुबई", "फुजैराह अमीरात", "रास अल खैमाह अमीरात", "शारजाह अमीरात", "उम्म अल क्वैन अमीरात"],
+  tr: ["Abu Dabi Emirliği", "Acman Emirliği", "Dubai", "Füceyre Emirliği", "Re’sü’l-Hayme Emirliği", "Şârika Emirliği", "Ümmü’l-Kayveyn Emirliği"],
+  nl: ["Emiraat Abu Dhabi", "Emiraat Ajman", "Dubai", "Emiraat Fujairah", "Emiraat Ras al-Khaimah", "Emiraat Sharjah", "Emiraat Umm al-Quwain"],
+  ur: ["ابوظہبی امارت", "عجمان امارت", "دبئی", "فجیرہ امارت", "راس الخیمہ امارت", "شارجہ امارت", "ام القیوین امارت"],
+  id: ["Keamiran Abu Dhabi", "Keamiran Ajman", "Dubai", "Keamiran Fujairah", "Keamiran Ras Al Khaimah", "Keamiran Sharjah", "Keamiran Umm Al Quwain"],
+  fa: ["امارت ابوظبی", "امارت عجمان", "دبی", "امارت فجیره", "امارت رأس‌الخیمه", "امارت شارجه", "امارت ام‌القوین"],
+  el: ["Εμιράτο του Άμπου Ντάμπι", "Εμιράτο του Ατζμάν", "Ντουμπάι", "Εμιράτο της Φουτζέιρα", "Εμιράτο του Ρας αλ Χάιμα", "Εμιράτο της Σάρτζα", "Εμιράτο του Ουμ αλ Κουάιν"],
+  pl: ["Emirat Abu Zabi", "Emirat Adżman", "Dubaj", "Emirat Fudżajra", "Emirat Ras al-Chajma", "Emirat Szardża", "Emirat Umm al-Kajwajn"],
+  vi: ["Tiểu vương quốc Abu Dhabi", "Tiểu vương quốc Ajman", "Dubai", "Tiểu vương quốc Fujairah", "Tiểu vương quốc Ras Al Khaimah", "Tiểu vương quốc Sharjah", "Tiểu vương quốc Umm Al Quwain"],
+  th: ["เอมิเรตอาบูดาบี", "เอมิเรตอัจมาน", "ดูไบ", "เอมิเรตฟูไจราห์", "เอมิเรตราสอัลไคมาห์", "เอมิเรตชาร์จาห์", "เอมิเรตอุมม์อัลไกไวน์"]
+};
+
+function getLocalizedRegionName(countryCode, region) {
+  if (countryCode !== "AE") return region.name;
+  const codeIndex = uaeEmirateCodes.indexOf(String(region.state_code || "").toUpperCase());
+  const normalizedName = normalizeAddressSearch(region.name);
+  const nameIndex = Object.hasOwn(uaeEmirateNameIndexes, normalizedName)
+    ? uaeEmirateNameIndexes[normalizedName]
+    : -1;
+  const index = codeIndex >= 0 ? codeIndex : nameIndex;
+  return localizedUaeEmirates[language]?.[index] || region.name;
+}
+
+function getLocalizedCountryName(country) {
+  try {
+    return new Intl.DisplayNames([language], { type: "region" }).of(country.code) || country.name;
+  } catch {
+    return country.name;
+  }
+}
+
+function updateCountryOptionLabels() {
+  document.querySelectorAll(".register-country option[data-country-code]").forEach((option) => {
+    const country = getFormDataHelper().countries.find(({ code }) => code === option.dataset.countryCode);
+    if (country) option.textContent = getLocalizedCountryName(country);
+  });
+  document.querySelectorAll(".register-fields").forEach((fields) => {
+    const stateSelect = fields.querySelector('select[name="state"]');
+    Array.from(stateSelect.options).filter((option) => option.value).forEach((option) => {
+      const region = {
+        name: option.dataset.originalName || option.value,
+        state_code: option.dataset.regionCode
+      };
+      option.textContent = getLocalizedRegionName(stateSelect.dataset.countryCode, region);
+    });
+    ["country_code", "state", "city"].forEach((name) => {
+      syncAddressInput(fields, name);
+      const input = fields.querySelector(`[data-location-search="${name}"]`);
+      const listbox = fields.querySelector(`#${input?.getAttribute("aria-controls")}`);
+      if (input && (document.activeElement === input || (listbox && !listbox.hidden))) {
+        renderAddressSuggestions(fields, name);
+      }
+    });
+  });
+}
+
+function setSelectPlaceholder(select, key) {
+  const fields = select.closest(".register-fields");
+  const input = fields?.querySelector(`[data-location-search="${select.name}"]`);
+  if (input) {
+    input.value = "";
+    input.setCustomValidity("");
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    const listbox = fields.querySelector(`#${input.getAttribute("aria-controls")}`);
+    listbox?.replaceChildren();
+    if (listbox) listbox.hidden = true;
+  }
+  const option = document.createElement("option");
+  option.value = "";
+  option.textContent = translations[language][key];
+  option.disabled = true;
+  option.selected = true;
+  select.replaceChildren(option);
+}
+
+function normalizeAddressSearch(value) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "")
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function addressMatchScore(label, query) {
+  if (!query) return 0;
+  const normalizedLabel = normalizeAddressSearch(label);
+  if (normalizedLabel.startsWith(query)) return 0;
+  if (normalizedLabel.split(/\s+/).some((word) => word.startsWith(query))) return 1;
+  if (normalizedLabel.includes(query)) return 2;
+
+  const distance = levenshteinDistance(normalizedLabel, query);
+  const threshold = Math.max(2, Math.floor(query.length * 0.3));
+  return distance <= threshold ? 3 + distance : Number.POSITIVE_INFINITY;
+}
+
+function levenshteinDistance(left, right) {
+  let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
+    const current = [leftIndex];
+    for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
+      current[rightIndex] = Math.min(
+        current[rightIndex - 1] + 1,
+        previous[rightIndex] + 1,
+        previous[rightIndex - 1] + (left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1)
+      );
+    }
+    previous = current;
+  }
+  return previous[right.length];
+}
+
+function getAddressSuggestions(fields, selectName) {
+  const select = fields.querySelector(`select[name="${selectName}"]`);
+  const input = fields.querySelector(`[data-location-search="${selectName}"]`);
+  if (!select || !input || select.disabled) return [];
+
+  const query = normalizeAddressSearch(input.value);
+  return Array.from(select.options)
+    .filter((option) => option.value)
+    .map((option) => {
+      const searchableLabels = [
+        option.textContent,
+        ...(option.dataset.searchTerms || "").split("|").filter(Boolean),
+      ];
+      return {
+        option,
+        score: Math.min(...searchableLabels.map((label) => addressMatchScore(label, query))),
+      };
+    })
+    .filter(({ score }) => Number.isFinite(score))
+    .sort((left, right) => left.score - right.score || left.option.textContent.localeCompare(right.option.textContent))
+    .slice(0, 8)
+    .map(({ option }) => option);
+}
+
+function renderAddressSuggestions(fields, selectName) {
+  const input = fields.querySelector(`[data-location-search="${selectName}"]`);
+  const listbox = fields.querySelector(`#${input?.getAttribute("aria-controls")}`);
+  if (!input || !listbox || input.disabled) return;
+
+  listbox.replaceChildren();
+  const suggestions = getAddressSuggestions(fields, selectName);
+  suggestions.forEach((option, index) => {
+    const item = document.createElement("div");
+    item.id = `${listbox.id}-option-${index}`;
+    item.className = "register-address-option";
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", index === 0 ? "true" : "false");
+    item.tabIndex = -1;
+    item.textContent = option.textContent;
+    item.addEventListener("pointerdown", (event) => event.preventDefault());
+    item.addEventListener("click", () => selectAddressOption(fields, selectName, option));
+    listbox.append(item);
+  });
+  if (suggestions.length) {
+    input.setAttribute("aria-activedescendant", `${listbox.id}-option-0`);
+  } else {
+    input.removeAttribute("aria-activedescendant");
+  }
+
+  if (!suggestions.length) {
+    const emptyState = document.createElement("span");
+    emptyState.className = "register-address-empty";
+    emptyState.textContent = translations[language].registerLocationNoMatches;
+    listbox.append(emptyState);
+  }
+  listbox.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+}
+
+function syncAddressInput(fields, selectName) {
+  const select = fields.querySelector(`select[name="${selectName}"]`);
+  const input = fields.querySelector(`[data-location-search="${selectName}"]`);
+  if (!select || !input) return;
+  const selectedOption = select.selectedOptions[0];
+  if (select.value && selectedOption) {
+    input.value = selectedOption.textContent;
+    input.setCustomValidity("");
+  } else if (document.activeElement !== input) {
+    input.value = "";
+    input.setCustomValidity("");
+  }
+}
+
+function selectAddressOption(fields, selectName, option) {
+  const select = fields.querySelector(`select[name="${selectName}"]`);
+  const input = fields.querySelector(`[data-location-search="${selectName}"]`);
+  select.value = option.value;
+  input.value = option.textContent;
+  input.setCustomValidity("");
+  input.removeAttribute("aria-activedescendant");
+  const listbox = fields.querySelector(`#${input.getAttribute("aria-controls")}`);
+  listbox.hidden = true;
+  input.setAttribute("aria-expanded", "false");
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+function handleAddressInput(fields, selectName) {
+  const select = fields.querySelector(`select[name="${selectName}"]`);
+  const input = fields.querySelector(`[data-location-search="${selectName}"]`);
+  if (select.value) {
+    select.value = "";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  input.removeAttribute("aria-activedescendant");
+  input.setCustomValidity(
+    input.value.trim() ? translations[language].registerLocationOptionRequired : ""
+  );
+  renderAddressSuggestions(fields, selectName);
+}
+
+function handleAddressInputKeydown(fields, selectName, event) {
+  const input = fields.querySelector(`[data-location-search="${selectName}"]`);
+  const listbox = fields.querySelector(`#${input.getAttribute("aria-controls")}`);
+
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    if (listbox.hidden) renderAddressSuggestions(fields, selectName);
+    const options = Array.from(listbox.querySelectorAll('[role="option"]'));
+    if (!options.length) return;
+    const activeIndex = options.findIndex((option) => option.id === input.getAttribute("aria-activedescendant"));
+    const nextIndex = event.key === "ArrowDown"
+      ? Math.min(activeIndex + 1, options.length - 1)
+      : Math.max(activeIndex < 0 ? options.length - 1 : activeIndex - 1, 0);
+    options.forEach((option) => option.setAttribute("aria-selected", "false"));
+    options[nextIndex].setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", options[nextIndex].id);
+  } else if (event.key === "Enter" && input.hasAttribute("aria-activedescendant")) {
+    event.preventDefault();
+    const activeOption = document.getElementById(input.getAttribute("aria-activedescendant"));
+    const select = fields.querySelector(`select[name="${selectName}"]`);
+    const option = Array.from(select.options).find(({ textContent }) => textContent === activeOption?.textContent);
+    if (option) selectAddressOption(fields, selectName, option);
+  } else if (event.key === "Escape" && !listbox.hidden) {
+    listbox.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+  }
+}
+
+function setAddressFieldDisabled(fields, selectName, disabled) {
+  const select = fields.querySelector(`select[name="${selectName}"]`);
+  const searchInput = fields.querySelector(`[data-location-search="${selectName}"]`);
+  select.disabled = disabled;
+  if (searchInput) {
+    searchInput.disabled = disabled;
+    if (disabled) {
+      const listbox = fields.querySelector(`#${searchInput.getAttribute("aria-controls")}`);
+      listbox.hidden = true;
+      searchInput.setAttribute("aria-expanded", "false");
+    }
+  }
+}
+
+function updateRegisterPhoneLength(fields, countryCode) {
+  const phoneInput = fields.querySelector('input[name="phone"]');
+  if (!phoneInput || !countryCode) return;
+  phoneInput.maxLength = getFormDataHelper().getPhoneInfo(countryCode).maxNationalLength;
+}
+
+function updateLocationStatus(fields, message, retryKind = "") {
+  const status = fields.querySelector(".register-location-status");
+  const retry = fields.querySelector(".register-location-retry");
+  status.textContent = message;
+  retry.hidden = !retryKind;
+  retry.dataset.lookup = retryKind;
+}
+
+async function getLocationLookup(url) {
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    credentials: "omit",
+  });
+  if (!response.ok) throw new Error(`Location lookup returned ${response.status}.`);
+  const result = await response.json();
+  if (result.error) throw new Error(result.msg || "Location lookup failed.");
+  return result.data;
+}
+
+function normalizeRegionMatch(value) {
+  return value
+    .toLocaleLowerCase("en")
+    .replace(/\b(governorate|emirate|province|state|region|district|county|municipality)\b/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function isHistoricalBundledRegion(countryCode, regionCode) {
+  // Helwan and Sixth of October are retired Egyptian governorates.
+  return countryCode === "EG" && ["HU", "SU"].includes(regionCode);
+}
+
+async function getRegions(countryCode) {
+  if (!regionLookupCache.has(countryCode)) {
+    const helper = getFormDataHelper();
+    const country = helper.countries.find(({ code }) => code === countryCode);
+    if (!country) throw new Error(`Unsupported country code: ${countryCode}`);
+    const bundledStates = (helper.regions[countryCode] || [])
+      .filter((state) => !isHistoricalBundledRegion(countryCode, state.state_code));
+    const url = new URL("https://countriesnow.space/api/v0.1/countries/states/q");
+    url.searchParams.set("country", country.name);
+    regionLookupCache.set(countryCode, (async () => {
+      let countryName = country.name;
+      let remoteStates = [];
+      try {
+        const data = await getLocationLookup(url);
+        if (
+          typeof data.name !== "string"
+          || !Array.isArray(data.states)
+          || data.states.length === 0
+        ) {
+          throw new Error("The location service returned no regions for this country.");
+        }
+        countryName = data.name;
+        remoteStates = data.states.filter(
+          (state) => typeof state.name === "string" && state.name.length > 0
+        );
+      } catch (error) {
+        if (bundledStates.length === 0) throw error;
+        console.warn("Could not load live address regions; using bundled region data.", error);
+      }
+
+      const states = [...remoteStates];
+      bundledStates.forEach((bundledState) => {
+        const bundledCode = String(bundledState.state_code || "").toUpperCase();
+        const hasRemoteMatch = remoteStates.some((remoteState) => {
+          const remoteCode = String(remoteState.state_code || "").toUpperCase();
+          return (bundledCode && remoteCode && bundledCode === remoteCode)
+            || normalizeRegionMatch(bundledState.name) === normalizeRegionMatch(remoteState.name);
+        });
+        if (!hasRemoteMatch) states.push(bundledState);
+      });
+
+      if (states.length === 0) throw new Error("The location service returned no valid regions.");
+      return {
+        countryName,
+        states,
+      };
+    })());
+  }
+  try {
+    return await regionLookupCache.get(countryCode);
+  } catch (error) {
+    regionLookupCache.delete(countryCode);
+    throw error;
+  }
+}
+
+async function getCities(countryName, stateName) {
+  const cacheKey = `${countryName}:${stateName}`;
+  if (!cityLookupCache.has(cacheKey)) {
+    const url = new URL("https://countriesnow.space/api/v0.1/countries/state/cities/q");
+    url.searchParams.set("country", countryName);
+    url.searchParams.set("state", stateName);
+    cityLookupCache.set(cacheKey, (async () => {
+      const cities = await getLocationLookup(url);
+      if (!Array.isArray(cities) || cities.length === 0) {
+        throw new Error("The location service returned no cities for this region.");
+      }
+      const validCities = cities.filter((city) => typeof city === "string" && city.length > 0);
+      if (validCities.length === 0) throw new Error("The location service returned no valid cities.");
+      return validCities;
+    })());
+  }
+  try {
+    return await cityLookupCache.get(cacheKey);
+  } catch (error) {
+    cityLookupCache.delete(cacheKey);
+    throw error;
+  }
+}
+
+async function loadRegisterRegions(fields, countryCode) {
+  const stateSelect = fields.querySelector('select[name="state"]');
+  const citySelect = fields.querySelector('select[name="city"]');
+  setSelectPlaceholder(stateSelect, "registerStatePlaceholder");
+  setSelectPlaceholder(citySelect, "registerCityPlaceholder");
+  setAddressFieldDisabled(fields, "state", true);
+  setAddressFieldDisabled(fields, "city", true);
+  stateSelect.dataset.countryName = "";
+  stateSelect.dataset.countryCode = "";
+  updateLocationStatus(fields, "");
+  if (!countryCode) return;
+
+  updateLocationStatus(fields, translations[language].registerLocationLoading);
+  try {
+    const { countryName, states } = await getRegions(countryCode);
+    if (!fields.isConnected) return;
+    stateSelect.dataset.countryName = countryName;
+    stateSelect.dataset.countryCode = countryCode;
+    states.forEach((state) => {
+      const option = document.createElement("option");
+      option.value = state.name;
+      option.dataset.originalName = state.name;
+      option.dataset.regionCode = state.state_code || "";
+      option.dataset.searchTerms = state.name;
+      option.textContent = getLocalizedRegionName(countryCode, state);
+      stateSelect.append(option);
+    });
+    setAddressFieldDisabled(fields, "state", false);
+    updateLocationStatus(fields, "");
+  } catch (error) {
+    console.error("Could not load pharmacy address regions.", error);
+    if (fields.isConnected) {
+      updateLocationStatus(
+        fields,
+        translations[language].registerLocationFailed,
+        "states"
+      );
+    }
+  }
+}
+
+async function loadRegisterCities(fields) {
+  const stateSelect = fields.querySelector('select[name="state"]');
+  const citySelect = fields.querySelector('select[name="city"]');
+  setSelectPlaceholder(citySelect, "registerCityPlaceholder");
+  setAddressFieldDisabled(fields, "city", true);
+  updateLocationStatus(fields, "");
+  if (!stateSelect.value) return;
+
+  updateLocationStatus(fields, translations[language].registerLocationLoading);
+  try {
+    const cities = await getCities(stateSelect.dataset.countryName, stateSelect.value);
+    if (!fields.isConnected) return;
+    cities.forEach((name) => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      citySelect.append(option);
+    });
+    setAddressFieldDisabled(fields, "city", false);
+    updateLocationStatus(fields, "");
+  } catch (error) {
+    console.error("Could not load pharmacy address cities.", error);
+    if (fields.isConnected) {
+      updateLocationStatus(
+        fields,
+        translations[language].registerLocationFailed,
+        "cities"
+      );
+    }
+  }
+}
+
+async function applyDetectedPhoneCountry(fields = null) {
+  const countryCode = await window.habbatyPageController.getIpCountry();
+  if (!fields?.isConnected) fields = null;
+  const countryExists = countryCode
+    && getFormDataHelper().countries.some(({ code }) => code === countryCode);
+  if (!countryExists) {
+    if (fields && !fields.querySelector('select[name="country_code"]').value) {
+      updateLocationStatus(
+        fields,
+        translations[language].registerCountryDetectionFailed,
+        "country"
+      );
+    }
+    return;
+  }
+
+  if (!fields) {
+    phoneCountryCode = countryCode;
+    return;
+  }
+
+  const countrySelect = fields.querySelector('select[name="country_code"]');
+  const selectedCountryCode = countrySelect.value || countryCode;
+  const countrySearch = fields.querySelector('[data-location-search="country_code"]');
+  if (!countrySelect.value && !countrySearch.value.trim()) {
+    countrySelect.value = countryCode;
+    syncAddressInput(fields, "country_code");
+    void loadRegisterRegions(fields, countryCode);
+  }
+  phoneCountryCode = selectedCountryCode;
+  updateRegisterPhoneLength(fields, selectedCountryCode);
+}
+
+function initializeAddressFields(fields) {
+  const helper = getFormDataHelper();
+  const countrySelect = fields.querySelector('select[name="country_code"]');
+  const stateSelect = fields.querySelector('select[name="state"]');
+  const citySelect = fields.querySelector('select[name="city"]');
+  const phoneInput = fields.querySelector('input[name="phone"]');
+  const retryButton = fields.querySelector(".register-location-retry");
+
+  setSelectPlaceholder(countrySelect, "registerCountryPlaceholder");
+  setSelectPlaceholder(stateSelect, "registerStatePlaceholder");
+  setSelectPlaceholder(citySelect, "registerCityPlaceholder");
+  setAddressFieldDisabled(fields, "state", true);
+  setAddressFieldDisabled(fields, "city", true);
+
+  helper.countries
+    .slice()
+    .sort((left, right) => left.name.localeCompare(right.name))
+    .forEach((country) => {
+      const option = document.createElement("option");
+      option.value = country.code;
+      option.dataset.countryCode = country.code;
+      option.dataset.searchTerms = country.name;
+      option.textContent = getLocalizedCountryName(country);
+      countrySelect.append(option);
+    });
+
+  ["country_code", "state", "city"].forEach((selectName) => {
+    const searchInput = fields.querySelector(`[data-location-search="${selectName}"]`);
+    const select = fields.querySelector(`select[name="${selectName}"]`);
+    const listbox = fields.querySelector(`#${searchInput.getAttribute("aria-controls")}`);
+    searchInput.addEventListener("input", () => handleAddressInput(fields, selectName));
+    searchInput.addEventListener("focus", () => renderAddressSuggestions(fields, selectName));
+    searchInput.addEventListener("keydown", (event) => handleAddressInputKeydown(fields, selectName, event));
+    searchInput.addEventListener("blur", () => {
+      window.setTimeout(() => {
+        listbox.hidden = true;
+        searchInput.setAttribute("aria-expanded", "false");
+        searchInput.removeAttribute("aria-activedescendant");
+        syncAddressInput(fields, selectName);
+      }, 120);
+    });
+    select.addEventListener("change", () => {
+      syncAddressInput(fields, selectName);
+    });
+  });
+
+  phoneInput.inputMode = "numeric";
+  phoneInput.autocomplete = "tel-national";
+  phoneInput.addEventListener("input", () => {
+    phoneInput.value = helper.normalizePhone(phoneInput.value).replace(/\D/g, "");
+    phoneInput.setCustomValidity("");
+  });
+  countrySelect.addEventListener("change", () => {
+    phoneCountryCode = countrySelect.value || "EG";
+    updateRegisterPhoneLength(fields, phoneCountryCode);
+    void loadRegisterRegions(fields, countrySelect.value);
+  });
+  stateSelect.addEventListener("change", () => {
+    void loadRegisterCities(fields);
+  });
+  retryButton.addEventListener("click", () => {
+    if (retryButton.dataset.lookup === "country") {
+      void applyDetectedPhoneCountry(fields);
+    } else if (retryButton.dataset.lookup === "states") {
+      void loadRegisterRegions(fields, countrySelect.value);
+    } else if (retryButton.dataset.lookup === "cities") {
+      void loadRegisterCities(fields);
+    }
+  });
+  updateCountryOptionLabels();
+  void applyDetectedPhoneCountry(fields);
+}
+
+function initializePharmacyBrandField(fields) {
+  const input = fields.querySelector('input[name="pharmacy_brand"]');
+  const removeButton = fields.querySelector(".register-brand-remove");
+  const errorMessage = fields.querySelector(".register-brand-error");
+  if (!input || !removeButton || !errorMessage) return;
+
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    const isAllowed = !file || allowedPharmacyBrandTypes.has(file.type.toLowerCase());
+    input.setCustomValidity(isAllowed ? "" : invalidPharmacyBrandMessage);
+    errorMessage.textContent = isAllowed ? "" : invalidPharmacyBrandMessage;
+    errorMessage.hidden = isAllowed;
+    removeButton.hidden = !file;
+  });
+
+  removeButton.addEventListener("click", () => {
+    input.value = "";
+    input.setCustomValidity("");
+    errorMessage.textContent = "";
+    errorMessage.hidden = true;
+    removeButton.hidden = true;
+    input.focus();
+  });
+}
+
+function isValidPhone(value, countryCode) {
+  const parsed = getFormDataHelper().parsePhone(value, countryCode);
+  return Boolean(parsed?.possible && parsed.valid);
+}
+
+function updateAuthView() {
+  const title = document.querySelector("#auth-title");
+  const subtitle = document.querySelector(".auth-subtitle");
+  const passwordField = document.querySelector(".password-field");
+  const passwordInput = document.querySelector(".password-control input");
+  const passwordToggle = document.querySelector(".password-toggle");
+  const submit = document.querySelector(".auth-submit");
+  const switchLine = document.querySelector(".auth-switch");
+  const switchButton = switchLine.querySelector("button");
+  const existingRegisterFields = document.querySelector(".register-fields");
+  const existingLoginFields = document.querySelectorAll(".owner-field");
+  const loginInput = authForm.querySelector('input[name="email"]');
+  const badgeInput = authForm.querySelector('input[name="badge_code"]');
+  const isStaff = authMode === "login"
+    && document.querySelector(".auth-tab.is-active")?.dataset.role === "staff";
+
+  authCard.dataset.authMode = isStaff ? "staff" : "pharmacist";
+  authForm.dataset.authMode = isStaff ? "staff" : authMode;
+  title.textContent = translations[language][authMode === "login" ? "loginTitle" : "registerTitle"];
+  subtitle.textContent = translations[language][authMode === "login" ? "loginSubtitle" : "registerSubtitle"];
+  submit.textContent = translations[language][isStaff ? "staffQrContinue" : authMode === "login" ? "loginButton" : "registerButton"];
+
+  if (authMode === "register") {
+    if (!existingRegisterFields) {
+      const fields = document.createElement("div");
+      fields.className = "register-fields";
+      fields.innerHTML = `
+      <label class="form-field"><span class="form-field-label"><span data-register-name></span><small class="form-field-hint" data-i18n="registerNameHint"></small></span><input name="name" autocomplete="name" placeholder="e.g. Sara Ahmed" data-i18n-placeholder="registerNamePlaceholder" required /></label>
+      <label class="form-field"><span class="form-field-label"><span data-register-pharmacy></span><small class="form-field-hint" data-i18n="registerPharmacyHint"></small></span><input name="pharmacy" autocomplete="organization" placeholder="e.g. Al Noor Pharmacy" data-i18n-placeholder="registerPharmacyPlaceholder" required /></label>
+      <div class="register-address-fields">
+        <p class="register-address-title" data-i18n="registerAddress">Pharmacy address</p>
+        <div class="form-field"><label for="register-country-search" data-i18n="registerCountry">Country</label><div class="register-address-control"><input id="register-country-search" class="register-address-search" type="search" data-location-search="country_code" data-i18n-placeholder="registerCountrySearchPlaceholder" data-i18n-aria-label="registerCountrySearchAria" placeholder="Type to search countries" aria-label="Search countries" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-country-options" required /><div id="register-country-options" class="register-address-options" role="listbox" hidden></div><select id="register-country-select" class="register-country register-address-select" name="country_code" tabindex="-1" aria-hidden="true"><option value="" data-i18n="registerCountryPlaceholder">Select a country</option></select></div></div>
+        <div class="form-field"><label for="register-state-search" data-i18n="registerState">State / Governorate</label><div class="register-address-control"><input id="register-state-search" class="register-address-search" type="search" data-location-search="state" data-i18n-placeholder="registerStateSearchPlaceholder" data-i18n-aria-label="registerStateSearchAria" placeholder="Type to search states or governorates" aria-label="Search states or governorates" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-state-options" required disabled /><div id="register-state-options" class="register-address-options" role="listbox" hidden></div><select id="register-state-select" class="register-address-select" name="state" tabindex="-1" aria-hidden="true" disabled><option value="" data-i18n="registerStatePlaceholder">Select a state or governorate</option></select></div></div>
+        <div class="form-field"><label for="register-city-search" data-i18n="registerCity">City / Town</label><div class="register-address-control"><input id="register-city-search" class="register-address-search" type="search" data-location-search="city" data-i18n-placeholder="registerCitySearchPlaceholder" data-i18n-aria-label="registerCitySearchAria" placeholder="Type to search cities or towns" aria-label="Search cities or towns" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-city-options" required disabled /><div id="register-city-options" class="register-address-options" role="listbox" hidden></div><select id="register-city-select" class="register-address-select" name="city" tabindex="-1" aria-hidden="true" disabled><option value="" data-i18n="registerCityPlaceholder">Select a city or town</option></select></div></div>
+        <p class="register-location-status" role="status" aria-live="polite"></p>
+        <button class="button button-outline register-location-retry" type="button" data-i18n="locationRetry" hidden>Retry</button>
+      </div>
+      <div class="form-field register-brand-field">
+        <label class="form-field-label" for="register-pharmacy-brand"><span data-register-brand></span><small class="form-field-hint" data-i18n="registerBrandHint"></small></label>
+        <div class="register-brand-upload">
+          <input id="register-pharmacy-brand" name="pharmacy_brand" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp" aria-describedby="register-brand-error" />
+          <button class="register-brand-remove" type="button" aria-label="Remove selected file" title="Remove selected file" hidden>×</button>
+        </div>
+        <small id="register-brand-error" class="register-brand-error" role="alert" hidden></small>
+      </div>
+      <label class="form-field"><span class="form-field-label"><span data-register-email></span><small class="form-field-hint" data-i18n="registerEmailHint"></small></span><input name="email" type="email" autocomplete="email" maxlength="190" placeholder="name@example.com" data-i18n-placeholder="registerEmailPlaceholder" required /></label>
+      <label class="form-field"><span class="form-field-label"><span data-register-phone></span><small class="form-field-hint" data-i18n="registerPhoneHint"></small></span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="15" placeholder="01100011000" data-i18n-placeholder="registerPhonePlaceholder" required /></label>`;
+      authForm.insertBefore(fields, authForm.querySelector(".password-field"));
+      initializeAddressFields(fields);
+      initializePharmacyBrandField(fields);
+    }
+    document.querySelectorAll(".register-fields [data-i18n]").forEach((element) => {
+      element.textContent = translations[language][element.dataset.i18n];
+    });
+    existingLoginFields.forEach((element) => { element.hidden = true; });
+    loginInput.disabled = true;
+    loginInput.required = false;
+    badgeInput.disabled = true;
+    badgeInput.required = false;
+    passwordField.hidden = false;
+    passwordInput.disabled = false;
+    passwordInput.required = true;
+    document.querySelector(".qr-help").hidden = true;
+    submit.hidden = false;
+    document.querySelector(".password-field [data-i18n='password']").textContent = translations[language].password;
+    document.querySelector(".register-password-hint").hidden = false;
+    passwordInput.autocomplete = "new-password";
+    passwordInput.placeholder = translations[language].passwordPlaceholder;
+    switchLine.firstElementChild.textContent = translations[language].haveAccount;
+    switchButton.textContent = translations[language].loginLink;
+    switchButton.dataset.view = "login";
+    switchLine.hidden = false;
+    document.querySelector("[data-register-name]").textContent = translations[language].registerName;
+    document.querySelector("[data-register-pharmacy]").textContent = translations[language].registerPharmacy;
+    document.querySelector("[data-register-brand]").textContent = translations[language].registerBrand;
+    document.querySelector("[data-register-email]").textContent = translations[language].registerEmail;
+    document.querySelector("[data-register-phone]").textContent = translations[language].registerPhone;
+    document.querySelector(".auth-tabs").hidden = true;
+  } else {
+    existingRegisterFields?.remove();
+    existingLoginFields.forEach((element) => { element.hidden = isStaff; });
+    loginInput.disabled = isStaff;
+    loginInput.required = !isStaff;
+    badgeInput.disabled = !isStaff;
+    badgeInput.required = isStaff;
+    passwordField.hidden = isStaff;
+    passwordInput.disabled = isStaff;
+    passwordInput.required = !isStaff;
+    document.querySelector(".qr-help").hidden = !isStaff;
+    submit.hidden = false;
+    document.querySelector(".password-field [data-i18n='password']").textContent = translations[language].password;
+    document.querySelector(".register-password-hint").hidden = true;
+    passwordInput.autocomplete = "current-password";
+    passwordInput.placeholder = translations[language].passwordPlaceholder;
+    switchLine.firstElementChild.textContent = translations[language].noAccount;
+    switchButton.textContent = translations[language].createPharmacy;
+    switchButton.dataset.view = "register";
+    switchLine.hidden = isStaff;
+    document.querySelector(".auth-tabs").hidden = false;
+  }
+  passwordToggle.setAttribute(
+    "aria-label",
+    passwordInput.type === "password"
+      ? translations[language].showAria
+      : translations[language].hideAria
+  );
+  passwordToggle.setAttribute("aria-pressed", String(passwordInput.type !== "password"));
+  switchButton.setAttribute("aria-label", translations[language][authMode === "login" ? "switchToRegister" : "switchToLogin"]);
+  updateInputPlaceholders();
+}
+
+function showView(view, updateHistory = true) {
+  currentView = view === "login" || view === "register" ? view : "home";
+  authMode = currentView === "register" ? "register" : "login";
+  stopQrScanner();
+  updatePageMetadata();
+  const isAuth = currentView !== "home";
+  if (staffManager) {
+    staffManager.hidden = true;
+    staffSignedIn.hidden = true;
+    document.querySelector(".issued-badge").hidden = true;
+    document.querySelector(".issued-badge-code").value = "";
+    document.querySelector(".issued-badge-qr").getContext("2d").clearRect(0, 0, 220, 220);
+    authCard.classList.remove("staff-manager-active");
+  }
+  authScreen.hidden = !isAuth;
+  homeContent.forEach((element) => { element.hidden = isAuth; });
+  if (isAuth) {
+    authCard.classList.remove("staff-manager-active");
+    staffManager.hidden = true;
+    staffSignedIn.hidden = true;
+    authForm.hidden = false;
+    document.querySelector(".auth-switch").hidden = false;
+    document.querySelectorAll(".auth-tab").forEach((tab) => {
+      const isOwner = tab.dataset.role === "owner";
+      tab.classList.toggle("is-active", isOwner);
+      tab.setAttribute("aria-selected", String(isOwner));
+    });
+    document.querySelectorAll(".owner-field").forEach((field) => { field.hidden = false; });
+    document.querySelector(".qr-help").hidden = true;
+    document.querySelector(".auth-submit").hidden = false;
+    authForm.reset();
+    updateAuthView();
+    void applyDetectedPhoneCountry(
+      authMode === "register" ? document.querySelector(".register-fields") : null
+    );
+    notice.textContent = "";
+    document.querySelector(".auth-tabs").hidden = authMode === "register";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  if (updateHistory) {
+    const url = new URL(window.location.href);
+    if (isAuth) url.searchParams.set("view", currentView);
+    else url.searchParams.delete("view");
+    window.history.pushState({ view: currentView }, "", url);
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const viewButton = event.target.closest("[data-view]");
+  if (viewButton && authScreen) {
+    event.preventDefault();
+    showView(viewButton.dataset.view);
+  }
+
+  if (event.target.closest(".theme-toggle")) {
+    setTheme(!page.classList.contains("dark-mode"));
+  }
+
+  const roleTab = event.target.closest("[data-role]");
+  if (roleTab && authForm && authMode === "login") {
+    stopQrScanner();
+    document.querySelectorAll(".auth-tab").forEach((tab) => {
+      const isActive = tab === roleTab;
+      tab.classList.toggle("is-active", isActive);
+      tab.setAttribute("aria-selected", String(isActive));
+    });
+    updateAuthView();
+    notice.textContent = "";
+  }
+
+  if (event.target.closest(".password-toggle")) {
+    const input = document.querySelector(".password-control input");
+    input.type = input.type === "password" ? "text" : "password";
+    setLanguage(language);
+  }
+
+  if (event.target.closest(".qr-scan")) {
+    if (qrScannerControls || qrScannerStarting) stopQrScanner();
+    else void startQrScanner();
+  }
+
+  const staffAction = event.target.closest(".staff-action");
+  if (staffAction) {
+    const pharmacyId = selectedPharmacyId;
+    const staffId = staffAction.dataset.staffId;
+    const action = staffAction.dataset.staffAction;
+    const managerNotice = document.querySelector(".staff-manager-notice");
+    const staffName = staffAction.closest(".staff-row").querySelector(".staff-row-details strong").textContent;
+    staffAction.disabled = true;
+    (async () => {
+      try {
+        if (action === "reissue") {
+          const result = await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
+            method: "POST"
+          });
+          await showIssuedBadge(result.data.badge, staffName, "staffBadgeReissued");
+        } else {
+          await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
+            method: "DELETE"
+          });
+          managerNotice.textContent = translations[language].staffBadgeRevokedNotice;
+        }
+        await loadStaffRoster();
+      } catch (error) {
+        console.error("Pharmora staff badge action failed.", error);
+        managerNotice.textContent = error.message || translations[language].staffManagerFailed;
+      } finally {
+        staffAction.disabled = false;
+      }
+    })();
+  }
+
+  if (event.target.closest(".badge-copy")) {
+    const code = document.querySelector(".issued-badge-code");
+    const managerNotice = document.querySelector(".staff-manager-notice");
+    if (!navigator.clipboard?.writeText) {
+      code.select();
+      managerNotice.textContent = translations[language].staffBadgeCopyFailed;
+      return;
+    }
+    navigator.clipboard.writeText(code.value)
+      .then(() => { managerNotice.textContent = translations[language].staffBadgeCopied; })
+      .catch(() => {
+        code.select();
+        managerNotice.textContent = translations[language].staffBadgeCopyFailed;
+      });
+  }
+
+  if (event.target.closest(".badge-download")) {
+    try {
+      const link = document.createElement("a");
+      link.download = "habbaty-staff-badge.png";
+      link.href = document.querySelector(".issued-badge-qr").toDataURL("image/png");
+      link.click();
+    } catch (error) {
+      console.error("Pharmora QR badge download failed.", error);
+      document.querySelector(".staff-manager-notice").textContent = translations[language].qrRenderFailed;
+    }
+  }
+
+  if (event.target.closest(".auth-logout")) {
+    void signOut();
+  }
+});
+
+if (authForm) authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const isLogin = authMode === "login";
+  const isStaff = isLogin && document.querySelector(".auth-tab.is-active")?.dataset.role === "staff";
+  if (!isLogin) {
+    const fields = document.querySelector(".register-fields");
+    const countryInput = fields.querySelector('select[name="country_code"]');
+    const stateInput = fields.querySelector('select[name="state"]');
+    const cityInput = fields.querySelector('select[name="city"]');
+    if (!countryInput.value || !stateInput.value || !cityInput.value) {
+      notice.textContent = translations[language].registerAddressRequired;
+      ([
+        [countryInput, countryInput.value],
+        [stateInput, stateInput.value],
+        [cityInput, cityInput.value],
+      ].find(([, value]) => !value)?.[0] || countryInput).focus();
+      return;
+    }
+
+    const phoneInput = fields.querySelector('input[name="phone"]');
+    phoneInput.setCustomValidity(
+      phoneInput.value && !isValidPhone(phoneInput.value, countryInput.value)
+        ? translations[language].registerPhoneInvalid
+        : ""
+    );
+  }
+  if (!authForm.reportValidity()) return;
+  const formData = new FormData(authForm);
+  let loginIdentifier = String(formData.get("email") || "").trim();
+  if (isLogin && !isStaff) {
+    if (loginIdentifier.includes("@")) {
+      const emailInput = document.createElement("input");
+      emailInput.type = "email";
+      emailInput.value = loginIdentifier;
+      if (!emailInput.checkValidity()) {
+        notice.textContent = translations[language].loginIdentifierInvalid;
+        return;
+      }
+    } else {
+      loginIdentifier = getFormDataHelper().normalizePhone(loginIdentifier);
+      if (!isValidPhone(loginIdentifier, phoneCountryCode)) {
+        notice.textContent = translations[language].loginIdentifierInvalid;
+        return;
+      }
+    }
+  }
+  const payload = isLogin
+    ? isStaff
+      ? { credential: normalizeBadgeCredential(String(formData.get("badge_code") || "")) }
+      : { identifier: loginIdentifier, password: formData.get("password") }
+    : {
+        name: formData.get("name"),
+        pharmacy_name: formData.get("pharmacy"),
+        email: formData.get("email"),
+        phone: getFormDataHelper().normalizePhone(String(formData.get("phone") || "")).replace(/\D/g, ""),
+        country_code: formData.get("country_code"),
+        state: formData.get("state"),
+        city: formData.get("city"),
+        password: formData.get("password")
+      };
+   let requestBody = payload;
+   const brandImage = formData.get("pharmacy_brand");
+   if (!isLogin && brandImage instanceof File && brandImage.size > 0) {
+     requestBody = new FormData();
+     Object.entries(payload).forEach(([key, value]) => requestBody.append(key, String(value)));
+     requestBody.append("pharmacy_brand", brandImage);
+   }
+
+  if (isStaff && !payload.credential) {
+    notice.textContent = translations[language].qrInvalidFormat;
+    return;
+  }
+
+  try {
+    const route = isStaff ? "/auth/staff/qr" : `/auth/${isLogin ? "login" : "register"}`;
+    const result = await requestApi(route, { method: "POST", body: requestBody });
+    sessionStorage.setItem("habbaty_api_token", result.data.token);
+    stopQrScanner();
+    if (!isLogin) {
+      notice.textContent = translations[language].registerSuccess;
+      return;
+    }
+
+    if (result.data.user.role === "staff") {
+      authForm.hidden = true;
+      document.querySelector(".auth-tabs").hidden = true;
+      document.querySelector(".auth-switch").hidden = true;
+      staffSignedIn.hidden = false;
+      document.querySelector(".auth-subtitle").textContent = translations[language].staffSignedIn;
+      return;
+    }
+    await loadStaffManager();
+  } catch (error) {
+    console.error("Pharmora API request failed.", error);
+    notice.textContent = error instanceof TypeError
+      ? translations[language].apiConnectionError
+      : error.message || translations[language].apiConnectionError;
+  }
+});
+
+const staffCreateForm = document.querySelector(".staff-create-form");
+if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!staffCreateForm.reportValidity() || !selectedPharmacyId) return;
+  const formData = new FormData(staffCreateForm);
+  const button = staffCreateForm.querySelector("button[type='submit']");
+  button.disabled = true;
+  try {
+    const result = await requestApi(`/pharmacies/${selectedPharmacyId}/staff`, {
+      method: "POST",
+      body: {
+        name: formData.get("name"),
+        phone: formData.get("phone"),
+        email: formData.get("email") || null
+      }
+    });
+    await showIssuedBadge(result.data.badge, result.data.user.name, "staffBadgeCreated");
+    staffCreateForm.reset();
+    await loadStaffRoster();
+  } catch (error) {
+    console.error("Pharmora staff creation failed.", error);
+    document.querySelector(".staff-manager-notice").textContent =
+      error.message || translations[language].staffManagerFailed;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+window.habbatyPageController.onPopState((urlLanguage) => {
+  if (urlLanguage !== language) setLanguage(urlLanguage, false);
+  if (authScreen) {
+    const view = new URLSearchParams(window.location.search).get("view");
+    showView(view === "login" || view === "register" ? view : "home", false);
+  }
+});
+
+const initialView = new URLSearchParams(window.location.search).get("view");
+setLanguage(language, false);
+const savedTheme = localStorage.getItem("habbaty-theme");
+setTheme(savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+if (authScreen && (initialView === "login" || initialView === "register")) showView(initialView, false);
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px 80px 0px" });
+
+  document.querySelectorAll("main section, .closing-cta, .step-card, .feature-card, .about-card, .article-card, .content-card, .guide-step, .faq-item")
+    .forEach((element) => {
+      element.classList.add("reveal-on-scroll");
+      revealObserver.observe(element);
+    });
+}

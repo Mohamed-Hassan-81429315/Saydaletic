@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Replace YOUR-PUBLIC-DOMAIN with the deployed HTTPS host before launch.
+Sitemap: https://YOUR-PUBLIC-DOMAIN/sitemap.xml
