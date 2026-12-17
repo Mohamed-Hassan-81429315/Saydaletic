@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const endpoint = "https://maps.vk.com/osm/tools/overpass/api/interpreter";
-const outputPath = fileURLToPath(new URL("../egypt-locations.json", import.meta.url));
+const outputPath = fileURLToPath(new URL("../assets/egypt-locations.json", import.meta.url));
 const governorates = [
   ["ALX", "Alexandria Governorate", "محافظة الإسكندرية"],
   ["ASN", "Aswan Governorate", "محافظة أسوان"],

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const frontendRoot = fileURLToPath(new URL("../", import.meta.url));
 const publicRoot = join(frontendRoot, "public");
-const publicExtensions = new Set([".css", ".html", ".js", ".json", ".txt", ".xml"]);
+const publicExtensions = new Set([".css", ".html", ".js", ".txt", ".xml"]);
 
 await mkdir(publicRoot, { recursive: true });
 

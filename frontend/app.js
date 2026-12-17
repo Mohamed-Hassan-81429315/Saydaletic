@@ -1359,6 +1359,54 @@ const localizedUaeEmirates = {
   th: ["เอมิเรตอาบูดาบี", "เอมิเรตอัจมาน", "ดูไบ", "เอมิเรตฟูไจราห์", "เอมิเรตราสอัลไคมาห์", "เอมิเรตชาร์จาห์", "เอมิเรตอุมม์อัลไกไวน์"]
 };
 
+const localizedEgyptCityFieldLabels = {
+  en: "City / Town / Village",
+  ar: "مدينة / بلدة / قرية",
+  fr: "Ville / bourg / village",
+  es: "Ciudad / pueblo / aldea",
+  de: "Stadt / Ort / Dorf",
+  it: "Città / paese / villaggio",
+  pt: "Cidade / vila / aldeia",
+  ru: "Город / посёлок / деревня",
+  zh: "城市 / 镇 / 村庄",
+  ja: "市 / 町 / 村",
+  ko: "시 / 읍·면 / 마을",
+  hi: "शहर / कस्बा / गाँव",
+  tr: "Şehir / kasaba / köy",
+  nl: "Stad / dorp / gehucht",
+  ur: "شہر / قصبہ / گاؤں",
+  id: "Kota / kecamatan / desa",
+  fa: "شهر / شهرک / روستا",
+  el: "Πόλη / κωμόπολη / χωριό",
+  pl: "Miasto / miasteczko / wieś",
+  vi: "Thành phố / thị trấn / làng",
+  th: "เมือง / ชุมชน / หมู่บ้าน"
+};
+
+const localizedEgyptCitySearchLabels = {
+  en: "Search cities, towns, and villages",
+  ar: "البحث عن المدن والبلدات والقرى",
+  fr: "Rechercher une ville, un bourg ou un village",
+  es: "Buscar ciudad, pueblo o aldea",
+  de: "Stadt, Ort oder Dorf suchen",
+  it: "Cerca città, paese o villaggio",
+  pt: "Pesquisar cidade, vila ou aldeia",
+  ru: "Поиск города, посёлка или деревни",
+  zh: "搜索城市、镇或村庄",
+  ja: "市・町・村を検索",
+  ko: "시·읍·면·마을 검색",
+  hi: "शहर, कस्बा या गाँव खोजें",
+  tr: "Şehir, kasaba veya köy ara",
+  nl: "Zoek stad, dorp of gehucht",
+  ur: "شہر، قصبہ یا گاؤں تلاش کریں",
+  id: "Cari kota, kecamatan, atau desa",
+  fa: "جستجوی شهر، شهرک یا روستا",
+  el: "Αναζήτηση πόλης, κωμόπολης ή χωριού",
+  pl: "Szukaj miasta, miasteczka lub wsi",
+  vi: "Tìm thành phố, thị trấn hoặc làng",
+  th: "ค้นหาเมือง ชุมชน หรือหมู่บ้าน"
+};
+
 function getLocalizedRegionName(countryCode, region) {
   if (countryCode === "EG" && language === "ar") return region.name_ar || region.name;
   if (countryCode !== "AE") return region.name;
@@ -1385,6 +1433,7 @@ function updateCountryOptionLabels() {
     if (country) option.textContent = getLocalizedCountryName(country);
   });
   document.querySelectorAll(".register-fields").forEach((fields) => {
+    updateEgyptCityFieldLabel(fields);
     const stateSelect = fields.querySelector('select[name="state"]');
     Array.from(stateSelect.options).filter((option) => option.value).forEach((option) => {
       const region = {
@@ -1409,6 +1458,25 @@ function updateCountryOptionLabels() {
       }
     });
   });
+}
+
+function updateEgyptCityFieldLabel(fields) {
+  const countryCode = fields.querySelector('select[name="country_code"]')?.value;
+  const cityLabel = fields.querySelector('label[for="register-city-search"]');
+  const cityInput = fields.querySelector('[data-location-search="city"]');
+  if (!cityLabel) return;
+  cityLabel.textContent = countryCode === "EG"
+    ? localizedEgyptCityFieldLabels[language] || localizedEgyptCityFieldLabels.en
+    : translations[language].registerCity;
+  if (!cityInput) return;
+  const searchLabel = countryCode === "EG"
+    ? localizedEgyptCitySearchLabels[language] || localizedEgyptCitySearchLabels.en
+    : translations[language].registerCitySearchPlaceholder;
+  cityInput.placeholder = searchLabel;
+  cityInput.setAttribute(
+    "aria-label",
+    countryCode === "EG" ? searchLabel : translations[language].registerCitySearchAria
+  );
 }
 
 function setSelectPlaceholder(select, key) {
@@ -1660,14 +1728,21 @@ async function getLocationLookup(url) {
 async function getEgyptLocationData() {
   if (!egyptLocationDataPromise) {
     egyptLocationDataPromise = (async () => {
-      const response = await fetch("/egypt-locations.json", {
+      const response = await fetch("/assets/egypt-locations.json", {
         headers: { Accept: "application/json" },
         credentials: "omit",
       });
       if (!response.ok) throw new Error(`Egypt location data returned ${response.status}.`);
       const data = await response.json();
-      if (!Array.isArray(data.governorates) || data.governorates.length !== 27) {
-        throw new Error("Egypt location data must contain exactly 27 governorates.");
+      const governorates = data.governorates;
+      const codes = Array.isArray(governorates) ? governorates.map(({ code }) => code) : [];
+      if (
+        codes.length !== 27
+        || new Set(codes).size !== 27
+        || codes.some((code) => typeof code !== "string" || !code)
+        || governorates.some(({ places }) => !Array.isArray(places) || places.length === 0)
+      ) {
+        throw new Error("Egypt location data must contain 27 unique governorates with mapped places.");
       }
       return data;
     })().catch((error) => {
@@ -1683,11 +1758,6 @@ function normalizeRegionMatch(value) {
     .toLocaleLowerCase("en")
     .replace(/\b(governorate|emirate|province|state|region|district|county|municipality)\b/g, "")
     .replace(/[^a-z0-9]/g, "");
-}
-
-function isHistoricalBundledRegion(countryCode, regionCode) {
-  // Helwan and Sixth of October are retired Egyptian governorates.
-  return countryCode === "EG" && ["HU", "SU"].includes(regionCode);
 }
 
 async function getRegions(countryCode) {
@@ -1713,8 +1783,7 @@ async function getRegions(countryCode) {
     const helper = getFormDataHelper();
     const country = helper.countries.find(({ code }) => code === countryCode);
     if (!country) throw new Error(`Unsupported country code: ${countryCode}`);
-    const bundledStates = (helper.regions[countryCode] || [])
-      .filter((state) => !isHistoricalBundledRegion(countryCode, state.state_code));
+    const bundledStates = helper.regions[countryCode] || [];
     const url = new URL("https://countriesnow.space/api/v0.1/countries/states/q");
     url.searchParams.set("country", country.name);
     regionLookupCache.set(countryCode, (async () => {
@@ -1816,6 +1885,7 @@ async function loadRegisterRegions(fields, countryCode) {
   setAddressFieldDisabled(fields, "city", true);
   stateSelect.dataset.countryName = "";
   stateSelect.dataset.countryCode = "";
+  updateEgyptCityFieldLabel(fields);
   updateLocationStatus(fields, "");
   if (!countryCode) return;
 
