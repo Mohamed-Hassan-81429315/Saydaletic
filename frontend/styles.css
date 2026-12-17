@@ -431,6 +431,8 @@ body.dark-mode .register-address-control .register-address-search { border-color
 body.dark-mode .register-address-control .register-address-search::placeholder { color: #b7c8dc; opacity: 1; }
 body.dark-mode .register-address-options { border-color: var(--line); background: var(--surface); }
 .register-location-status { min-height: 16px; margin: 0 0 8px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.register-location-attribution { margin: 0 0 8px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.register-location-attribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .register-location-retry { min-height: 34px; padding-inline: 12px; font-size: 10px; }
 .password-control { position: relative; display: block; }
 .password-control input { padding-inline-end: 64px; }
