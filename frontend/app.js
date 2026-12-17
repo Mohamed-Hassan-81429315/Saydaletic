@@ -601,7 +601,7 @@ const translations = {
     contactClose: "إغلاق نموذج التواصل",
     contactEyebrow: "تواصل مع فارمورا",
     contactTitle: "ازاى نقدر نساعدك؟",
-    contactIntro: "أرسل سؤالك إلى صندوق رسائل مالك فارمورا لمراجعته.",
+    contactIntro: "لو عندك سؤال أو اقتراح، ابعتلنا رسالة و فريقنا هيرد عليك في أقرب وقت.",
     contactName: "اسمك",
     contactEmail: "البريد الإلكتروني",
     contactSubject: "الموضوع",
