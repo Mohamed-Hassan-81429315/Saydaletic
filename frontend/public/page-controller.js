@@ -55,9 +55,19 @@ class LanguagePageController {
     this.languageMenuSequence = 0;
     this.popStateListeners = new Set();
     this.countryLookup = null;
+    const indexableLanguages = document.body?.dataset.indexableLanguages
+      ?.split(",")
+      .map((language) => language.trim())
+      .filter((language) => this.languages.includes(language));
+    const currentLanguage = this.getCurrentLanguage();
+    const initialLanguage = indexableLanguages?.includes(currentLanguage)
+      ? currentLanguage
+      : indexableLanguages?.[0] || currentLanguage;
     this.autoDetectLanguage = !this.getLanguageFromPath()
-      && !this.getSavedLanguagePreference();
-    this.syncLanguagePath(this.getCurrentLanguage(), true);
+      && !this.getSavedLanguagePreference()
+      && !indexableLanguages
+      && initialLanguage === currentLanguage;
+    this.syncLanguagePath(initialLanguage, true);
     window.addEventListener("popstate", () => {
       const language = this.getCurrentLanguage();
       this.popStateListeners.forEach((listener) => listener(language));
@@ -185,7 +195,11 @@ class LanguagePageController {
         options[nextIndex].focus();
       };
 
-      for (const language of this.languages) {
+      const availableLanguages = button.dataset.languageOptions
+        ? button.dataset.languageOptions.split(",").map((language) => language.trim())
+          .filter((language) => this.languages.includes(language))
+        : this.languages;
+      for (const language of availableLanguages) {
         const option = document.createElement("button");
         option.type = "button";
         option.className = "language-picker-option";

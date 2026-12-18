@@ -190,16 +190,6 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .trust-check { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: #dcf6ec; color: #179e7e; font-size: 10px; font-style: normal; font-weight: 800; }
 .home-guides { padding-block: 34px 74px; }
 .home-guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 17px; }
-.home-guide-card { min-height: 300px; }
-.home-guide-card h2 { margin: 13px 0 8px; color: var(--deep-teal); font-size: 18px; line-height: 1.45; }
-.home-guide-intro { min-height: 58px; }
-.home-guide-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--deep-teal); text-decoration: none; transition: translate 180ms ease, scale 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
-.home-guide-link:hover, .home-guide-link:focus-visible { translate: 0 -2px; border-color: var(--teal); box-shadow: 0 8px 20px rgb(17 153 158 / 14%); text-decoration: none; }
-.home-guide-link:active { scale: .97; }
-.home-guide-arrow { display: inline-block; font-style: italic; transition: translate 180ms ease, transform 180ms ease; }
-.home-guide-link:hover .home-guide-arrow, .home-guide-link:focus-visible .home-guide-arrow { translate: 4px 0; }
-[dir="rtl"] .home-guide-arrow { transform: scaleX(-1); }
-[dir="rtl"] .home-guide-link:hover .home-guide-arrow, [dir="rtl"] .home-guide-link:focus-visible .home-guide-arrow { translate: -4px 0; }
 .home-guide-more-wrap { display: flex; justify-content: flex-end; margin-top: 18px; }
 .home-guide-more-card { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 132px; min-height: 46px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 12px 34px rgb(27 77 85 / 4%); color: var(--deep-teal); font-size: 11px; font-weight: 700; text-decoration: none; transition: translate 180ms ease, scale 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
 .home-guide-more-card:hover, .home-guide-more-card:focus-visible { translate: 0 -2px; border-color: var(--teal); box-shadow: 0 12px 28px rgb(17 153 158 / 14%); text-decoration: none; }
@@ -774,7 +764,6 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .feature-grid { grid-template-columns: 1fr; gap: 11px; }
   .about-grid, .article-grid { grid-template-columns: 1fr; gap: 11px; }
   .home-guide-grid { grid-template-columns: 1fr; gap: 11px; }
-  .home-guide-card { min-height: 260px; }
   .page-hero { padding-block: 50px 30px; text-align: start; }
   .page-hero .eyebrow { justify-content: flex-start; }
   .page-hero h1 { font-size: clamp(35px, 10vw, 46px); letter-spacing: -1.5px; }

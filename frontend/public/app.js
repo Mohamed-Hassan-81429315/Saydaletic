@@ -16,7 +16,7 @@ const translations = {
     aboutMetaTitle: "About Pharmora",
     aboutMetaDescription: "Learn about Pharmora's goal of making pharmacy work easier to understand and organize.",
     articlesMetaTitle: "Articles & Guides | Pharmora",
-    articlesMetaDescription: "Explore practical, plain-language guides to pharmacy stock control, expiry-date routines, daily operations, and getting started with Pharmora.",
+    articlesMetaDescription: "Explore practical pharmacy guides to inventory planning, delivery checks, cycle counts, expiry routines, daily operations, and pharmacy software.",
     faqMetaTitle: "Frequently Asked Questions | Pharmora",
     faqMetaDescription: "Answers to common questions about creating a pharmacy account, password recovery, and using Pharmora.",
     guideAccountMetaTitle: "Create Your Pharmacy Account | Pharmora",
@@ -33,6 +33,12 @@ const translations = {
     articleRoutineMetaDescription: "Build a clear pharmacy opening, shift, and closing checklist that supports safer handovers and more consistent daily operations.",
     articleSoftwareMetaTitle: "How to Choose Pharmacy Management Software | Pharmora",
     articleSoftwareMetaDescription: "Compare pharmacy software by checking real workflows, inventory tools, staff access, data handling, support, and migration needs.",
+    articleStockoutMetaTitle: "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+    articleStockoutMetaDescription: "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up.",
+    articleReceivingMetaTitle: "Pharmacy Delivery Receiving Checklist | Pharmora",
+    articleReceivingMetaDescription: "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock.",
+    articleCycleCountMetaTitle: "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+    articleCycleCountMetaDescription: "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering.",
     contentBackToArticles: "Back to articles",
     contentHome: "Home",
     contentReadGuide: "Read More",
@@ -215,8 +221,42 @@ const translations = {
     articleSoftwareSectionFourText: "Confirm what support is included, which devices and connectivity are needed, and whether the product fits your local record-keeping and privacy obligations. Ask for written answers instead of assuming a feature is available.",
     articleSoftwareSectionFiveTitle: "Pilot before moving all your work",
     articleSoftwareSectionFiveText: "Test the software with a small, non-sensitive sample and a few representative tasks. Agree on a migration plan, staff training, and a fallback before moving live records, then review the results with the people who will use it every day.",
+    articleStockoutLabel: "INVENTORY PLANNING",
+    articleStockoutTitle: "How to prevent medicine stockouts at your pharmacy",
+    articleStockoutIntro: "Build a practical reorder routine using actual demand, supplier lead times, and clear follow-up for unavailable items.",
+    articleStockoutSectionOneTitle: "Use recent demand, not guesswork",
+    articleStockoutSectionOneText: "Review item-level usage across a representative period and account for seasonal changes, promotions, and unusual one-off demand. Separate fast-moving, essential-to-operations, and slow-moving products so an average does not hide important differences. Keep the date range and assumptions visible so your team can repeat the review.",
+    articleStockoutSectionTwoTitle: "Set reorder triggers around lead time",
+    articleStockoutSectionTwoText: "A useful starting point is expected demand during supplier lead time plus a locally agreed buffer. For example, if average use is four packs a day and delivery normally takes five days, expected lead-time demand is 20 packs before a buffer. Use your own data, account for delivery variation, and follow local policy rather than treating this example as a fixed rule.",
+    articleStockoutSectionThreeTitle: "Check open orders before buying more",
+    articleStockoutSectionThreeText: "Before placing an order, compare usable stock with confirmed open orders and backorders. Check pack sizes, supplier minimums, budget limits, and expiry risk so a shortage does not turn into excess stock later. Record who placed each order and its expected arrival to reduce duplicate requests.",
+    articleStockoutSectionFourTitle: "Track shortages and communicate clearly",
+    articleStockoutSectionFourText: "Keep a short record of the item, date, supplier, expected arrival, and person responsible for follow-up. Update the team when availability changes. For patient-facing decisions about alternatives, follow local rules and pharmacist judgment; do not recommend a substitute based only on stock availability.",
+    articleReceivingLabel: "DELIVERY CHECKS",
+    articleReceivingTitle: "Pharmacy delivery receiving checklist: a step-by-step guide",
+    articleReceivingIntro: "A consistent receiving process helps your team catch order mismatches, protect stock records, and store deliveries promptly.",
+    articleReceivingSectionOneTitle: "Prepare using the approved order",
+    articleReceivingSectionOneText: "Keep the purchase order or approved order record ready before unpacking. Make sure the receiving area is suitable, assign a team member to check the delivery, and keep new goods separate from saleable stock until the required checks are complete.",
+    articleReceivingSectionTwoTitle: "Match each line to the order and invoice",
+    articleReceivingSectionTwoText: "Check the product name, strength or variant where relevant, pack size, quantity, and supplier paperwork line by line. Look for missing, extra, or substituted items and record each difference before the invoice or stock record is finalized.",
+    articleReceivingSectionThreeTitle: "Inspect condition, batch, expiry, and storage",
+    articleReceivingSectionThreeText: "Check packaging and product condition, and capture batch or expiry details when your local procedures require them. For temperature-sensitive or otherwise special products, follow the product label, manufacturer instructions, and local rules for transport and receipt. Isolate damaged or questionable goods and ask the responsible pharmacist to review them.",
+    articleReceivingSectionFourTitle: "Record discrepancies and put stock away",
+    articleReceivingSectionFourText: "Document shortages, damage, and other discrepancies with the supplier and order reference, then assign a clear follow-up. Update inventory only after the required checks, and move accepted products to their correct storage location without delay. Keep unresolved goods separate until the issue is closed.",
+    articleCycleCountLabel: "INVENTORY ACCURACY",
+    articleCycleCountTitle: "Cycle counting for pharmacies: improve inventory accuracy",
+    articleCycleCountIntro: "Small, planned stock counts help uncover record mismatches before they disrupt reordering or daily pharmacy work.",
+    articleCycleCountSectionOneTitle: "Choose count groups and a schedule",
+    articleCycleCountSectionOneText: "Divide stock into manageable groups and set a repeatable schedule based on movement, value, expiry exposure, and local requirements. More frequent checks may be useful for items with greater operational impact, while slower-moving stock can follow a different rhythm. Keep the plan simple enough for the team to complete.",
+    articleCycleCountSectionTwoTitle: "Count consistently and note stock movement",
+    articleCycleCountSectionTwoText: "Use the same item identifiers, units, and storage locations each time. Where practical, pause movements for the item while it is counted; otherwise, record deliveries, returns, or sales during the count so the comparison uses the same point in time. Follow any additional controls required for restricted or regulated stock.",
+    articleCycleCountSectionThreeTitle: "Investigate differences before changing records",
+    articleCycleCountSectionThreeText: "Compare the physical count with the system quantity and check common causes such as pack-size conversions, duplicate product records, delayed deliveries, returns, damaged goods, or a missed transaction. Avoid silently changing totals: understanding the cause helps prevent the same discrepancy from returning.",
+    articleCycleCountSectionFourTitle: "Record approved corrections and learn from patterns",
+    articleCycleCountSectionFourText: "Follow your pharmacy's approval process for any stock adjustment and record the reason, date, and responsible person. Review repeated discrepancies by item, location, or workflow, then address the underlying process with the team. Keep records in line with local requirements.",
     articleOperationsNotice: "This article offers general operational suggestions, not legal or clinical advice. Follow your local regulations, product storage instructions, and pharmacy procedures.",
     articlePublishedDate: "Published December 17, 2026",
+    articleNewPublishedDate: "Published December 18, 2026",
     articleContentsTitle: "In this article",
     closingEyebrow: "A smoother day starts now",
     closingTitle: "Ready to manage your pharmacy with ease, wherever you are?",
@@ -390,7 +430,7 @@ const translations = {
     aboutMetaTitle: "عن فارمورا",
     aboutMetaDescription: "تعرف على فارمورا، منصة تساعد الصيادلة على تنظيم العمل اليومي وإدارة الصيدلية بوضوح.",
     articlesMetaTitle: "مقالات وإرشادات | فارمورا",
-    articlesMetaDescription: "إرشادات عملية للصيادلة حول المخزون والصلاحية والعمليات اليومية والبدء باستخدام فارمورا.",
+    articlesMetaDescription: "إرشادات عملية للصيادلة حول تخطيط المخزون واستلام التوريدات والجرد والصلاحية والعمليات اليومية وبرامج الصيدليات.",
     faqMetaTitle: "الأسئلة الشائعة | فارمورا",
     faqMetaDescription: "إجابات عن إنشاء حساب الصيدلية واستعادة كلمة المرور واستخدام فارمورا.",
     guideAccountMetaTitle: "إنشاء حساب الصيدلية | فارمورا",
@@ -407,6 +447,12 @@ const translations = {
     articleRoutineMetaDescription: "أنشئ قائمة واضحة لفتح الصيدلية وتبديل النوبات والإغلاق لتسهيل تسليم المهام وتنظيم العمل.",
     articleSoftwareMetaTitle: "كيف تختار برنامج إدارة الصيدلية؟ | فارمورا",
     articleSoftwareMetaDescription: "قارن برامج الصيدليات باختبار سير العمل والمخزون وصلاحيات الفريق وحماية البيانات والدعم وخطة الانتقال.",
+    articleStockoutMetaTitle: "كيف تمنع نقص الأدوية في صيدليتك؟ | فارمورا",
+    articleStockoutMetaDescription: "أنشئ روتيناً عملياً لإعادة طلب المخزون بالاعتماد على الاستخدام الفعلي ومواعيد المورد والطلبات المفتوحة ومتابعة النواقص.",
+    articleReceivingMetaTitle: "قائمة استلام توريدات الصيدلية خطوة بخطوة | فارمورا",
+    articleReceivingMetaDescription: "استخدم قائمة واضحة لمطابقة الطلبات وفحص المنتجات وتسجيل الفروق وتحديث مخزون الصيدلية بعد الاستلام.",
+    articleCycleCountMetaTitle: "الجرد الدوري للصيدلية وتحسين دقة المخزون | فارمورا",
+    articleCycleCountMetaDescription: "تعرّف على طريقة الجرد الدوري لاكتشاف فروق السجلات وتحسين دقة المخزون ودعم قرارات إعادة الطلب.",
     contentBackToArticles: "العودة للمقالات",
     contentHome: "الرئيسية",
     contentReadGuide: "اقرأ المزيد",
@@ -589,8 +635,42 @@ const translations = {
     articleSoftwareSectionFourText: "تأكد من الدعم المتاح والأجهزة والاتصال المطلوبين ومدى ملاءمة البرنامج لقواعد حفظ السجلات والخصوصية المحلية. اطلب إجابات مكتوبة ولا تفترض أن ميزة معينة متاحة.",
     articleSoftwareSectionFiveTitle: "جرّب البرنامج قبل نقل كل أعمالك",
     articleSoftwareSectionFiveText: "اختبر البرنامج ببيانات بسيطة غير حساسة وببعض المهام الواقعية. اتفق على خطة نقل البيانات وتدريب الفريق وخطة بديلة قبل نقل السجلات الفعلية، ثم راجع النتائج مع الأشخاص الذين سيستخدمونه يومياً.",
+    articleStockoutLabel: "تخطيط المخزون",
+    articleStockoutTitle: "كيف تمنع نقص الأدوية في صيدليتك؟",
+    articleStockoutIntro: "أنشئ روتيناً عملياً لإعادة الطلب بالاعتماد على الاستخدام الفعلي ومدة التوريد ومتابعة الأصناف غير المتاحة.",
+    articleStockoutSectionOneTitle: "اعتمد على الاستخدام الفعلي لا التخمين",
+    articleStockoutSectionOneText: "راجع حركة كل صنف خلال فترة مناسبة، وانتبه للتغيرات الموسمية والعروض والطلبات الاستثنائية. ميّز بين الأصناف سريعة الحركة والمهمة لسير العمل والبطيئة حتى لا يخفي المتوسط فروقاً مهمة. سجّل الفترة والافتراضات ليتمكن الفريق من تكرار المراجعة.",
+    articleStockoutSectionTwoTitle: "حدّد موعد إعادة الطلب وفق مدة التوريد",
+    articleStockoutSectionTwoText: "يمكن البدء بتقدير الطلب المتوقع خلال مدة توريد المورد ثم إضافة كمية احتياطية تعتمدها الصيدلية. مثلاً، إذا كان الاستخدام أربعة عبوات يومياً ويستغرق التوريد عادة خمسة أيام، فالطلب المتوقع خلال المدة هو ٢٠ عبوة قبل إضافة الاحتياطي. استخدم بياناتك وراعِ تفاوت مواعيد التوريد، ولا تعتبر المثال قاعدة ثابتة.",
+    articleStockoutSectionThreeTitle: "راجع الطلبات المفتوحة قبل شراء المزيد",
+    articleStockoutSectionThreeText: "قبل إرسال طلب جديد، قارن المخزون المتاح بالطلبات المؤكدة والطلبات المتأخرة. راجع حجم العبوة والحد الأدنى للطلب والميزانية واحتمال انتهاء الصلاحية حتى لا يتحول النقص إلى فائض لاحقاً. سجّل صاحب كل طلب وموعد وصوله المتوقع لتقليل تكرار الطلبات.",
+    articleStockoutSectionFourTitle: "سجّل النواقص وأبلغ الفريق بوضوح",
+    articleStockoutSectionFourText: "احتفظ بسجل مختصر للصنف والتاريخ والمورد وموعد الوصول المتوقع والمسؤول عن المتابعة. أبلغ الفريق عند تغير التوفر. أما القرارات المتعلقة بالبدائل للمرضى، فاتبع القواعد المحلية وتقدير الصيدلي، ولا توصي ببديل اعتماداً على توفر المخزون وحده.",
+    articleReceivingLabel: "فحص التوريدات",
+    articleReceivingTitle: "قائمة استلام توريدات الصيدلية خطوة بخطوة",
+    articleReceivingIntro: "يساعد روتين الاستلام الواضح على اكتشاف اختلافات الطلب وحماية سجلات المخزون وترتيب التوريدات بسرعة.",
+    articleReceivingSectionOneTitle: "جهّز الطلب المعتمد قبل الفتح",
+    articleReceivingSectionOneText: "جهّز أمر الشراء أو سجل الطلب المعتمد قبل فتح العبوات. تأكد من ملاءمة مكان الاستلام، وحدد الموظف المسؤول عن الفحص، وأبقِ البضاعة الجديدة منفصلة عن المخزون المتاح للبيع حتى اكتمال المراجعة المطلوبة.",
+    articleReceivingSectionTwoTitle: "طابق كل صنف مع الطلب والفاتورة",
+    articleReceivingSectionTwoText: "تحقق بنداً بنداً من اسم الصنف والتركيز أو النوع عند الحاجة وحجم العبوة والكمية ومستندات المورد. ابحث عن الأصناف الناقصة أو الزائدة أو المستبدلة، وسجّل كل اختلاف قبل اعتماد الفاتورة أو تحديث سجل المخزون.",
+    articleReceivingSectionThreeTitle: "افحص الحالة والتشغيلة والصلاحية والتخزين",
+    articleReceivingSectionThreeText: "افحص العبوة وحالة المنتج وسجّل بيانات التشغيلة أو الصلاحية عندما تتطلب إجراءاتكم المحلية ذلك. بالنسبة للمنتجات الحساسة للحرارة أو ذات متطلبات خاصة، اتبع ملصق المنتج وتعليمات الشركة والقواعد المحلية للنقل والاستلام. افصل البضاعة التالفة أو المشكوك فيها واطلب مراجعة الصيدلي المسؤول.",
+    articleReceivingSectionFourTitle: "سجّل الفروق وخزّن المقبول فوراً",
+    articleReceivingSectionFourText: "وثّق النقص أو التلف أو أي فرق مع اسم المورد ورقم الطلب، وحدد مسؤولاً للمتابعة. حدّث المخزون بعد اكتمال الفحوص المطلوبة، وانقل المنتجات المقبولة إلى مكان التخزين الصحيح دون تأخير. أبقِ الأصناف التي لم تُحسم مشكلتها منفصلة حتى إغلاقها.",
+    articleCycleCountLabel: "دقة المخزون",
+    articleCycleCountTitle: "الجرد الدوري للصيدلية وتحسين دقة المخزون",
+    articleCycleCountIntro: "يساعد الجرد الدوري لمجموعات صغيرة على اكتشاف فروق السجلات قبل أن تعطل إعادة الطلب أو العمل اليومي.",
+    articleCycleCountSectionOneTitle: "قسّم الأصناف وحدد جدولاً مناسباً",
+    articleCycleCountSectionOneText: "قسّم المخزون إلى مجموعات يسهل عدّها، وحدد جدولاً ثابتاً يراعي حركة الصنف وقيمته واحتمال انتهاء صلاحيته والمتطلبات المحلية. قد تحتاج الأصناف الأكثر تأثيراً في العمل إلى مراجعة متكررة، بينما يمكن مراجعة الأصناف الأبطأ بوتيرة مختلفة. اجعل الخطة بسيطة ليتمكن الفريق من تنفيذها.",
+    articleCycleCountSectionTwoTitle: "وحّد طريقة العد وسجّل حركة المخزون",
+    articleCycleCountSectionTwoText: "استخدم معرّفات الأصناف ووحدات القياس ومواقع التخزين نفسها في كل مرة. أوقف حركة الصنف أثناء العد متى أمكن؛ وإلا فسجّل التوريدات أو المرتجعات أو المبيعات التي حدثت خلاله حتى تقارن الكميات في التوقيت نفسه. اتبع أي ضوابط إضافية للأصناف المقيدة أو الخاضعة للتنظيم.",
+    articleCycleCountSectionThreeTitle: "ابحث عن سبب الفرق قبل تعديل السجل",
+    articleCycleCountSectionThreeText: "قارن الكمية الفعلية بكمية النظام، ثم راجع الأسباب الشائعة مثل تحويل حجم العبوة أو تكرار سجل الصنف أو تأخر تسجيل توريد أو مرتجع أو تلف أو معاملة لم تُسجل. تجنب تعديل الأرقام بلا تفسير؛ فمعرفة السبب تساعد على منع تكرار الفرق.",
+    articleCycleCountSectionFourTitle: "وثّق التعديلات المعتمدة واستفد من الأنماط",
+    articleCycleCountSectionFourText: "اتبع آلية الاعتماد في الصيدلية لأي تعديل، وسجّل السبب والتاريخ والمسؤول. راجع الفروق المتكررة حسب الصنف أو الموقع أو سير العمل، ثم عالج السبب مع الفريق. احتفظ بالسجلات وفق المتطلبات المحلية.",
     articleOperationsNotice: "هذا المقال يقدم اقتراحات تنظيمية عامة وليس نصيحة قانونية أو طبية. اتبع القوانين المحلية وتعليمات تخزين المنتجات وإجراءات الصيدلية.",
     articlePublishedDate: "نُشر في ١٧ ديسمبر ٢٠٢٦",
+    articleNewPublishedDate: "نُشر في ١٨ ديسمبر ٢٠٢٦",
     articleContentsTitle: "في هذا المقال",
     closingEyebrow: "يوم أسهل يبدأ الآن",
     closingTitle: "مستعد تتابع شغل الصيدلية من مكانك بكل سهولة؟",
@@ -1028,19 +1108,27 @@ function setTheme(isDark) {
 function updatePageMetadata() {
   const contentPage = Boolean(page.dataset.pageTitleKey);
   const isLanding = currentView === "home" && !contentPage;
+  const indexableLanguages = page.dataset.indexableLanguages
+    ? page.dataset.indexableLanguages.split(",").map((locale) => locale.trim())
+      .filter((locale) => window.habbatyPageController.languages.includes(locale))
+    : window.habbatyPageController.languages;
+  const languageIsIndexable = indexableLanguages.includes(language);
   const pageTitle = contentPage
-    ? translations[language][page.dataset.pageTitleKey]
+    ? translations[language][page.dataset.pageTitleKey] || translations.en[page.dataset.pageTitleKey]
     : isLanding
       ? translations[language].siteTitle
       : translations[language][authMode === "register" ? "registerPageTitle" : "loginPageTitle"];
   const description = contentPage
-    ? translations[language][page.dataset.pageDescriptionKey]
+    ? translations[language][page.dataset.pageDescriptionKey] || translations.en[page.dataset.pageDescriptionKey]
     : isLanding
       ? translations[language].siteDescription
       : translations[language].authPageDescription;
   document.title = pageTitle;
   document.querySelector('meta[name="description"]').setAttribute("content", description);
-  document.querySelector('meta[name="robots"]').setAttribute("content", isLanding || contentPage ? "index, follow, max-image-preview:large" : "noindex, follow");
+  document.querySelector('meta[name="robots"]').setAttribute(
+    "content",
+    isLanding || (contentPage && languageIsIndexable) ? "index, follow, max-image-preview:large" : "noindex, follow"
+  );
   document.querySelector('meta[property="og:title"]').setAttribute("content", pageTitle);
   document.querySelector('meta[property="og:description"]').setAttribute("content", description);
   document.querySelector('meta[property="og:site_name"]')?.setAttribute(
@@ -1053,13 +1141,14 @@ function updatePageMetadata() {
     ? new URL(page.dataset.canonicalUrl, window.location.href).href
     : new URL("./", window.location.href).href;
   const canonicalPath = new URL(canonicalUrl).pathname;
+  const canonicalLanguage = languageIsIndexable ? language : indexableLanguages[0] || language;
   const localizedCanonicalUrl = new URL(
-    window.habbatyPageController.localizedCanonicalPath(language, canonicalPath),
+    window.habbatyPageController.localizedCanonicalPath(canonicalLanguage, canonicalPath),
     window.location.origin
   ).href;
   document.querySelector('link[rel="canonical"]').setAttribute("href", localizedCanonicalUrl);
   document.querySelector('meta[property="og:url"]').setAttribute("content", localizedCanonicalUrl);
-  window.habbatyPageController.languages.forEach((locale) => {
+  indexableLanguages.forEach((locale) => {
     const languageTag = window.habbatyPageController.getLanguageTag(locale);
     let alternate = document.querySelector(`link[rel="alternate"][hreflang="${languageTag}"]`);
     if (!alternate) {
