@@ -726,7 +726,7 @@ const translations = {
     footerCopyright: "© 2026 فارمورا. جميع الحقوق محفوظة.",
     backToTop: "العودة للأعلى ↑",
     backHome: "العودة للرئيسية",
-    authKicker: "فارمورا في إيدك",
+    authKicker: "صيدليتك في إيدك",
     loginTitle: "أهلاً بعودتك",
     loginSubtitle: "سجّل دخولك عشان تتابع شغل الصيدلية.",
     pharmacist: "الصيدلي",
