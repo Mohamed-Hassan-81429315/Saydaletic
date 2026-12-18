@@ -708,7 +708,7 @@ const translations = {
     registerEmailHint: "لتسجيل الدخول واستعادة كلمة المرور.",
     registerPhone: "رقم الموبايل",
     registerPhonePlaceholder: "01100011000",
-    registerPhoneHint: "للتواصل معك بخصوص الحساب.",
+    registerPhoneHint: "للتواصل معك عبر الواتساب بخصوص  هذا الحساب و أي تحديثات مهمة.",
     registerAddress: "عنوان الصيدلية",
     registerCountry: "الدولة",
     registerCountryPlaceholder: "اختر الدولة",
@@ -2515,23 +2515,77 @@ if (contactDialog && contactForm) {
 
 if (authForm) authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  notice.textContent = "";
   const isLogin = authMode === "login";
   const isStaff = isLogin && document.querySelector(".auth-tab.is-active")?.dataset.role === "staff";
   if (!isLogin) {
     const fields = document.querySelector(".register-fields");
-    const countryInput = fields.querySelector('select[name="country_code"]');
-    const stateInput = fields.querySelector('select[name="state"]');
-    const cityInput = fields.querySelector('select[name="city"]');
-    if (!countryInput.value || !stateInput.value || !cityInput.value) {
-      notice.textContent = translations[language].registerAddressRequired;
-      ([
-        [countryInput, countryInput.value],
-        [stateInput, stateInput.value],
-        [cityInput, cityInput.value],
-      ].find(([, value]) => !value)?.[0] || countryInput).focus();
+    const identityInputs = [
+      fields.querySelector('input[name="name"]'),
+      fields.querySelector('input[name="pharmacy"]'),
+    ];
+    identityInputs.forEach((input) => {
+      input.value = input.value.trim();
+      input.setCustomValidity("");
+    });
+    const firstInvalidIdentityInput = identityInputs.find((input) => !input.checkValidity());
+    if (firstInvalidIdentityInput) {
+      const labelKey = firstInvalidIdentityInput.name === "name" ? "registerName" : "registerPharmacy";
+      const message = `${translations[language][labelKey]}: ${
+        translations[language].contactValidationError || translations.en.contactValidationError
+      }`;
+      firstInvalidIdentityInput.setCustomValidity(message);
+      firstInvalidIdentityInput.reportValidity();
+      notice.textContent = message;
       return;
     }
 
+    const addressFields = [
+      {
+        select: fields.querySelector('select[name="country_code"]'),
+        input: fields.querySelector('[data-location-search="country_code"]'),
+        placeholderKey: "registerCountryPlaceholder",
+      },
+      {
+        select: fields.querySelector('select[name="state"]'),
+        input: fields.querySelector('[data-location-search="state"]'),
+        placeholderKey: "registerStatePlaceholder",
+      },
+      {
+        select: fields.querySelector('select[name="city"]'),
+        input: fields.querySelector('[data-location-search="city"]'),
+        placeholderKey: "registerCityPlaceholder",
+      },
+    ];
+    const firstInvalidAddressInput = addressFields
+      .map(({ input }) => input)
+      .find((input) => !input.disabled && !input.checkValidity());
+    if (firstInvalidAddressInput) {
+      if (firstInvalidAddressInput.validity.valueMissing) {
+        const missingAddressField = addressFields.find(({ input }) => input === firstInvalidAddressInput);
+        firstInvalidAddressInput.setCustomValidity(
+          translations[language][missingAddressField.placeholderKey] || translations[language].registerAddressRequired
+        );
+      }
+      firstInvalidAddressInput.reportValidity();
+      notice.textContent = firstInvalidAddressInput.validationMessage;
+      return;
+    }
+
+    const missingAddressField = addressFields.find(({ select }) => !select.value);
+    if (missingAddressField) {
+      notice.textContent =
+        translations[language][missingAddressField.placeholderKey] || translations[language].registerAddressRequired;
+      if (!missingAddressField.input.disabled) {
+        missingAddressField.input.focus();
+      } else {
+        const retryButton = fields.querySelector(".register-location-retry");
+        if (!retryButton.hidden) retryButton.focus();
+      }
+      return;
+    }
+
+    const countryInput = fields.querySelector('select[name="country_code"]');
     const phoneInput = fields.querySelector('input[name="phone"]');
     phoneInput.setCustomValidity(
       phoneInput.value && !isValidPhone(phoneInput.value, countryInput.value)
@@ -2539,7 +2593,13 @@ if (authForm) authForm.addEventListener("submit", async (event) => {
         : ""
     );
   }
-  if (!authForm.reportValidity()) return;
+  if (!authForm.reportValidity()) {
+    const firstInvalidControl = Array.from(authForm.elements).find(
+      (control) => !control.disabled && "validity" in control && !control.validity.valid
+    );
+    if (firstInvalidControl) notice.textContent = firstInvalidControl.validationMessage;
+    return;
+  }
   const formData = new FormData(authForm);
   let loginIdentifier = String(formData.get("email") || "").trim();
   if (isLogin && !isStaff) {
