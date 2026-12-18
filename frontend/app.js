@@ -875,8 +875,8 @@ function setLanguage(nextLanguage, updateUrl = true) {
     const text = translations[language][element.dataset.i18n];
     if (text) element.innerHTML = text;
   });
-  updateCountryOptionLabels();
   updateInputPlaceholders();
+  updateCountryOptionLabels();
   document.querySelectorAll(".brand").forEach((brand) => {
     brand.setAttribute("aria-label", translations[language].brandName);
   });
@@ -2144,7 +2144,7 @@ function updateAuthView() {
         <div class="form-field"><label for="register-state-search" data-i18n="registerState">State / Governorate</label><div class="register-address-control"><input id="register-state-search" class="register-address-search" type="search" data-location-search="state" data-i18n-placeholder="registerStateSearchPlaceholder" data-i18n-aria-label="registerStateSearchAria" placeholder="Type to search states or governorates" aria-label="Search states or governorates" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-state-options" required disabled /><div id="register-state-options" class="register-address-options" role="listbox" hidden></div><select id="register-state-select" class="register-address-select" name="state" tabindex="-1" aria-hidden="true" disabled><option value="" data-i18n="registerStatePlaceholder">Select a state or governorate</option></select></div></div>
         <div class="form-field"><label for="register-city-search" data-i18n="registerCity">City / Town</label><div class="register-address-control"><input id="register-city-search" class="register-address-search" type="search" data-location-search="city" data-i18n-placeholder="registerCitySearchPlaceholder" data-i18n-aria-label="registerCitySearchAria" placeholder="Type to search cities or towns" aria-label="Search cities or towns" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-city-options" required disabled /><div id="register-city-options" class="register-address-options" role="listbox" hidden></div><select id="register-city-select" class="register-address-select" name="city" tabindex="-1" aria-hidden="true" disabled><option value="" data-i18n="registerCityPlaceholder">Select a city or town</option></select></div></div>
         <p class="register-location-status" role="status" aria-live="polite"></p>
-        <p class="register-location-attribution">Egyptian place names © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL 1.0).</p>
+        // <p class="register-location-attribution">Egyptian place names © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL 1.0).</p>
         <button class="button button-outline register-location-retry" type="button" data-i18n="locationRetry" hidden>Retry</button>
       </div>
       <div class="form-field register-brand-field">

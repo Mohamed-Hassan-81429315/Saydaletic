@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
+// Refreshes offline data so registration does not query Overpass at runtime.
 const endpoint = "https://maps.vk.com/osm/tools/overpass/api/interpreter";
 const outputPath = fileURLToPath(new URL("../assets/egypt-locations.json", import.meta.url));
 const governorates = [

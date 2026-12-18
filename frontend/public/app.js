@@ -814,6 +814,7 @@ let selectedPharmacyId = null;
 let phoneCountryCode = "EG";
 const regionLookupCache = new Map();
 const cityLookupCache = new Map();
+let egyptLocationDataPromise;
 
 function initializeFooterNavigation() {
   document.querySelectorAll(".site-footer").forEach((footer) => {
@@ -874,8 +875,8 @@ function setLanguage(nextLanguage, updateUrl = true) {
     const text = translations[language][element.dataset.i18n];
     if (text) element.innerHTML = text;
   });
-  updateCountryOptionLabels();
   updateInputPlaceholders();
+  updateCountryOptionLabels();
   document.querySelectorAll(".brand").forEach((brand) => {
     brand.setAttribute("aria-label", translations[language].brandName);
   });
@@ -1358,7 +1359,56 @@ const localizedUaeEmirates = {
   th: ["เอมิเรตอาบูดาบี", "เอมิเรตอัจมาน", "ดูไบ", "เอมิเรตฟูไจราห์", "เอมิเรตราสอัลไคมาห์", "เอมิเรตชาร์จาห์", "เอมิเรตอุมม์อัลไกไวน์"]
 };
 
+const localizedEgyptCityFieldLabels = {
+  en: "City / Town / Village",
+  ar: "مدينة / بلدة / قرية",
+  fr: "Ville / bourg / village",
+  es: "Ciudad / pueblo / aldea",
+  de: "Stadt / Ort / Dorf",
+  it: "Città / paese / villaggio",
+  pt: "Cidade / vila / aldeia",
+  ru: "Город / посёлок / деревня",
+  zh: "城市 / 镇 / 村庄",
+  ja: "市 / 町 / 村",
+  ko: "시 / 읍·면 / 마을",
+  hi: "शहर / कस्बा / गाँव",
+  tr: "Şehir / kasaba / köy",
+  nl: "Stad / dorp / gehucht",
+  ur: "شہر / قصبہ / گاؤں",
+  id: "Kota / kecamatan / desa",
+  fa: "شهر / شهرک / روستا",
+  el: "Πόλη / κωμόπολη / χωριό",
+  pl: "Miasto / miasteczko / wieś",
+  vi: "Thành phố / thị trấn / làng",
+  th: "เมือง / ชุมชน / หมู่บ้าน"
+};
+
+const localizedEgyptCitySearchLabels = {
+  en: "Search cities, towns, and villages",
+  ar: "البحث عن المدن والبلدات والقرى",
+  fr: "Rechercher une ville, un bourg ou un village",
+  es: "Buscar ciudad, pueblo o aldea",
+  de: "Stadt, Ort oder Dorf suchen",
+  it: "Cerca città, paese o villaggio",
+  pt: "Pesquisar cidade, vila ou aldeia",
+  ru: "Поиск города, посёлка или деревни",
+  zh: "搜索城市、镇或村庄",
+  ja: "市・町・村を検索",
+  ko: "시·읍·면·마을 검색",
+  hi: "शहर, कस्बा या गाँव खोजें",
+  tr: "Şehir, kasaba veya köy ara",
+  nl: "Zoek stad, dorp of gehucht",
+  ur: "شہر، قصبہ یا گاؤں تلاش کریں",
+  id: "Cari kota, kecamatan, atau desa",
+  fa: "جستجوی شهر، شهرک یا روستا",
+  el: "Αναζήτηση πόλης, κωμόπολης ή χωριού",
+  pl: "Szukaj miasta, miasteczka lub wsi",
+  vi: "Tìm thành phố, thị trấn hoặc làng",
+  th: "ค้นหาเมือง ชุมชน หรือหมู่บ้าน"
+};
+
 function getLocalizedRegionName(countryCode, region) {
+  if (countryCode === "EG" && language === "ar") return region.name_ar || region.name;
   if (countryCode !== "AE") return region.name;
   const codeIndex = uaeEmirateCodes.indexOf(String(region.state_code || "").toUpperCase());
   const normalizedName = normalizeAddressSearch(region.name);
@@ -1383,13 +1433,21 @@ function updateCountryOptionLabels() {
     if (country) option.textContent = getLocalizedCountryName(country);
   });
   document.querySelectorAll(".register-fields").forEach((fields) => {
+    updateEgyptCityFieldLabel(fields);
     const stateSelect = fields.querySelector('select[name="state"]');
     Array.from(stateSelect.options).filter((option) => option.value).forEach((option) => {
       const region = {
         name: option.dataset.originalName || option.value,
+        name_ar: option.dataset.originalArabic,
         state_code: option.dataset.regionCode
       };
       option.textContent = getLocalizedRegionName(stateSelect.dataset.countryCode, region);
+    });
+    const citySelect = fields.querySelector('select[name="city"]');
+    Array.from(citySelect.options).filter((option) => option.value).forEach((option) => {
+      option.textContent = language === "ar"
+        ? option.dataset.nameAr || option.dataset.nameEn || option.value
+        : option.dataset.nameEn || option.dataset.nameAr || option.value;
     });
     ["country_code", "state", "city"].forEach((name) => {
       syncAddressInput(fields, name);
@@ -1400,6 +1458,25 @@ function updateCountryOptionLabels() {
       }
     });
   });
+}
+
+function updateEgyptCityFieldLabel(fields) {
+  const countryCode = fields.querySelector('select[name="country_code"]')?.value;
+  const cityLabel = fields.querySelector('label[for="register-city-search"]');
+  const cityInput = fields.querySelector('[data-location-search="city"]');
+  if (!cityLabel) return;
+  cityLabel.textContent = countryCode === "EG"
+    ? localizedEgyptCityFieldLabels[language] || localizedEgyptCityFieldLabels.en
+    : translations[language].registerCity;
+  if (!cityInput) return;
+  const searchLabel = countryCode === "EG"
+    ? localizedEgyptCitySearchLabels[language] || localizedEgyptCitySearchLabels.en
+    : translations[language].registerCitySearchPlaceholder;
+  cityInput.placeholder = searchLabel;
+  cityInput.setAttribute(
+    "aria-label",
+    countryCode === "EG" ? searchLabel : translations[language].registerCitySearchAria
+  );
 }
 
 function setSelectPlaceholder(select, key) {
@@ -1465,7 +1542,7 @@ function getAddressSuggestions(fields, selectName) {
   if (!select || !input || select.disabled) return [];
 
   const query = normalizeAddressSearch(input.value);
-  return Array.from(select.options)
+  const suggestions = Array.from(select.options)
     .filter((option) => option.value)
     .map((option) => {
       const searchableLabels = [
@@ -1478,8 +1555,10 @@ function getAddressSuggestions(fields, selectName) {
       };
     })
     .filter(({ score }) => Number.isFinite(score))
-    .sort((left, right) => left.score - right.score || left.option.textContent.localeCompare(right.option.textContent))
-    .slice(0, 8)
+    .sort((left, right) => left.score - right.score || left.option.textContent.localeCompare(right.option.textContent));
+  const showAllGovernorates = selectName === "state"
+    && fields.querySelector('select[name="country_code"]')?.value === "EG";
+  return (showAllGovernorates ? suggestions : suggestions.slice(0, 8))
     .map(({ option }) => option);
 }
 
@@ -1646,6 +1725,34 @@ async function getLocationLookup(url) {
   }
 }
 
+async function getEgyptLocationData() {
+  if (!egyptLocationDataPromise) {
+    egyptLocationDataPromise = (async () => {
+      const response = await fetch("/assets/egypt-locations.json", {
+        headers: { Accept: "application/json" },
+        credentials: "omit",
+      });
+      if (!response.ok) throw new Error(`Egypt location data returned ${response.status}.`);
+      const data = await response.json();
+      const governorates = data.governorates;
+      const codes = Array.isArray(governorates) ? governorates.map(({ code }) => code) : [];
+      if (
+        codes.length !== 27
+        || new Set(codes).size !== 27
+        || codes.some((code) => typeof code !== "string" || !code)
+        || governorates.some(({ places }) => !Array.isArray(places) || places.length === 0)
+      ) {
+        throw new Error("Egypt location data must contain 27 unique governorates with mapped places.");
+      }
+      return data;
+    })().catch((error) => {
+      egyptLocationDataPromise = null;
+      throw error;
+    });
+  }
+  return egyptLocationDataPromise;
+}
+
 function normalizeRegionMatch(value) {
   return value
     .toLocaleLowerCase("en")
@@ -1653,18 +1760,30 @@ function normalizeRegionMatch(value) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-function isHistoricalBundledRegion(countryCode, regionCode) {
-  // Helwan and Sixth of October are retired Egyptian governorates.
-  return countryCode === "EG" && ["HU", "SU"].includes(regionCode);
-}
-
 async function getRegions(countryCode) {
+  if (countryCode === "EG") {
+    if (!regionLookupCache.has(countryCode)) {
+      regionLookupCache.set(countryCode, getEgyptLocationData().then((data) => ({
+        countryName: "Egypt",
+        states: data.governorates.map(({ code, name, name_ar }) => ({
+          name,
+          name_ar,
+          state_code: code,
+        })),
+      })));
+    }
+    try {
+      return await regionLookupCache.get(countryCode);
+    } catch (error) {
+      regionLookupCache.delete(countryCode);
+      throw error;
+    }
+  }
   if (!regionLookupCache.has(countryCode)) {
     const helper = getFormDataHelper();
     const country = helper.countries.find(({ code }) => code === countryCode);
     if (!country) throw new Error(`Unsupported country code: ${countryCode}`);
-    const bundledStates = (helper.regions[countryCode] || [])
-      .filter((state) => !isHistoricalBundledRegion(countryCode, state.state_code));
+    const bundledStates = helper.regions[countryCode] || [];
     const url = new URL("https://countriesnow.space/api/v0.1/countries/states/q");
     url.searchParams.set("country", country.name);
     regionLookupCache.set(countryCode, (async () => {
@@ -1714,21 +1833,37 @@ async function getRegions(countryCode) {
   }
 }
 
-async function getCities(countryName, stateName) {
-  const cacheKey = `${countryName}:${stateName}`;
+async function getCities(countryName, stateName, countryCode, regionCode) {
+  const cacheKey = countryCode === "EG"
+    ? `EG:${regionCode}`
+    : `${countryName}:${stateName}`;
   if (!cityLookupCache.has(cacheKey)) {
-    const url = new URL("https://countriesnow.space/api/v0.1/countries/state/cities/q");
-    url.searchParams.set("country", countryName);
-    url.searchParams.set("state", stateName);
-    cityLookupCache.set(cacheKey, (async () => {
-      const cities = await getLocationLookup(url);
-      if (!Array.isArray(cities) || cities.length === 0) {
-        throw new Error("The location service returned no cities for this region.");
-      }
-      const validCities = cities.filter((city) => typeof city === "string" && city.length > 0);
-      if (validCities.length === 0) throw new Error("The location service returned no valid cities.");
-      return validCities;
-    })());
+    if (countryCode === "EG") {
+      cityLookupCache.set(cacheKey, getEgyptLocationData().then((data) => {
+        const governorate = data.governorates.find(({ code }) => code === regionCode);
+        if (!governorate || !Array.isArray(governorate.places) || governorate.places.length === 0) {
+          throw new Error(`No mapped cities, towns, or villages found for EG-${regionCode}.`);
+        }
+        return governorate.places.map((place) => ({
+          value: place.value,
+          name_en: place.name_en,
+          name_ar: place.name_ar,
+        }));
+      }));
+    } else {
+      const url = new URL("https://countriesnow.space/api/v0.1/countries/state/cities/q");
+      url.searchParams.set("country", countryName);
+      url.searchParams.set("state", stateName);
+      cityLookupCache.set(cacheKey, (async () => {
+        const cities = await getLocationLookup(url);
+        if (!Array.isArray(cities) || cities.length === 0) {
+          throw new Error("The location service returned no cities for this region.");
+        }
+        const validCities = cities.filter((city) => typeof city === "string" && city.length > 0);
+        if (validCities.length === 0) throw new Error("The location service returned no valid cities.");
+        return validCities.map((name) => ({ value: name, name_en: name, name_ar: name }));
+      })());
+    }
   }
   try {
     return await cityLookupCache.get(cacheKey);
@@ -1750,6 +1885,7 @@ async function loadRegisterRegions(fields, countryCode) {
   setAddressFieldDisabled(fields, "city", true);
   stateSelect.dataset.countryName = "";
   stateSelect.dataset.countryCode = "";
+  updateEgyptCityFieldLabel(fields);
   updateLocationStatus(fields, "");
   if (!countryCode) return;
 
@@ -1766,8 +1902,9 @@ async function loadRegisterRegions(fields, countryCode) {
       const option = document.createElement("option");
       option.value = state.name;
       option.dataset.originalName = state.name;
+      option.dataset.originalArabic = state.name_ar || "";
       option.dataset.regionCode = state.state_code || "";
-      option.dataset.searchTerms = state.name;
+      option.dataset.searchTerms = [state.name, state.name_ar].filter(Boolean).join("|");
       option.textContent = getLocalizedRegionName(countryCode, state);
       stateSelect.append(option);
     });
@@ -1795,6 +1932,7 @@ async function loadRegisterCities(fields) {
   const stateName = stateSelect.value;
   const countryCode = stateSelect.dataset.countryCode;
   const countryName = stateSelect.dataset.countryName;
+  const regionCode = stateSelect.selectedOptions[0]?.dataset.regionCode;
   setSelectPlaceholder(citySelect, "registerCityPlaceholder");
   setAddressFieldDisabled(fields, "city", true);
   updateLocationStatus(fields, "");
@@ -1802,16 +1940,19 @@ async function loadRegisterCities(fields) {
 
   updateLocationStatus(fields, translations[language].registerLocationLoading);
   try {
-    const cities = await getCities(countryName, stateName);
+    const cities = await getCities(countryName, stateName, countryCode, regionCode);
     if (
       !isCurrentAddressLookup(fields, citySelect, requestId)
       || stateSelect.value !== stateName
       || stateSelect.dataset.countryCode !== countryCode
     ) return;
-    cities.forEach((name) => {
+    cities.forEach(({ value, name_en, name_ar }) => {
       const option = document.createElement("option");
-      option.value = name;
-      option.textContent = name;
+      option.value = value;
+      option.textContent = language === "ar" ? name_ar : name_en;
+      option.dataset.nameEn = name_en;
+      option.dataset.nameAr = name_ar;
+      option.dataset.searchTerms = [name_en, name_ar].filter(Boolean).join("|");
       citySelect.append(option);
     });
     setAddressFieldDisabled(fields, "city", false);
@@ -2003,6 +2144,7 @@ function updateAuthView() {
         <div class="form-field"><label for="register-state-search" data-i18n="registerState">State / Governorate</label><div class="register-address-control"><input id="register-state-search" class="register-address-search" type="search" data-location-search="state" data-i18n-placeholder="registerStateSearchPlaceholder" data-i18n-aria-label="registerStateSearchAria" placeholder="Type to search states or governorates" aria-label="Search states or governorates" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-state-options" required disabled /><div id="register-state-options" class="register-address-options" role="listbox" hidden></div><select id="register-state-select" class="register-address-select" name="state" tabindex="-1" aria-hidden="true" disabled><option value="" data-i18n="registerStatePlaceholder">Select a state or governorate</option></select></div></div>
         <div class="form-field"><label for="register-city-search" data-i18n="registerCity">City / Town</label><div class="register-address-control"><input id="register-city-search" class="register-address-search" type="search" data-location-search="city" data-i18n-placeholder="registerCitySearchPlaceholder" data-i18n-aria-label="registerCitySearchAria" placeholder="Type to search cities or towns" aria-label="Search cities or towns" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="register-city-options" required disabled /><div id="register-city-options" class="register-address-options" role="listbox" hidden></div><select id="register-city-select" class="register-address-select" name="city" tabindex="-1" aria-hidden="true" disabled><option value="" data-i18n="registerCityPlaceholder">Select a city or town</option></select></div></div>
         <p class="register-location-status" role="status" aria-live="polite"></p>
+        // <p class="register-location-attribution">Egyptian place names © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL 1.0).</p>
         <button class="button button-outline register-location-retry" type="button" data-i18n="locationRetry" hidden>Retry</button>
       </div>
       <div class="form-field register-brand-field">
