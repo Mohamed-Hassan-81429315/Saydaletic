@@ -1002,6 +1002,7 @@ const allowedPharmacyBrandTypes = new Set([
 let language = window.habbatyPageController.getCurrentLanguage();
 let currentView = "home";
 let authMode = "login";
+let articleHighlightTimeout;
 let qrScannerControls = null;
 let qrScannerStream = null;
 let qrScannerStarting = false;
