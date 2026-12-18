@@ -19,7 +19,8 @@ docker compose up -d
 MySQL is available on `127.0.0.1:3307`; phpMyAdmin is at
 `http://127.0.0.1:8080`. The local SMTP inbox is at `http://127.0.0.1:8025`
 and accepts mail on port `1025`. It captures OTP emails and does not deliver
-them externally. For this local-only stack, sign in to phpMyAdmin with user
+them externally. MySQL restarts automatically after Docker restarts unless you
+explicitly stop it. For this local-only stack, sign in to phpMyAdmin with user
 `habbaty` and password `habbaty_local_password`. The schema is loaded when the
 MySQL volume is first created. For an existing database, import
 `database/schema.sql` in phpMyAdmin.
