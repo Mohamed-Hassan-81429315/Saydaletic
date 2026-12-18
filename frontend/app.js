@@ -1009,6 +1009,65 @@ for (const [locale, [title, description, controlLabel]] of Object.entries(homeDe
   translations[locale].homeDemoControlLabel = controlLabel;
 }
 
+const articleFilterTranslations = {
+  en: ["Browse by category", "All articles", "Getting started", "Inventory & stock", "Daily operations", "Software & buying guides"],
+  ar: ["تصفّح حسب التصنيف", "كل المقالات", "البدء مع فارمورا", "المخزون وإدارته", "العمل اليومي", "البرامج وأدلة الاختيار"],
+  fr: ["Parcourir par catégorie", "Tous les articles", "Premiers pas", "Stocks et inventaire", "Opérations quotidiennes", "Logiciels et guides d’achat"],
+  es: ["Explorar por categoría", "Todos los artículos", "Primeros pasos", "Inventario y existencias", "Operaciones diarias", "Software y guías de compra"],
+  de: ["Nach Kategorie stöbern", "Alle Artikel", "Erste Schritte", "Lagerbestand und Inventar", "Tägliche Abläufe", "Software und Kaufratgeber"],
+  it: ["Esplora per categoria", "Tutti gli articoli", "Per iniziare", "Scorte e inventario", "Attività quotidiane", "Software e guide all’acquisto"],
+  pt: ["Explorar por categoria", "Todos os artigos", "Primeiros passos", "Estoque e inventário", "Operações diárias", "Software e guias de compra"],
+  ru: ["Выбрать категорию", "Все статьи", "Начало работы", "Запасы и инвентарь", "Ежедневная работа", "Программы и руководство по выбору"],
+  zh: ["按类别浏览", "全部文章", "入门指南", "库存管理", "日常运营", "软件与选购指南"],
+  ja: ["カテゴリから探す", "すべての記事", "はじめに", "在庫管理", "日々の業務", "ソフトウェアと選び方"],
+  ko: ["카테고리별로 보기", "모든 글", "시작하기", "재고 관리", "일상 업무", "소프트웨어 및 구매 안내"],
+  hi: ["श्रेणी के अनुसार देखें", "सभी लेख", "शुरुआत करें", "इन्वेंटरी और स्टॉक", "रोज़मर्रा के काम", "सॉफ़्टवेयर और खरीद गाइड"],
+  tr: ["Kategoriye göre göz atın", "Tüm yazılar", "Başlarken", "Envanter ve stok", "Günlük işler", "Yazılım ve satın alma rehberleri"],
+  nl: ["Bladeren op categorie", "Alle artikelen", "Aan de slag", "Voorraad en inventaris", "Dagelijkse werkzaamheden", "Software en koopgidsen"],
+  ur: ["زمرے کے لحاظ سے دیکھیں", "تمام مضامین", "شروع کریں", "اسٹاک اور انوینٹری", "روزمرہ کے کام", "سافٹ ویئر اور خریداری کی رہنمائی"],
+  id: ["Jelajahi berdasarkan kategori", "Semua artikel", "Memulai", "Persediaan dan stok", "Operasional harian", "Perangkat lunak dan panduan memilih"],
+  fa: ["مرور بر اساس دسته‌بندی", "همه مقاله‌ها", "شروع کار", "موجودی و انبار", "کارهای روزانه", "نرم‌افزار و راهنمای انتخاب"],
+  el: ["Περιήγηση ανά κατηγορία", "Όλα τα άρθρα", "Ξεκινώντας", "Απόθεμα και απογραφή", "Καθημερινές λειτουργίες", "Λογισμικό και οδηγοί επιλογής"],
+  pl: ["Przeglądaj według kategorii", "Wszystkie artykuły", "Pierwsze kroki", "Zapasy i inwentaryzacja", "Codzienna praca", "Oprogramowanie i poradniki zakupowe"],
+  vi: ["Xem theo danh mục", "Tất cả bài viết", "Bắt đầu", "Tồn kho và hàng hóa", "Công việc hằng ngày", "Phần mềm và hướng dẫn lựa chọn"],
+  th: ["เลือกดูตามหมวดหมู่", "บทความทั้งหมด", "เริ่มต้นใช้งาน", "สินค้าคงคลัง", "งานประจำวัน", "ซอฟต์แวร์และคู่มือการเลือก"]
+};
+for (const [locale, [label, all, start, inventory, operations, software]] of Object.entries(articleFilterTranslations)) {
+  translations[locale].articlesFilterLabel = label;
+  translations[locale].articlesFilterAll = all;
+  translations[locale].articlesFilterStart = start;
+  translations[locale].articlesFilterInventory = inventory;
+  translations[locale].articlesFilterOperations = operations;
+  translations[locale].articlesFilterSoftware = software;
+}
+
+const articleRelatedTitleTranslations = {
+  en: "Related articles",
+  ar: "مقالات ذات صلة",
+  fr: "Articles associés",
+  es: "Artículos relacionados",
+  de: "Verwandte Artikel",
+  it: "Articoli correlati",
+  pt: "Artigos relacionados",
+  ru: "Похожие статьи",
+  zh: "相关文章",
+  ja: "関連記事",
+  ko: "관련 문서",
+  hi: "संबंधित लेख",
+  tr: "İlgili makaleler",
+  nl: "Gerelateerde artikelen",
+  ur: "متعلقہ مضامین",
+  id: "Artikel terkait",
+  fa: "مقاله‌های مرتبط",
+  el: "Σχετικά άρθρα",
+  pl: "Powiązane artykuły",
+  vi: "Bài viết liên quan",
+  th: "บทความที่เกี่ยวข้อง"
+};
+for (const [locale, title] of Object.entries(articleRelatedTitleTranslations)) {
+  translations[locale].articleRelatedTitle = title;
+}
+
 const page = document.body;
 const authScreen = document.querySelector(".auth-screen");
 const contactDialog = document.querySelector(".contact-dialog");
@@ -2580,6 +2639,180 @@ function initializeHomeDemo() {
   render(0);
 }
 
+const relatedArticleCards = {
+  "article-create-account": {
+    href: "./article-create-account.html",
+    cover: "/assets/article-cover-create-account.svg",
+    categoryKey: "guideAccountLabel",
+    titleKey: "guideAccountTitle"
+  },
+  "article-sign-in-password": {
+    href: "./article-sign-in-password.html",
+    cover: "/assets/article-cover-sign-in.svg",
+    categoryKey: "guideAccessLabel",
+    titleKey: "guideAccessTitle"
+  },
+  "article-website-tour": {
+    href: "./article-website-tour.html",
+    cover: "/assets/article-cover-website-tour.svg",
+    categoryKey: "guideWebsiteLabel",
+    titleKey: "guideWebsiteTitle"
+  },
+  "article-inventory-checklist": {
+    href: "./article-inventory-checklist.html",
+    cover: "/assets/article-cover-inventory.svg",
+    categoryKey: "articleInventoryLabel",
+    titleKey: "articleInventoryTitle"
+  },
+  "article-prevent-stockouts": {
+    href: "./article-prevent-stockouts.html",
+    cover: "/assets/article-cover-stockouts.svg",
+    categoryKey: "articleStockoutLabel",
+    titleKey: "articleStockoutTitle"
+  },
+  "article-pharmacy-delivery-checklist": {
+    href: "./article-pharmacy-delivery-checklist.html",
+    cover: "/assets/article-cover-delivery-checklist.svg",
+    categoryKey: "articleReceivingLabel",
+    titleKey: "articleReceivingTitle"
+  },
+  "article-cycle-counts": {
+    href: "./article-cycle-counts.html",
+    cover: "/assets/article-cover-cycle-counts.svg",
+    categoryKey: "articleCycleCountLabel",
+    titleKey: "articleCycleCountTitle"
+  },
+  "article-expiry-waste": {
+    href: "./article-expiry-waste.html",
+    cover: "/assets/article-cover-expiry.svg",
+    categoryKey: "articleExpiryLabel",
+    titleKey: "articleExpiryTitle"
+  },
+  "article-daily-routines": {
+    href: "./article-daily-routines.html",
+    cover: "/assets/article-cover-daily-routines.svg",
+    categoryKey: "articleRoutineLabel",
+    titleKey: "articleRoutineTitle"
+  },
+  "article-pharmacy-software": {
+    href: "./article-pharmacy-software.html",
+    cover: "/assets/article-cover-software.svg",
+    categoryKey: "articleSoftwareLabel",
+    titleKey: "articleSoftwareTitle"
+  }
+};
+
+const relatedArticleRecommendations = {
+  "article-create-account": ["article-sign-in-password", "article-website-tour", "article-pharmacy-software"],
+  "article-sign-in-password": ["article-create-account", "article-website-tour", "article-pharmacy-software"],
+  "article-website-tour": ["article-create-account", "article-sign-in-password", "article-pharmacy-software"],
+  "article-inventory-checklist": ["article-prevent-stockouts", "article-pharmacy-delivery-checklist", "article-cycle-counts"],
+  "article-prevent-stockouts": ["article-inventory-checklist", "article-expiry-waste", "article-cycle-counts"],
+  "article-pharmacy-delivery-checklist": ["article-inventory-checklist", "article-cycle-counts", "article-expiry-waste"],
+  "article-cycle-counts": ["article-inventory-checklist", "article-prevent-stockouts", "article-expiry-waste"],
+  "article-expiry-waste": ["article-prevent-stockouts", "article-inventory-checklist", "article-cycle-counts"],
+  "article-daily-routines": ["article-pharmacy-delivery-checklist", "article-inventory-checklist", "article-pharmacy-software"],
+  "article-pharmacy-software": ["article-inventory-checklist", "article-daily-routines", "article-create-account"]
+};
+
+function initializeRelatedArticles() {
+  const articleBody = document.querySelector(".article-body");
+  if (!articleBody) return;
+
+  const actions = document.querySelector(".article-actions");
+  if (!actions) throw new Error("Article detail page is missing its article actions section.");
+  const canonicalUrl = document.body.dataset.canonicalUrl;
+  const articleSlug = canonicalUrl
+    ? new URL(canonicalUrl, window.location.href).pathname.split("/").pop()?.replace(/\.html$/, "")
+    : "";
+  const recommendations = relatedArticleRecommendations[articleSlug];
+  if (!recommendations || recommendations.length !== 3 || new Set(recommendations).size !== recommendations.length) {
+    throw new Error(`Missing related-article recommendations for: ${articleSlug || "(unknown article)"}`);
+  }
+
+  const section = document.createElement("section");
+  section.className = "article-related section-wrap";
+  section.setAttribute("aria-labelledby", "article-related-title");
+
+  const heading = document.createElement("h2");
+  heading.id = "article-related-title";
+  heading.dataset.i18n = "articleRelatedTitle";
+  heading.textContent = "Related articles";
+
+  const grid = document.createElement("div");
+  grid.className = "article-grid";
+  for (const articleId of recommendations) {
+    const article = relatedArticleCards[articleId];
+    if (!article || articleId === articleSlug) {
+      throw new Error(`Invalid related-article recommendation: ${articleId}`);
+    }
+
+    const card = document.createElement("article");
+    card.className = "article-card content-card";
+    const link = document.createElement("a");
+    link.className = "article-card-main";
+    link.href = article.href;
+
+    const cover = document.createElement("span");
+    cover.className = "article-card-cover";
+    const image = document.createElement("img");
+    image.src = article.cover;
+    image.alt = "";
+    image.loading = "lazy";
+    const category = document.createElement("span");
+    category.className = "article-category";
+    category.dataset.i18n = article.categoryKey;
+    const title = document.createElement("h2");
+    title.dataset.i18n = article.titleKey;
+
+    cover.append(image, category);
+    const copy = document.createElement("div");
+    copy.className = "article-card-copy";
+    copy.append(title);
+    link.append(cover, copy);
+    card.append(link);
+    grid.append(card);
+  }
+
+  section.append(heading, grid);
+  actions.before(section);
+}
+
+function initializeArticleCategoryFilter() {
+  const filterGroup = document.querySelector("[data-article-filters]");
+  const grid = document.querySelector(".article-grid");
+  if (!filterGroup || !grid) return;
+
+  const cards = [...grid.querySelectorAll(".article-card[data-article-category]")];
+  const buttons = [...filterGroup.querySelectorAll("[data-article-filter]")];
+  const categories = new Set(cards.map((card) => card.dataset.articleCategory));
+  if (!cards.length || !buttons.length || !buttons.some((button) => button.dataset.articleFilter === "all")) {
+    throw new Error("Article category filters are missing cards or an all-articles option.");
+  }
+  for (const button of buttons) {
+    const category = button.dataset.articleFilter;
+    if (!category || (category !== "all" && !categories.has(category))) {
+      throw new Error(`Article category filter has no matching cards: ${category || "(empty)"}`);
+    }
+  }
+
+  const applyFilter = (selectedCategory) => {
+    cards.forEach((card) => {
+      card.hidden = selectedCategory !== "all" && card.dataset.articleCategory !== selectedCategory;
+    });
+    buttons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.articleFilter === selectedCategory));
+    });
+  };
+
+  filterGroup.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-article-filter]");
+    if (button && filterGroup.contains(button)) applyFilter(button.dataset.articleFilter);
+  });
+
+  applyFilter("all");
+}
+
 function showView(view, updateHistory = true) {
   currentView = view === "login" || view === "register" ? view : "home";
   authMode = currentView === "register" ? "register" : "login";
@@ -2995,6 +3228,8 @@ window.habbatyPageController.onPopState((urlLanguage) => {
 const initialView = new URLSearchParams(window.location.search).get("view");
 initializeFooterNavigation();
 initializeHomeDemo();
+initializeRelatedArticles();
+initializeArticleCategoryFilter();
 setLanguage(language, false);
 const savedTheme = localStorage.getItem("habbaty-theme");
 setTheme(savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);

@@ -319,6 +319,14 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .article-card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 220ms ease; }
 .article-card-main:hover .article-card-cover img { transform: scale(1.035); }
 .article-card-cover .article-category { position: absolute; inset-inline-start: 16px; bottom: 15px; max-width: calc(100% - 32px); padding: 9px 13px; overflow: hidden; border-radius: 8px; background: #fff; color: #128d4a; font-size: 10px; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
+.article-category-filter { width: 100%; margin: 22px 0 0; padding: 0; border: 0; text-align: center; }
+.article-category-filter legend { width: 100%; margin-bottom: 10px; color: var(--deep-teal); font-size: 11px; font-weight: 700; }
+.article-category-filter-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.article-filter-button { min-height: 37px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; font-size: 10px; font-weight: 700; transition: border-color 160ms ease, background 160ms ease, color 160ms ease, translate 160ms ease; }
+.article-filter-button:hover { translate: 0 -1px; border-color: var(--teal); color: var(--deep-teal); }
+.article-filter-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.article-filter-button[aria-pressed="true"] { border-color: var(--deep-teal); background: var(--deep-teal); color: #fff; }
+body.dark-mode .article-filter-button[aria-pressed="true"] { border-color: #54d5e0; background: #54d5e0; color: #071d47; }
 .article-card-copy { display: block; padding: 20px 22px 10px; }
 .article-intro { min-height: 44px; }
 .guide-steps { display: grid; gap: 15px; margin: 22px 0; padding: 0; list-style: none; counter-reset: guide-step; }
@@ -382,7 +390,7 @@ html[dir="rtl"] .article-hero-copy { direction: rtl; text-align: right; }
 .faq-item[open] summary::after { content: "−"; }
 .faq-item p { max-width: none; margin: 0; padding: 0 22px 20px; font-size: 13px; }
 .guide-lead { max-width: 710px; margin: 0 auto 25px; color: var(--muted); font-size: 15px; line-height: 1.8; text-align: center; }
-.article-reading-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 22px; padding-block: 38px 70px; direction: ltr; }
+.article-reading-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 22px; padding-block: 38px 28px; direction: ltr; }
 .article-body { grid-column: 1; grid-row: 1; width: 100%; max-width: none; margin: 0; padding: 34px clamp(22px, 5vw, 54px); }
 .guide-article { grid-column: 1; grid-row: 1; width: 100%; max-width: none; margin: 0; padding: 0; }
 .article-toc { position: sticky; top: 24px; grid-column: 2; grid-row: 1; padding: 22px; }
@@ -402,6 +410,10 @@ html[dir="rtl"] .article-body, html[dir="rtl"] .guide-article, html[dir="rtl"] .
 .article-body section + section { margin-top: 25px; padding-top: 23px; border-top: 1px solid var(--line); }
 .article-body h2 { margin: 0 0 8px; color: var(--deep-teal); font-size: 19px; line-height: 1.4; }
 .article-body p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
+.article-body > section { overflow: hidden; margin: 0; padding: 0; border: 1px solid var(--line); border-inline-end: 3px solid var(--teal); border-radius: 12px; background: var(--surface); }
+.article-body > section + section { margin-top: 17px; padding-top: 0; border-top: 1px solid var(--line); }
+.article-body > section > h2 { margin: 0; padding: 12px 16px; background: color-mix(in srgb, var(--teal) 8%, var(--page)); font-size: 17px; }
+.article-body > section > p { padding: 14px 18px; }
 .article-step-map { margin: 24px 0; padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--mint) 40%, var(--surface)); }
 .article-step-map figcaption { margin-bottom: 12px; color: var(--deep-teal); font-size: 14px; font-weight: 700; }
 .article-step-map ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
@@ -417,7 +429,7 @@ html[dir="rtl"] .article-body, html[dir="rtl"] .guide-article, html[dir="rtl"] .
 .article-body section.article-scroll-highlight, .guide-detail-list li.article-scroll-highlight { border-radius: 12px; background: color-mix(in srgb, var(--aqua) 18%, var(--surface)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--aqua) 18%, transparent); transition: background-color 160ms ease, box-shadow 160ms ease; }
 .article-body .article-published { margin-bottom: 22px; color: var(--muted); font-size: 11px; }
 .article-body .article-notice { margin-top: 26px; padding: 14px 16px; border-inline-start: 3px solid var(--teal); border-radius: 8px; background: var(--page); font-size: 12px; }
-.article-actions { padding-block: 0 76px; }
+.article-actions { margin-top: 0; padding-block: 0 76px; }
 .guide-detail-list { max-width: 850px; display: grid; gap: 13px; margin: 0 auto; padding: 0; list-style: none; }
 .journey-list { max-width: 850px; display: grid; gap: 13px; margin: 0 auto; padding: 0; list-style: none; }
 .journey-step { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: start; gap: 0 18px; padding: 24px; }
@@ -437,6 +449,11 @@ html[dir="rtl"] .article-body, html[dir="rtl"] .guide-article, html[dir="rtl"] .
 .article-card h2 { margin: 0 0 9px; color: var(--deep-teal); font-size: 18px; line-height: 1.4; }
 .article-card-main:hover h2 { color: var(--teal); }
 .article-card .article-intro { min-height: 62px; font-size: 13px; }
+.article-related { padding-block: 0 42px; }
+.article-related > h2 { margin: 0; color: var(--deep-teal); font-size: clamp(20px, 2.4vw, 25px); line-height: 1.4; text-align: center; }
+.article-related .article-grid { margin-top: 20px; }
+.article-related .article-card-copy { padding: 17px 19px 20px; }
+.article-related .article-card h2 { margin: 0; font-size: 16px; }
 .article-card-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding: 12px 22px 21px; color: #128d4a; font-size: 12px; font-weight: 800; text-decoration: none; }
 .article-card-action span:last-child { font-size: 17px; transition: transform 180ms ease; }
 .article-card-action:hover span:last-child { transform: translateX(4px); }
@@ -872,6 +889,10 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .home-demo-time { min-width: 77px; font-size: 9px; }
   .features { padding-block: 76px; }
   .about-section, .articles-section { padding-block: 24px 70px; }
+  .article-category-filter { margin-top: 18px; }
+  .article-category-filter legend { margin-bottom: 8px; font-size: 10px; }
+  .article-category-filter-options { gap: 7px; }
+  .article-filter-button { min-height: 34px; padding: 7px 11px; font-size: 9px; }
   .section-heading { margin-bottom: 29px; text-align: start; }
   .section-heading .eyebrow { justify-content: flex-start; }
   .section-heading h2 { font-size: 30px; }

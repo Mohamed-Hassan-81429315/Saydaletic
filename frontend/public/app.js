@@ -1009,6 +1009,65 @@ for (const [locale, [title, description, controlLabel]] of Object.entries(homeDe
   translations[locale].homeDemoControlLabel = controlLabel;
 }
 
+const articleFilterTranslations = {
+  en: ["Browse by category", "All articles", "Getting started", "Inventory & stock", "Daily operations", "Software & buying guides"],
+  ar: ["تصفّح حسب التصنيف", "كل المقالات", "البدء مع فارمورا", "المخزون وإدارته", "العمل اليومي", "البرامج وأدلة الاختيار"],
+  fr: ["Parcourir par catégorie", "Tous les articles", "Premiers pas", "Stocks et inventaire", "Opérations quotidiennes", "Logiciels et guides d’achat"],
+  es: ["Explorar por categoría", "Todos los artículos", "Primeros pasos", "Inventario y existencias", "Operaciones diarias", "Software y guías de compra"],
+  de: ["Nach Kategorie stöbern", "Alle Artikel", "Erste Schritte", "Lagerbestand und Inventar", "Tägliche Abläufe", "Software und Kaufratgeber"],
+  it: ["Esplora per categoria", "Tutti gli articoli", "Per iniziare", "Scorte e inventario", "Attività quotidiane", "Software e guide all’acquisto"],
+  pt: ["Explorar por categoria", "Todos os artigos", "Primeiros passos", "Estoque e inventário", "Operações diárias", "Software e guias de compra"],
+  ru: ["Выбрать категорию", "Все статьи", "Начало работы", "Запасы и инвентарь", "Ежедневная работа", "Программы и руководство по выбору"],
+  zh: ["按类别浏览", "全部文章", "入门指南", "库存管理", "日常运营", "软件与选购指南"],
+  ja: ["カテゴリから探す", "すべての記事", "はじめに", "在庫管理", "日々の業務", "ソフトウェアと選び方"],
+  ko: ["카테고리별로 보기", "모든 글", "시작하기", "재고 관리", "일상 업무", "소프트웨어 및 구매 안내"],
+  hi: ["श्रेणी के अनुसार देखें", "सभी लेख", "शुरुआत करें", "इन्वेंटरी और स्टॉक", "रोज़मर्रा के काम", "सॉफ़्टवेयर और खरीद गाइड"],
+  tr: ["Kategoriye göre göz atın", "Tüm yazılar", "Başlarken", "Envanter ve stok", "Günlük işler", "Yazılım ve satın alma rehberleri"],
+  nl: ["Bladeren op categorie", "Alle artikelen", "Aan de slag", "Voorraad en inventaris", "Dagelijkse werkzaamheden", "Software en koopgidsen"],
+  ur: ["زمرے کے لحاظ سے دیکھیں", "تمام مضامین", "شروع کریں", "اسٹاک اور انوینٹری", "روزمرہ کے کام", "سافٹ ویئر اور خریداری کی رہنمائی"],
+  id: ["Jelajahi berdasarkan kategori", "Semua artikel", "Memulai", "Persediaan dan stok", "Operasional harian", "Perangkat lunak dan panduan memilih"],
+  fa: ["مرور بر اساس دسته‌بندی", "همه مقاله‌ها", "شروع کار", "موجودی و انبار", "کارهای روزانه", "نرم‌افزار و راهنمای انتخاب"],
+  el: ["Περιήγηση ανά κατηγορία", "Όλα τα άρθρα", "Ξεκινώντας", "Απόθεμα και απογραφή", "Καθημερινές λειτουργίες", "Λογισμικό και οδηγοί επιλογής"],
+  pl: ["Przeglądaj według kategorii", "Wszystkie artykuły", "Pierwsze kroki", "Zapasy i inwentaryzacja", "Codzienna praca", "Oprogramowanie i poradniki zakupowe"],
+  vi: ["Xem theo danh mục", "Tất cả bài viết", "Bắt đầu", "Tồn kho và hàng hóa", "Công việc hằng ngày", "Phần mềm và hướng dẫn lựa chọn"],
+  th: ["เลือกดูตามหมวดหมู่", "บทความทั้งหมด", "เริ่มต้นใช้งาน", "สินค้าคงคลัง", "งานประจำวัน", "ซอฟต์แวร์และคู่มือการเลือก"]
+};
+for (const [locale, [label, all, start, inventory, operations, software]] of Object.entries(articleFilterTranslations)) {
+  translations[locale].articlesFilterLabel = label;
+  translations[locale].articlesFilterAll = all;
+  translations[locale].articlesFilterStart = start;
+  translations[locale].articlesFilterInventory = inventory;
+  translations[locale].articlesFilterOperations = operations;
+  translations[locale].articlesFilterSoftware = software;
+}
+
+const articleRelatedTitleTranslations = {
+  en: "Related articles",
+  ar: "مقالات ذات صلة",
+  fr: "Articles associés",
+  es: "Artículos relacionados",
+  de: "Verwandte Artikel",
+  it: "Articoli correlati",
+  pt: "Artigos relacionados",
+  ru: "Похожие статьи",
+  zh: "相关文章",
+  ja: "関連記事",
+  ko: "관련 문서",
+  hi: "संबंधित लेख",
+  tr: "İlgili makaleler",
+  nl: "Gerelateerde artikelen",
+  ur: "متعلقہ مضامین",
+  id: "Artikel terkait",
+  fa: "مقاله‌های مرتبط",
+  el: "Σχετικά άρθρα",
+  pl: "Powiązane artykuły",
+  vi: "Bài viết liên quan",
+  th: "บทความที่เกี่ยวข้อง"
+};
+for (const [locale, title] of Object.entries(articleRelatedTitleTranslations)) {
+  translations[locale].articleRelatedTitle = title;
+}
+
 const page = document.body;
 const authScreen = document.querySelector(".auth-screen");
 const contactDialog = document.querySelector(".contact-dialog");
@@ -2580,6 +2639,41 @@ function initializeHomeDemo() {
   render(0);
 }
 
+function initializeArticleCategoryFilter() {
+  const filterGroup = document.querySelector("[data-article-filters]");
+  const grid = document.querySelector(".article-grid");
+  if (!filterGroup || !grid) return;
+
+  const cards = [...grid.querySelectorAll(".article-card[data-article-category]")];
+  const buttons = [...filterGroup.querySelectorAll("[data-article-filter]")];
+  const categories = new Set(cards.map((card) => card.dataset.articleCategory));
+  if (!cards.length || !buttons.length || !buttons.some((button) => button.dataset.articleFilter === "all")) {
+    throw new Error("Article category filters are missing cards or an all-articles option.");
+  }
+  for (const button of buttons) {
+    const category = button.dataset.articleFilter;
+    if (!category || (category !== "all" && !categories.has(category))) {
+      throw new Error(`Article category filter has no matching cards: ${category || "(empty)"}`);
+    }
+  }
+
+  const applyFilter = (selectedCategory) => {
+    cards.forEach((card) => {
+      card.hidden = selectedCategory !== "all" && card.dataset.articleCategory !== selectedCategory;
+    });
+    buttons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.articleFilter === selectedCategory));
+    });
+  };
+
+  filterGroup.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-article-filter]");
+    if (button && filterGroup.contains(button)) applyFilter(button.dataset.articleFilter);
+  });
+
+  applyFilter("all");
+}
+
 function showView(view, updateHistory = true) {
   currentView = view === "login" || view === "register" ? view : "home";
   authMode = currentView === "register" ? "register" : "login";
@@ -2995,6 +3089,7 @@ window.habbatyPageController.onPopState((urlLanguage) => {
 const initialView = new URLSearchParams(window.location.search).get("view");
 initializeFooterNavigation();
 initializeHomeDemo();
+initializeArticleCategoryFilter();
 setLanguage(language, false);
 const savedTheme = localStorage.getItem("habbaty-theme");
 setTheme(savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);

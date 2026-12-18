@@ -29,79 +29,93 @@
         }
       }
     </script>
-    <title>Articles &amp; Guides | Pharmora</title><link rel="stylesheet" href="./styles.css?v=25" /><script src="./locales-west.js?v=1" defer></script><script src="./locales-east.js?v=1" defer></script><script src="./locales-south.js?v=1" defer></script><script src="./locales-other.js?v=1" defer></script><script src="./page-controller.js?v=3" defer></script><script src="./app.js?v=30" defer></script>
+    <title>Articles &amp; Guides | Pharmora</title><link rel="stylesheet" href="./styles.css?v=26" /><script src="./locales-west.js?v=1" defer></script><script src="./locales-east.js?v=1" defer></script><script src="./locales-south.js?v=1" defer></script><script src="./locales-other.js?v=1" defer></script><script src="./page-controller.js?v=3" defer></script><script src="./app.js?v=31" defer></script>
   </head>
   <body class="content-page" data-page-title-key="articlesMetaTitle" data-page-description-key="articlesMetaDescription" data-canonical-url="./articles.html">
     <div class="page-shell">
       <header class="site-header"><a class="brand" href="./index.html" aria-label="Pharmora — فارمورا"><img class="brand-logo" src="./assets/pharmora-icon.png" alt="" /><span class="brand-copy"><strong class="brand-name" data-i18n="brandName">Pharmora</strong><small class="brand-tagline" data-i18n="brandTagline">Smarter Pharmacy Management</small></span></a><nav class="main-nav" aria-label="Main navigation"><a href="./features.html" data-i18n="navFeatures">Features</a><a href="./how-it-works.html" data-i18n="navHow">How it works</a><a href="./about.html" data-i18n="navAbout">About us</a><a href="./articles.html" aria-current="page" data-i18n="navArticles">Articles &amp; guides</a><a href="./faq.html" data-i18n="navFaq">FAQ</a></nav><div class="header-actions"><button class="icon-button language-toggle" type="button" aria-label="Change language"><span class="language-label">عربي</span></button><button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42 1.42m11.3-11.3 1.42-1.42" /></svg><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z" /></svg></button><a class="button button-quiet header-login" href="./index.html?view=login" data-i18n="signIn">Sign in</a><a class="button button-primary header-cta" href="./index.html?view=register" data-i18n="getStarted">Get started</a></div></header>
       <main class="content-main">
-        <section class="page-hero section-wrap"><p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="articlesEyebrow">Practical advice for running a pharmacy</span></p><h1 data-i18n="articlesTitle">Practical guides for everyday pharmacy work.</h1><p data-i18n="articlesDescription">Explore practical guides to inventory planning, delivery checks, cycle counts, expiry routines, daily operations, and pharmacy software.</p></section>
+        <section class="page-hero section-wrap">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="articlesEyebrow">Practical advice for running a pharmacy</span></p>
+          <h1 data-i18n="articlesTitle">Practical guides for everyday pharmacy work.</h1>
+          <p data-i18n="articlesDescription">Explore practical guides to inventory planning, delivery checks, cycle counts, expiry routines, daily operations, and pharmacy software.</p>
+          <fieldset class="article-category-filter" data-article-filters>
+            <legend data-i18n="articlesFilterLabel">Browse by category</legend>
+            <div class="article-category-filter-options">
+              <button class="article-filter-button" type="button" data-article-filter="all" aria-pressed="true" data-i18n="articlesFilterAll">All articles</button>
+              <button class="article-filter-button" type="button" data-article-filter="getting-started" aria-pressed="false" data-i18n="articlesFilterStart">Getting started</button>
+              <button class="article-filter-button" type="button" data-article-filter="inventory" aria-pressed="false" data-i18n="articlesFilterInventory">Inventory &amp; stock</button>
+              <button class="article-filter-button" type="button" data-article-filter="operations" aria-pressed="false" data-i18n="articlesFilterOperations">Daily operations</button>
+              <button class="article-filter-button" type="button" data-article-filter="software" aria-pressed="false" data-i18n="articlesFilterSoftware">Software &amp; buying guides</button>
+            </div>
+          </fieldset>
+        </section>
         <section class="content-section section-wrap">
           <div class="article-grid">
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="getting-started">
               <a class="article-card-main" href="./article-create-account.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-create-account.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="guideAccountLabel">GETTING STARTED</span></span>
                 <div class="article-card-copy"><h2 data-i18n="guideAccountTitle">Create your pharmacy account</h2><p class="article-intro" data-i18n="guideAccountIntro">Have your pharmacy details ready, then follow these steps.</p></div>
               </a>
               <a class="article-card-action" href="./article-create-account.html"><span data-i18n="contentReadGuide">Read this guide</span><span aria-hidden="true">→</span></a>
             </article>
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="getting-started">
               <a class="article-card-main" href="./article-sign-in-password.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-sign-in.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="guideAccessLabel">SIGN-IN &amp; PASSWORDS</span></span>
                 <div class="article-card-copy"><h2 data-i18n="guideAccessTitle">Sign in or get back into your account</h2><p class="article-intro" data-i18n="guideAccessIntro">If you can sign in, you only need your email or phone and password.</p></div>
               </a>
               <a class="article-card-action" href="./article-sign-in-password.html"><span data-i18n="contentReadGuide">Read this guide</span><span aria-hidden="true">→</span></a>
             </article>
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="getting-started">
               <a class="article-card-main" href="./article-website-tour.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-website-tour.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="guideWebsiteLabel">USING THIS WEBSITE</span></span>
                 <div class="article-card-copy"><h2 data-i18n="guideWebsiteTitle">Find your way around Pharmora</h2><p class="article-intro" data-i18n="guideWebsiteIntro">The page is arranged to help you learn what Pharmora does before you create an account.</p></div>
               </a>
               <a class="article-card-action" href="./article-website-tour.html"><span data-i18n="contentReadGuide">Read this guide</span><span aria-hidden="true">→</span></a>
             </article>
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="inventory">
               <a class="article-card-main" href="./article-inventory-checklist.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-inventory.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="articleInventoryLabel">PHARMACY OPERATIONS</span></span>
                 <div class="article-card-copy"><h2 data-i18n="articleInventoryTitle">A practical pharmacy inventory checklist</h2><p class="article-intro" data-i18n="articleInventoryIntro">A repeatable process for clearer stock records, timely orders, and fewer inventory surprises.</p></div>
               </a>
               <a class="article-card-action" href="./article-inventory-checklist.html"><span data-i18n="contentReadGuide">Read this guide</span><span aria-hidden="true">→</span></a>
             </article>
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="inventory">
               <a class="article-card-main" href="./article-prevent-stockouts.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-stockouts.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="articleStockoutLabel">INVENTORY PLANNING</span></span>
                 <div class="article-card-copy"><h2 data-i18n="articleStockoutTitle">How to prevent medicine stockouts at your pharmacy</h2><p class="article-intro" data-i18n="articleStockoutIntro">Build a practical reorder routine using actual demand, supplier lead times, and clear follow-up for unavailable items.</p></div>
               </a>
               <a class="article-card-action" href="./article-prevent-stockouts.html"><span data-i18n="contentReadGuide">Read this guide</span><span aria-hidden="true">→</span></a>
             </article>
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="operations">
               <a class="article-card-main" href="./article-pharmacy-delivery-checklist.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-delivery-checklist.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="articleReceivingLabel">DELIVERY CHECKS</span></span>
                 <div class="article-card-copy"><h2 data-i18n="articleReceivingTitle">Pharmacy delivery receiving checklist: a step-by-step guide</h2><p class="article-intro" data-i18n="articleReceivingIntro">A consistent receiving process helps your team catch order mismatches, protect stock records, and store deliveries promptly.</p></div>
               </a>
               <a class="article-card-action" href="./article-pharmacy-delivery-checklist.html"><span data-i18n="contentReadGuide">Read this guide</span><span aria-hidden="true">→</span></a>
             </article>
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="inventory">
               <a class="article-card-main" href="./article-cycle-counts.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-cycle-counts.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="articleCycleCountLabel">INVENTORY ACCURACY</span></span>
                 <div class="article-card-copy"><h2 data-i18n="articleCycleCountTitle">Cycle counting for pharmacies: improve inventory accuracy</h2><p class="article-intro" data-i18n="articleCycleCountIntro">Small, planned stock counts help uncover record mismatches before they disrupt reordering or daily pharmacy work.</p></div>
               </a>
               <a class="article-card-action" href="./article-cycle-counts.html"><span data-i18n="contentReadGuide">Read this guide</span><span aria-hidden="true">→</span></a>
             </article>
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="inventory">
               <a class="article-card-main" href="./article-expiry-waste.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-expiry.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="articleExpiryLabel">STOCK &amp; EXPIRY</span></span>
                 <div class="article-card-copy"><h2 data-i18n="articleExpiryTitle">How to reduce medicine expiry waste in your pharmacy</h2><p class="article-intro" data-i18n="articleExpiryIntro">A few consistent stock habits can help pharmacies spot approaching expiry dates early and make better ordering decisions.</p></div>
               </a>
               <a class="article-card-action" href="./article-expiry-waste.html"><span data-i18n="contentReadGuide">Read this guide</span><span aria-hidden="true">→</span></a>
             </article>
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="operations">
               <a class="article-card-main" href="./article-daily-routines.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-daily-routines.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="articleRoutineLabel">DAILY WORKFLOW</span></span>
                 <div class="article-card-copy"><h2 data-i18n="articleRoutineTitle">A daily pharmacy opening and closing checklist</h2><p class="article-intro" data-i18n="articleRoutineIntro">A short checklist can make shift changes clearer and reduce reliance on memory during a busy day.</p></div>
               </a>
               <a class="article-card-action" href="./article-daily-routines.html"><span data-i18n="contentReadGuide">Read this guide</span><span aria-hidden="true">→</span></a>
             </article>
-            <article class="article-card content-card">
+            <article class="article-card content-card" data-article-category="software">
               <a class="article-card-main" href="./article-pharmacy-software.html">
                 <span class="article-card-cover"><img src="/assets/article-cover-software.svg" alt="" loading="lazy" /><span class="article-category" data-i18n="articleSoftwareLabel">BUYER'S GUIDE</span></span>
                 <div class="article-card-copy"><h2 data-i18n="articleSoftwareTitle">How to choose pharmacy management software</h2><p class="article-intro" data-i18n="articleSoftwareIntro">A practical evaluation starts with your pharmacy's daily work—not with a long list of features or a sales promise.</p></div>

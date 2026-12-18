@@ -319,6 +319,14 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .article-card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 220ms ease; }
 .article-card-main:hover .article-card-cover img { transform: scale(1.035); }
 .article-card-cover .article-category { position: absolute; inset-inline-start: 16px; bottom: 15px; max-width: calc(100% - 32px); padding: 9px 13px; overflow: hidden; border-radius: 8px; background: #fff; color: #128d4a; font-size: 10px; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
+.article-category-filter { width: 100%; margin: 22px 0 0; padding: 0; border: 0; text-align: center; }
+.article-category-filter legend { width: 100%; margin-bottom: 10px; color: var(--deep-teal); font-size: 11px; font-weight: 700; }
+.article-category-filter-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.article-filter-button { min-height: 37px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; font-size: 10px; font-weight: 700; transition: border-color 160ms ease, background 160ms ease, color 160ms ease, translate 160ms ease; }
+.article-filter-button:hover { translate: 0 -1px; border-color: var(--teal); color: var(--deep-teal); }
+.article-filter-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.article-filter-button[aria-pressed="true"] { border-color: var(--deep-teal); background: var(--deep-teal); color: #fff; }
+body.dark-mode .article-filter-button[aria-pressed="true"] { border-color: #54d5e0; background: #54d5e0; color: #071d47; }
 .article-card-copy { display: block; padding: 20px 22px 10px; }
 .article-intro { min-height: 44px; }
 .guide-steps { display: grid; gap: 15px; margin: 22px 0; padding: 0; list-style: none; counter-reset: guide-step; }
@@ -872,6 +880,10 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .home-demo-time { min-width: 77px; font-size: 9px; }
   .features { padding-block: 76px; }
   .about-section, .articles-section { padding-block: 24px 70px; }
+  .article-category-filter { margin-top: 18px; }
+  .article-category-filter legend { margin-bottom: 8px; font-size: 10px; }
+  .article-category-filter-options { gap: 7px; }
+  .article-filter-button { min-height: 34px; padding: 7px 11px; font-size: 9px; }
   .section-heading { margin-bottom: 29px; text-align: start; }
   .section-heading .eyebrow { justify-content: flex-start; }
   .section-heading h2 { font-size: 30px; }
