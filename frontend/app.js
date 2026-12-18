@@ -668,7 +668,7 @@ const translations = {
     articleCycleCountSectionThreeText: "قارن الكمية الفعلية بكمية النظام، ثم راجع الأسباب الشائعة مثل تحويل حجم العبوة أو تكرار سجل الصنف أو تأخر تسجيل توريد أو مرتجع أو تلف أو معاملة لم تُسجل. تجنب تعديل الأرقام بلا تفسير؛ فمعرفة السبب تساعد على منع تكرار الفرق.",
     articleCycleCountSectionFourTitle: "وثّق التعديلات المعتمدة واستفد من الأنماط",
     articleCycleCountSectionFourText: "اتبع آلية الاعتماد في الصيدلية لأي تعديل، وسجّل السبب والتاريخ والمسؤول. راجع الفروق المتكررة حسب الصنف أو الموقع أو سير العمل، ثم عالج السبب مع الفريق. احتفظ بالسجلات وفق المتطلبات المحلية.",
-    articleOperationsNotice: "",
+    articleOperationsNotice: "تقدّم هذه المقالة إرشادات عامة لتنظيم العمل، ولا تُعدّ استشارة قانونية أو سريرية. التزم بالأنظمة المحلية وتعليمات حفظ المنتجات وإجراءات الصيدلية.",
     articlePublishedDate: "نُشر في ١٧ ديسمبر ٢٠٢٦",
     articleNewPublishedDate: "نُشر في ١٨ ديسمبر ٢٠٢٦",
     articleContentsTitle: "في هذا المقال",
@@ -1183,8 +1183,11 @@ function updatePageMetadata() {
     }
     structuredData.inLanguage = window.habbatyPageController.getLanguageTag(language);
     if (structuredData["@type"] === "Article") {
-      structuredData.headline = pageTitle;
+      structuredData.headline = document.querySelector("main h1")?.textContent.trim() || pageTitle;
       structuredData.description = description;
+      if (structuredData.mainEntityOfPage && typeof structuredData.mainEntityOfPage === "object") {
+        structuredData.mainEntityOfPage["@id"] = localizedCanonicalUrl;
+      }
     }
     script.textContent = JSON.stringify(structuredData);
   });
