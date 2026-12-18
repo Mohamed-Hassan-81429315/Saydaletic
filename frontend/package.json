@@ -5,9 +5,10 @@
   "main": "admin.js",
   "scripts": {
     "sync:public": "node scripts/sync-public-assets.mjs",
-    "predev": "npm run sync:public",
-    "prebuild": "npm run sync:public",
-    "prestart": "npm run sync:public",
+    "generate:sitemap": "node scripts/generate-sitemap.mjs",
+    "predev": "npm run sync:public && npm run generate:sitemap",
+    "prebuild": "npm run sync:public && npm run generate:sitemap",
+    "prestart": "npm run sync:public && npm run generate:sitemap",
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0 --port 3000",
