@@ -981,32 +981,65 @@ for (const [locale, [title, description]] of Object.entries(homeJourneyTranslati
 }
 
 const homeDemoTranslations = {
-  en: ["See Pharmora's real setup flow in 30 seconds", "Follow a realistic pharmacy signup—from adding details and sending the account for review to signing in after approval. Sample only; nothing is submitted.", "Play, pause, or replay the 30-second demo"],
-  ar: ["شاهد خطوات إعداد فارمورا الحقيقية في ٣٠ ثانية", "تابع مثالاً واقعياً لصيدلية: أدخل البيانات، وأرسل الطلب للمراجعة، ثم سجّل الدخول بعد الموافقة. البيانات تجريبية ولن يُرسل أي شيء.", "تشغيل العرض أو إيقافه أو إعادته"],
-  fr: ["Découvrez le parcours réel de Pharmora en 30 secondes", "Suivez l’inscription fictive d’une pharmacie : saisie des informations, envoi pour examen, puis connexion après approbation. Démonstration uniquement, rien n’est envoyé.", "Lire, mettre en pause ou revoir la démonstration de 30 secondes"],
-  es: ["Descubre el proceso de Pharmora en 30 segundos", "Sigue un ejemplo de registro: introduce los datos de una farmacia, envíalos para revisión e inicia sesión tras la aprobación. Es una demostración; no se envía nada.", "Reproducir, pausar o repetir la demostración de 30 segundos"],
-  de: ["Der echte Pharmora-Ablauf in 30 Sekunden", "Sieh dir eine Beispielregistrierung an: Daten eingeben, zur Prüfung senden und nach der Freigabe anmelden. Nur eine Demo – es werden keine Daten übermittelt.", "Die 30-Sekunden-Demo abspielen, pausieren oder erneut starten"],
-  it: ["Scopri il flusso reale di Pharmora in 30 secondi", "Segui un esempio di registrazione: inserisci i dati della farmacia, inviali per la revisione e accedi dopo l’approvazione. È solo una demo; non viene inviato nulla.", "Riproduci, metti in pausa o ripeti la demo di 30 secondi"],
-  pt: ["Veja o fluxo real da Pharmora em 30 segundos", "Acompanhe um exemplo de cadastro: informe os dados da farmácia, envie para análise e entre após a aprovação. É apenas uma demonstração; nada será enviado.", "Reproduzir, pausar ou rever a demonstração de 30 segundos"],
-  ru: ["Реальный процесс Pharmora за 30 секунд", "Посмотрите пример регистрации аптеки: заполнение данных, отправка на проверку и вход после одобрения. Это демонстрация — данные никуда не отправляются.", "Воспроизвести, приостановить или повторить 30-секундную демонстрацию"],
-  zh: ["30 秒了解 Pharmora 的实际操作流程", "通过药房注册示例了解流程：填写资料、提交审核，并在获批后登录。这只是演示，不会提交任何信息。", "播放、暂停或重播这段 30 秒演示"],
-  ja: ["30秒でわかるPharmoraの実際の登録手順", "薬局登録の例で、情報入力、審査への提出、承認後のログインまでをご紹介します。デモ用の例で、情報は送信されません。", "30秒のデモを再生、一時停止、またはもう一度再生"],
-  ko: ["30초 만에 보는 Pharmora 실제 시작 과정", "약국 등록 예시를 따라 정보를 입력하고 검토를 요청한 뒤 승인 후 로그인하는 과정을 확인하세요. 데모이며 정보는 전송되지 않습니다.", "30초 데모 재생, 일시 정지 또는 다시 재생"],
-  hi: ["30 सेकंड में Pharmora की वास्तविक शुरुआत देखें", "फ़ार्मेसी पंजीकरण का उदाहरण देखें: जानकारी भरें, समीक्षा के लिए भेजें और मंज़ूरी के बाद साइन इन करें। यह केवल डेमो है; कोई जानकारी भेजी नहीं जाएगी।", "30 सेकंड के डेमो को चलाएँ, रोकें या फिर से चलाएँ"],
-  tr: ["Pharmora'nın gerçek başlangıç akışını 30 saniyede görün", "Örnek bir eczane kaydını izleyin: bilgileri girin, incelemeye gönderin ve onaydan sonra oturum açın. Bu yalnızca bir demodur; hiçbir bilgi gönderilmez.", "30 saniyelik demoyu oynatın, duraklatın veya yeniden başlatın"],
-  nl: ["De echte start bij Pharmora in 30 seconden", "Bekijk een voorbeeldregistratie: vul apotheekgegevens in, verstuur ze ter beoordeling en meld je na goedkeuring aan. Dit is alleen een demo; er wordt niets verzonden.", "De demo van 30 seconden afspelen, pauzeren of opnieuw starten"],
-  ur: ["30 سیکنڈ میں فارمورا کا اصل طریقۂ کار دیکھیں", "فارمیسی رجسٹریشن کی مثال دیکھیں: معلومات درج کریں، جائزے کے لیے بھیجیں، اور منظوری کے بعد سائن اِن کریں۔ یہ صرف ڈیمو ہے؛ کوئی معلومات نہیں بھیجی جائیں گی۔", "30 سیکنڈ کا ڈیمو چلائیں، روکیں یا دوبارہ چلائیں"],
-  id: ["Lihat alur awal Pharmora dalam 30 detik", "Ikuti contoh pendaftaran apotek: isi data, kirim untuk ditinjau, lalu masuk setelah disetujui. Ini hanya demo; tidak ada data yang dikirim.", "Putar, jeda, atau putar ulang demo 30 detik"],
-  fa: ["روند واقعی شروع کار با فارمورا در ۳۰ ثانیه", "نمونه ثبت‌نام داروخانه را ببینید: اطلاعات را وارد کنید، برای بررسی بفرستید و پس از تأیید وارد شوید. این فقط یک نمایش است و هیچ اطلاعاتی ارسال نمی‌شود.", "نمایش ۳۰ ثانیه‌ای را پخش، مکث یا دوباره اجرا کنید"],
-  el: ["Δείτε την πραγματική διαδικασία του Pharmora σε 30 δευτερόλεπτα", "Παρακολουθήστε ένα παράδειγμα εγγραφής φαρμακείου: συμπλήρωση στοιχείων, αποστολή για έλεγχο και σύνδεση μετά την έγκριση. Είναι μόνο επίδειξη· δεν αποστέλλονται στοιχεία.", "Αναπαραγωγή, παύση ή επανάληψη της επίδειξης 30 δευτερολέπτων"],
-  pl: ["Poznaj rzeczywisty proces w Pharmora w 30 sekund", "Zobacz przykładową rejestrację apteki: wpisanie danych, wysłanie do weryfikacji i logowanie po zatwierdzeniu. To tylko demonstracja — żadne dane nie są wysyłane.", "Odtwórz, wstrzymaj lub odtwórz ponownie 30-sekundową prezentację"],
-  vi: ["Xem quy trình thực tế của Pharmora trong 30 giây", "Theo dõi ví dụ đăng ký nhà thuốc: nhập thông tin, gửi xét duyệt rồi đăng nhập sau khi được duyệt. Đây chỉ là bản demo; không có dữ liệu nào được gửi.", "Phát, tạm dừng hoặc phát lại bản demo 30 giây"],
-  th: ["ชมขั้นตอนเริ่มใช้งาน Pharmora จริงใน 30 วินาที", "ดูตัวอย่างการสมัครร้านยา ตั้งแต่กรอกข้อมูล ส่งตรวจสอบ จนเข้าสู่ระบบหลังได้รับอนุมัติ นี่เป็นเพียงตัวอย่างและไม่มีการส่งข้อมูลใด ๆ", "เล่น หยุดชั่วคราว หรือเล่นตัวอย่าง 30 วินาทีซ้ำ"]
+  en: ["See how pharmacy setup works in 30 seconds", "Follow a sample pharmacy signup, then see the workspace after approval. The details are fictional and nothing is submitted.", "Play, pause, or replay the 30-second demo", "YOUR WORKSPACE IS READY", "Your pharmacy dashboard is ready", "Check sales, low stock, and expiry dates at a glance."],
+  ar: ["شاهد خطوات إعداد الصيدلية في ٣٠ ثانية", "تابع مثالاً لإنشاء حساب صيدلية ثم انتقل إلى مساحة العمل بعد الموافقة. البيانات تجريبية ولن يُرسل أي شيء.", "تشغيل العرض أو إيقافه أو إعادته", "مساحة عملك جاهزة", "لوحة الصيدلية جاهزة", "تابع المبيعات ونواقص المخزون ومواعيد الصلاحية من مكان واحد."],
+  fr: ["Le parcours d’inscription à une pharmacie en 30 secondes", "Suivez un exemple d’inscription, puis découvrez l’espace de travail après approbation. Les données sont fictives et rien n’est envoyé.", "Lire, mettre en pause ou revoir la démonstration de 30 secondes", "VOTRE ESPACE EST PRÊT", "Le tableau de bord de votre pharmacie est prêt", "Consultez les ventes, les stocks bas et les dates de péremption en un coup d’œil."],
+  es: ["Así se configura una farmacia en 30 segundos", "Sigue un ejemplo de registro y descubre el espacio de trabajo tras la aprobación. Los datos son ficticios y no se envía nada.", "Reproducir, pausar o repetir la demostración de 30 segundos", "TU ESPACIO YA ESTÁ LISTO", "El panel de tu farmacia está listo", "Consulta de un vistazo las ventas, el stock bajo y las fechas de caducidad."],
+  de: ["Die Einrichtung einer Apotheke in 30 Sekunden", "Sieh dir eine Beispielregistrierung und anschließend den Arbeitsbereich nach der Freigabe an. Die Angaben sind erfunden und es werden keine Daten gesendet.", "Die 30-Sekunden-Demo abspielen, pausieren oder erneut starten", "IHR ARBEITSBEREICH IST BEREIT", "Das Dashboard Ihrer Apotheke ist bereit", "Behalten Sie Umsatz, niedrige Bestände und Ablaufdaten auf einen Blick im Blick."],
+  it: ["Come si avvia una farmacia in 30 secondi", "Segui un esempio di registrazione e scopri lo spazio di lavoro dopo l’approvazione. I dati sono fittizi e non viene inviato nulla.", "Riproduci, metti in pausa o ripeti la demo di 30 secondi", "IL TUO SPAZIO È PRONTO", "La dashboard della tua farmacia è pronta", "Controlla a colpo d’occhio vendite, scorte basse e date di scadenza."],
+  pt: ["Veja como configurar uma farmácia em 30 segundos", "Acompanhe um exemplo de cadastro e veja o espaço de trabalho após a aprovação. Os dados são fictícios e nada é enviado.", "Reproduzir, pausar ou rever a demonstração de 30 segundos", "SEU ESPAÇO ESTÁ PRONTO", "O painel da sua farmácia está pronto", "Acompanhe de relance as vendas, o estoque baixo e as datas de validade."],
+  ru: ["Регистрация аптеки за 30 секунд", "Посмотрите пример регистрации и рабочее пространство после одобрения. Данные вымышлены и никуда не отправляются.", "Воспроизвести, приостановить или повторить 30-секундную демонстрацию", "ВАШЕ РАБОЧЕЕ ПРОСТРАНСТВО ГОТОВО", "Панель аптеки готова", "Проверяйте продажи, низкие остатки и сроки годности лекарств на одном экране."],
+  zh: ["30 秒了解药房账户的设置流程", "通过注册示例了解流程，并查看审核通过后的工作区。资料均为虚构，不会提交任何信息。", "播放、暂停或重播这段 30 秒演示", "工作区已准备就绪", "您的药房工作台已准备好", "一目了然地查看销售、库存不足和药品有效期。"],
+  ja: ["30秒でわかる薬局アカウントの設定手順", "登録例を見ながら、承認後のワークスペースまでご紹介します。情報は架空のもので、送信されません。", "30秒のデモを再生、一時停止、またはもう一度再生", "ワークスペースの準備ができました", "薬局のダッシュボードが準備できました", "売上、在庫不足、医薬品の使用期限をひと目で確認できます。"],
+  ko: ["30초 만에 보는 약국 계정 설정 과정", "가입 예시를 따라가며 승인 후 작업 공간도 확인해 보세요. 정보는 모두 가상이며 전송되지 않습니다.", "30초 데모 재생, 일시 정지 또는 다시 재생", "작업 공간이 준비되었습니다", "약국 대시보드가 준비되었습니다", "매출, 부족한 재고, 의약품 사용기한을 한눈에 확인하세요."],
+  hi: ["30 सेकंड में फ़ार्मेसी खाता सेटअप देखें", "पंजीकरण का उदाहरण देखें और मंज़ूरी के बाद का वर्कस्पेस भी जानें। सभी जानकारी काल्पनिक है और भेजी नहीं जाती।", "30 सेकंड के डेमो को चलाएँ, रोकें या फिर से चलाएँ", "आपका वर्कस्पेस तैयार है", "आपकी फ़ार्मेसी का डैशबोर्ड तैयार है", "बिक्री, कम स्टॉक और दवाइयों की समाप्ति तिथि एक नज़र में देखें।"],
+  tr: ["Eczane hesabı kurulumunu 30 saniyede görün", "Örnek bir kaydı izleyin ve onaydan sonraki çalışma alanını görün. Bilgiler kurgusaldır ve hiçbir yere gönderilmez.", "30 saniyelik demoyu oynatın, duraklatın veya yeniden başlatın", "ÇALIŞMA ALANINIZ HAZIR", "Eczane panonuz hazır", "Satışları, azalan stokları ve ilaçların son kullanma tarihlerini tek ekranda görün."],
+  nl: ["Zo werkt het instellen van een apotheekaccount in 30 seconden", "Bekijk een voorbeeldregistratie en daarna de werkplek na goedkeuring. De gegevens zijn fictief en worden niet verstuurd.", "De demo van 30 seconden afspelen, pauzeren of opnieuw starten", "JE WERKPLEK IS KLAAR", "Het dashboard van je apotheek is klaar", "Bekijk omzet, lage voorraden en houdbaarheidsdata in één oogopslag."],
+  ur: ["30 سیکنڈ میں فارمیسی اکاؤنٹ بنانے کا طریقہ دیکھیں", "رجسٹریشن کی مثال دیکھیں اور منظوری کے بعد ورک اسپیس بھی دیکھیں۔ تمام معلومات فرضی ہیں اور کہیں بھی نہیں بھیجی جائیں گی۔", "30 سیکنڈ کا ڈیمو چلائیں، روکیں یا دوبارہ چلائیں", "آپ کی ورک اسپیس تیار ہے", "آپ کی فارمیسی کا ڈیش بورڈ تیار ہے", "فروخت، کم اسٹاک اور ادویات کی میعاد ایک نظر میں دیکھیں۔"],
+  id: ["Lihat cara menyiapkan akun apotek dalam 30 detik", "Ikuti contoh pendaftaran, lalu lihat ruang kerja setelah disetujui. Semua data hanya contoh dan tidak dikirim.", "Putar, jeda, atau putar ulang demo 30 detik", "RUANG KERJA ANDA SIAP", "Dasbor apotek Anda siap", "Lihat penjualan, stok menipis, dan tanggal kedaluwarsa dalam satu tampilan."],
+  fa: ["راه‌اندازی حساب داروخانه را در ۳۰ ثانیه ببینید", "نمونه‌ای از ثبت‌نام و فضای کاری پس از تأیید را ببینید. اطلاعات ساختگی است و چیزی ارسال نمی‌شود.", "نمایش ۳۰ ثانیه‌ای را پخش، مکث یا دوباره اجرا کنید", "فضای کاری شما آماده است", "داشبورد داروخانه شما آماده است", "فروش، موجودی کم و تاریخ انقضای داروها را یک‌جا ببینید."],
+  el: ["Δείτε τη δημιουργία λογαριασμού φαρμακείου σε 30 δευτερόλεπτα", "Παρακολουθήστε ένα παράδειγμα εγγραφής και δείτε τον χώρο εργασίας μετά την έγκριση. Τα στοιχεία είναι φανταστικά και δεν αποστέλλονται.", "Αναπαραγωγή, παύση ή επανάληψη της επίδειξης 30 δευτερολέπτων", "Ο ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ ΣΑΣ ΕΙΝΑΙ ΕΤΟΙΜΟΣ", "Ο πίνακας ελέγχου του φαρμακείου σας είναι έτοιμος", "Δείτε με μια ματιά τις πωλήσεις, τα χαμηλά αποθέματα και τις ημερομηνίες λήξης."],
+  pl: ["Zobacz konfigurację konta apteki w 30 sekund", "Obejrzyj przykładową rejestrację i przestrzeń pracy po zatwierdzeniu. Dane są fikcyjne i nie są wysyłane.", "Odtwórz, wstrzymaj lub odtwórz ponownie 30-sekundową prezentację", "TWOJE MIEJSCE PRACY JEST GOTOWE", "Panel apteki jest gotowy", "Sprawdzaj na bieżąco sprzedaż, niskie stany i terminy ważności leków."],
+  vi: ["Xem cách thiết lập tài khoản nhà thuốc trong 30 giây", "Theo dõi ví dụ đăng ký rồi xem không gian làm việc sau khi được duyệt. Thông tin đều là giả lập và không được gửi đi.", "Phát, tạm dừng hoặc phát lại bản demo 30 giây", "KHÔNG GIAN LÀM VIỆC ĐÃ SẴN SÀNG", "Bảng điều khiển nhà thuốc đã sẵn sàng", "Xem nhanh doanh số, hàng sắp hết và hạn dùng của thuốc."],
+  th: ["ชมวิธีตั้งค่าบัญชีร้านยาใน 30 วินาที", "ดูตัวอย่างการสมัครและพื้นที่ทำงานหลังได้รับอนุมัติ ข้อมูลทั้งหมดเป็นข้อมูลสมมติและไม่มีการส่งออกไป", "เล่น หยุดชั่วคราว หรือเล่นตัวอย่าง 30 วินาทีซ้ำ", "พื้นที่ทำงานของคุณพร้อมแล้ว", "แดชบอร์ดร้านยาของคุณพร้อมแล้ว", "ดูยอดขาย สินค้าใกล้หมด และวันหมดอายุของยาได้ในหน้าเดียว"]
 };
-for (const [locale, [title, description, controlLabel]] of Object.entries(homeDemoTranslations)) {
+for (const [locale, [title, description, controlLabel, readyLabel, landingTitle, landingDescription]] of Object.entries(homeDemoTranslations)) {
   translations[locale].homeDemoTitle = title;
   translations[locale].homeDemoDescription = description;
   translations[locale].homeDemoControlLabel = controlLabel;
+  translations[locale].homeDemoReadyLabel = readyLabel;
+  translations[locale].homeDemoLandingTitle = landingTitle;
+  translations[locale].homeDemoLandingDescription = landingDescription;
+}
+
+const homeTrustTranslations = {
+  en: ["Manage pharmacy stock and daily tasks in one place", "Get started in a few simple steps", "Keep your team's daily tasks organized", "Spot low stock and upcoming medicine expiry dates early"],
+  ar: ["نظّم مخزون الصيدلية ومهامها اليومية في مكان واحد", "ابدأ بخطوات بسيطة وواضحة", "رتّب مهام فريقك اليومية بسهولة", "تابع نواقص المخزون ومواعيد انتهاء صلاحية الأدوية"],
+  fr: ["Gérez le stock et les tâches quotidiennes de votre pharmacie au même endroit", "Commencez en quelques étapes simples", "Gardez les tâches de votre équipe bien organisées", "Repérez tôt les stocks bas et les dates de péremption des médicaments"],
+  es: ["Organiza el inventario y las tareas diarias de tu farmacia en un solo lugar", "Empieza con unos pasos sencillos", "Mantén organizadas las tareas de tu equipo", "Detecta a tiempo las existencias bajas y las próximas fechas de caducidad"],
+  de: ["Verwalten Sie Apothekenbestand und tägliche Aufgaben an einem Ort", "Starten Sie mit wenigen einfachen Schritten", "Behalten Sie die Aufgaben Ihres Teams im Blick", "Erkennen Sie niedrige Bestände und nahende Ablaufdaten frühzeitig"],
+  it: ["Organizza scorte e attività quotidiane della farmacia in un unico posto", "Inizia con pochi passaggi semplici", "Tieni organizzate le attività del tuo team", "Individua per tempo le scorte basse e le prossime scadenze dei medicinali"],
+  pt: ["Organize o estoque e as tarefas diárias da farmácia em um só lugar", "Comece com alguns passos simples", "Mantenha as tarefas da equipe organizadas", "Identifique com antecedência os produtos com pouco estoque e os medicamentos perto do vencimento"],
+  ru: ["Запасы аптеки и ежедневные задачи — в одном месте", "Начните с нескольких простых шагов", "Помогите команде организовать ежедневную работу", "Заранее замечайте низкие остатки и приближающиеся сроки годности лекарств"],
+  zh: ["在一个地方管理药品库存和药房日常工作", "只需几个简单步骤即可开始", "让团队的日常任务更有条理", "及时发现库存不足和即将到期的药品"],
+  ja: ["薬局の在庫と日々の業務をひとつの場所で管理", "簡単な手順ですぐに始められます", "チームの日々の業務を整理", "在庫不足や医薬品の使用期限が近づいていることを早めに確認"],
+  ko: ["약국 재고와 일상 업무를 한곳에서 관리하세요", "몇 가지 간단한 단계로 시작하세요", "팀의 일상 업무를 체계적으로 정리하세요", "재고 부족과 의약품의 다가오는 유효기간을 미리 확인하세요"],
+  hi: ["फार्मेसी का स्टॉक और रोज़मर्रा के काम एक ही जगह संभालें", "कुछ आसान चरणों में शुरुआत करें", "टीम के रोज़मर्रा के काम व्यवस्थित रखें", "कम स्टॉक और दवाइयों की नज़दीक आती समाप्ति तिथि समय रहते देखें"],
+  tr: ["Eczane stoklarını ve günlük işleri tek bir yerde yönetin", "Birkaç kolay adımla başlayın", "Ekibinizin günlük işlerini düzenli tutun", "Azalan stokları ve yaklaşan ilaç son kullanma tarihlerini önceden görün"],
+  nl: ["Beheer de apotheekvoorraad en dagelijkse taken op één plek", "Begin met een paar eenvoudige stappen", "Houd de dagelijkse taken van je team overzichtelijk", "Zie lage voorraden en naderende houdbaarheidsdata op tijd"],
+  ur: ["فارمیسی کا اسٹاک اور روزمرہ کے کام ایک ہی جگہ منظم کریں", "چند آسان مراحل سے آغاز کریں", "اپنی ٹیم کے روزمرہ کام منظم رکھیں", "کم ہوتا اسٹاک اور قریب آتی میعادِ استعمال بروقت دیکھیں"],
+  id: ["Kelola stok dan pekerjaan harian apotek dalam satu tempat", "Mulai dengan beberapa langkah sederhana", "Jaga tugas harian tim tetap teratur", "Ketahui lebih awal saat stok menipis dan obat mendekati tanggal kedaluwarsa"],
+  fa: ["موجودی و کارهای روزانه داروخانه را یک‌جا مدیریت کنید", "با چند مرحله ساده شروع کنید", "کارهای روزانه تیم را منظم نگه دارید", "کمبود موجودی و نزدیک‌شدن تاریخ انقضای داروها را زودتر ببینید"],
+  el: ["Οργανώστε το απόθεμα και τις καθημερινές εργασίες του φαρμακείου σε ένα μέρος", "Ξεκινήστε με λίγα απλά βήματα", "Κρατήστε οργανωμένες τις καθημερινές εργασίες της ομάδας", "Εντοπίστε έγκαιρα χαμηλό απόθεμα και ημερομηνίες λήξης φαρμάκων"],
+  pl: ["Zarządzaj zapasami i codziennymi zadaniami apteki w jednym miejscu", "Zacznij od kilku prostych kroków", "Uporządkuj codzienne zadania zespołu", "Wcześnie zauważaj niskie stany i zbliżające się terminy ważności leków"],
+  vi: ["Quản lý tồn kho và công việc hằng ngày của nhà thuốc tại một nơi", "Bắt đầu với vài bước đơn giản", "Sắp xếp công việc hằng ngày của nhóm", "Phát hiện sớm hàng sắp hết và thuốc sắp đến hạn sử dụng"],
+  th: ["จัดการสต็อกและงานประจำวันของร้านยาไว้ในที่เดียว", "เริ่มต้นได้ด้วยขั้นตอนง่าย ๆ", "จัดระเบียบงานประจำวันของทีม", "เห็นสินค้าที่ใกล้หมดและยาที่ใกล้วันหมดอายุได้ล่วงหน้า"]
+};
+for (const [locale, [intro, setup, team, stock]] of Object.entries(homeTrustTranslations)) {
+  translations[locale].trustIntro = intro;
+  translations[locale].trustOne = setup;
+  translations[locale].trustTwo = team;
+  translations[locale].trustThree = stock;
 }
 
 const articleFilterTranslations = {
@@ -2602,9 +2635,10 @@ function initializeHomeDemo() {
   const progressFill = player.querySelector(".home-demo-progress-fill");
   const timeLabel = player.querySelector("[data-demo-time]");
   const scenes = [...player.querySelectorAll("[data-demo-scene]")];
-  if (!toggle || !progress || !progressFill || !timeLabel || scenes.length !== 4) return;
+  const typingFields = [...player.querySelectorAll("[data-demo-typing]")];
+  if (!toggle || !progress || !progressFill || !timeLabel || scenes.length !== 5) return;
 
-  const sceneEnds = [5000, 15000, 22000, 30000];
+  const sceneEnds = [3500, 18500, 22500, 27500, 30000];
   const duration = sceneEnds[sceneEnds.length - 1];
   let elapsed = 0;
   let startedAt = 0;
@@ -2615,6 +2649,29 @@ function initializeHomeDemo() {
   const formatTime = (milliseconds) => {
     const seconds = Math.floor(milliseconds / 1000);
     return `00:${String(seconds).padStart(2, "0")} / 00:30`;
+  };
+
+  const typeDemoFields = (currentTime) => {
+    typingFields.forEach((field) => {
+      const value = field.dataset.demoTyping;
+      const timeSinceStart = currentTime - Number(field.dataset.demoStart);
+      let typedCharacters = 0;
+      let nextCharacterAt = 0;
+
+      for (const [index, character] of Array.from(value).entries()) {
+        nextCharacterAt += 100 + (index % 4) * 18;
+        if (character === " ") nextCharacterAt += 150;
+        if (/[.@,]/.test(character)) nextCharacterAt += 120;
+        if (timeSinceStart < nextCharacterAt) break;
+        typedCharacters += 1;
+      }
+
+      field.textContent = Array.from(value).slice(0, typedCharacters).join("");
+      field.closest(".demo-field, .demo-login-field").classList.toggle(
+        "is-typing",
+        timeSinceStart >= 0 && typedCharacters < Array.from(value).length
+      );
+    });
   };
 
   const render = (milliseconds) => {
@@ -2628,12 +2685,15 @@ function initializeHomeDemo() {
       });
     }
 
+    typeDemoFields(currentTime);
     progressFill.style.transform = `scaleX(${currentTime / duration})`;
     timeLabel.textContent = formatTime(currentTime);
     toggle.setAttribute("aria-pressed", String(playing));
     player.classList.toggle("is-playing", playing);
     player.classList.toggle("is-finished", !playing && currentTime >= duration);
   };
+
+  render(elapsed);
 
   const advance = (now) => {
     if (!playing) return;

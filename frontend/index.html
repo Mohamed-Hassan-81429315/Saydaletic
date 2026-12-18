@@ -44,12 +44,12 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=25" />
+    <link rel="stylesheet" href="./styles.css?v=27" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=2" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=1" defer></script><script src="./locales-east.js?v=1" defer></script><script src="./locales-south.js?v=1" defer></script><script src="./locales-other.js?v=1" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=32" defer></script>
+    <script src="./app.js?v=34" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -172,7 +172,7 @@
         </section>
 
         <section class="trust-strip section-wrap">
-          <p data-i18n="trustIntro">Everything your pharmacy needs, working together</p>
+          <h2 data-i18n="trustIntro">Manage pharmacy stock and daily tasks in one place</h2>
           <div class="trust-items">
             <span><i class="trust-check">✓</i><span data-i18n="trustOne">Simple to set up</span></span>
             <span><i class="trust-check">✓</i><span data-i18n="trustTwo">Made for your team</span></span>
@@ -234,12 +234,12 @@
                     <div class="demo-form-card">
                       <div class="demo-form-heading"><span class="demo-brand-mark">P</span><strong data-i18n="registerTitle">Get your pharmacy started</strong></div>
                       <div class="demo-form-grid">
-                        <div class="demo-field"><span data-i18n="registerName">Your name</span><strong>Sara Hassan</strong></div>
-                        <div class="demo-field"><span data-i18n="registerPharmacy">Pharmacy name</span><strong data-i18n="dashPharmacy">El Amal Pharmacy</strong></div>
-                        <div class="demo-field"><span data-i18n="registerEmail">Email address</span><strong>sara@example.com</strong></div>
-                        <div class="demo-field"><span data-i18n="registerPhone">Mobile number</span><strong>+20 10X XXX XXXX</strong></div>
-                        <div class="demo-field demo-field-wide"><span data-i18n="registerAddress">Pharmacy address</span><strong>Nasr City, Cairo</strong></div>
-                        <div class="demo-field demo-field-wide"><span data-i18n="password">Password</span><strong class="demo-password">••••••••••</strong></div>
+                        <div class="demo-field"><span data-i18n="registerName">Your name</span><strong data-demo-typing="Sara Hassan" data-demo-start="3800"></strong></div>
+                        <div class="demo-field"><span data-i18n="registerPharmacy">Pharmacy name</span><strong data-demo-typing="El Amal Pharmacy" data-demo-start="5800"></strong></div>
+                        <div class="demo-field"><span data-i18n="registerEmail">Email address</span><strong data-demo-typing="sara.hassan@example.com" data-demo-start="8300"></strong></div>
+                        <div class="demo-field"><span data-i18n="registerPhone">Mobile number</span><strong data-demo-typing="+20 100 000 0000" data-demo-start="12000"></strong></div>
+                        <div class="demo-field demo-field-wide"><span data-i18n="registerAddress">Pharmacy address</span><strong data-demo-typing="Nasr City, Cairo" data-demo-start="14400"></strong></div>
+                        <div class="demo-field demo-field-wide"><span data-i18n="password">Password</span><strong class="demo-password" data-demo-typing="••••••••••" data-demo-start="17100"></strong></div>
                       </div>
                     </div>
                   </div>
@@ -270,8 +270,8 @@
                       <div class="demo-login-card">
                         <span class="demo-brand-mark">P</span>
                         <h5 data-i18n="loginTitle">Welcome back</h5>
-                        <div class="demo-login-field"><span data-i18n="emailPhone">Mobile number or email</span><strong>sara@example.com</strong></div>
-                        <div class="demo-login-field"><span data-i18n="password">Password</span><strong>••••••••••</strong></div>
+                        <div class="demo-login-field"><span data-i18n="emailPhone">Mobile number or email</span><strong>sara.hassan@example.com</strong></div>
+                        <div class="demo-login-field"><span data-i18n="password">Password</span><strong data-demo-typing="••••••••••" data-demo-start="26200"></strong></div>
                         <span class="demo-mock-button" data-i18n="signIn">Sign in</span>
                       </div>
                       <span class="demo-flow-arrow" aria-hidden="true">→</span>
@@ -281,6 +281,33 @@
                         <strong data-i18n="dashPharmacy">El Amal Pharmacy</strong>
                         <div class="demo-stock-summary"><span>✓</span><span data-i18n="stockHealthy">Stock is looking good</span></div>
                         <small data-i18n="stockSub">Only 3 items need a restock</small>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+                <article class="home-demo-scene" data-demo-scene hidden>
+                  <div class="home-demo-copy">
+                    <span class="home-demo-step"><span>✓</span><span data-i18n="homeDemoReadyLabel">YOUR WORKSPACE IS READY</span></span>
+                    <h4 data-i18n="homeDemoLandingTitle">Your pharmacy dashboard is ready</h4>
+                    <p data-i18n="homeDemoLandingDescription">Check sales, low stock, and expiry dates at a glance.</p>
+                  </div>
+                  <div class="home-demo-visual">
+                    <div class="demo-landing-card">
+                      <div class="demo-landing-top">
+                        <span class="demo-landing-check" aria-hidden="true">✓</span>
+                        <div>
+                          <span data-i18n="dashToday">Today at a glance</span>
+                          <strong data-i18n="dashPharmacy">El Amal Pharmacy</strong>
+                        </div>
+                        <span class="demo-landing-status"><i></i><span data-i18n="teamOnline">All on shift today</span></span>
+                      </div>
+                      <div class="demo-landing-metrics">
+                        <div><span data-i18n="salesLabel">Today's sales</span><strong>EGP 8,450</strong></div>
+                        <div><span data-i18n="expiryLabel">Expiry alerts</span><strong>07 <small data-i18n="medicines">medicines</small></strong></div>
+                      </div>
+                      <div class="demo-landing-stock">
+                        <span aria-hidden="true">✓</span>
+                        <span><strong data-i18n="stockHealthy">Stock is looking good</strong><small data-i18n="stockSub">Only 3 items need a restock</small></span>
                       </div>
                     </div>
                   </div>
