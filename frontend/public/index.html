@@ -44,12 +44,12 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=24" />
+    <link rel="stylesheet" href="./styles.css?v=25" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=2" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=1" defer></script><script src="./locales-east.js?v=1" defer></script><script src="./locales-south.js?v=1" defer></script><script src="./locales-other.js?v=1" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=29" defer></script>
+    <script src="./app.js?v=30" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -192,6 +192,113 @@
             <li class="step-card"><span class="step-number">03</span><h3 data-i18n="guideAccountStepFourTitle">Send your registration</h3><p data-i18n="guideAccountStepFourText">Submit the form. You will see a message when your pharmacy is awaiting review.</p></li>
             <li class="step-card"><span class="step-number">04</span><h3 data-i18n="guideAccessStepOneTitle">Open sign-in</h3><p data-i18n="howSignInText">After access is approved, return to sign in with the email or phone number and password you registered.</p></li>
           </ol>
+          <section class="home-demo" aria-labelledby="home-demo-title">
+            <div class="home-demo-heading">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="contentLearnHow">See how it works</span></p>
+                <h3 id="home-demo-title" data-i18n="homeDemoTitle">See Pharmora's real setup flow in 30 seconds</h3>
+                <p data-i18n="homeDemoDescription">Follow a realistic pharmacy signup—from adding details and sending the account for review to signing in after approval. Sample only; nothing is submitted.</p>
+              </div>
+              <span class="home-demo-duration" aria-hidden="true">00:30</span>
+            </div>
+            <div class="home-demo-player" data-home-demo role="group" aria-labelledby="home-demo-title">
+              <div class="home-demo-windowbar" aria-hidden="true">
+                <span class="home-demo-brand"><span class="home-demo-mark">P</span> Pharmora</span>
+                <span class="home-demo-example" data-i18n="previewLabel">A sample workspace</span>
+                <span class="home-demo-window-dots"><i></i><i></i><i></i></span>
+              </div>
+              <div class="home-demo-scenes" aria-live="polite">
+                <article class="home-demo-scene" data-demo-scene>
+                  <div class="home-demo-copy">
+                    <span class="home-demo-step"><span>01</span><span data-i18n="guideAccountLabel">GETTING STARTED</span></span>
+                    <h4 data-i18n="guideAccountStepOneTitle">Open registration</h4>
+                    <p data-i18n="guideAccountStepOneText">Select Get started or Create your pharmacy on this page.</p>
+                  </div>
+                  <div class="home-demo-visual" aria-hidden="true">
+                    <div class="demo-welcome-card">
+                      <span class="demo-brand-mark">P</span>
+                      <h5 data-i18n="registerTitle">Get your pharmacy started</h5>
+                      <p data-i18n="registerSubtitle">Create an account to bring your pharmacy together.</p>
+                      <div class="demo-welcome-summary"><span class="demo-check">✓</span><span data-i18n="guideAccountTitle">Create your pharmacy account</span></div>
+                      <span class="demo-mock-button" data-i18n="getStarted">Get started</span>
+                    </div>
+                  </div>
+                </article>
+                <article class="home-demo-scene" data-demo-scene hidden>
+                  <div class="home-demo-copy">
+                    <span class="home-demo-step"><span>02</span><span data-i18n="guideAccountLabel">GETTING STARTED</span></span>
+                    <h4 data-i18n="guideAccountStepTwoTitle">Enter your details</h4>
+                    <p data-i18n="guideAccountStepTwoText">Add your name, pharmacy name, email address, and phone number.</p>
+                  </div>
+                  <div class="home-demo-visual" aria-hidden="true">
+                    <div class="demo-form-card">
+                      <div class="demo-form-heading"><span class="demo-brand-mark">P</span><strong data-i18n="registerTitle">Get your pharmacy started</strong></div>
+                      <div class="demo-form-grid">
+                        <div class="demo-field"><span data-i18n="registerName">Your name</span><strong>Sara Hassan</strong></div>
+                        <div class="demo-field"><span data-i18n="registerPharmacy">Pharmacy name</span><strong data-i18n="dashPharmacy">El Amal Pharmacy</strong></div>
+                        <div class="demo-field"><span data-i18n="registerEmail">Email address</span><strong>sara@example.com</strong></div>
+                        <div class="demo-field"><span data-i18n="registerPhone">Mobile number</span><strong>+20 10X XXX XXXX</strong></div>
+                        <div class="demo-field demo-field-wide"><span data-i18n="registerAddress">Pharmacy address</span><strong>Nasr City, Cairo</strong></div>
+                        <div class="demo-field demo-field-wide"><span data-i18n="password">Password</span><strong class="demo-password">••••••••••</strong></div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+                <article class="home-demo-scene" data-demo-scene hidden>
+                  <div class="home-demo-copy">
+                    <span class="home-demo-step"><span>03</span><span data-i18n="guideAccountLabel">GETTING STARTED</span></span>
+                    <h4 data-i18n="guideAccountStepFourTitle">Send your registration</h4>
+                    <p data-i18n="guideAccountStepFourText">Submit the form. You will see a message when your pharmacy is awaiting review.</p>
+                  </div>
+                  <div class="home-demo-visual" aria-hidden="true">
+                    <div class="demo-review-card">
+                      <span class="demo-success-mark">✓</span>
+                      <span class="demo-review-label" data-i18n="registerButton">Create account</span>
+                      <strong data-i18n="registerSuccess">Account created. Your pharmacy is awaiting review.</strong>
+                      <div class="demo-review-track"><i></i><i></i><i></i></div>
+                    </div>
+                  </div>
+                </article>
+                <article class="home-demo-scene" data-demo-scene hidden>
+                  <div class="home-demo-copy">
+                    <span class="home-demo-step"><span>04</span><span data-i18n="guideAccessLabel">SIGN-IN &amp; PASSWORDS</span></span>
+                    <h4 data-i18n="guideAccessStepOneTitle">Open sign-in</h4>
+                    <p data-i18n="howSignInText">After access is approved, return to sign in with the email or phone number and password you registered.</p>
+                  </div>
+                  <div class="home-demo-visual" aria-hidden="true">
+                    <div class="demo-login-flow">
+                      <div class="demo-login-card">
+                        <span class="demo-brand-mark">P</span>
+                        <h5 data-i18n="loginTitle">Welcome back</h5>
+                        <div class="demo-login-field"><span data-i18n="emailPhone">Mobile number or email</span><strong>sara@example.com</strong></div>
+                        <div class="demo-login-field"><span data-i18n="password">Password</span><strong>••••••••••</strong></div>
+                        <span class="demo-mock-button" data-i18n="signIn">Sign in</span>
+                      </div>
+                      <span class="demo-flow-arrow" aria-hidden="true">→</span>
+                      <div class="demo-dashboard-card">
+                        <span class="demo-dashboard-label" data-i18n="previewLabel">A sample workspace</span>
+                        <p data-i18n="dashGreeting">Good morning,</p>
+                        <strong data-i18n="dashPharmacy">El Amal Pharmacy</strong>
+                        <div class="demo-stock-summary"><span>✓</span><span data-i18n="stockHealthy">Stock is looking good</span></div>
+                        <small data-i18n="stockSub">Only 3 items need a restock</small>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+              <div class="home-demo-controls">
+                <button class="home-demo-toggle" type="button" data-demo-toggle aria-label="Play, pause, or replay the 30-second demo" data-i18n-aria-label="homeDemoControlLabel" aria-pressed="false">
+                  <svg class="demo-icon demo-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                  <svg class="demo-icon demo-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" /></svg>
+                  <svg class="demo-icon demo-replay-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8m0-5v5h5m-5 5a8 8 0 0 0 14 5l2-2m0 5v-5h-5" /></svg>
+                </button>
+                <div class="home-demo-progress" aria-hidden="true">
+                  <span class="home-demo-progress-fill"></span>
+                </div>
+                <span class="home-demo-time" dir="ltr" data-demo-time>00:00 / 00:30</span>
+              </div>
+            </div>
+          </section>
           <div class="home-journey-actions">
             <button type="button" class="button button-primary" data-view="register" data-i18n="getStarted">Get started</button>
             <a class="button button-outline" href="./how-it-works.html" data-i18n="navHow">How it works</a>

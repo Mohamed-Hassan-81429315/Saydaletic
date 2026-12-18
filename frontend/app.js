@@ -980,6 +980,35 @@ for (const [locale, [title, description]] of Object.entries(homeJourneyTranslati
   translations[locale].homeJourneyDescription = description;
 }
 
+const homeDemoTranslations = {
+  en: ["See Pharmora's real setup flow in 30 seconds", "Follow a realistic pharmacy signup—from adding details and sending the account for review to signing in after approval. Sample only; nothing is submitted.", "Play, pause, or replay the 30-second demo"],
+  ar: ["شاهد خطوات إعداد فارمورا الحقيقية في ٣٠ ثانية", "تابع مثالاً واقعياً لصيدلية: أدخل البيانات، وأرسل الطلب للمراجعة، ثم سجّل الدخول بعد الموافقة. البيانات تجريبية ولن يُرسل أي شيء.", "تشغيل العرض أو إيقافه أو إعادته"],
+  fr: ["Découvrez le parcours réel de Pharmora en 30 secondes", "Suivez l’inscription fictive d’une pharmacie : saisie des informations, envoi pour examen, puis connexion après approbation. Démonstration uniquement, rien n’est envoyé.", "Lire, mettre en pause ou revoir la démonstration de 30 secondes"],
+  es: ["Descubre el proceso de Pharmora en 30 segundos", "Sigue un ejemplo de registro: introduce los datos de una farmacia, envíalos para revisión e inicia sesión tras la aprobación. Es una demostración; no se envía nada.", "Reproducir, pausar o repetir la demostración de 30 segundos"],
+  de: ["Der echte Pharmora-Ablauf in 30 Sekunden", "Sieh dir eine Beispielregistrierung an: Daten eingeben, zur Prüfung senden und nach der Freigabe anmelden. Nur eine Demo – es werden keine Daten übermittelt.", "Die 30-Sekunden-Demo abspielen, pausieren oder erneut starten"],
+  it: ["Scopri il flusso reale di Pharmora in 30 secondi", "Segui un esempio di registrazione: inserisci i dati della farmacia, inviali per la revisione e accedi dopo l’approvazione. È solo una demo; non viene inviato nulla.", "Riproduci, metti in pausa o ripeti la demo di 30 secondi"],
+  pt: ["Veja o fluxo real da Pharmora em 30 segundos", "Acompanhe um exemplo de cadastro: informe os dados da farmácia, envie para análise e entre após a aprovação. É apenas uma demonstração; nada será enviado.", "Reproduzir, pausar ou rever a demonstração de 30 segundos"],
+  ru: ["Реальный процесс Pharmora за 30 секунд", "Посмотрите пример регистрации аптеки: заполнение данных, отправка на проверку и вход после одобрения. Это демонстрация — данные никуда не отправляются.", "Воспроизвести, приостановить или повторить 30-секундную демонстрацию"],
+  zh: ["30 秒了解 Pharmora 的实际操作流程", "通过药房注册示例了解流程：填写资料、提交审核，并在获批后登录。这只是演示，不会提交任何信息。", "播放、暂停或重播这段 30 秒演示"],
+  ja: ["30秒でわかるPharmoraの実際の登録手順", "薬局登録の例で、情報入力、審査への提出、承認後のログインまでをご紹介します。デモ用の例で、情報は送信されません。", "30秒のデモを再生、一時停止、またはもう一度再生"],
+  ko: ["30초 만에 보는 Pharmora 실제 시작 과정", "약국 등록 예시를 따라 정보를 입력하고 검토를 요청한 뒤 승인 후 로그인하는 과정을 확인하세요. 데모이며 정보는 전송되지 않습니다.", "30초 데모 재생, 일시 정지 또는 다시 재생"],
+  hi: ["30 सेकंड में Pharmora की वास्तविक शुरुआत देखें", "फ़ार्मेसी पंजीकरण का उदाहरण देखें: जानकारी भरें, समीक्षा के लिए भेजें और मंज़ूरी के बाद साइन इन करें। यह केवल डेमो है; कोई जानकारी भेजी नहीं जाएगी।", "30 सेकंड के डेमो को चलाएँ, रोकें या फिर से चलाएँ"],
+  tr: ["Pharmora'nın gerçek başlangıç akışını 30 saniyede görün", "Örnek bir eczane kaydını izleyin: bilgileri girin, incelemeye gönderin ve onaydan sonra oturum açın. Bu yalnızca bir demodur; hiçbir bilgi gönderilmez.", "30 saniyelik demoyu oynatın, duraklatın veya yeniden başlatın"],
+  nl: ["De echte start bij Pharmora in 30 seconden", "Bekijk een voorbeeldregistratie: vul apotheekgegevens in, verstuur ze ter beoordeling en meld je na goedkeuring aan. Dit is alleen een demo; er wordt niets verzonden.", "De demo van 30 seconden afspelen, pauzeren of opnieuw starten"],
+  ur: ["30 سیکنڈ میں فارمورا کا اصل طریقۂ کار دیکھیں", "فارمیسی رجسٹریشن کی مثال دیکھیں: معلومات درج کریں، جائزے کے لیے بھیجیں، اور منظوری کے بعد سائن اِن کریں۔ یہ صرف ڈیمو ہے؛ کوئی معلومات نہیں بھیجی جائیں گی۔", "30 سیکنڈ کا ڈیمو چلائیں، روکیں یا دوبارہ چلائیں"],
+  id: ["Lihat alur awal Pharmora dalam 30 detik", "Ikuti contoh pendaftaran apotek: isi data, kirim untuk ditinjau, lalu masuk setelah disetujui. Ini hanya demo; tidak ada data yang dikirim.", "Putar, jeda, atau putar ulang demo 30 detik"],
+  fa: ["روند واقعی شروع کار با فارمورا در ۳۰ ثانیه", "نمونه ثبت‌نام داروخانه را ببینید: اطلاعات را وارد کنید، برای بررسی بفرستید و پس از تأیید وارد شوید. این فقط یک نمایش است و هیچ اطلاعاتی ارسال نمی‌شود.", "نمایش ۳۰ ثانیه‌ای را پخش، مکث یا دوباره اجرا کنید"],
+  el: ["Δείτε την πραγματική διαδικασία του Pharmora σε 30 δευτερόλεπτα", "Παρακολουθήστε ένα παράδειγμα εγγραφής φαρμακείου: συμπλήρωση στοιχείων, αποστολή για έλεγχο και σύνδεση μετά την έγκριση. Είναι μόνο επίδειξη· δεν αποστέλλονται στοιχεία.", "Αναπαραγωγή, παύση ή επανάληψη της επίδειξης 30 δευτερολέπτων"],
+  pl: ["Poznaj rzeczywisty proces w Pharmora w 30 sekund", "Zobacz przykładową rejestrację apteki: wpisanie danych, wysłanie do weryfikacji i logowanie po zatwierdzeniu. To tylko demonstracja — żadne dane nie są wysyłane.", "Odtwórz, wstrzymaj lub odtwórz ponownie 30-sekundową prezentację"],
+  vi: ["Xem quy trình thực tế của Pharmora trong 30 giây", "Theo dõi ví dụ đăng ký nhà thuốc: nhập thông tin, gửi xét duyệt rồi đăng nhập sau khi được duyệt. Đây chỉ là bản demo; không có dữ liệu nào được gửi.", "Phát, tạm dừng hoặc phát lại bản demo 30 giây"],
+  th: ["ชมขั้นตอนเริ่มใช้งาน Pharmora จริงใน 30 วินาที", "ดูตัวอย่างการสมัครร้านยา ตั้งแต่กรอกข้อมูล ส่งตรวจสอบ จนเข้าสู่ระบบหลังได้รับอนุมัติ นี่เป็นเพียงตัวอย่างและไม่มีการส่งข้อมูลใด ๆ", "เล่น หยุดชั่วคราว หรือเล่นตัวอย่าง 30 วินาทีซ้ำ"]
+};
+for (const [locale, [title, description, controlLabel]] of Object.entries(homeDemoTranslations)) {
+  translations[locale].homeDemoTitle = title;
+  translations[locale].homeDemoDescription = description;
+  translations[locale].homeDemoControlLabel = controlLabel;
+}
+
 const page = document.body;
 const authScreen = document.querySelector(".auth-screen");
 const contactDialog = document.querySelector(".contact-dialog");
@@ -2477,6 +2506,80 @@ function updateAuthView() {
   updateInputPlaceholders();
 }
 
+function initializeHomeDemo() {
+  const player = document.querySelector("[data-home-demo]");
+  if (!player) return;
+
+  const toggle = player.querySelector("[data-demo-toggle]");
+  const progress = player.querySelector(".home-demo-progress");
+  const progressFill = player.querySelector(".home-demo-progress-fill");
+  const timeLabel = player.querySelector("[data-demo-time]");
+  const scenes = [...player.querySelectorAll("[data-demo-scene]")];
+  if (!toggle || !progress || !progressFill || !timeLabel || scenes.length !== 4) return;
+
+  const sceneEnds = [5000, 15000, 22000, 30000];
+  const duration = sceneEnds[sceneEnds.length - 1];
+  let elapsed = 0;
+  let startedAt = 0;
+  let activeScene = -1;
+  let animationFrame = 0;
+  let playing = false;
+
+  const formatTime = (milliseconds) => {
+    const seconds = Math.floor(milliseconds / 1000);
+    return `00:${String(seconds).padStart(2, "0")} / 00:30`;
+  };
+
+  const render = (milliseconds) => {
+    const currentTime = Math.min(milliseconds, duration);
+    const currentScene = sceneEnds.findIndex((sceneEnd) => currentTime < sceneEnd);
+    const sceneIndex = currentScene === -1 ? scenes.length - 1 : currentScene;
+    if (sceneIndex !== activeScene) {
+      activeScene = sceneIndex;
+      scenes.forEach((scene, index) => {
+        scene.hidden = index !== activeScene;
+      });
+    }
+
+    progressFill.style.transform = `scaleX(${currentTime / duration})`;
+    timeLabel.textContent = formatTime(currentTime);
+    toggle.setAttribute("aria-pressed", String(playing));
+    player.classList.toggle("is-playing", playing);
+    player.classList.toggle("is-finished", !playing && currentTime >= duration);
+  };
+
+  const advance = (now) => {
+    if (!playing) return;
+    const currentTime = Math.min(elapsed + now - startedAt, duration);
+    render(currentTime);
+    if (currentTime >= duration) {
+      elapsed = duration;
+      playing = false;
+      render(elapsed);
+      return;
+    }
+    animationFrame = window.requestAnimationFrame(advance);
+  };
+
+  toggle.addEventListener("click", () => {
+    if (playing) {
+      elapsed = Math.min(elapsed + performance.now() - startedAt, duration);
+      playing = false;
+      window.cancelAnimationFrame(animationFrame);
+      render(elapsed);
+      return;
+    }
+
+    if (elapsed >= duration) elapsed = 0;
+    startedAt = performance.now();
+    playing = true;
+    render(elapsed);
+    animationFrame = window.requestAnimationFrame(advance);
+  });
+
+  render(0);
+}
+
 function showView(view, updateHistory = true) {
   currentView = view === "login" || view === "register" ? view : "home";
   authMode = currentView === "register" ? "register" : "login";
@@ -2891,6 +2994,7 @@ window.habbatyPageController.onPopState((urlLanguage) => {
 
 const initialView = new URLSearchParams(window.location.search).get("view");
 initializeFooterNavigation();
+initializeHomeDemo();
 setLanguage(language, false);
 const savedTheme = localStorage.getItem("habbaty-theme");
 setTheme(savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
