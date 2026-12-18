@@ -1041,6 +1041,34 @@ for (const [locale, [label, all, start, inventory, operations, software]] of Obj
   translations[locale].articlesFilterSoftware = software;
 }
 
+const localizedBrandNames = {
+  en: "Pharmora",
+  ar: "فارمورا",
+  fr: "Pharmora",
+  es: "Farmora",
+  de: "Pharmora",
+  it: "Farmora",
+  pt: "Farmora",
+  ru: "Фармора",
+  zh: "法摩拉",
+  ja: "ファーモラ",
+  ko: "파모라",
+  hi: "फार्मोरा",
+  tr: "Farmora",
+  nl: "Pharmora",
+  ur: "فارمورا",
+  id: "Farmora",
+  fa: "فارمورا",
+  el: "Φαρμόρα",
+  pl: "Pharmora",
+  vi: "Pharmora",
+  th: "ฟาร์โมรา"
+};
+for (const [locale, brandName] of Object.entries(localizedBrandNames)) {
+  translations[locale].brandName = brandName;
+}
+const canonicalBrandName = "Pharmora";
+
 const articleRelatedTitleTranslations = {
   en: "Related articles",
   ar: "مقالات ذات صلة",
@@ -1293,7 +1321,7 @@ function updatePageMetadata() {
   document.querySelector('meta[property="og:description"]').setAttribute("content", description);
   document.querySelector('meta[property="og:site_name"]')?.setAttribute(
     "content",
-    translations[language].brandName
+    canonicalBrandName
   );
   document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", pageTitle);
   document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
@@ -1329,7 +1357,7 @@ function updatePageMetadata() {
       structuredData.inLanguage = window.habbatyPageController.languages
         .map((locale) => window.habbatyPageController.getLanguageTag(locale));
       if (structuredData["@type"] === "SoftwareApplication") {
-        structuredData.name = translations[language].brandName;
+        structuredData.name = canonicalBrandName;
         structuredData.description = description;
         structuredData.featureList = [
           translations[language].featureStockTitle,
