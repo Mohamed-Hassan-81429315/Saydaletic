@@ -130,16 +130,22 @@ require an API setting.
 
 ## Public website SEO
 
-The public landing page includes structured metadata and is indexable. Login,
-registration, password-reset, and admin pages are marked `noindex`. Replace
-`YOUR-PUBLIC-DOMAIN` in `frontend/robots.txt` and `frontend/sitemap.xml` with
-the deployed HTTPS host before launch; localhost is not indexable by search
-engines. Public page URLs include the selected language (for example,
-`/en/features` or `/ar/features`). The shared
-`frontend/page-controller.js` keeps language paths and browser history in sync
-across the public site, password reset, and admin pages. Next.js handles
-language-prefixed routes and their static assets; Apache rewrite rules are not
-required when using the Next.js server.
+The public landing page and public content pages include structured metadata
+and are indexable. Login, registration, password-reset, and admin pages are
+intentionally excluded from search. Set `PHARMORA_SITE_URL` to the deployed
+HTTPS origin (for example, `https://www.example.com`) before starting or
+building the frontend. Its lifecycle scripts regenerate `robots.txt` and the
+sitemap from public HTML pages; without this setting, the sitemap keeps a
+placeholder host and is not ready for search engines. Submit the deployed
+sitemap in Google Search Console and Bing Webmaster Tools after launch.
+
+Public page URLs include the selected language (for example, `/en/features` or
+`/ar/features`). New operational articles are currently published in English
+and Arabic; their other language routes are not included in the sitemap until
+translated. The shared `frontend/page-controller.js` keeps language paths and
+browser history in sync across the public site, password reset, and admin
+pages. Next.js handles language-prefixed routes and their static assets;
+Apache rewrite rules are not required when using the Next.js server.
 
 ## API
 

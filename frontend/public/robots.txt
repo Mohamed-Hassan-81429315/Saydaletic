@@ -2,5 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-# Replace YOUR-PUBLIC-DOMAIN with the deployed HTTPS host before launch.
+# The sitemap host is generated from PHARMORA_SITE_URL before dev, build, and start.
 Sitemap: https://YOUR-PUBLIC-DOMAIN/sitemap.xml
