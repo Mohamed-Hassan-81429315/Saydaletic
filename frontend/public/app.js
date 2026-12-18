@@ -785,6 +785,95 @@ for (const [locale, values] of Object.entries(contactLocaleValues)) {
   ));
 }
 
+const contactPlaceholderKeys = [
+  "contactNamePlaceholder", "contactEmailPlaceholder",
+  "contactSubjectPlaceholder", "contactMessagePlaceholder"
+];
+const contactPlaceholderValues = {
+  en: ["e.g. Sara Ahmed", "name@example.com", "e.g. A question about your products", "Tell us what you need help with—we're happy to help."],
+  ar: ["مثال: سارة أحمد", "name@example.com", "مثال: سؤال عن منتجاتكم", "احكيلنا محتاج مساعدة في إيه، وإحنا نقدر نساعدك."],
+  fr: ["Ex. : Sara Ahmed", "name@example.com", "Ex. : une question sur vos produits", "Dites-nous ce dont vous avez besoin, nous serons ravis de vous aider."],
+  es: ["Ej.: Sara Ahmed", "name@example.com", "Ej.: una pregunta sobre sus productos", "Cuéntanos qué necesitas y estaremos encantados de ayudarte."],
+  de: ["z. B. Sara Ahmed", "name@example.com", "z. B. eine Frage zu Ihren Produkten", "Schreib uns, wobei du Hilfe brauchst – wir helfen dir gern."],
+  it: ["Es.: Sara Ahmed", "name@example.com", "Es.: una domanda sui vostri prodotti", "Raccontaci di cosa hai bisogno: saremo felici di aiutarti."],
+  pt: ["Ex.: Sara Ahmed", "name@example.com", "Ex.: uma dúvida sobre seus produtos", "Conte como podemos ajudar — será um prazer atender você."],
+  ru: ["Например: Сара Ахмед", "name@example.com", "Например: вопрос о ваших товарах", "Расскажите, что вас интересует — постараемся помочь."],
+  zh: ["例如：萨拉·艾哈迈德", "name@example.com", "例如：咨询你们的产品", "告诉我们您需要什么帮助，我们很乐意为您服务。"],
+  ja: ["例：サラ・アフメド", "name@example.com", "例：商品のことで質問があります", "お困りのことをお聞かせください。喜んでお手伝いします。"],
+  ko: ["예: 사라 아흐메드", "name@example.com", "예: 제품에 대해 궁금한 점", "어떤 도움이 필요하신지 알려 주세요. 기꺼이 도와드릴게요."],
+  hi: ["उदाहरण: सारा अहमद", "name@example.com", "उदाहरण: आपके उत्पादों के बारे में सवाल", "बताइए, आपको किस चीज़ में मदद चाहिए—हम खुशी से मदद करेंगे।"],
+  tr: ["Örn. Sara Ahmed", "name@example.com", "Örn. ürünleriniz hakkında bir soru", "Neye ihtiyacınız olduğunu yazın, size yardımcı olmaktan memnuniyet duyarız."],
+  nl: ["Bijv. Sara Ahmed", "name@example.com", "Bijv. een vraag over jullie producten", "Vertel ons waarmee we je kunnen helpen. We helpen je graag."],
+  ur: ["مثال: سارہ احمد", "name@example.com", "مثال: آپ کی مصنوعات کے بارے میں سوال", "بتائیں کہ آپ کو کس بات میں مدد چاہیے—ہم خوشی سے مدد کریں گے۔"],
+  id: ["Contoh: Sara Ahmed", "name@example.com", "Contoh: pertanyaan tentang produk Anda", "Ceritakan bantuan apa yang Anda perlukan—kami siap membantu."],
+  fa: ["مثال: سارا احمد", "name@example.com", "مثال: پرسشی درباره محصولات شما", "بگویید در چه موردی به کمک نیاز دارید؛ با خوشحالی راهنمایی‌تان می‌کنیم."],
+  el: ["Π.χ. Σάρα Άχμεντ", "name@example.com", "Π.χ. ερώτηση για τα προϊόντα σας", "Πείτε μας τι χρειάζεστε και θα χαρούμε να σας βοηθήσουμε."],
+  pl: ["Np. Sara Ahmed", "name@example.com", "Np. pytanie o Wasze produkty", "Napisz, w czym możemy pomóc — chętnie pomożemy."],
+  vi: ["Ví dụ: Sara Ahmed", "name@example.com", "Ví dụ: câu hỏi về sản phẩm", "Hãy cho chúng tôi biết bạn cần hỗ trợ điều gì nhé."],
+  th: ["เช่น ซารา อาเหม็ด", "name@example.com", "เช่น สอบถามเกี่ยวกับสินค้า", "บอกเราได้เลยว่าต้องการความช่วยเหลือเรื่องใด เรายินดีช่วย"]
+};
+for (const [locale, values] of Object.entries(contactPlaceholderValues)) {
+  Object.assign(translations[locale], Object.fromEntries(
+    contactPlaceholderKeys.map((key, index) => [key, values[index]])
+  ));
+}
+
+const faqContactTranslations = {
+  en: ["Still have a question?", "For anything else, feel free to contact us. We're happy to help."],
+  ar: ["لسه عندك استفسار؟", "لأي استفسارات أخرى، تواصل معنا. يسعدنا مساعدتك."],
+  fr: ["Vous avez encore une question ?", "Pour toute autre question, contactez-nous. Nous serons ravis de vous aider."],
+  es: ["¿Te queda alguna pregunta?", "Si tienes alguna otra consulta, no dudes en contactarnos. ¡Te ayudaremos con gusto!"],
+  de: ["Noch eine Frage?", "Bei weiteren Fragen kannst du dich gern an uns wenden. Wir helfen dir gerne."],
+  it: ["Hai ancora una domanda?", "Per qualsiasi altra domanda, contattaci. Saremo felici di aiutarti."],
+  pt: ["Ainda tem alguma dúvida?", "Se tiver outras perguntas, entre em contato. Será um prazer ajudar."],
+  ru: ["Остались вопросы?", "Если у вас есть другие вопросы, свяжитесь с нами — будем рады помочь."],
+  zh: ["还有其他问题吗？", "如有其他疑问，欢迎联系我们。我们很乐意为您提供帮助。"],
+  ja: ["ほかにご質問はありますか？", "ほかにご不明な点があれば、お気軽にお問い合わせください。喜んでお手伝いします。"],
+  ko: ["다른 궁금한 점이 있으신가요?", "그 밖에 궁금한 점이 있으면 언제든 문의해 주세요. 기꺼이 도와드릴게요."],
+  hi: ["कोई और सवाल है?", "किसी भी अन्य सवाल के लिए हमसे संपर्क करें—हमें आपकी मदद करके खुशी होगी।"],
+  tr: ["Başka sorunuz var mı?", "Başka sorularınız varsa bizimle iletişime geçin, size yardımcı olmaktan memnuniyet duyarız."],
+  nl: ["Nog een vraag?", "Heb je nog andere vragen? Neem gerust contact met ons op, we helpen je graag."],
+  ur: ["کوئی اور سوال ہے؟", "کسی بھی دوسرے سوال کے لیے ہم سے رابطہ کریں، ہمیں آپ کی مدد کر کے خوشی ہوگی۔"],
+  id: ["Masih ada pertanyaan?", "Jika ada pertanyaan lain, silakan hubungi kami. Kami siap membantu."],
+  fa: ["سؤال دیگری دارید؟", "برای هر سؤال دیگری با ما تماس بگیرید؛ خوشحال می‌شویم راهنمایی‌تان کنیم."],
+  el: ["Έχετε άλλη απορία;", "Για οποιαδήποτε άλλη ερώτηση, επικοινωνήστε μαζί μας. Θα χαρούμε να βοηθήσουμε."],
+  pl: ["Masz jeszcze pytanie?", "Jeśli masz inne pytania, skontaktuj się z nami — chętnie pomożemy."],
+  vi: ["Bạn còn thắc mắc nào không?", "Nếu còn câu hỏi nào khác, hãy liên hệ với chúng tôi nhé. Chúng tôi sẵn lòng giúp bạn."],
+  th: ["ยังมีข้อสงสัยไหม?", "หากมีคำถามเพิ่มเติม ติดต่อเราได้เลย เรายินดีช่วย"]
+};
+for (const [locale, [title, text]] of Object.entries(faqContactTranslations)) {
+  translations[locale].faqContactTitle = title;
+  translations[locale].faqContactText = text;
+}
+
+const homeJourneyTranslations = {
+  en: ["Start with Pharmora in four simple steps", "Create your pharmacy account, send it for review, then sign in once approved. Here’s what to expect."],
+  ar: ["ابدأ مع فارمورا في ٤ خطوات بسيطة", "أنشئ حساب الصيدلية، وأرسل بياناتك للمراجعة، ثم سجّل الدخول بعد الموافقة. إليك الخطوات ببساطة."],
+  fr: ["Commencez avec Pharmora en quatre étapes simples", "Créez le compte de votre pharmacie, envoyez-le pour examen, puis connectez-vous après son approbation. Voici les étapes."],
+  es: ["Empieza con Pharmora en cuatro pasos sencillos", "Crea la cuenta de tu farmacia, envíala para revisión e inicia sesión cuando se apruebe. Esto es lo que debes esperar."],
+  de: ["In vier einfachen Schritten mit Pharmora starten", "Erstelle ein Konto für deine Apotheke, sende es zur Prüfung und melde dich nach der Freigabe an. So läuft es ab."],
+  it: ["Inizia con Pharmora in quattro semplici passaggi", "Crea l’account della tua farmacia, invialo per la revisione e accedi dopo l’approvazione. Ecco cosa aspettarti."],
+  pt: ["Comece com a Pharmora em quatro passos simples", "Crie a conta da sua farmácia, envie-a para análise e entre depois da aprovação. Veja o que esperar."],
+  ru: ["Начните работу с Pharmora за четыре простых шага", "Создайте аккаунт аптеки, отправьте его на проверку и войдите после одобрения. Вот что вас ждёт."],
+  zh: ["四个简单步骤，开始使用 Pharmora", "创建药房账户并提交审核，获批后即可登录。下面介绍整个流程。"],
+  ja: ["4つの簡単なステップでPharmoraを始めましょう", "薬局アカウントを作成して審査に提出し、承認後にログインします。手順をご紹介します。"],
+  ko: ["네 가지 간단한 단계로 Pharmora 시작하기", "약국 계정을 만들고 검토를 위해 제출한 다음 승인되면 로그인하세요. 전체 과정을 안내해 드릴게요."],
+  hi: ["चार आसान चरणों में Pharmora शुरू करें", "अपनी फ़ार्मेसी का खाता बनाएँ, समीक्षा के लिए भेजें और मंज़ूरी मिलने पर साइन इन करें। आगे पूरी प्रक्रिया देखें।"],
+  tr: ["Pharmora’ya dört kolay adımda başlayın", "Eczane hesabınızı oluşturun, incelemeye gönderin ve onaylandıktan sonra giriş yapın. Süreç şöyle işler."],
+  nl: ["Begin met Pharmora in vier eenvoudige stappen", "Maak een account voor je apotheek, stuur het ter beoordeling in en log in zodra het is goedgekeurd. Zo werkt het."],
+  ur: ["چار آسان مراحل میں Pharmora شروع کریں", "اپنی فارمیسی کا اکاؤنٹ بنائیں، اسے جائزے کے لیے بھیجیں، اور منظوری کے بعد سائن اِن کریں۔ طریقہ یہ ہے۔"],
+  id: ["Mulai menggunakan Pharmora dalam empat langkah mudah", "Buat akun apotek Anda, kirim untuk ditinjau, lalu masuk setelah disetujui. Berikut langkah-langkahnya."],
+  fa: ["با چهار مرحله ساده کار با Pharmora را شروع کنید", "حساب داروخانه‌تان را بسازید، برای بررسی بفرستید و پس از تأیید وارد شوید. مراحل کار را ببینید."],
+  el: ["Ξεκινήστε με τη Pharmora σε τέσσερα απλά βήματα", "Δημιουργήστε λογαριασμό για το φαρμακείο σας, στείλτε τον για έλεγχο και συνδεθείτε μετά την έγκριση. Δείτε τη διαδικασία."],
+  pl: ["Zacznij korzystać z Pharmora w czterech prostych krokach", "Utwórz konto apteki, wyślij je do sprawdzenia i zaloguj się po zatwierdzeniu. Oto jak to działa."],
+  vi: ["Bắt đầu với Pharmora qua bốn bước đơn giản", "Tạo tài khoản nhà thuốc, gửi để xét duyệt rồi đăng nhập sau khi được duyệt. Đây là những gì bạn cần làm."],
+  th: ["เริ่มใช้ Pharmora ง่าย ๆ ใน 4 ขั้นตอน", "สร้างบัญชีร้านยา ส่งข้อมูลให้ตรวจสอบ แล้วเข้าสู่ระบบเมื่อได้รับอนุมัติ มาดูขั้นตอนกัน"]
+};
+for (const [locale, [title, description]] of Object.entries(homeJourneyTranslations)) {
+  translations[locale].homeJourneyTitle = title;
+  translations[locale].homeJourneyDescription = description;
+}
+
 const page = document.body;
 const authScreen = document.querySelector(".auth-screen");
 const contactDialog = document.querySelector(".contact-dialog");

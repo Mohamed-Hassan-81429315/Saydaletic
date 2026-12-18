@@ -44,12 +44,12 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=23" />
+    <link rel="stylesheet" href="./styles.css?v=24" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=2" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=1" defer></script><script src="./locales-east.js?v=1" defer></script><script src="./locales-south.js?v=1" defer></script><script src="./locales-other.js?v=1" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=28" defer></script>
+    <script src="./app.js?v=29" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -180,6 +180,24 @@
           </div>
         </section>
 
+        <section class="how-section section-wrap home-how-section" aria-labelledby="home-journey-title">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="howEyebrow">A clear start, a calmer day</span></p>
+            <h2 id="home-journey-title" data-i18n="homeJourneyTitle">Start with Pharmora in four simple steps</h2>
+            <p data-i18n="homeJourneyDescription">Create your pharmacy account, send it for review, then sign in once approved. Here’s what to expect.</p>
+          </div>
+          <ol class="steps-grid home-journey-grid">
+            <li class="step-card"><span class="step-number">01</span><h3 data-i18n="guideAccountStepOneTitle">Open registration</h3><p data-i18n="guideAccountStepOneText">Select Get started or Create your pharmacy on this page.</p></li>
+            <li class="step-card"><span class="step-number">02</span><h3 data-i18n="guideAccountStepTwoTitle">Enter your details</h3><p><span data-i18n="guideAccountStepTwoText">Add your name, pharmacy name, email address, and phone number.</span> <span data-i18n="guideAccountStepThreeText">Use a password with at least eight characters and keep it somewhere safe.</span></p></li>
+            <li class="step-card"><span class="step-number">03</span><h3 data-i18n="guideAccountStepFourTitle">Send your registration</h3><p data-i18n="guideAccountStepFourText">Submit the form. You will see a message when your pharmacy is awaiting review.</p></li>
+            <li class="step-card"><span class="step-number">04</span><h3 data-i18n="guideAccessStepOneTitle">Open sign-in</h3><p data-i18n="howSignInText">After access is approved, return to sign in with the email or phone number and password you registered.</p></li>
+          </ol>
+          <div class="home-journey-actions">
+            <button type="button" class="button button-primary" data-view="register" data-i18n="getStarted">Get started</button>
+            <a class="button button-outline" href="./how-it-works.html" data-i18n="navHow">How it works</a>
+          </div>
+        </section>
+
         <section class="home-guides section-wrap" aria-label="Practical guides for everyday pharmacy work." data-i18n-aria-label="articlesTitle">
           <div class="home-guide-grid">
             <article class="article-card content-card home-guide-card">
@@ -269,19 +287,19 @@
           <form class="contact-form">
             <label class="contact-field">
               <span data-i18n="contactName">Your name</span>
-              <input name="name" autocomplete="name" maxlength="120" required />
+              <input name="name" autocomplete="name" maxlength="120" data-i18n-placeholder="contactNamePlaceholder" placeholder="e.g. Sara Ahmed" required />
             </label>
             <label class="contact-field">
               <span data-i18n="contactEmail">Email address</span>
-              <input name="email" type="email" autocomplete="email" maxlength="190" required />
+              <input name="email" type="email" autocomplete="email" maxlength="190" data-i18n-placeholder="contactEmailPlaceholder" placeholder="name@example.com" required />
             </label>
             <label class="contact-field">
               <span data-i18n="contactSubject">Subject</span>
-              <input name="subject" maxlength="160" required />
+              <input name="subject" maxlength="160" data-i18n-placeholder="contactSubjectPlaceholder" placeholder="e.g. A question about your products" required />
             </label>
             <label class="contact-field">
               <span data-i18n="contactMessage">Your message</span>
-              <textarea name="message" rows="5" maxlength="5000" required data-i18n-placeholder="contactMessagePlaceholder" placeholder="Please describe your question in detail"></textarea>
+              <textarea name="message" rows="5" maxlength="5000" required data-i18n-placeholder="contactMessagePlaceholder" placeholder="Tell us what you need help with—we're happy to help."></textarea>
             </label>
             <label class="contact-honeypot" aria-hidden="true">
               <span>Website</span>

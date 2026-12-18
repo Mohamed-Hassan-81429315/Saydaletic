@@ -207,6 +207,9 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .how-section { padding-block: 91px 83px; }
 .how-section .section-heading, .faq-section .section-heading { margin-bottom: 34px; }
 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.home-how-section { padding-block: 74px 36px; }
+.home-journey-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-journey-actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; }
 .step-card { min-height: 205px; padding: 24px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
 .step-number { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: #e4f9f5; color: var(--teal); font: 800 11px "Manrope", sans-serif; }
 .step-card h3 { margin: 20px 0 8px; color: var(--deep-teal); font-size: 14px; }
@@ -666,6 +669,7 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .trust-strip { align-items: flex-start; flex-direction: column; gap: 13px; }
   .trust-items { justify-content: flex-start; gap: 18px; }
   .steps-grid { gap: 11px; }
+  .home-journey-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step-card { padding: 20px; }
   .closing-cta { padding-inline: 34px; }
 }
@@ -710,6 +714,8 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .trust-items > span { font-size: 10px; }
   .how-section { padding-block: 69px; }
   .steps-grid { grid-template-columns: 1fr; gap: 10px; }
+  .home-journey-actions { flex-direction: column; }
+  .home-journey-actions .button { width: 100%; }
   .step-card { min-height: 0; padding: 18px; }
   .step-card h3 { margin-top: 13px; }
   .features { padding-block: 76px; }
