@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="15" y1="0" x2="620" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2455A8"/>
+      <stop offset="1" stop-color="#0A335F"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h640v480H0z"/>
+  <circle cx="549" cy="86" r="120" fill="#30E3CA" fill-opacity=".12"/>
+  <circle cx="81" cy="406" r="129" fill="#7397FF" fill-opacity=".14"/>
+  <path d="M67 367h344M67 259h344M67 151h344" stroke="#B6D1F2" stroke-linecap="round" stroke-width="11"/>
+  <path d="M84 110v297m311-297v297" stroke="#D2E4F8" stroke-linecap="round" stroke-width="12"/>
+  <rect x="113" y="59" width="79" height="67" rx="12" fill="#30E3CA"/>
+  <rect x="208" y="79" width="63" height="47" rx="10" fill="#F5BC53"/>
+  <rect x="284" y="45" width="89" height="81" rx="13" fill="#F5F8FF"/>
+  <rect x="107" y="171" width="65" height="75" rx="10" fill="#E6F2FF"/>
+  <rect x="187" y="187" width="81" height="59" rx="10" fill="#F5BC53"/>
+  <rect x="282" y="159" width="91" height="87" rx="12" fill="#30E3CA"/>
+  <rect x="111" y="281" width="91" height="75" rx="11" fill="#F5BC53"/>
+  <rect x="213" y="298" width="62" height="58" rx="10" fill="#E6F2FF"/>
+  <rect x="286" y="272" width="88" height="84" rx="12" fill="#E6F2FF"/>
+  <rect x="395" y="123" width="198" height="282" rx="24" fill="#F7FAFF"/>
+  <rect x="419" y="149" width="146" height="13" rx="6.5" fill="#173D75"/>
+  <rect x="419" y="176" width="93" height="8" rx="4" fill="#9EB1C7"/>
+  <circle cx="438" cy="220" r="13" fill="#DDF5F0"/>
+  <path d="m432 220 4 4 8-9" stroke="#12A58E" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <rect x="462" y="216" width="102" height="8" rx="4" fill="#7188A3"/>
+  <circle cx="438" cy="260" r="13" fill="#DDF5F0"/>
+  <path d="m432 260 4 4 8-9" stroke="#12A58E" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <rect x="462" y="256" width="86" height="8" rx="4" fill="#7188A3"/>
+  <rect x="420" y="297" width="145" height="74" rx="12" fill="#E7F5F2"/>
+  <path d="M440 351v-20m25 20v-37m25 37v-27m25 27v-50m25 50v-18" stroke="#11A88F" stroke-linecap="round" stroke-width="8"/>
+</svg>
