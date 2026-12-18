@@ -323,6 +323,19 @@ html[dir="rtl"] .article-body, html[dir="rtl"] .guide-article, html[dir="rtl"] .
 .article-body section + section { margin-top: 25px; padding-top: 23px; border-top: 1px solid var(--line); }
 .article-body h2 { margin: 0 0 8px; color: var(--deep-teal); font-size: 19px; line-height: 1.4; }
 .article-body p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
+.article-step-map { margin: 24px 0; padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--mint) 40%, var(--surface)); }
+.article-step-map figcaption { margin-bottom: 12px; color: var(--deep-teal); font-size: 14px; font-weight: 700; }
+.article-step-map ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
+.article-step-map li { min-width: 0; }
+.article-step-map a { min-height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: border-color 160ms ease, transform 160ms ease; }
+.article-step-map a:hover, .article-step-map a:focus-visible { border-color: var(--teal); transform: translateY(-2px); }
+.article-step-map a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.article-step-map-number { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: var(--deep-teal); color: var(--surface); font-size: 10px; font-weight: 700; }
+.article-step-map strong { color: var(--ink); font-size: 11px; line-height: 1.55; }
+.article-practice-note { margin: 26px 0; padding: 17px 19px; border-inline-start: 4px solid var(--teal); border-radius: 10px; background: color-mix(in srgb, var(--mint) 45%, var(--surface)); }
+.article-practice-note strong { display: block; margin-bottom: 7px; color: var(--deep-teal); font-size: 14px; }
+.article-practice-note p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.85; }
+.article-body section.article-scroll-highlight, .guide-detail-list li.article-scroll-highlight { border-radius: 12px; background: color-mix(in srgb, var(--aqua) 18%, var(--surface)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--aqua) 18%, transparent); transition: background-color 160ms ease, box-shadow 160ms ease; }
 .article-body .article-published { margin-bottom: 22px; color: var(--muted); font-size: 11px; }
 .article-body .article-notice { margin-top: 26px; padding: 14px 16px; border-inline-start: 3px solid var(--teal); border-radius: 8px; background: var(--page); font-size: 12px; }
 .article-actions { padding-block: 0 76px; }

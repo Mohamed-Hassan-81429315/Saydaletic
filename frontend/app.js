@@ -255,6 +255,18 @@ const translations = {
     articleCycleCountSectionFourTitle: "Record approved corrections and learn from patterns",
     articleCycleCountSectionFourText: "Follow your pharmacy's approval process for any stock adjustment and record the reason, date, and responsible person. Review repeated discrepancies by item, location, or workflow, then address the underlying process with the team. Keep records in line with local requirements.",
     articleOperationsNotice: "This article offers general operational suggestions, not legal or clinical advice. Follow your local regulations, product storage instructions, and pharmacy procedures.",
+    articleVisualGuideTitle: "The steps at a glance",
+    articlePracticeHeading: "Put it into practice",
+    guideAccountPracticeText: "Before you begin, gather the pharmacy's official name and address, plus an email and phone number that can receive updates. After submitting, note the confirmation shown on screen and wait for the review status; avoid sending the same request again unless the site asks you to.",
+    guideAccessPracticeText: "Use a unique password that you do not reuse for other services. If you request a reset, follow the instructions on the official page and never share the one-time code with anyone, including someone claiming to be support.",
+    guideWebsitePracticeText: "For a quick first visit, read the Features and How it works pages, then check the FAQ for common questions. Use the language control if you prefer Arabic, and open the contact form if you need help before creating an account.",
+    articleInventoryPracticeText: "Try a short weekly review: note the items below their reorder point, deliveries still due, near-expiry stock, and count differences. Give each follow-up an owner and due date, then revisit the list next week so unresolved issues do not disappear into chat messages or memory.",
+    articleExpiryPracticeText: "Choose a review interval and a near-expiry window that fit your pharmacy's policy and local rules. Verify each date on the pack, record the quantity and next action, and keep expired or recalled products separate from usable stock. Do not extend an expiry date or rely on an alert as approval to supply.",
+    articleRoutinePracticeText: "Keep the handover note to four points: what happened, what remains, who owns it, and when it is due. Use the same short checklist at opening and closing, and record only the information the next shift needs—never add unnecessary patient details to a general note.",
+    articleSoftwarePracticeText: "Before choosing a system, prepare a small scorecard with the tasks your team actually performs: receive an order, check low stock, review expiry, and correct a count. Test these with sample data, ask how records can be exported, and do not upload patient or other sensitive information into an unapproved demo.",
+    articleStockoutPracticeText: "At a regular review, compare usable stock with confirmed incoming orders and expected delivery dates. List the items that need action, assign someone to contact the supplier, and tell the team when availability changes. Any patient-facing alternative must follow local rules and the responsible pharmacist's judgment.",
+    articleReceivingPracticeText: "Use one receiving record for the supplier, order reference, expected and received quantities, visible condition, required batch or expiry details, and the person who checked it. Record a shortage or damaged item before finalizing the receipt, keep it separate, and assign a clear supplier follow-up.",
+    articleCycleCountPracticeText: "Start with a small, repeatable group such as one shelf or a short item list. Record the count date, item and unit, system quantity, physical quantity, difference, and follow-up. If stock moves during counting, note those transactions so both quantities refer to the same point in time; approve any correction through your pharmacy's process.",
     articlePublishedDate: "Published December 17, 2026",
     articleNewPublishedDate: "Published December 18, 2026",
     articleContentsTitle: "In this article",
@@ -669,6 +681,18 @@ const translations = {
     articleCycleCountSectionFourTitle: "وثّق التعديلات المعتمدة واستفد من الأنماط",
     articleCycleCountSectionFourText: "اتبع آلية الاعتماد في الصيدلية لأي تعديل، وسجّل السبب والتاريخ والمسؤول. راجع الفروق المتكررة حسب الصنف أو الموقع أو سير العمل، ثم عالج السبب مع الفريق. احتفظ بالسجلات وفق المتطلبات المحلية.",
     articleOperationsNotice: "تقدّم هذه المقالة إرشادات عامة لتنظيم العمل، ولا تُعدّ استشارة قانونية أو سريرية. التزم بالأنظمة المحلية وتعليمات حفظ المنتجات وإجراءات الصيدلية.",
+    articleVisualGuideTitle: "خطوات المقال باختصار",
+    articlePracticeHeading: "جرّب هذه الخطوات في صيدليتك",
+    guideAccountPracticeText: "قبل البدء، جهّز الاسم الرسمي للصيدلية وعنوانها، وبريداً إلكترونياً ورقم هاتف يمكن استقبال التحديثات عليهما. بعد الإرسال، احتفظ برسالة التأكيد الظاهرة وانتظر نتيجة المراجعة، ولا تكرر الطلب إلا إذا طلب منك الموقع ذلك.",
+    guideAccessPracticeText: "استخدم كلمة مرور مختلفة عن كلمات مرورك في الخدمات الأخرى. عند طلب الاستعادة، اتبع التعليمات في الصفحة الرسمية ولا تشارك رمز الاستخدام مرة واحدة مع أي شخص، حتى لو قال إنه من فريق الدعم.",
+    guideWebsitePracticeText: "لزيارة سريعة أولى، اقرأ صفحتي المميزات وكيف يعمل، ثم راجع الأسئلة الشائعة. غيّر اللغة إلى العربية إذا كانت أسهل لك، وافتح نموذج التواصل إذا احتجت مساعدة قبل إنشاء الحساب.",
+    articleInventoryPracticeText: "جرّب مراجعة أسبوعية قصيرة: سجّل الأصناف تحت حد إعادة الطلب، والتوريدات المنتظرة، والأصناف القريبة من انتهاء الصلاحية، وفروق الجرد. حدّد مسؤولاً وموعداً لكل متابعة، ثم راجع القائمة الأسبوع القادم حتى لا تختفي المهام في الرسائل أو الذاكرة.",
+    articleExpiryPracticeText: "اختر موعداً للمراجعة وفترة تنبيه تناسب سياسة الصيدلية والقواعد المحلية. تحقّق من التاريخ على العبوة، وسجّل الكمية والخطوة التالية، وافصل المنتهي أو المسترجع عن المخزون الصالح. لا تمدد تاريخ الصلاحية ولا تعتبر تنبيه البرنامج موافقة على الصرف.",
+    articleRoutinePracticeText: "اجعل ملاحظة التسليم من أربع نقاط: ماذا حدث، وما المتبقي، ومن المسؤول، ومتى موعد المتابعة. استخدم القائمة القصيرة نفسها عند الفتح والإغلاق، واكتب فقط ما تحتاجه النوبة التالية من معلومات، من دون إضافة بيانات غير ضرورية عن المرضى.",
+    articleSoftwarePracticeText: "قبل اختيار البرنامج، جهّز قائمة تقييم صغيرة بالمهام التي ينفذها فريقك فعلاً: استلام طلب، ومراجعة النواقص، وفحص الصلاحية، وتصحيح الجرد. جرّبها ببيانات غير حساسة، واسأل عن تصدير السجلات، ولا ترفع بيانات مرضى أو معلومات حساسة إلى نسخة تجريبية غير معتمدة.",
+    articleStockoutPracticeText: "في موعد المراجعة المعتاد، قارن المخزون الصالح بالطلبات المؤكدة ومواعيد وصولها. حدّد الأصناف التي تحتاج إلى إجراء، وكلّف شخصاً بالتواصل مع المورد، وأبلغ الفريق عند تغير التوفر. أي قرار يخص بدائل المرضى يجب أن يلتزم بالقواعد المحلية وتقدير الصيدلي المسؤول.",
+    articleReceivingPracticeText: "استخدم سجلاً واحداً لكل توريد يتضمن المورد ورقم الطلب والكميات المتوقعة والمستلمة والحالة الظاهرة وبيانات التشغيلة أو الصلاحية المطلوبة واسم من فحصها. سجّل النقص أو التلف قبل اعتماد الاستلام، وافصل الصنف، وحدد متابعة واضحة مع المورد.",
+    articleCycleCountPracticeText: "ابدأ بمجموعة صغيرة يسهل تكرارها، مثل رف واحد أو قائمة قصيرة من الأصناف. سجّل تاريخ الجرد ووحدة الصنف وكمية النظام والكمية الفعلية والفرق والخطوة التالية. إذا تحرك المخزون أثناء العد، دوّن الحركات حتى تقارن الكميات في التوقيت نفسه، واعتمد أي تعديل وفق إجراءات الصيدلية.",
     articlePublishedDate: "نُشر في ١٧ ديسمبر ٢٠٢٦",
     articleNewPublishedDate: "نُشر في ١٨ ديسمبر ٢٠٢٦",
     articleContentsTitle: "في هذا المقال",
@@ -978,6 +1002,7 @@ const allowedPharmacyBrandTypes = new Set([
 let language = window.habbatyPageController.getCurrentLanguage();
 let currentView = "home";
 let authMode = "login";
+let articleHighlightTimeout;
 let qrScannerControls = null;
 let qrScannerStream = null;
 let qrScannerStarting = false;
@@ -1032,6 +1057,52 @@ function initializeFooterNavigation() {
   });
 }
 
+function updateArticleStepMap() {
+  const tocLinks = [...page.querySelectorAll(".article-toc-list a[href^='#']")];
+  const articleBody = page.querySelector(".article-body");
+  const guideList = page.querySelector(".guide-detail-list");
+  if (!tocLinks.length || (!articleBody && !guideList)) return;
+
+  let stepMap = page.querySelector(".article-step-map");
+  if (!stepMap) {
+    stepMap = document.createElement("figure");
+    stepMap.className = "article-step-map";
+    stepMap.append(document.createElement("figcaption"), document.createElement("ol"));
+  }
+
+  stepMap.querySelector("figcaption").textContent = translations[language].articleVisualGuideTitle;
+  const stepList = stepMap.querySelector("ol");
+  stepList.replaceChildren();
+
+  tocLinks.forEach((tocLink, index) => {
+    const targetId = tocLink.getAttribute("href").slice(1);
+    const target = document.getElementById(targetId);
+    if (!target) return;
+
+    const title = target.querySelector("h2")?.textContent.trim() || tocLink.textContent.trim();
+    const link = document.createElement("a");
+    link.href = `#${targetId}`;
+    link.setAttribute("aria-label", title);
+
+    const number = document.createElement("span");
+    number.className = "article-step-map-number";
+    number.textContent = String(index + 1).padStart(2, "0");
+
+    const label = document.createElement("strong");
+    label.textContent = title;
+    link.append(number, label);
+
+    const item = document.createElement("li");
+    item.append(link);
+    stepList.append(item);
+  });
+
+  if (!stepMap.isConnected) {
+    if (articleBody) articleBody.querySelector("section")?.after(stepMap);
+    else guideList.after(stepMap);
+  }
+}
+
 function setLanguage(nextLanguage, updateUrl = true) {
   if (!translations[nextLanguage]) {
     throw new RangeError(`Missing public-site translations for locale: ${nextLanguage}`);
@@ -1048,6 +1119,7 @@ function setLanguage(nextLanguage, updateUrl = true) {
     const text = translations[language][element.dataset.i18n];
     if (text) element.innerHTML = text;
   });
+  updateArticleStepMap();
   updateInputPlaceholders();
   updateCountryOptionLabels();
   document.querySelectorAll(".brand").forEach((brand) => {
@@ -2454,6 +2526,22 @@ function showView(view, updateHistory = true) {
 }
 
 document.addEventListener("click", (event) => {
+  const articleAnchor = event.target.closest(".article-toc a[href^='#'], .article-step-map a[href^='#']");
+  if (articleAnchor) {
+    const target = document.getElementById(articleAnchor.getAttribute("href").slice(1));
+    if (target) {
+      window.clearTimeout(articleHighlightTimeout);
+      page.querySelectorAll(".article-scroll-highlight").forEach((element) => {
+        element.classList.remove("article-scroll-highlight");
+      });
+      target.classList.add("article-scroll-highlight");
+      articleHighlightTimeout = window.setTimeout(
+        () => target.classList.remove("article-scroll-highlight"),
+        2000
+      );
+    }
+  }
+
   const viewButton = event.target.closest("[data-view]");
   if (viewButton && authScreen) {
     event.preventDefault();
