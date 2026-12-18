@@ -1074,6 +1074,33 @@ for (const [locale, [label, all, start, inventory, operations, software]] of Obj
   translations[locale].articlesFilterSoftware = software;
 }
 
+const backToAllGuidesTranslations = {
+  en: "Back to all guides",
+  ar: "العودة إلى كل الإرشادات",
+  fr: "Retour à tous les guides",
+  es: "Volver a todas las guías",
+  de: "Zurück zu allen Ratgebern",
+  it: "Torna a tutte le guide",
+  pt: "Voltar a todos os guias",
+  ru: "Вернуться ко всем руководствам",
+  zh: "返回所有指南",
+  ja: "すべてのガイドに戻る",
+  ko: "모든 가이드로 돌아가기",
+  hi: "सभी गाइड पर वापस जाएँ",
+  tr: "Tüm rehberlere dön",
+  nl: "Terug naar alle gidsen",
+  ur: "تمام رہنما مضامین پر واپس جائیں",
+  id: "Kembali ke semua panduan",
+  fa: "بازگشت به همه راهنماها",
+  el: "Επιστροφή σε όλους τους οδηγούς",
+  pl: "Wróć do wszystkich poradników",
+  vi: "Quay lại tất cả hướng dẫn",
+  th: "กลับไปที่คู่มือทั้งหมด"
+};
+for (const [locale, label] of Object.entries(backToAllGuidesTranslations)) {
+  translations[locale].contentBackToAllGuides = label;
+}
+
 const localizedBrandNames = {
   en: "Pharmora",
   ar: "فارمورا",
