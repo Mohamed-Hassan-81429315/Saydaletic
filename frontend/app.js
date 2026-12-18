@@ -2716,11 +2716,11 @@ const relatedArticleRecommendations = {
 };
 
 function initializeRelatedArticles() {
-  const articleBody = document.querySelector(".article-body");
-  if (!articleBody) return;
+  const articleContent = document.querySelector(".article-body, .guide-article");
+  if (!articleContent) return;
 
-  const actions = document.querySelector(".article-actions");
-  if (!actions) throw new Error("Article detail page is missing its article actions section.");
+  const actions = document.querySelector(".article-actions, .guide-actions");
+  if (!actions) throw new Error("Article detail page is missing its related-article insertion point.");
   const canonicalUrl = document.body.dataset.canonicalUrl;
   const articleSlug = canonicalUrl
     ? new URL(canonicalUrl, window.location.href).pathname.split("/").pop()?.replace(/\.html$/, "")
