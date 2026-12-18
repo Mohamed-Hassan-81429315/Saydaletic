@@ -2635,10 +2635,16 @@ function initializeHomeDemo() {
   const progressFill = player.querySelector(".home-demo-progress-fill");
   const timeLabel = player.querySelector("[data-demo-time]");
   const scenes = [...player.querySelectorAll("[data-demo-scene]")];
-  const typingFields = [...player.querySelectorAll("[data-demo-typing]")];
+  const typingFields = [...player.querySelectorAll("[data-demo-typing]")].map((element) => ({
+    element,
+    value: Array.from(element.dataset.demoTyping),
+    startTime: Number(element.dataset.demoStart),
+    container: element.closest(".demo-field, .demo-login-field")
+  }));
+  const keyDelays = [108, 146, 117, 162, 99, 135, 123, 151];
   if (!toggle || !progress || !progressFill || !timeLabel || scenes.length !== 5) return;
 
-  const sceneEnds = [3500, 18500, 22500, 27500, 30000];
+  const sceneEnds = [3500, 18700, 22700, 27300, 30000];
   const duration = sceneEnds[sceneEnds.length - 1];
   let elapsed = 0;
   let startedAt = 0;
@@ -2652,24 +2658,23 @@ function initializeHomeDemo() {
   };
 
   const typeDemoFields = (currentTime) => {
-    typingFields.forEach((field) => {
-      const value = field.dataset.demoTyping;
-      const timeSinceStart = currentTime - Number(field.dataset.demoStart);
+    typingFields.forEach(({ element, value, startTime, container }) => {
+      const timeSinceStart = currentTime - startTime;
       let typedCharacters = 0;
       let nextCharacterAt = 0;
 
-      for (const [index, character] of Array.from(value).entries()) {
-        nextCharacterAt += 100 + (index % 4) * 18;
+      for (const [index, character] of value.entries()) {
+        nextCharacterAt += keyDelays[index % keyDelays.length];
         if (character === " ") nextCharacterAt += 150;
         if (/[.@,]/.test(character)) nextCharacterAt += 120;
         if (timeSinceStart < nextCharacterAt) break;
         typedCharacters += 1;
       }
 
-      field.textContent = Array.from(value).slice(0, typedCharacters).join("");
-      field.closest(".demo-field, .demo-login-field").classList.toggle(
+      element.textContent = value.slice(0, typedCharacters).join("");
+      container.classList.toggle(
         "is-typing",
-        timeSinceStart >= 0 && typedCharacters < Array.from(value).length
+        timeSinceStart >= 0 && typedCharacters < value.length
       );
     });
   };
