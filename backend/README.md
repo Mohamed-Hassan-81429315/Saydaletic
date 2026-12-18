@@ -85,6 +85,12 @@ npm run dev
 Open `http://127.0.0.1:3000`. For production, set `PHARMORA_API_ORIGIN`
 before running `npm run build`, then use `npm start`.
 
+The frontend listens on all network interfaces. To open it from another device
+on the same network, visit `http://<machine-LAN-IP>:3000`. API requests use the
+same frontend origin and are proxied to `PHARMORA_API_ORIGIN` (Laravel by
+default), so the API does not need to be exposed directly to that device. Allow
+port 3000 through the machine's firewall only on networks you trust.
+
 ## Initial platform owner
 
 Set `HABBATY_OWNER_PASSWORD` in the selected backend's local `.env` file to a

@@ -2,11 +2,14 @@
   "source": "OpenStreetMap contributors",
   "license": "Open Database License (ODbL) 1.0",
   "sourceUrl": "https://www.openstreetmap.org/copyright",
-  "retrievedAt": "2026-12-17T23:35:35.025Z",
+  "retrievedAt": "2026-12-18T18:44:37.670Z",
   "placeTypes": [
     "city",
     "town",
-    "village"
+    "village",
+    "suburb",
+    "quarter",
+    "district"
   ],
   "governorates": [
     {
@@ -14,78 +17,6 @@
       "name": "Alexandria Governorate",
       "name_ar": "محافظة الإسكندرية",
       "places": [
-        {
-          "value": "1",
-          "name_en": "1",
-          "name_ar": "1",
-          "type": "village"
-        },
-        {
-          "value": "13",
-          "name_en": "13",
-          "name_ar": "13",
-          "type": "village"
-        },
-        {
-          "value": "14",
-          "name_en": "14",
-          "name_ar": "14",
-          "type": "village"
-        },
-        {
-          "value": "15",
-          "name_en": "15",
-          "name_ar": "15",
-          "type": "village"
-        },
-        {
-          "value": "16",
-          "name_en": "16",
-          "name_ar": "16",
-          "type": "village"
-        },
-        {
-          "value": "2",
-          "name_en": "2",
-          "name_ar": "2",
-          "type": "village"
-        },
-        {
-          "value": "20",
-          "name_en": "20",
-          "name_ar": "20",
-          "type": "village"
-        },
-        {
-          "value": "21",
-          "name_en": "21",
-          "name_ar": "21",
-          "type": "village"
-        },
-        {
-          "value": "22",
-          "name_en": "22",
-          "name_ar": "22",
-          "type": "village"
-        },
-        {
-          "value": "3",
-          "name_en": "3",
-          "name_ar": "3",
-          "type": "village"
-        },
-        {
-          "value": "4",
-          "name_en": "4",
-          "name_ar": "4",
-          "type": "village"
-        },
-        {
-          "value": "5",
-          "name_en": "5",
-          "name_ar": "5",
-          "type": "village"
-        },
         {
           "value": "Abu Qir",
           "name_en": "Abu Qir",
@@ -163,6 +94,24 @@
           "name_en": "Al Maks",
           "name_ar": "المكس",
           "type": "village"
+        },
+        {
+          "value": "Al Mandarah",
+          "name_en": "Al Mandarah",
+          "name_ar": "المندرة",
+          "type": "suburb"
+        },
+        {
+          "value": "Al Mandarah Bahary",
+          "name_en": "Al Mandarah Bahary",
+          "name_ar": "المندره بحرى",
+          "type": "suburb"
+        },
+        {
+          "value": "Al Qabbari",
+          "name_en": "Al Qabbari",
+          "name_ar": "القباري",
+          "type": "suburb"
         },
         {
           "value": "Al Qasimiyah",
@@ -249,6 +198,12 @@
           "type": "village"
         },
         {
+          "value": "El Maamoura El Shati",
+          "name_en": "El Maamoura El Shati",
+          "name_ar": "المعمورة الشاطئ",
+          "type": "suburb"
+        },
+        {
           "value": "Engineers Corp Village",
           "name_en": "Engineers Corp Village",
           "name_ar": "قرية سلاح المهندسين",
@@ -279,6 +234,12 @@
           "type": "village"
         },
         {
+          "value": "Izbat Nadi al Sayd",
+          "name_en": "Izbat Nadi al Sayd",
+          "name_ar": "عزبة نادي الصيد",
+          "type": "suburb"
+        },
+        {
           "value": "Izbat Nobar Pasha",
           "name_en": "Izbat Nobar Pasha",
           "name_ar": "عزبة نوبار باشا",
@@ -307,6 +268,12 @@
           "name_en": "Mayorka Village",
           "name_ar": "قرية مايوركا",
           "type": "village"
+        },
+        {
+          "value": "Miami",
+          "name_en": "Miami",
+          "name_ar": "ميامي",
+          "type": "suburb"
         },
         {
           "value": "Mustafa Kamil",
@@ -367,6 +334,12 @@
           "name_en": "Sidi Krier",
           "name_ar": "سيدي كرير",
           "type": "village"
+        },
+        {
+          "value": "Wardian",
+          "name_en": "Wardian",
+          "name_ar": "الورديان",
+          "type": "suburb"
         },
         {
           "value": "Zawiyat Abd al Qadir",
@@ -536,12 +509,6 @@
           "name_en": "Al-Mahamid",
           "name_ar": "المحاميد",
           "type": "village"
-        },
-        {
-          "value": "Aswan",
-          "name_en": "Aswan",
-          "name_ar": "أسوان",
-          "type": "city"
         },
         {
           "value": "Badr Al Din",
@@ -916,12 +883,6 @@
           "type": "village"
         },
         {
-          "value": "المحاميد",
-          "name_en": "المحاميد",
-          "name_ar": "المحاميد",
-          "type": "village"
-        },
-        {
           "value": "المحطة",
           "name_en": "المحطة",
           "name_ar": "المحطة",
@@ -1117,8 +1078,8 @@
         {
           "value": "Abnub",
           "name_en": "Abnub",
-          "name_ar": "ابنوب",
-          "type": "village"
+          "name_ar": "أبنوب",
+          "type": "town"
         },
         {
           "value": "Abu Kurayyim",
@@ -1127,10 +1088,16 @@
           "type": "village"
         },
         {
+          "value": "Abu Shams’ Siphon",
+          "name_en": "Abu Shams’ Siphon",
+          "name_ar": "سحارة أبو شمس",
+          "type": "village"
+        },
+        {
           "value": "Abu Tig",
           "name_en": "Abu Tig",
-          "name_ar": "ابو تيج",
-          "type": "village"
+          "name_ar": "أبو تيج",
+          "type": "town"
         },
         {
           "value": "Al Afadra",
@@ -1139,9 +1106,45 @@
           "type": "village"
         },
         {
+          "value": "Al Aghana",
+          "name_en": "Al Aghana",
+          "name_ar": "الأغانة",
+          "type": "village"
+        },
+        {
+          "value": "Al Azayza",
+          "name_en": "Al Azayza",
+          "name_ar": "العزائزة",
+          "type": "village"
+        },
+        {
+          "value": "Al Badari",
+          "name_en": "Al Badari",
+          "name_ar": "البداري",
+          "type": "town"
+        },
+        {
+          "value": "Al Badari",
+          "name_en": "Al Badari",
+          "name_ar": "البدارى",
+          "type": "town"
+        },
+        {
           "value": "Al Balayza",
           "name_en": "Al Balayza",
           "name_ar": "البلائزة",
+          "type": "village"
+        },
+        {
+          "value": "Al Barud al Sharqi",
+          "name_en": "Al Barud al Sharqi",
+          "name_ar": "البارود الشرقي",
+          "type": "village"
+        },
+        {
+          "value": "Al Bayyadiyah",
+          "name_en": "Al Bayyadiyah",
+          "name_ar": "البياضية",
           "type": "village"
         },
         {
@@ -1151,21 +1154,33 @@
           "type": "village"
         },
         {
+          "value": "Al Birba",
+          "name_en": "Al Birba",
+          "name_ar": "البربا",
+          "type": "village"
+        },
+        {
           "value": "Al Faruqiyah",
           "name_en": "Al Faruqiyah",
           "name_ar": "الفاروقية",
           "type": "village"
         },
         {
-          "value": "Al Ghurayyib",
-          "name_en": "Al Ghurayyib",
-          "name_ar": "الغريب",
+          "value": "Al Fayama’a",
+          "name_en": "Al Fayama’a",
+          "name_ar": "الفيماء",
           "type": "village"
         },
         {
-          "value": "Al Hagg Qandil",
-          "name_en": "Al Hagg Qandil",
-          "name_ar": "الحاج قنديل",
+          "value": "Al Ghanaym City",
+          "name_en": "Al Ghanaym City",
+          "name_ar": "مدينه الغنايم",
+          "type": "town"
+        },
+        {
+          "value": "Al Ghurayyeb",
+          "name_en": "Al Ghurayyeb",
+          "name_ar": "الغريب",
           "type": "village"
         },
         {
@@ -1175,9 +1190,27 @@
           "type": "village"
         },
         {
-          "value": "Al Iqal Bahri",
-          "name_en": "Al Iqal Bahri",
+          "value": "Al Iqal North",
+          "name_en": "Al Iqal North",
           "name_ar": "العقال بحري",
+          "type": "village"
+        },
+        {
+          "value": "Al Iqal North",
+          "name_en": "Al Iqal North",
+          "name_ar": "العقال بحرى",
+          "type": "village"
+        },
+        {
+          "value": "Al Iqal South",
+          "name_en": "Al Iqal South",
+          "name_ar": "العقال قبلي",
+          "type": "village"
+        },
+        {
+          "value": "Al Luqa",
+          "name_en": "Al Luqa",
+          "name_ar": "اللوقا",
           "type": "village"
         },
         {
@@ -1211,9 +1244,21 @@
           "type": "village"
         },
         {
-          "value": "Al Nikheila",
-          "name_en": "Al Nikheila",
-          "name_ar": "النخيلة",
+          "value": "Al Osmaniya",
+          "name_en": "Al Osmaniya",
+          "name_ar": "العثمانية",
+          "type": "village"
+        },
+        {
+          "value": "Al Ouana",
+          "name_en": "Al Ouana",
+          "name_ar": "العونة",
+          "type": "village"
+        },
+        {
+          "value": "Al Qaryah bi al Duwayr",
+          "name_en": "Al Qaryah bi al Duwayr",
+          "name_ar": "القرية بالدوير",
           "type": "village"
         },
         {
@@ -1223,21 +1268,21 @@
           "type": "town"
         },
         {
+          "value": "Al Shanayna",
+          "name_en": "Al Shanayna",
+          "name_ar": "الشنائنة",
+          "type": "village"
+        },
+        {
           "value": "Al Sharikat",
           "name_en": "Al Sharikat",
           "name_ar": "الشركات",
           "type": "town"
         },
         {
-          "value": "Al Tanagha",
-          "name_en": "Al Tanagha",
-          "name_ar": "التناغة",
-          "type": "village"
-        },
-        {
-          "value": "Al Wilidiya",
-          "name_en": "Al Wilidiya",
-          "name_ar": "الوليدية",
+          "value": "Al Waadilah",
+          "name_en": "Al Waadilah",
+          "name_ar": "الوعاضلة",
           "type": "village"
         },
         {
@@ -1289,6 +1334,18 @@
           "type": "village"
         },
         {
+          "value": "Awlad Elias",
+          "name_en": "Awlad Elias",
+          "name_ar": "البارود الغربي",
+          "type": "village"
+        },
+        {
+          "value": "Awlad Ilyas",
+          "name_en": "Awlad Ilyas",
+          "name_ar": "اولاد الياس",
+          "type": "village"
+        },
+        {
           "value": "Bani Sami",
           "name_en": "Bani Sami",
           "name_ar": "بني سميع",
@@ -1337,12 +1394,6 @@
           "type": "village"
         },
         {
-          "value": "Buwayt",
-          "name_en": "Buwayt",
-          "name_ar": "بويط",
-          "type": "village"
-        },
-        {
           "value": "Dairut",
           "name_en": "Dairut",
           "name_ar": "ديروط",
@@ -1379,15 +1430,21 @@
           "type": "town"
         },
         {
-          "value": "Diweir",
-          "name_en": "Diweir",
-          "name_ar": "الدوير",
-          "type": "village"
-        },
-        {
           "value": "Duwayr Ayid",
           "name_en": "Duwayr Ayid",
           "name_ar": "دوير عايد",
+          "type": "village"
+        },
+        {
+          "value": "El Ghanayem",
+          "name_en": "El Ghanayem",
+          "name_ar": "الغنايم",
+          "type": "town"
+        },
+        {
+          "value": "El Kadarik",
+          "name_en": "El Kadarik",
+          "name_ar": "الكداريك",
           "type": "village"
         },
         {
@@ -1397,9 +1454,15 @@
           "type": "village"
         },
         {
-          "value": "El Nikheila",
-          "name_en": "El Nikheila",
-          "name_ar": "النخيله",
+          "value": "El Nikhela",
+          "name_en": "El Nikhela",
+          "name_ar": "النخيلة",
+          "type": "village"
+        },
+        {
+          "value": "En Nawaura",
+          "name_en": "En Nawaura",
+          "name_ar": "النواورة",
           "type": "village"
         },
         {
@@ -1439,9 +1502,21 @@
           "type": "village"
         },
         {
-          "value": "Maadba",
-          "name_en": "Maadba",
-          "name_ar": "Maadba",
+          "value": "Kawm Sa'deh",
+          "name_en": "Kawm Sa'deh",
+          "name_ar": "كوم سعدة",
+          "type": "village"
+        },
+        {
+          "value": "Kawm Said al Gharbi",
+          "name_en": "Kawm Said al Gharbi",
+          "name_ar": "كوم سعيد الغربي",
+          "type": "village"
+        },
+        {
+          "value": "Madaba",
+          "name_en": "Madaba",
+          "name_ar": "معدبة",
           "type": "village"
         },
         {
@@ -1454,12 +1529,6 @@
           "value": "Manfalut",
           "name_en": "Manfalut",
           "name_ar": "منفلوط",
-          "type": "town"
-        },
-        {
-          "value": "Markaz Deir Mawas",
-          "name_en": "Markaz Deir Mawas",
-          "name_ar": "مركز دير مواس",
           "type": "town"
         },
         {
@@ -1493,9 +1562,9 @@
           "type": "village"
         },
         {
-          "value": "Nazlat al Ajjaji",
-          "name_en": "Nazlat al Ajjaji",
-          "name_ar": "نزلة العجاجي",
+          "value": "Nazlat al Adaimah",
+          "name_en": "Nazlat al Adaimah",
+          "name_ar": "نزلة العضائمة",
           "type": "village"
         },
         {
@@ -1511,9 +1580,27 @@
           "type": "village"
         },
         {
+          "value": "Nazlat Musbih",
+          "name_en": "Nazlat Musbih",
+          "name_ar": "نزلة مصبح",
+          "type": "village"
+        },
+        {
           "value": "Nazlet Abu Kaba",
           "name_en": "Nazlet Abu Kaba",
           "name_ar": "نزلة أبو كعبة",
+          "type": "village"
+        },
+        {
+          "value": "Nazlet al Kallabiya",
+          "name_en": "Nazlet al Kallabiya",
+          "name_ar": "نزلة الكلابية",
+          "type": "village"
+        },
+        {
+          "value": "Nazlet al Mughrebi",
+          "name_en": "Nazlet al Mughrebi",
+          "name_ar": "نزلة المغربي",
           "type": "village"
         },
         {
@@ -1523,9 +1610,15 @@
           "type": "village"
         },
         {
+          "value": "Nazlet Muhammad Ahmad",
+          "name_en": "Nazlet Muhammad Ahmad",
+          "name_ar": "نزلة محمد أحمد",
+          "type": "village"
+        },
+        {
           "value": "Nazlet Sheikh Shihata",
           "name_en": "Nazlet Sheikh Shihata",
-          "name_ar": "نزلة شيخ شحاطة",
+          "name_ar": "نزلة الشيخ شحاتة",
           "type": "village"
         },
         {
@@ -1541,21 +1634,21 @@
           "type": "village"
         },
         {
-          "value": "New Nasser City",
-          "name_en": "New Nasser City",
-          "name_ar": "ناصر الجديدة",
-          "type": "city"
-        },
-        {
           "value": "Qirgaris",
           "name_en": "Qirgaris",
           "name_ar": "قرقارص",
           "type": "village"
         },
         {
-          "value": "Rizqat Ad Dir Al Muharraq Village",
-          "name_en": "Rizqat Ad Dir Al Muharraq Village",
-          "name_ar": "قرية رزقة الدير المحرق",
+          "value": "Red Kawm",
+          "name_en": "Red Kawm",
+          "name_ar": "الكوم الأحمر",
+          "type": "village"
+        },
+        {
+          "value": "Rizqat Al Muharraq Monastry",
+          "name_en": "Rizqat Al Muharraq Monastry",
+          "name_ar": "رزقة الدير المحرق",
           "type": "village"
         },
         {
@@ -1565,15 +1658,27 @@
           "type": "town"
         },
         {
-          "value": "Sahil Siliim",
-          "name_en": "Sahil Siliim",
+          "value": "Sahel Silim",
+          "name_en": "Sahel Silim",
           "name_ar": "ساحل سليم",
-          "type": "village"
+          "type": "town"
         },
         {
           "value": "Sallam",
           "name_en": "Sallam",
           "name_ar": "سلام",
+          "type": "village"
+        },
+        {
+          "value": "Sarhan Cliff",
+          "name_en": "Sarhan Cliff",
+          "name_ar": "جرف سرحان",
+          "type": "village"
+        },
+        {
+          "value": "Sarraj Sons \\ Southern Arab Al Atyyat",
+          "name_en": "Sarraj Sons \\ Southern Arab Al Atyyat",
+          "name_ar": "أولاد سراج \\ عرب العطيات القبلية",
           "type": "village"
         },
         {
@@ -1604,7 +1709,7 @@
           "value": "Sidfa",
           "name_en": "Sidfa",
           "name_ar": "صدفا",
-          "type": "village"
+          "type": "town"
         },
         {
           "value": "Sixth",
@@ -1616,12 +1721,6 @@
           "value": "Sunbo",
           "name_en": "Sunbo",
           "name_ar": "صنبو",
-          "type": "village"
-        },
-        {
-          "value": "Tall al Amarna",
-          "name_en": "Tall al Amarna",
-          "name_ar": "تل العمارنة",
           "type": "village"
         },
         {
@@ -1637,9 +1736,9 @@
           "type": "village"
         },
         {
-          "value": "جرف سرحان",
-          "name_en": "جرف سرحان",
-          "name_ar": "جرف سرحان",
+          "value": "Zimamal Awlad Elias",
+          "name_en": "Zimamal Awlad Elias",
+          "name_ar": "زمام البارود و أولاد إلياس",
           "type": "village"
         },
         {
@@ -1647,12 +1746,6 @@
           "name_en": "قطعة 1",
           "name_ar": "قطعة 1",
           "type": "town"
-        },
-        {
-          "value": "مركز الفتح",
-          "name_en": "مركز الفتح",
-          "name_ar": "مركز الفتح",
-          "type": "city"
         }
       ]
     },
@@ -1809,12 +1902,6 @@
           "value": "Al-Mahmudiya",
           "name_en": "Al-Mahmudiya",
           "name_ar": "المحمودية",
-          "type": "town"
-        },
-        {
-          "value": "Al-Rahmaniya",
-          "name_en": "Al-Rahmaniya",
-          "name_ar": "الرحمانية",
           "type": "town"
         },
         {
@@ -2016,10 +2103,22 @@
           "type": "village"
         },
         {
+          "value": "Izbat Al Ababisah",
+          "name_en": "Izbat Al Ababisah",
+          "name_ar": "عزبة العبابسة",
+          "type": "suburb"
+        },
+        {
           "value": "Izbat al Awam",
           "name_en": "Izbat al Awam",
           "name_ar": "عزبة العوام",
           "type": "village"
+        },
+        {
+          "value": "Izbat Al Hamaydah",
+          "name_en": "Izbat Al Hamaydah",
+          "name_ar": "عزبة الحمايدة",
+          "type": "suburb"
         },
         {
           "value": "Izbat al Hamra",
@@ -2038,6 +2137,18 @@
           "name_en": "Izbat Ali Khidr",
           "name_ar": "عزبة علي خضر",
           "type": "village"
+        },
+        {
+          "value": "Izbat Bahnasi",
+          "name_en": "Izbat Bahnasi",
+          "name_ar": "عزبة بهنسي",
+          "type": "suburb"
+        },
+        {
+          "value": "Izbat Burj Rashid",
+          "name_en": "Izbat Burj Rashid",
+          "name_ar": "عزبة برج رشيد",
+          "type": "suburb"
         },
         {
           "value": "Izbat Karam al Bahriyah",
@@ -2110,6 +2221,12 @@
           "name_en": "Manshiyat al Awqaf",
           "name_ar": "منشية الأوقاف",
           "type": "village"
+        },
+        {
+          "value": "Markaz Shubra Khit",
+          "name_en": "Markaz Shubra Khit",
+          "name_ar": "مركز شبرا خيت",
+          "type": "suburb"
         },
         {
           "value": "Minyet Salama",
@@ -2449,12 +2566,6 @@
           "type": "village"
         },
         {
-          "value": "Al Fashn",
-          "name_en": "Al Fashn",
-          "name_ar": "الفشن",
-          "type": "village"
-        },
-        {
           "value": "Al Fuqqai",
           "name_en": "Al Fuqqai",
           "name_ar": "الفقاعي",
@@ -2621,12 +2732,6 @@
           "name_en": "Bayaad Al Arab",
           "name_ar": "Bayaad Al Arab",
           "type": "village"
-        },
-        {
-          "value": "Beba",
-          "name_en": "Beba",
-          "name_ar": "ببا",
-          "type": "town"
         },
         {
           "value": "Beni Muhammad Rashid",
@@ -2929,6 +3034,12 @@
           "type": "village"
         },
         {
+          "value": "Sumusta",
+          "name_en": "Sumusta",
+          "name_ar": "سمسطا",
+          "type": "village"
+        },
+        {
           "value": "Tall Abu Naruz",
           "name_en": "Tall Abu Naruz",
           "name_ar": "تل أبو ناروز",
@@ -3020,10 +3131,106 @@
           "type": "city"
         },
         {
+          "value": "Abbasseya",
+          "name_en": "Abbasseya",
+          "name_ar": "عباسية",
+          "type": "suburb"
+        },
+        {
+          "value": "Abdin",
+          "name_en": "Abdin",
+          "name_ar": "عابدين",
+          "type": "suburb"
+        },
+        {
           "value": "Abo El Hol Districts",
           "name_en": "Abo El Hol Districts",
           "name_ar": "أحياء أبو الهول",
           "type": "village"
+        },
+        {
+          "value": "Ain El Sira",
+          "name_en": "Ain El Sira",
+          "name_ar": "عين الصيرة",
+          "type": "suburb"
+        },
+        {
+          "value": "Ain Shams",
+          "name_en": "Ain Shams",
+          "name_ar": "عين شمس",
+          "type": "suburb"
+        },
+        {
+          "value": "Al Manyal",
+          "name_en": "Al Manyal",
+          "name_ar": "المنيل",
+          "type": "suburb"
+        },
+        {
+          "value": "Al-Azbakeya",
+          "name_en": "Al-Azbakeya",
+          "name_ar": "الأزبكية",
+          "type": "suburb"
+        },
+        {
+          "value": "Al-Helmeya",
+          "name_en": "Al-Helmeya",
+          "name_ar": "الحلمية",
+          "type": "suburb"
+        },
+        {
+          "value": "Al-Maasara",
+          "name_en": "Al-Maasara",
+          "name_ar": "المعصرة",
+          "type": "suburb"
+        },
+        {
+          "value": "Al-Mosky",
+          "name_en": "Al-Mosky",
+          "name_ar": "الموسكى",
+          "type": "suburb"
+        },
+        {
+          "value": "Al-Sabtiyya",
+          "name_en": "Al-Sabtiyya",
+          "name_ar": "السبتية",
+          "type": "suburb"
+        },
+        {
+          "value": "Al-Sayyida Zeinab",
+          "name_en": "Al-Sayyida Zeinab",
+          "name_ar": "السيدة زينب",
+          "type": "suburb"
+        },
+        {
+          "value": "Al-Zaher",
+          "name_en": "Al-Zaher",
+          "name_ar": "الظاهر",
+          "type": "suburb"
+        },
+        {
+          "value": "Al-Zaitoun",
+          "name_en": "Al-Zaitoun",
+          "name_ar": "الزيتون",
+          "type": "suburb"
+        },
+        {
+          "value": "Amiriya",
+          "name_en": "Amiriya",
+          "name_ar": "الأميرية",
+          "type": "suburb"
+        },
+        {
+          "value": "Bab al Luq",
+          "name_en": "Bab al Luq",
+          "name_ar": "باب اللوق",
+          "type": "suburb"
+        },
+        {
+          "value": "Bab Al-Shaaria",
+          "name_en": "Bab Al-Shaaria",
+          "name_ar": "باب الشعرية",
+          "type": "suburb"
         },
         {
           "value": "Badr",
@@ -3036,6 +3243,18 @@
           "name_en": "Banafseg Districts",
           "name_ar": "أحياء البنفسج",
           "type": "village"
+        },
+        {
+          "value": "Bitcho City",
+          "name_en": "Bitcho City",
+          "name_ar": "بيتشو سيتى",
+          "type": "suburb"
+        },
+        {
+          "value": "Boulak",
+          "name_en": "Boulak",
+          "name_ar": "بولاق",
+          "type": "suburb"
         },
         {
           "value": "Burg al Hudud",
@@ -3056,15 +3275,15 @@
           "type": "village"
         },
         {
+          "value": "Crystal Plaza",
+          "name_en": "Crystal Plaza",
+          "name_ar": "كريستال بلازا",
+          "type": "suburb"
+        },
+        {
           "value": "Districts of El Tagamoa El Khames",
           "name_en": "Districts of El Tagamoa El Khames",
           "name_ar": "أحياء التجمع الخامس",
-          "type": "village"
-        },
-        {
-          "value": "El Dimirdash",
-          "name_en": "El Dimirdash",
-          "name_ar": "الدمرداش",
           "type": "village"
         },
         {
@@ -3078,6 +3297,12 @@
           "name_en": "El Rehab",
           "name_ar": "الرحاب",
           "type": "village"
+        },
+        {
+          "value": "El Sakakini",
+          "name_en": "El Sakakini",
+          "name_ar": "السكاكينى",
+          "type": "suburb"
         },
         {
           "value": "El Sheikh Mubarak",
@@ -3098,10 +3323,58 @@
           "type": "village"
         },
         {
+          "value": "El-Darb El-Ahmar",
+          "name_en": "El-Darb El-Ahmar",
+          "name_ar": "الحلمية القديمة",
+          "type": "suburb"
+        },
+        {
+          "value": "El-Demerdash",
+          "name_en": "El-Demerdash",
+          "name_ar": "الدمرداش",
+          "type": "suburb"
+        },
+        {
+          "value": "El-Gamaliyya",
+          "name_en": "El-Gamaliyya",
+          "name_ar": "الجمالية",
+          "type": "suburb"
+        },
+        {
+          "value": "El-Ghuriyya",
+          "name_en": "El-Ghuriyya",
+          "name_ar": "الغورية",
+          "type": "suburb"
+        },
+        {
+          "value": "El-Khaleefa",
+          "name_en": "El-Khaleefa",
+          "name_ar": "الخليفة",
+          "type": "suburb"
+        },
+        {
+          "value": "El-Sharrabeya",
+          "name_en": "El-Sharrabeya",
+          "name_ar": "الشرابية",
+          "type": "suburb"
+        },
+        {
+          "value": "El-Waily",
+          "name_en": "El-Waily",
+          "name_ar": "الوايلى",
+          "type": "suburb"
+        },
+        {
           "value": "Fifteenth Of May",
           "name_en": "Fifteenth Of May",
           "name_ar": "الخامس عشر من مايو",
           "type": "city"
+        },
+        {
+          "value": "Fostat",
+          "name_en": "Fostat",
+          "name_ar": "الفسطاط",
+          "type": "suburb"
         },
         {
           "value": "Ganoob El Akademeya Districts",
@@ -3110,10 +3383,52 @@
           "type": "village"
         },
         {
+          "value": "Gardenia City",
+          "name_en": "Gardenia City",
+          "name_ar": "جاردينيا سيتي",
+          "type": "suburb"
+        },
+        {
+          "value": "Gezira",
+          "name_en": "Gezira",
+          "name_ar": "الجزيرة",
+          "type": "suburb"
+        },
+        {
+          "value": "Hadayek helwan",
+          "name_en": "Hadayek helwan",
+          "name_ar": "حدائق حلوان",
+          "type": "suburb"
+        },
+        {
+          "value": "Hadayeq Al-Zaitoun",
+          "name_en": "Hadayeq Al-Zaitoun",
+          "name_ar": "حدائق الزيتون",
+          "type": "suburb"
+        },
+        {
+          "value": "Heliopolis",
+          "name_en": "Heliopolis",
+          "name_ar": "مصر الجديدة",
+          "type": "suburb"
+        },
+        {
           "value": "Helwan",
           "name_en": "Helwan",
           "name_ar": "حلوان",
           "type": "city"
+        },
+        {
+          "value": "Islamic Cairo",
+          "name_en": "Islamic Cairo",
+          "name_ar": "القاهرة الإسلامية",
+          "type": "suburb"
+        },
+        {
+          "value": "La Vista City",
+          "name_en": "La Vista City",
+          "name_ar": "لافيستا سيتي",
+          "type": "suburb"
         },
         {
           "value": "Lotus Districts",
@@ -3128,10 +3443,28 @@
           "type": "village"
         },
         {
+          "value": "Maadi Heights",
+          "name_en": "Maadi Heights",
+          "name_ar": "معادى هايتس",
+          "type": "suburb"
+        },
+        {
           "value": "Madinaty",
           "name_en": "Madinaty",
           "name_ar": "مدينتي",
           "type": "town"
+        },
+        {
+          "value": "Manshiet Naser",
+          "name_en": "Manshiet Naser",
+          "name_ar": "منشية ناصر",
+          "type": "suburb"
+        },
+        {
+          "value": "Masr Al-Qadima",
+          "name_en": "Masr Al-Qadima",
+          "name_ar": "مصر القديمة",
+          "type": "suburb"
         },
         {
           "value": "Nargess Districts",
@@ -3143,7 +3476,7 @@
           "value": "Nasr City",
           "name_en": "Nasr City",
           "name_ar": "مدينة نصر",
-          "type": "city"
+          "type": "suburb"
         },
         {
           "value": "New Administrative Capital",
@@ -3182,10 +3515,22 @@
           "type": "city"
         },
         {
+          "value": "Rod El-Farag",
+          "name_en": "Rod El-Farag",
+          "name_ar": "روض الفرج",
+          "type": "suburb"
+        },
+        {
           "value": "Shark El Akademya Districts",
           "name_en": "Shark El Akademya Districts",
           "name_ar": "أحياء شرق الأكاديمية",
           "type": "village"
+        },
+        {
+          "value": "Tabarak City",
+          "name_en": "Tabarak City",
+          "name_ar": "مدينة تبارك",
+          "type": "suburb"
         },
         {
           "value": "Tura",
@@ -3200,10 +3545,28 @@
           "type": "village"
         },
         {
+          "value": "Uptown Cairo",
+          "name_en": "Uptown Cairo",
+          "name_ar": "أبتاون كايرو",
+          "type": "suburb"
+        },
+        {
+          "value": "Wadi Hof",
+          "name_en": "Wadi Hof",
+          "name_ar": "وادي حوف",
+          "type": "suburb"
+        },
+        {
           "value": "Yasmeen Districts",
           "name_en": "Yasmeen Districts",
           "name_ar": "أحياء الياسمين",
           "type": "village"
+        },
+        {
+          "value": "Zamalek",
+          "name_en": "Zamalek",
+          "name_ar": "الزمالك",
+          "type": "suburb"
         },
         {
           "value": "حلوان البلد",
@@ -3291,6 +3654,12 @@
           "type": "village"
         },
         {
+          "value": "Al Manzala",
+          "name_en": "Al Manzala",
+          "name_ar": "المنزلة",
+          "type": "town"
+        },
+        {
           "value": "Al Masara",
           "name_en": "Al Masara",
           "name_ar": "المعصرة",
@@ -3369,12 +3738,6 @@
           "type": "village"
         },
         {
-          "value": "Al-Manzala",
-          "name_en": "Al-Manzala",
-          "name_ar": "المنزلة",
-          "type": "town"
-        },
-        {
           "value": "Al-Qanan",
           "name_en": "Al-Qanan",
           "name_ar": "قريه القنان",
@@ -3401,7 +3764,7 @@
         {
           "value": "Bani Ebeid",
           "name_en": "Bani Ebeid",
-          "name_ar": "ملعب بني عبيد",
+          "name_ar": "بني عبيد",
           "type": "town"
         },
         {
@@ -3495,12 +3858,6 @@
           "type": "village"
         },
         {
-          "value": "Ezbet El Rawda",
-          "name_en": "Ezbet El Rawda",
-          "name_ar": "عزبة الروضة",
-          "type": "village"
-        },
-        {
           "value": "Ezbet Ghideedat Al Manzalah",
           "name_en": "Ezbet Ghideedat Al Manzalah",
           "name_ar": "عزبة جديدة المنزلة",
@@ -3517,6 +3874,12 @@
           "name_en": "Gamasa",
           "name_ar": "جمصة",
           "type": "city"
+        },
+        {
+          "value": "Ikhtab",
+          "name_en": "Ikhtab",
+          "name_ar": "إخطاب",
+          "type": "village"
         },
         {
           "value": "Izbat Abu Abdun",
@@ -3636,7 +3999,7 @@
           "value": "Kafr Sakr City",
           "name_en": "Kafr Sakr City",
           "name_ar": "مدينه كفر صقر",
-          "type": "city"
+          "type": "town"
         },
         {
           "value": "Kafr Salib Salama Village",
@@ -3667,12 +4030,6 @@
           "name_en": "Manshiyyat Sabri Abu Alam",
           "name_ar": "منشية صبري ابو علم",
           "type": "village"
-        },
-        {
-          "value": "Matareya Town",
-          "name_en": "Matareya Town",
-          "name_ar": "المطرية",
-          "type": "town"
         },
         {
           "value": "Meet Dafer",
@@ -3825,12 +4182,6 @@
           "type": "village"
         },
         {
-          "value": "Shawa",
-          "name_en": "Shawa",
-          "name_ar": "شاوة",
-          "type": "village"
-        },
-        {
           "value": "Shawah",
           "name_en": "Shawah",
           "name_ar": "شاوة",
@@ -3901,12 +4252,6 @@
           "name_en": "أبودشيشة",
           "name_ar": "أبودشيشة",
           "type": "village"
-        },
-        {
-          "value": "إخطاب",
-          "name_en": "إخطاب",
-          "name_ar": "إخطاب",
-          "type": "city"
         },
         {
           "value": "الحاج معوض",
@@ -4004,12 +4349,6 @@
           "name_en": "Damietta",
           "name_ar": "دمياط",
           "type": "city"
-        },
-        {
-          "value": "Ezbat Abd-Elkader",
-          "name_en": "Ezbat Abd-Elkader",
-          "name_ar": "عزبة عبد القادر",
-          "type": "village"
         },
         {
           "value": "Ezbet Abdelkader",
@@ -4367,12 +4706,6 @@
           "type": "village"
         },
         {
-          "value": "Gharaq",
-          "name_en": "Gharaq",
-          "name_ar": "الغرق",
-          "type": "village"
-        },
-        {
           "value": "Ghoroud El Manaqir El Baharia",
           "name_en": "Ghoroud El Manaqir El Baharia",
           "name_ar": "غرود المناقير البحرية",
@@ -4583,6 +4916,18 @@
           "type": "village"
         },
         {
+          "value": "Monshaat Sanoras",
+          "name_en": "Monshaat Sanoras",
+          "name_ar": "Monshaat Sanoras",
+          "type": "suburb"
+        },
+        {
+          "value": "Monshaat Tantawy",
+          "name_en": "Monshaat Tantawy",
+          "name_ar": "Monshaat Tantawy",
+          "type": "suburb"
+        },
+        {
           "value": "Mutul",
           "name_en": "Mutul",
           "name_ar": "مطول",
@@ -4627,12 +4972,6 @@
         {
           "value": "Qasr al Sagha",
           "name_en": "Qasr al Sagha",
-          "name_ar": "قصر الصاغة",
-          "type": "village"
-        },
-        {
-          "value": "Qasr el Sagha",
-          "name_en": "Qasr el Sagha",
           "name_ar": "قصر الصاغة",
           "type": "village"
         },
@@ -5184,6 +5523,12 @@
           "type": "village"
         },
         {
+          "value": "Mahlet Marhoum",
+          "name_en": "Mahlet Marhoum",
+          "name_ar": "محلة مرحوم",
+          "type": "suburb"
+        },
+        {
           "value": "Mahmoud Abou Shalib",
           "name_en": "Mahmoud Abou Shalib",
           "name_ar": "محمود ابو شليب",
@@ -5418,6 +5763,12 @@
           "type": "village"
         },
         {
+          "value": "مديرية الغربية",
+          "name_en": "مديرية الغربية",
+          "name_ar": "مديرية الغربية",
+          "type": "district"
+        },
+        {
           "value": "مسجد وصيف",
           "name_en": "مسجد وصيف",
           "name_ar": "مسجد وصيف",
@@ -5431,10 +5782,82 @@
       "name_ar": "محافظة الجيزة",
       "places": [
         {
+          "value": "10th District",
+          "name_en": "10th District",
+          "name_ar": "الحى العاشر",
+          "type": "suburb"
+        },
+        {
+          "value": "11th District",
+          "name_en": "11th District",
+          "name_ar": "الحى الحادى عشر",
+          "type": "suburb"
+        },
+        {
+          "value": "12th District",
+          "name_en": "12th District",
+          "name_ar": "الحي الثاني عشر",
+          "type": "suburb"
+        },
+        {
+          "value": "1st District",
+          "name_en": "1st District",
+          "name_ar": "الحى الأول",
+          "type": "suburb"
+        },
+        {
+          "value": "2nd District",
+          "name_en": "2nd District",
+          "name_ar": "الحى الثانى",
+          "type": "suburb"
+        },
+        {
+          "value": "3rd District",
+          "name_en": "3rd District",
+          "name_ar": "الحى الثالث",
+          "type": "suburb"
+        },
+        {
+          "value": "4th District",
+          "name_en": "4th District",
+          "name_ar": "الحى الرابع",
+          "type": "suburb"
+        },
+        {
+          "value": "5th District",
+          "name_en": "5th District",
+          "name_ar": "الحى الخامس",
+          "type": "suburb"
+        },
+        {
+          "value": "6th District",
+          "name_en": "6th District",
+          "name_ar": "الحي السادس",
+          "type": "suburb"
+        },
+        {
           "value": "6th of October",
           "name_en": "6th of October",
           "name_ar": "السادس من أكتوبر",
           "type": "city"
+        },
+        {
+          "value": "7th District",
+          "name_en": "7th District",
+          "name_ar": "الحي السابع",
+          "type": "suburb"
+        },
+        {
+          "value": "8th District",
+          "name_en": "8th District",
+          "name_ar": "الحى الثامن",
+          "type": "suburb"
+        },
+        {
+          "value": "9th District",
+          "name_en": "9th District",
+          "name_ar": "الحى التاسع",
+          "type": "suburb"
         },
         {
           "value": "Abu An Numrus",
@@ -5489,6 +5912,12 @@
           "name_en": "Al Dinnawiya",
           "name_ar": "الدناوية",
           "type": "village"
+        },
+        {
+          "value": "Al Fardous City",
+          "name_en": "Al Fardous City",
+          "name_ar": "حي الفردوس",
+          "type": "suburb"
         },
         {
           "value": "Al Hagir",
@@ -5563,6 +5992,12 @@
           "type": "town"
         },
         {
+          "value": "Al-Ashgar Suburb",
+          "name_en": "Al-Ashgar Suburb",
+          "name_ar": "حي الأشجار",
+          "type": "suburb"
+        },
+        {
           "value": "Al-Fahmyyin",
           "name_en": "Al-Fahmyyin",
           "name_ar": "الفهميين",
@@ -5593,12 +6028,6 @@
           "type": "village"
         },
         {
-          "value": "Ash Sheikh Zayed",
-          "name_en": "Ash Sheikh Zayed",
-          "name_ar": "الشيخ زايد",
-          "type": "city"
-        },
-        {
           "value": "Baharmis",
           "name_en": "Baharmis",
           "name_ar": "بهرمس",
@@ -5621,6 +6050,12 @@
           "name_en": "Bawiti",
           "name_ar": "الباويطى",
           "type": "town"
+        },
+        {
+          "value": "Been Al-Sarayat",
+          "name_en": "Been Al-Sarayat",
+          "name_ar": "بين السرايات",
+          "type": "suburb"
         },
         {
           "value": "Belleville",
@@ -5647,6 +6082,12 @@
           "type": "village"
         },
         {
+          "value": "Bulaq Al-Dakrour",
+          "name_en": "Bulaq Al-Dakrour",
+          "name_ar": "بولاق الدكرور",
+          "type": "suburb"
+        },
+        {
           "value": "Continental Gardens",
           "name_en": "Continental Gardens",
           "name_ar": "كونتيننتال غاردنز",
@@ -5663,6 +6104,42 @@
           "name_en": "Dair Al Maimoun Village",
           "name_ar": "قريه دير الميمون",
           "type": "village"
+        },
+        {
+          "value": "Dokki",
+          "name_en": "Dokki",
+          "name_ar": "الدقى",
+          "type": "suburb"
+        },
+        {
+          "value": "Ebni Betak 3",
+          "name_en": "Ebni Betak 3",
+          "name_ar": "ابنى بيتك 3",
+          "type": "suburb"
+        },
+        {
+          "value": "Ebni Betak 4",
+          "name_en": "Ebni Betak 4",
+          "name_ar": "ابنى بيتك 4",
+          "type": "suburb"
+        },
+        {
+          "value": "Ebni Betak 5",
+          "name_en": "Ebni Betak 5",
+          "name_ar": "ابنى بيتك 5",
+          "type": "suburb"
+        },
+        {
+          "value": "Ebni Betak 7",
+          "name_en": "Ebni Betak 7",
+          "name_ar": "ابنى بيتك 7",
+          "type": "suburb"
+        },
+        {
+          "value": "El Agouza",
+          "name_en": "El Agouza",
+          "name_ar": "العجوزة",
+          "type": "suburb"
         },
         {
           "value": "El Badrashein",
@@ -5687,6 +6164,12 @@
           "name_en": "El Karma 2",
           "name_ar": "الكرمة 2",
           "type": "village"
+        },
+        {
+          "value": "El Mohandesin",
+          "name_en": "El Mohandesin",
+          "name_ar": "المهندسين",
+          "type": "suburb"
         },
         {
           "value": "El Mohandesin Gardens",
@@ -5717,6 +6200,12 @@
           "name_en": "El Solaymania Gardens",
           "name_ar": "حدائق السليمانية",
           "type": "village"
+        },
+        {
+          "value": "Gardina Park valley",
+          "name_en": "Gardina Park valley",
+          "name_ar": "قرية جاردينيا بارك",
+          "type": "suburb"
         },
         {
           "value": "Gezirat Al Korimat",
@@ -5767,6 +6256,12 @@
           "type": "village"
         },
         {
+          "value": "Greenland",
+          "name_en": "Greenland",
+          "name_ar": "غرينلاند",
+          "type": "suburb"
+        },
+        {
           "value": "Greenz Gardens",
           "name_en": "Greenz Gardens",
           "name_ar": "الحدائق الخضراء",
@@ -5777,6 +6272,18 @@
           "name_en": "Harra",
           "name_ar": "حرة",
           "type": "village"
+        },
+        {
+          "value": "Ibna Al-Giza",
+          "name_en": "Ibna Al-Giza",
+          "name_ar": "مساكن أبناء الجيزة",
+          "type": "suburb"
+        },
+        {
+          "value": "Imbaba",
+          "name_en": "Imbaba",
+          "name_ar": "إمبابة",
+          "type": "suburb"
         },
         {
           "value": "Jasmine",
@@ -5827,6 +6334,18 @@
           "type": "village"
         },
         {
+          "value": "Kit Kat",
+          "name_en": "Kit Kat",
+          "name_ar": "كيت كات",
+          "type": "suburb"
+        },
+        {
+          "value": "Kom al Akhdar",
+          "name_en": "Kom al Akhdar",
+          "name_ar": "كوم الأخضر",
+          "type": "suburb"
+        },
+        {
           "value": "La Ville",
           "name_en": "La Ville",
           "name_ar": "لا فيل",
@@ -5869,6 +6388,18 @@
           "type": "village"
         },
         {
+          "value": "Media Production City",
+          "name_en": "Media Production City",
+          "name_ar": "مدينة الأنتاج الأعلامى",
+          "type": "suburb"
+        },
+        {
+          "value": "Meet Oqba",
+          "name_en": "Meet Oqba",
+          "name_ar": "ميت عقبة",
+          "type": "suburb"
+        },
+        {
           "value": "Minshat Dahshur",
           "name_en": "Minshat Dahshur",
           "name_ar": "منشأة دهشور",
@@ -5899,6 +6430,12 @@
           "type": "village"
         },
         {
+          "value": "Nazlet al Batran",
+          "name_en": "Nazlet al Batran",
+          "name_ar": "نزلة البطران",
+          "type": "suburb"
+        },
+        {
           "value": "Nazlet Al-Jabriyah",
           "name_en": "Nazlet Al-Jabriyah",
           "name_ar": "نزلة الجابرية",
@@ -5927,6 +6464,12 @@
           "name_en": "Qiblya",
           "name_ar": "قبلية",
           "type": "village"
+        },
+        {
+          "value": "Rayhana Compound",
+          "name_en": "Rayhana Compound",
+          "name_ar": "كمبوند ريحانة",
+          "type": "suburb"
         },
         {
           "value": "Royal City",
@@ -5977,12 +6520,6 @@
           "type": "city"
         },
         {
-          "value": "Siqeiz",
-          "name_en": "Siqeiz",
-          "name_ar": "سقيل",
-          "type": "village"
-        },
-        {
           "value": "Smart Village",
           "name_en": "Smart Village",
           "name_ar": "القرية الذكية",
@@ -5992,6 +6529,12 @@
           "value": "Tahma",
           "name_en": "Tahma",
           "name_ar": "تهما",
+          "type": "village"
+        },
+        {
+          "value": "Tahma",
+          "name_en": "Tahma",
+          "name_ar": "طهما و منشأة عبد السيد",
           "type": "village"
         },
         {
@@ -6047,6 +6590,12 @@
           "name_en": "Zayed Oasis 2",
           "name_ar": "زايد أوازيس 2",
           "type": "village"
+        },
+        {
+          "value": "ابنى بيتك",
+          "name_en": "ابنى بيتك",
+          "name_ar": "ابنى بيتك",
+          "type": "suburb"
         },
         {
           "value": "صول",
@@ -6261,18 +6810,6 @@
           "type": "village"
         },
         {
-          "value": "Damru",
-          "name_en": "Damru",
-          "name_ar": "دمرو",
-          "type": "village"
-        },
-        {
-          "value": "Desouk",
-          "name_en": "Desouk",
-          "name_ar": "دسوق",
-          "type": "city"
-        },
-        {
           "value": "Diminka",
           "name_en": "Diminka",
           "name_ar": "دمنكة",
@@ -6324,12 +6861,6 @@
           "value": "Ezbet al Ninal",
           "name_en": "Ezbet al Ninal",
           "name_ar": "عزبة النعناعى",
-          "type": "village"
-        },
-        {
-          "value": "Ezbet al Qunn",
-          "name_en": "Ezbet al Qunn",
-          "name_ar": "عزبة القن",
           "type": "village"
         },
         {
@@ -6651,12 +7182,6 @@
           "type": "city"
         },
         {
-          "value": "Kafr Ibrahim",
-          "name_en": "Kafr Ibrahim",
-          "name_ar": "كفر إبراهيم",
-          "type": "village"
-        },
-        {
           "value": "Kafr Magar",
           "name_en": "Kafr Magar",
           "name_ar": "كفر مجر",
@@ -6715,12 +7240,6 @@
           "name_en": "manshyet Qebret",
           "name_ar": "منشيه قبريط",
           "type": "village"
-        },
-        {
-          "value": "Masyaf Baltim",
-          "name_en": "Masyaf Baltim",
-          "name_ar": "مصيف بلطيم",
-          "type": "city"
         },
         {
           "value": "meniat ganag",
@@ -6927,21 +7446,9 @@
           "type": "village"
         },
         {
-          "value": "عزبة محي بك",
-          "name_en": "عزبة محي بك",
-          "name_ar": "عزبة محي بك",
-          "type": "village"
-        },
-        {
           "value": "عزبة مرسي الملاح",
           "name_en": "عزبة مرسي الملاح",
           "name_ar": "عزبة مرسي الملاح",
-          "type": "village"
-        },
-        {
-          "value": "عزبة مفتاح",
-          "name_en": "عزبة مفتاح",
-          "name_ar": "عزبة مفتاح",
           "type": "village"
         },
         {
@@ -7126,6 +7633,12 @@
           "type": "city"
         },
         {
+          "value": "Luxor City",
+          "name_en": "Luxor City",
+          "name_ar": "مدينه الاقصر",
+          "type": "suburb"
+        },
+        {
           "value": "Monsha'et Al Amary",
           "name_en": "Monsha'et Al Amary",
           "name_ar": "منشاه العمارى",
@@ -7247,54 +7760,6 @@
       "name_ar": "محافظة مطروح",
       "places": [
         {
-          "value": "23",
-          "name_en": "23",
-          "name_ar": "23",
-          "type": "village"
-        },
-        {
-          "value": "24",
-          "name_en": "24",
-          "name_ar": "24",
-          "type": "village"
-        },
-        {
-          "value": "25",
-          "name_en": "25",
-          "name_ar": "25",
-          "type": "village"
-        },
-        {
-          "value": "26",
-          "name_en": "26",
-          "name_ar": "26",
-          "type": "village"
-        },
-        {
-          "value": "27",
-          "name_en": "27",
-          "name_ar": "27",
-          "type": "village"
-        },
-        {
-          "value": "28",
-          "name_en": "28",
-          "name_ar": "28",
-          "type": "village"
-        },
-        {
-          "value": "29",
-          "name_en": "29",
-          "name_ar": "29",
-          "type": "village"
-        },
-        {
-          "value": "Abu Al Gharadiq",
-          "name_en": "Abu Al Gharadiq",
-          "name_ar": "أبو الغراديق",
-          "type": "village"
-        },
-        {
           "value": "Abu Gharadic",
           "name_en": "Abu Gharadic",
           "name_ar": "أبو الغراديق",
@@ -7361,6 +7826,12 @@
           "type": "village"
         },
         {
+          "value": "Arezzo",
+          "name_en": "Arezzo",
+          "name_ar": "أريزو",
+          "type": "suburb"
+        },
+        {
           "value": "As Sallum",
           "name_en": "As Sallum",
           "name_ar": "السلوم",
@@ -7389,6 +7860,12 @@
           "name_en": "Bir Al-Nas",
           "name_ar": "Bir Al-Nas",
           "type": "village"
+        },
+        {
+          "value": "Blanca",
+          "name_en": "Blanca",
+          "name_ar": "بلانكا",
+          "type": "suburb"
         },
         {
           "value": "Borg Al Arab",
@@ -7443,6 +7920,12 @@
           "name_en": "Cascada",
           "name_ar": "كاسكادا",
           "type": "village"
+        },
+        {
+          "value": "Catania",
+          "name_en": "Catania",
+          "name_ar": "كاتانيا",
+          "type": "suburb"
         },
         {
           "value": "Dalia Village",
@@ -7703,6 +8186,12 @@
           "type": "village"
         },
         {
+          "value": "Isola",
+          "name_en": "Isola",
+          "name_ar": "إيسولا",
+          "type": "suburb"
+        },
+        {
           "value": "Izbat Mallul",
           "name_en": "Izbat Mallul",
           "name_ar": "عزبة ملول",
@@ -7767,6 +8256,12 @@
           "name_en": "Lolo'et Heliopolis",
           "name_ar": "لؤلؤة هليوبوليس",
           "type": "village"
+        },
+        {
+          "value": "Madara",
+          "name_en": "Madara",
+          "name_ar": "محدرة",
+          "type": "suburb"
         },
         {
           "value": "Marabella",
@@ -8033,10 +8528,22 @@
           "type": "town"
         },
         {
+          "value": "Valencia",
+          "name_en": "Valencia",
+          "name_ar": "فالنسيا",
+          "type": "suburb"
+        },
+        {
           "value": "Valencia Resosrt",
           "name_en": "Valencia Resosrt",
           "name_ar": "Valencia Resosrt",
           "type": "village"
+        },
+        {
+          "value": "Veneto",
+          "name_en": "Veneto",
+          "name_ar": "فينيتو",
+          "type": "suburb"
         },
         {
           "value": "Venus",
@@ -8049,6 +8556,24 @@
           "name_en": "Venus 2 Lakes resort",
           "name_ar": "فينوس 2 منتجع البحيرات",
           "type": "village"
+        },
+        {
+          "value": "Verdi",
+          "name_en": "Verdi",
+          "name_ar": "فيردى",
+          "type": "suburb"
+        },
+        {
+          "value": "Verona",
+          "name_en": "Verona",
+          "name_ar": "فيرونا",
+          "type": "suburb"
+        },
+        {
+          "value": "Victoria",
+          "name_en": "Victoria",
+          "name_ar": "فيكتوريا",
+          "type": "suburb"
         },
         {
           "value": "Wadi Delga",
@@ -8640,12 +9165,6 @@
           "type": "village"
         },
         {
-          "value": "New Al Minya",
-          "name_en": "New Al Minya",
-          "name_ar": "المنيا الجديدة",
-          "type": "city"
-        },
-        {
           "value": "New Mallawi City",
           "name_en": "New Mallawi City",
           "name_ar": "مدينة ملوي الجديدة",
@@ -8869,6 +9388,12 @@
           "type": "village"
         },
         {
+          "value": "Ebni Baitak",
+          "name_en": "Ebni Baitak",
+          "name_ar": "ابني بيتك",
+          "type": "suburb"
+        },
+        {
           "value": "Ezbet El Malik",
           "name_en": "Ezbet El Malik",
           "name_ar": "عزبه الملك",
@@ -8965,6 +9490,12 @@
           "type": "town"
         },
         {
+          "value": "Markaz Tala",
+          "name_en": "Markaz Tala",
+          "name_ar": "مركز تلا",
+          "type": "suburb"
+        },
+        {
           "value": "Mit Al Dreig Village",
           "name_en": "Mit Al Dreig Village",
           "name_ar": "قريه ميت الدريج",
@@ -8992,6 +9523,12 @@
           "value": "Sadat City",
           "name_en": "Sadat City",
           "name_ar": "السادات",
+          "type": "city"
+        },
+        {
+          "value": "Sadat City",
+          "name_en": "Sadat City",
+          "name_ar": "مدينة السادات",
           "type": "city"
         },
         {
@@ -9580,6 +10117,12 @@
           "type": "city"
         },
         {
+          "value": "Housing 5000",
+          "name_en": "Housing 5000",
+          "name_ar": "مساكن ٥٠٠٠",
+          "type": "suburb"
+        },
+        {
           "value": "Kabouti",
           "name_en": "Kabouti",
           "name_ar": "القبوطي",
@@ -9589,6 +10132,12 @@
           "value": "Port Fuad",
           "name_en": "Port Fuad",
           "name_ar": "بورفؤاد",
+          "type": "town"
+        },
+        {
+          "value": "Port Fuad",
+          "name_en": "Port Fuad",
+          "name_ar": "Port Fuad",
           "type": "town"
         },
         {
@@ -9725,6 +10274,12 @@
           "type": "village"
         },
         {
+          "value": "Bahteem",
+          "name_en": "Bahteem",
+          "name_ar": "بهتيم",
+          "type": "suburb"
+        },
+        {
           "value": "Balaqs",
           "name_en": "Balaqs",
           "name_ar": "بلقس",
@@ -9821,12 +10376,6 @@
           "type": "village"
         },
         {
-          "value": "Kom Alatroun",
-          "name_en": "Kom Alatroun",
-          "name_ar": "طوخ",
-          "type": "village"
-        },
-        {
           "value": "Kom Eshfin",
           "name_en": "Kom Eshfin",
           "name_ar": "كوم اشفين",
@@ -9837,6 +10386,12 @@
           "name_en": "Mansuret Namul",
           "name_ar": "منصورة نامول",
           "type": "village"
+        },
+        {
+          "value": "Markaz Tukh",
+          "name_en": "Markaz Tukh",
+          "name_ar": "مركز طوخ",
+          "type": "suburb"
         },
         {
           "value": "Minshat Shubra Haris",
@@ -9883,6 +10438,12 @@
         {
           "value": "Musturud",
           "name_en": "Musturud",
+          "name_ar": "مسطرد",
+          "type": "suburb"
+        },
+        {
+          "value": "Musturud",
+          "name_en": "Musturud",
           "name_ar": "مسطرود",
           "type": "village"
         },
@@ -9921,6 +10482,12 @@
           "name_en": "Ramleh",
           "name_ar": "رملة",
           "type": "village"
+        },
+        {
+          "value": "Salam City",
+          "name_en": "Salam City",
+          "name_ar": "Salam City",
+          "type": "suburb"
         },
         {
           "value": "Shebin el Qanater",
@@ -10261,6 +10828,12 @@
           "type": "town"
         },
         {
+          "value": "Al Dahar",
+          "name_en": "Al Dahar",
+          "name_ar": "Al Dahar",
+          "type": "suburb"
+        },
+        {
           "value": "Al Hadaba",
           "name_en": "Al Hadaba",
           "name_ar": "الهضبة",
@@ -10277,6 +10850,12 @@
           "name_en": "Al Qusair City",
           "name_ar": "مدينه القصير",
           "type": "city"
+        },
+        {
+          "value": "Arabia",
+          "name_en": "Arabia",
+          "name_ar": "Arabia",
+          "type": "suburb"
         },
         {
           "value": "Ash Shalatin",
@@ -10303,10 +10882,28 @@
           "type": "village"
         },
         {
+          "value": "El Aheya",
+          "name_en": "El Aheya",
+          "name_ar": "El Aheya",
+          "type": "suburb"
+        },
+        {
+          "value": "El Fersan",
+          "name_en": "El Fersan",
+          "name_ar": "الفرسان",
+          "type": "suburb"
+        },
+        {
           "value": "El Gouna",
           "name_en": "El Gouna",
           "name_ar": "الجونة",
           "type": "town"
+        },
+        {
+          "value": "El Kawther",
+          "name_en": "El Kawther",
+          "name_ar": "El Kawther",
+          "type": "suburb"
         },
         {
           "value": "El Quseir",
@@ -10333,10 +10930,28 @@
           "type": "town"
         },
         {
+          "value": "Long Beach",
+          "name_en": "Long Beach",
+          "name_ar": "Long Beach",
+          "type": "suburb"
+        },
+        {
           "value": "Madinat Coraya",
           "name_en": "Madinat Coraya",
           "name_ar": "Madinat Coraya",
           "type": "village"
+        },
+        {
+          "value": "Makadi Bay",
+          "name_en": "Makadi Bay",
+          "name_ar": "Makadi Bay",
+          "type": "suburb"
+        },
+        {
+          "value": "Marina Hurghada",
+          "name_en": "Marina Hurghada",
+          "name_ar": "مارينا الغردقة",
+          "type": "suburb"
         },
         {
           "value": "Marsa Alam",
@@ -10355,6 +10970,30 @@
           "name_en": "Monastery of Saint Anthony",
           "name_ar": "دير الانبا انطونيوس",
           "type": "village"
+        },
+        {
+          "value": "Mubarak 2",
+          "name_en": "Mubarak 2",
+          "name_ar": "Mubarak 2",
+          "type": "suburb"
+        },
+        {
+          "value": "New Hurghada",
+          "name_en": "New Hurghada",
+          "name_ar": "الغردقة الجديدة",
+          "type": "suburb"
+        },
+        {
+          "value": "New Town",
+          "name_en": "New Town",
+          "name_ar": "البلدة الجديدة",
+          "type": "suburb"
+        },
+        {
+          "value": "Old Town",
+          "name_en": "Old Town",
+          "name_ar": "البلدة القديمة",
+          "type": "suburb"
         },
         {
           "value": "Port Ghalib",
@@ -10387,16 +11026,40 @@
           "type": "city"
         },
         {
+          "value": "Sahl Hasheesh",
+          "name_en": "Sahl Hasheesh",
+          "name_ar": "Sahl Hasheesh",
+          "type": "suburb"
+        },
+        {
+          "value": "Sakkala",
+          "name_en": "Sakkala",
+          "name_ar": "Sakkala",
+          "type": "suburb"
+        },
+        {
           "value": "Sheikh Shadli",
           "name_en": "Sheikh Shadli",
           "name_ar": "شيخ شاذلى",
           "type": "town"
         },
         {
+          "value": "Soma Bay",
+          "name_en": "Soma Bay",
+          "name_ar": "Soma Bay",
+          "type": "suburb"
+        },
+        {
           "value": "Suhein",
           "name_en": "Suhein",
           "name_ar": "سوهين",
           "type": "town"
+        },
+        {
+          "value": "Touristic Villages",
+          "name_en": "Touristic Villages",
+          "name_ar": "القرى السياحية",
+          "type": "suburb"
         },
         {
           "value": "Zaafaranah",
@@ -10417,12 +11080,6 @@
       "name": "Sharqia Governorate",
       "name_ar": "محافظة الشرقية",
       "places": [
-        {
-          "value": "10th of Ramadan",
-          "name_en": "10th of Ramadan",
-          "name_ar": "العاشر من رمضان",
-          "type": "city"
-        },
         {
           "value": "10th of Ramadan City",
           "name_en": "10th of Ramadan City",
@@ -10628,16 +11285,40 @@
           "type": "village"
         },
         {
+          "value": "B1",
+          "name_en": "B1",
+          "name_ar": "ب1",
+          "type": "suburb"
+        },
+        {
+          "value": "B3",
+          "name_en": "B3",
+          "name_ar": "ب3",
+          "type": "suburb"
+        },
+        {
           "value": "Banayus",
           "name_en": "Banayus",
           "name_ar": "بنايوس",
           "type": "village"
         },
         {
+          "value": "Bani Amir",
+          "name_en": "Bani Amir",
+          "name_ar": "بني امير",
+          "type": "suburb"
+        },
+        {
           "value": "Bilbeis",
           "name_en": "Bilbeis",
           "name_ar": "بلبيس",
           "type": "city"
+        },
+        {
+          "value": "C2",
+          "name_en": "C2",
+          "name_ar": "ج2",
+          "type": "suburb"
         },
         {
           "value": "Dahmasha",
@@ -10662,12 +11343,6 @@
           "name_en": "Diarb Negm",
           "name_ar": "ديرب نجم",
           "type": "city"
-        },
-        {
-          "value": "Diyarb Nigm",
-          "name_en": "Diyarb Nigm",
-          "name_ar": "ديرب نجم",
-          "type": "town"
         },
         {
           "value": "El-Ghazaly",
@@ -10722,6 +11397,12 @@
           "name_en": "Ghazalat Abu Abdun",
           "name_ar": "غزالة أبو عبدون",
           "type": "village"
+        },
+        {
+          "value": "Hihya",
+          "name_en": "Hihya",
+          "name_ar": "ههيا",
+          "type": "suburb"
         },
         {
           "value": "Hihya City",
@@ -10910,10 +11591,22 @@
           "type": "village"
         },
         {
+          "value": "Markaz Faqus",
+          "name_en": "Markaz Faqus",
+          "name_ar": "مركز فاقوس",
+          "type": "suburb"
+        },
+        {
           "value": "Mashtul Al-Suq",
           "name_en": "Mashtul Al-Suq",
           "name_ar": "مشتول السوق",
           "type": "city"
+        },
+        {
+          "value": "Minya al Qamh",
+          "name_en": "Minya al Qamh",
+          "name_ar": "مركز منيا القمح",
+          "type": "suburb"
         },
         {
           "value": "Minya Al Qamh City",
@@ -10964,10 +11657,22 @@
           "type": "village"
         },
         {
+          "value": "Shawabak Bastah",
+          "name_en": "Shawabak Bastah",
+          "name_ar": "شوابك بصطا",
+          "type": "suburb"
+        },
+        {
           "value": "Sindenhour Village",
           "name_en": "Sindenhour Village",
           "name_ar": "قرية سندنهور",
           "type": "village"
+        },
+        {
+          "value": "Tahirah",
+          "name_en": "Tahirah",
+          "name_ar": "طاهرة",
+          "type": "suburb"
         },
         {
           "value": "Tall al Qadi",
@@ -11064,6 +11769,12 @@
           "name_en": "عزبة مراد الكبرى",
           "name_ar": "عزبة مراد الكبرى",
           "type": "village"
+        },
+        {
+          "value": "منطقة سكنيه",
+          "name_en": "منطقة سكنيه",
+          "name_ar": "منطقة سكنيه",
+          "type": "suburb"
         }
       ]
     },
@@ -11229,12 +11940,6 @@
           "type": "village"
         },
         {
-          "value": "Al Maragha",
-          "name_en": "Al Maragha",
-          "name_ar": "المراغة",
-          "type": "village"
-        },
-        {
           "value": "Al Masaid",
           "name_en": "Al Masaid",
           "name_ar": "المساعيد",
@@ -11250,12 +11955,6 @@
           "value": "Al Minshah City",
           "name_en": "Al Minshah City",
           "name_ar": "مدينه المنشاه",
-          "type": "village"
-        },
-        {
-          "value": "Al Qareyah",
-          "name_en": "Al Qareyah",
-          "name_ar": "القرية",
           "type": "village"
         },
         {
@@ -11352,12 +12051,6 @@
           "value": "Alsalaa",
           "name_en": "Alsalaa",
           "name_ar": "المحامدة",
-          "type": "village"
-        },
-        {
-          "value": "An Nawawura",
-          "name_en": "An Nawawura",
-          "name_ar": "النواورة",
           "type": "village"
         },
         {
@@ -11848,6 +12541,12 @@
           "type": "village"
         },
         {
+          "value": "Assalah",
+          "name_en": "Assalah",
+          "name_ar": "عصلة",
+          "type": "suburb"
+        },
+        {
           "value": "At Tur",
           "name_en": "At Tur",
           "name_ar": "الطور",
@@ -11858,6 +12557,12 @@
           "name_en": "Dahab",
           "name_ar": "دهب",
           "type": "city"
+        },
+        {
+          "value": "Domina Coral Bay",
+          "name_en": "Domina Coral Bay",
+          "name_ar": "Domina Coral Bay",
+          "type": "suburb"
         },
         {
           "value": "El Tarfa Village",
@@ -11872,16 +12577,58 @@
           "type": "village"
         },
         {
+          "value": "Garden Bay",
+          "name_en": "Garden Bay",
+          "name_ar": "Garden Bay",
+          "type": "suburb"
+        },
+        {
+          "value": "Hadaba",
+          "name_en": "Hadaba",
+          "name_ar": "هضبة",
+          "type": "suburb"
+        },
+        {
+          "value": "Masbat",
+          "name_en": "Masbat",
+          "name_ar": "Masbat",
+          "type": "suburb"
+        },
+        {
+          "value": "Mashraba",
+          "name_en": "Mashraba",
+          "name_ar": "مشربة",
+          "type": "suburb"
+        },
+        {
+          "value": "Medina",
+          "name_en": "Medina",
+          "name_ar": "Medina",
+          "type": "suburb"
+        },
+        {
           "value": "Mont Sina Ecolodge",
           "name_en": "Mont Sina Ecolodge",
           "name_ar": "إيكولج جبل سينا",
           "type": "village"
         },
         {
+          "value": "Naama Bay",
+          "name_en": "Naama Bay",
+          "name_ar": "خليج نعامة",
+          "type": "suburb"
+        },
+        {
           "value": "Nabq",
           "name_en": "Nabq",
           "name_ar": "نبق",
           "type": "village"
+        },
+        {
+          "value": "Nabq Bay",
+          "name_en": "Nabq Bay",
+          "name_ar": "خليج نبق",
+          "type": "suburb"
         },
         {
           "value": "Nueiba",
@@ -11894,6 +12641,18 @@
           "name_en": "Nuweiba al Muzeinah",
           "name_ar": "نويبع المزينة",
           "type": "town"
+        },
+        {
+          "value": "Old Sharm",
+          "name_en": "Old Sharm",
+          "name_ar": "شرم القديمة",
+          "type": "suburb"
+        },
+        {
+          "value": "Ras Nasrani",
+          "name_en": "Ras Nasrani",
+          "name_ar": "رأس نصراني",
+          "type": "suburb"
         },
         {
           "value": "Ras Sudr",
@@ -11914,6 +12673,12 @@
           "type": "city"
         },
         {
+          "value": "Shark's Bay",
+          "name_en": "Shark's Bay",
+          "name_ar": "خليج القرش",
+          "type": "suburb"
+        },
+        {
           "value": "Sharm El Sheikh",
           "name_en": "Sharm El Sheikh",
           "name_ar": "شرم الشيخ",
@@ -11930,6 +12695,12 @@
           "name_en": "Taba",
           "name_ar": "طابا",
           "type": "town"
+        },
+        {
+          "value": "Tower",
+          "name_en": "Tower",
+          "name_ar": "Tower",
+          "type": "suburb"
         },
         {
           "value": "Village",
@@ -11955,6 +12726,12 @@
           "name_en": "Ain Sokhna",
           "name_ar": "العين السخنة",
           "type": "town"
+        },
+        {
+          "value": "Ain Sokhna",
+          "name_en": "Ain Sokhna",
+          "name_ar": "Ain Sokhna",
+          "type": "city"
         },
         {
           "value": "Al Adabiyah",
@@ -12035,6 +12812,12 @@
           "type": "village"
         },
         {
+          "value": "Little Venice Golf Resort and Hotel",
+          "name_en": "Little Venice Golf Resort and Hotel",
+          "name_ar": "قرية وفندق ليتل فينيس",
+          "type": "village"
+        },
+        {
           "value": "Louly Beach Resort",
           "name_en": "Louly Beach Resort",
           "name_ar": "قرية لولى بيتش السياحية",
@@ -12103,12 +12886,6 @@
         {
           "value": "Sand Beach",
           "name_en": "Sand Beach",
-          "name_ar": "قرية ساند بيتش",
-          "type": "village"
-        },
-        {
-          "value": "Sand Beach Resort",
-          "name_en": "Sand Beach Resort",
           "name_ar": "قرية ساند بيتش",
           "type": "village"
         },

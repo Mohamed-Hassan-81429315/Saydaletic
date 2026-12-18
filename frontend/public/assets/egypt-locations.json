@@ -15,78 +15,6 @@
       "name_ar": "محافظة الإسكندرية",
       "places": [
         {
-          "value": "1",
-          "name_en": "1",
-          "name_ar": "1",
-          "type": "village"
-        },
-        {
-          "value": "13",
-          "name_en": "13",
-          "name_ar": "13",
-          "type": "village"
-        },
-        {
-          "value": "14",
-          "name_en": "14",
-          "name_ar": "14",
-          "type": "village"
-        },
-        {
-          "value": "15",
-          "name_en": "15",
-          "name_ar": "15",
-          "type": "village"
-        },
-        {
-          "value": "16",
-          "name_en": "16",
-          "name_ar": "16",
-          "type": "village"
-        },
-        {
-          "value": "2",
-          "name_en": "2",
-          "name_ar": "2",
-          "type": "village"
-        },
-        {
-          "value": "20",
-          "name_en": "20",
-          "name_ar": "20",
-          "type": "village"
-        },
-        {
-          "value": "21",
-          "name_en": "21",
-          "name_ar": "21",
-          "type": "village"
-        },
-        {
-          "value": "22",
-          "name_en": "22",
-          "name_ar": "22",
-          "type": "village"
-        },
-        {
-          "value": "3",
-          "name_en": "3",
-          "name_ar": "3",
-          "type": "village"
-        },
-        {
-          "value": "4",
-          "name_en": "4",
-          "name_ar": "4",
-          "type": "village"
-        },
-        {
-          "value": "5",
-          "name_en": "5",
-          "name_ar": "5",
-          "type": "village"
-        },
-        {
           "value": "Abu Qir",
           "name_en": "Abu Qir",
           "name_ar": "أبو قير",
@@ -7246,48 +7174,6 @@
       "name": "Matrouh Governorate",
       "name_ar": "محافظة مطروح",
       "places": [
-        {
-          "value": "23",
-          "name_en": "23",
-          "name_ar": "23",
-          "type": "village"
-        },
-        {
-          "value": "24",
-          "name_en": "24",
-          "name_ar": "24",
-          "type": "village"
-        },
-        {
-          "value": "25",
-          "name_en": "25",
-          "name_ar": "25",
-          "type": "village"
-        },
-        {
-          "value": "26",
-          "name_en": "26",
-          "name_ar": "26",
-          "type": "village"
-        },
-        {
-          "value": "27",
-          "name_en": "27",
-          "name_ar": "27",
-          "type": "village"
-        },
-        {
-          "value": "28",
-          "name_en": "28",
-          "name_ar": "28",
-          "type": "village"
-        },
-        {
-          "value": "29",
-          "name_en": "29",
-          "name_ar": "29",
-          "type": "village"
-        },
         {
           "value": "Abu Al Gharadiq",
           "name_en": "Abu Al Gharadiq",

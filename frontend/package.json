@@ -8,9 +8,9 @@
     "predev": "npm run sync:public",
     "prebuild": "npm run sync:public",
     "prestart": "npm run sync:public",
-    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
-    "start": "next start --hostname 127.0.0.1 --port 3000",
+    "start": "next start --hostname 0.0.0.0 --port 3000",
     "test": "npm run build",
     "build:qr": "esbuild qr-auth-entry.js --bundle --minify --platform=browser --format=iife --outfile=qr-auth-bundle.js && npm run sync:public",
     "build:forms": "esbuild form-data-entry.js --bundle --minify --platform=browser --format=iife --outfile=form-data-bundle.js && npm run sync:public"
