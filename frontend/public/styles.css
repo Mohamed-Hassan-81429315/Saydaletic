@@ -390,7 +390,7 @@ html[dir="rtl"] .article-hero-copy { direction: rtl; text-align: right; }
 .faq-item[open] summary::after { content: "−"; }
 .faq-item p { max-width: none; margin: 0; padding: 0 22px 20px; font-size: 13px; }
 .guide-lead { max-width: 710px; margin: 0 auto 25px; color: var(--muted); font-size: 15px; line-height: 1.8; text-align: center; }
-.article-reading-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 22px; padding-block: 38px 70px; direction: ltr; }
+.article-reading-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 22px; padding-block: 38px 28px; direction: ltr; }
 .article-body { grid-column: 1; grid-row: 1; width: 100%; max-width: none; margin: 0; padding: 34px clamp(22px, 5vw, 54px); }
 .guide-article { grid-column: 1; grid-row: 1; width: 100%; max-width: none; margin: 0; padding: 0; }
 .article-toc { position: sticky; top: 24px; grid-column: 2; grid-row: 1; padding: 22px; }
@@ -410,6 +410,10 @@ html[dir="rtl"] .article-body, html[dir="rtl"] .guide-article, html[dir="rtl"] .
 .article-body section + section { margin-top: 25px; padding-top: 23px; border-top: 1px solid var(--line); }
 .article-body h2 { margin: 0 0 8px; color: var(--deep-teal); font-size: 19px; line-height: 1.4; }
 .article-body p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
+.article-body > section { overflow: hidden; margin: 0; padding: 0; border: 1px solid var(--line); border-inline-end: 3px solid var(--teal); border-radius: 12px; background: var(--surface); }
+.article-body > section + section { margin-top: 17px; padding-top: 0; border-top: 1px solid var(--line); }
+.article-body > section > h2 { margin: 0; padding: 12px 16px; background: color-mix(in srgb, var(--teal) 8%, var(--page)); font-size: 17px; }
+.article-body > section > p { padding: 14px 18px; }
 .article-step-map { margin: 24px 0; padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--mint) 40%, var(--surface)); }
 .article-step-map figcaption { margin-bottom: 12px; color: var(--deep-teal); font-size: 14px; font-weight: 700; }
 .article-step-map ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
@@ -425,7 +429,7 @@ html[dir="rtl"] .article-body, html[dir="rtl"] .guide-article, html[dir="rtl"] .
 .article-body section.article-scroll-highlight, .guide-detail-list li.article-scroll-highlight { border-radius: 12px; background: color-mix(in srgb, var(--aqua) 18%, var(--surface)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--aqua) 18%, transparent); transition: background-color 160ms ease, box-shadow 160ms ease; }
 .article-body .article-published { margin-bottom: 22px; color: var(--muted); font-size: 11px; }
 .article-body .article-notice { margin-top: 26px; padding: 14px 16px; border-inline-start: 3px solid var(--teal); border-radius: 8px; background: var(--page); font-size: 12px; }
-.article-actions { padding-block: 0 76px; }
+.article-actions { margin-top: 0; padding-block: 0 76px; }
 .guide-detail-list { max-width: 850px; display: grid; gap: 13px; margin: 0 auto; padding: 0; list-style: none; }
 .journey-list { max-width: 850px; display: grid; gap: 13px; margin: 0 auto; padding: 0; list-style: none; }
 .journey-step { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: start; gap: 0 18px; padding: 24px; }
@@ -445,6 +449,11 @@ html[dir="rtl"] .article-body, html[dir="rtl"] .guide-article, html[dir="rtl"] .
 .article-card h2 { margin: 0 0 9px; color: var(--deep-teal); font-size: 18px; line-height: 1.4; }
 .article-card-main:hover h2 { color: var(--teal); }
 .article-card .article-intro { min-height: 62px; font-size: 13px; }
+.article-related { padding-block: 0 42px; }
+.article-related > h2 { margin: 0; color: var(--deep-teal); font-size: clamp(20px, 2.4vw, 25px); line-height: 1.4; text-align: center; }
+.article-related .article-grid { margin-top: 20px; }
+.article-related .article-card-copy { padding: 17px 19px 20px; }
+.article-related .article-card h2 { margin: 0; font-size: 16px; }
 .article-card-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding: 12px 22px 21px; color: #128d4a; font-size: 12px; font-weight: 800; text-decoration: none; }
 .article-card-action span:last-child { font-size: 17px; transition: transform 180ms ease; }
 .article-card-action:hover span:last-child { transform: translateX(4px); }

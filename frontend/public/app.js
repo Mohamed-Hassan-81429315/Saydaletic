@@ -2639,6 +2639,145 @@ function initializeHomeDemo() {
   render(0);
 }
 
+const relatedArticleCards = {
+  "article-create-account": {
+    href: "./article-create-account.html",
+    cover: "/assets/article-cover-create-account.svg",
+    categoryKey: "guideAccountLabel",
+    titleKey: "guideAccountTitle"
+  },
+  "article-sign-in-password": {
+    href: "./article-sign-in-password.html",
+    cover: "/assets/article-cover-sign-in.svg",
+    categoryKey: "guideAccessLabel",
+    titleKey: "guideAccessTitle"
+  },
+  "article-website-tour": {
+    href: "./article-website-tour.html",
+    cover: "/assets/article-cover-website-tour.svg",
+    categoryKey: "guideWebsiteLabel",
+    titleKey: "guideWebsiteTitle"
+  },
+  "article-inventory-checklist": {
+    href: "./article-inventory-checklist.html",
+    cover: "/assets/article-cover-inventory.svg",
+    categoryKey: "articleInventoryLabel",
+    titleKey: "articleInventoryTitle"
+  },
+  "article-prevent-stockouts": {
+    href: "./article-prevent-stockouts.html",
+    cover: "/assets/article-cover-stockouts.svg",
+    categoryKey: "articleStockoutLabel",
+    titleKey: "articleStockoutTitle"
+  },
+  "article-pharmacy-delivery-checklist": {
+    href: "./article-pharmacy-delivery-checklist.html",
+    cover: "/assets/article-cover-delivery-checklist.svg",
+    categoryKey: "articleReceivingLabel",
+    titleKey: "articleReceivingTitle"
+  },
+  "article-cycle-counts": {
+    href: "./article-cycle-counts.html",
+    cover: "/assets/article-cover-cycle-counts.svg",
+    categoryKey: "articleCycleCountLabel",
+    titleKey: "articleCycleCountTitle"
+  },
+  "article-expiry-waste": {
+    href: "./article-expiry-waste.html",
+    cover: "/assets/article-cover-expiry.svg",
+    categoryKey: "articleExpiryLabel",
+    titleKey: "articleExpiryTitle"
+  },
+  "article-daily-routines": {
+    href: "./article-daily-routines.html",
+    cover: "/assets/article-cover-daily-routines.svg",
+    categoryKey: "articleRoutineLabel",
+    titleKey: "articleRoutineTitle"
+  },
+  "article-pharmacy-software": {
+    href: "./article-pharmacy-software.html",
+    cover: "/assets/article-cover-software.svg",
+    categoryKey: "articleSoftwareLabel",
+    titleKey: "articleSoftwareTitle"
+  }
+};
+
+const relatedArticleRecommendations = {
+  "article-create-account": ["article-sign-in-password", "article-website-tour", "article-pharmacy-software"],
+  "article-sign-in-password": ["article-create-account", "article-website-tour", "article-pharmacy-software"],
+  "article-website-tour": ["article-create-account", "article-sign-in-password", "article-pharmacy-software"],
+  "article-inventory-checklist": ["article-prevent-stockouts", "article-pharmacy-delivery-checklist", "article-cycle-counts"],
+  "article-prevent-stockouts": ["article-inventory-checklist", "article-expiry-waste", "article-cycle-counts"],
+  "article-pharmacy-delivery-checklist": ["article-inventory-checklist", "article-cycle-counts", "article-expiry-waste"],
+  "article-cycle-counts": ["article-inventory-checklist", "article-prevent-stockouts", "article-expiry-waste"],
+  "article-expiry-waste": ["article-prevent-stockouts", "article-inventory-checklist", "article-cycle-counts"],
+  "article-daily-routines": ["article-pharmacy-delivery-checklist", "article-inventory-checklist", "article-pharmacy-software"],
+  "article-pharmacy-software": ["article-inventory-checklist", "article-daily-routines", "article-create-account"]
+};
+
+function initializeRelatedArticles() {
+  const articleBody = document.querySelector(".article-body");
+  if (!articleBody) return;
+
+  const actions = document.querySelector(".article-actions");
+  if (!actions) throw new Error("Article detail page is missing its article actions section.");
+  const canonicalUrl = document.body.dataset.canonicalUrl;
+  const articleSlug = canonicalUrl
+    ? new URL(canonicalUrl, window.location.href).pathname.split("/").pop()?.replace(/\.html$/, "")
+    : "";
+  const recommendations = relatedArticleRecommendations[articleSlug];
+  if (!recommendations || recommendations.length !== 3 || new Set(recommendations).size !== recommendations.length) {
+    throw new Error(`Missing related-article recommendations for: ${articleSlug || "(unknown article)"}`);
+  }
+
+  const section = document.createElement("section");
+  section.className = "article-related section-wrap";
+  section.setAttribute("aria-labelledby", "article-related-title");
+
+  const heading = document.createElement("h2");
+  heading.id = "article-related-title";
+  heading.dataset.i18n = "articleRelatedTitle";
+  heading.textContent = "Related articles";
+
+  const grid = document.createElement("div");
+  grid.className = "article-grid";
+  for (const articleId of recommendations) {
+    const article = relatedArticleCards[articleId];
+    if (!article || articleId === articleSlug) {
+      throw new Error(`Invalid related-article recommendation: ${articleId}`);
+    }
+
+    const card = document.createElement("article");
+    card.className = "article-card content-card";
+    const link = document.createElement("a");
+    link.className = "article-card-main";
+    link.href = article.href;
+
+    const cover = document.createElement("span");
+    cover.className = "article-card-cover";
+    const image = document.createElement("img");
+    image.src = article.cover;
+    image.alt = "";
+    image.loading = "lazy";
+    const category = document.createElement("span");
+    category.className = "article-category";
+    category.dataset.i18n = article.categoryKey;
+    const title = document.createElement("h2");
+    title.dataset.i18n = article.titleKey;
+
+    cover.append(image, category);
+    const copy = document.createElement("div");
+    copy.className = "article-card-copy";
+    copy.append(title);
+    link.append(cover, copy);
+    card.append(link);
+    grid.append(card);
+  }
+
+  section.append(heading, grid);
+  actions.before(section);
+}
+
 function initializeArticleCategoryFilter() {
   const filterGroup = document.querySelector("[data-article-filters]");
   const grid = document.querySelector(".article-grid");
@@ -3089,6 +3228,7 @@ window.habbatyPageController.onPopState((urlLanguage) => {
 const initialView = new URLSearchParams(window.location.search).get("view");
 initializeFooterNavigation();
 initializeHomeDemo();
+initializeRelatedArticles();
 initializeArticleCategoryFilter();
 setLanguage(language, false);
 const savedTheme = localStorage.getItem("habbaty-theme");
