@@ -111,7 +111,7 @@ body.dark-mode .theme-toggle .moon-icon { display: none; }
 .button-large { min-height: 52px; border-radius: 14px; padding-inline: 21px; font-size: 13px; }
 .button-large svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-.hero { min-height: 620px; display: grid; grid-template-columns: 0.94fr 1.06fr; align-items: center; gap: 42px; padding-block: 74px 76px; }
+.hero { min-height: max(620px, calc(100vh - 140px)); min-height: max(620px, calc(100svh - 140px)); display: grid; grid-template-columns: 0.94fr 1.06fr; align-items: center; gap: 42px; padding-block: 74px 76px; }
 .hero-copy { position: relative; z-index: 1; padding-block: 14px; }
 .eyebrow { margin: 0 0 19px; display: flex; align-items: center; gap: 8px; color: var(--teal); font-size: 11px; font-weight: 700; letter-spacing: .075em; text-transform: uppercase; }
 .eyebrow-dot { width: 7px; height: 7px; display: inline-block; flex: 0 0 auto; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 4px rgb(7 155 208 / 14%); }
@@ -388,6 +388,21 @@ body.dark-mode .article-filter-button[aria-pressed="true"] { border-color: #54d5
 .article-hero-copy h1 { max-width: 700px; margin: 0; color: #fff; font: 800 clamp(32px, 4vw, 48px)/1.2 "Manrope", "Tajawal", sans-serif; letter-spacing: -1.2px; }
 .article-hero-copy > p:not(.eyebrow, .article-hero-meta) { max-width: 650px; margin: 15px 0 0; color: rgb(255 255 255 / 78%); font-size: 15px; line-height: 1.8; }
 .article-hero-meta { margin: 25px 0 0; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / 24%); color: rgb(255 255 255 / 78%); font-size: 12px; }
+.article-sharing-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: #fff; }
+.article-sharing-group, .article-sharing-buttons { display: flex; align-items: center; gap: 9px; }
+.article-sharing-label { display: inline-flex; min-height: 35px; align-items: center; padding-inline: 10px; border: 1px solid rgb(255 255 255 / 35%); border-radius: 10px; background: rgb(255 255 255 / 8%); color: rgb(255 255 255 / 90%); font-size: 12px; font-weight: 750; }
+.article-sharing-link, .article-copy-link { display: inline-flex; width: 35px; height: 35px; align-items: center; justify-content: center; padding: 0; border: 1px solid rgb(255 255 255 / 35%); border-radius: 10px; background: rgb(255 255 255 / 8%); color: #fff; text-decoration: none; transition: background 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.article-sharing-link span { font: 800 12px/1 "Manrope", "Tajawal", sans-serif; }
+.article-sharing-link:hover, .article-copy-link:hover { transform: translateY(-2px); border-color: rgb(255 255 255 / 72%); background: rgb(255 255 255 / 17%); }
+.article-copy-link svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.article-favorite-button { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid #fff; border-radius: 999px; background: #fff; color: #173a96; font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.2; cursor: pointer; transition: background 160ms ease, color 160ms ease, transform 160ms ease; }
+.article-favorite-button:hover { transform: translateY(-2px); }
+.article-favorite-button svg { width: 15px; height: 15px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.article-favorite-button[aria-pressed="true"] { border-color: #d7fff1; background: #d7fff1; color: #0d675e; }
+.article-favorite-button[aria-pressed="true"] svg { fill: currentColor; }
+.article-sharing-status { flex-basis: 100%; min-height: 0; color: #c8fff2; font-size: 11px; }
+.article-sharing-status:not(:empty) { min-height: 16px; }
+.article-sharing-tools button:focus-visible, .article-sharing-link:focus-visible { outline: 3px solid #8cebd9; outline-offset: 3px; }
 html[dir="rtl"] .article-hero-copy { direction: rtl; text-align: right; }
 .breadcrumbs { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 0 0 32px; color: var(--muted); font-size: 11px; }
 .breadcrumbs a:hover { color: var(--teal); }
@@ -831,7 +846,7 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .main-nav a { font-size: 11px; }
   .site-footer { grid-template-columns: minmax(190px, 1.4fr) repeat(3, minmax(90px, 1fr)); gap: 24px 18px; padding-inline: max(24px, calc((100vw - 700px) / 2)); }
   .footer-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
-  .hero { min-height: auto; grid-template-columns: 1fr 1fr; gap: 14px; padding-block: 65px; }
+  .hero { min-height: max(540px, calc(100vh - 140px)); min-height: max(540px, calc(100svh - 140px)); grid-template-columns: 1fr 1fr; gap: 14px; padding-block: 65px; }
   .hero h1 { font-size: clamp(39px, 6vw, 53px); }
   .hero-art { min-height: 390px; }
   .dashboard-card { width: 96%; padding: 16px; }
@@ -868,7 +883,7 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .icon-button { width: 34px; height: 34px; }
   .header-login { display: none; }
   .header-cta { min-height: 38px; padding-inline: 12px; border-radius: 10px; font-size: 11px; }
-  .hero { grid-template-columns: 1fr; gap: 26px; padding-block: 54px 43px; }
+  .hero { min-height: auto; grid-template-columns: 1fr; gap: 26px; padding-block: 54px 43px; }
   .hero-copy { padding: 0; }
   .eyebrow { margin-bottom: 16px; font-size: 9px; }
   .hero h1 { font-size: clamp(42px, 11vw, 55px); letter-spacing: -2.6px; }
@@ -972,6 +987,10 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .article-hero-art { width: 100%; max-width: none; }
   .article-hero-copy h1 { font-size: clamp(30px, 8vw, 42px); }
   .article-detail-hero .breadcrumbs { justify-content: flex-start; margin-bottom: 20px; }
+  .article-sharing-tools { align-items: flex-start; flex-direction: column; }
+  .article-sharing-group { width: 100%; justify-content: space-between; }
+  .article-favorite-button { align-self: flex-start; }
+  .article-sharing-status { flex-basis: auto; }
   .article-reading-layout { padding-block: 24px 52px; }
   .article-toc { padding: 19px; }
   .article-toc-list { gap: 2px; }

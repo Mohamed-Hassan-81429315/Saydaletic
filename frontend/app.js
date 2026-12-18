@@ -1101,6 +1101,45 @@ for (const [locale, label] of Object.entries(backToAllGuidesTranslations)) {
   translations[locale].contentBackToAllGuides = label;
 }
 
+const articleToolsTranslations = {
+  en: ["Article tools", "Share", "Share on X", "Share on LinkedIn", "Share on Facebook", "Share on WhatsApp", "Copy link", "Link copied", "Could not copy link", "Add to favorites", "Added to favorites"],
+  ar: ["أدوات المقال", "مشاركة", "مشاركة على X", "مشاركة على LinkedIn", "مشاركة على Facebook", "مشاركة على WhatsApp", "نسخ الرابط", "تم نسخ الرابط", "تعذر نسخ الرابط", "أضف إلى المفضلة", "تمت الإضافة إلى المفضلة"],
+  fr: ["Outils de l’article", "Partager", "Partager sur X", "Partager sur LinkedIn", "Partager sur Facebook", "Partager sur WhatsApp", "Copier le lien", "Lien copié", "Impossible de copier le lien", "Ajouter aux favoris", "Ajouté aux favoris"],
+  es: ["Herramientas del artículo", "Compartir", "Compartir en X", "Compartir en LinkedIn", "Compartir en Facebook", "Compartir en WhatsApp", "Copiar enlace", "Enlace copiado", "No se pudo copiar el enlace", "Añadir a favoritos", "Añadido a favoritos"],
+  de: ["Artikelaktionen", "Teilen", "Auf X teilen", "Auf LinkedIn teilen", "Auf Facebook teilen", "Auf WhatsApp teilen", "Link kopieren", "Link kopiert", "Link konnte nicht kopiert werden", "Zu Favoriten hinzufügen", "Zu Favoriten hinzugefügt"],
+  it: ["Strumenti dell’articolo", "Condividi", "Condividi su X", "Condividi su LinkedIn", "Condividi su Facebook", "Condividi su WhatsApp", "Copia link", "Link copiato", "Impossibile copiare il link", "Aggiungi ai preferiti", "Aggiunto ai preferiti"],
+  pt: ["Ferramentas do artigo", "Compartilhar", "Compartilhar no X", "Compartilhar no LinkedIn", "Compartilhar no Facebook", "Compartilhar no WhatsApp", "Copiar link", "Link copiado", "Não foi possível copiar o link", "Adicionar aos favoritos", "Adicionado aos favoritos"],
+  ru: ["Инструменты статьи", "Поделиться", "Поделиться в X", "Поделиться в LinkedIn", "Поделиться в Facebook", "Поделиться в WhatsApp", "Скопировать ссылку", "Ссылка скопирована", "Не удалось скопировать ссылку", "Добавить в избранное", "Добавлено в избранное"],
+  zh: ["文章工具", "分享", "分享到 X", "分享到 LinkedIn", "分享到 Facebook", "分享到 WhatsApp", "复制链接", "链接已复制", "无法复制链接", "添加到收藏", "已添加到收藏"],
+  ja: ["記事のツール", "共有", "Xで共有", "LinkedInで共有", "Facebookで共有", "WhatsAppで共有", "リンクをコピー", "リンクをコピーしました", "リンクをコピーできませんでした", "お気に入りに追加", "お気に入りに追加しました"],
+  ko: ["글 도구", "공유", "X에 공유", "LinkedIn에 공유", "Facebook에 공유", "WhatsApp에 공유", "링크 복사", "링크를 복사했습니다", "링크를 복사하지 못했습니다", "즐겨찾기에 추가", "즐겨찾기에 추가했습니다"],
+  hi: ["लेख के विकल्प", "शेयर करें", "X पर शेयर करें", "LinkedIn पर शेयर करें", "Facebook पर शेयर करें", "WhatsApp पर शेयर करें", "लिंक कॉपी करें", "लिंक कॉपी हो गया", "लिंक कॉपी नहीं हो सका", "पसंदीदा में जोड़ें", "पसंदीदा में जोड़ दिया गया"],
+  tr: ["Makale araçları", "Paylaş", "X'te paylaş", "LinkedIn'de paylaş", "Facebook'ta paylaş", "WhatsApp'ta paylaş", "Bağlantıyı kopyala", "Bağlantı kopyalandı", "Bağlantı kopyalanamadı", "Favorilere ekle", "Favorilere eklendi"],
+  nl: ["Artikelopties", "Delen", "Delen op X", "Delen op LinkedIn", "Delen op Facebook", "Delen op WhatsApp", "Link kopiëren", "Link gekopieerd", "Link kon niet worden gekopieerd", "Toevoegen aan favorieten", "Toegevoegd aan favorieten"],
+  ur: ["مضمون کے اختیارات", "شیئر کریں", "X پر شیئر کریں", "LinkedIn پر شیئر کریں", "Facebook پر شیئر کریں", "WhatsApp پر شیئر کریں", "لنک کاپی کریں", "لنک کاپی ہو گیا", "لنک کاپی نہیں ہو سکا", "پسندیدہ میں شامل کریں", "پسندیدہ میں شامل کر دیا گیا"],
+  id: ["Fitur artikel", "Bagikan", "Bagikan di X", "Bagikan di LinkedIn", "Bagikan di Facebook", "Bagikan di WhatsApp", "Salin tautan", "Tautan disalin", "Tautan gagal disalin", "Tambahkan ke favorit", "Ditambahkan ke favorit"],
+  fa: ["ابزار مقاله", "اشتراک‌گذاری", "اشتراک‌گذاری در X", "اشتراک‌گذاری در LinkedIn", "اشتراک‌گذاری در Facebook", "اشتراک‌گذاری در WhatsApp", "کپی پیوند", "پیوند کپی شد", "کپی پیوند انجام نشد", "افزودن به موارد دلخواه", "به موارد دلخواه افزوده شد"],
+  el: ["Εργαλεία άρθρου", "Κοινοποίηση", "Κοινοποίηση στο X", "Κοινοποίηση στο LinkedIn", "Κοινοποίηση στο Facebook", "Κοινοποίηση στο WhatsApp", "Αντιγραφή συνδέσμου", "Ο σύνδεσμος αντιγράφηκε", "Δεν ήταν δυνατή η αντιγραφή του συνδέσμου", "Προσθήκη στα αγαπημένα", "Προστέθηκε στα αγαπημένα"],
+  pl: ["Narzędzia artykułu", "Udostępnij", "Udostępnij w X", "Udostępnij w LinkedIn", "Udostępnij na Facebooku", "Udostępnij w WhatsApp", "Kopiuj link", "Link skopiowany", "Nie udało się skopiować linku", "Dodaj do ulubionych", "Dodano do ulubionych"],
+  vi: ["Công cụ bài viết", "Chia sẻ", "Chia sẻ trên X", "Chia sẻ trên LinkedIn", "Chia sẻ trên Facebook", "Chia sẻ trên WhatsApp", "Sao chép liên kết", "Đã sao chép liên kết", "Không thể sao chép liên kết", "Thêm vào mục yêu thích", "Đã thêm vào mục yêu thích"],
+  th: ["เครื่องมือบทความ", "แชร์", "แชร์บน X", "แชร์บน LinkedIn", "แชร์บน Facebook", "แชร์บน WhatsApp", "คัดลอกลิงก์", "คัดลอกลิงก์แล้ว", "คัดลอกลิงก์ไม่สำเร็จ", "เพิ่มในรายการโปรด", "เพิ่มในรายการโปรดแล้ว"]
+};
+for (const [locale, [tools, share, shareX, shareLinkedIn, shareFacebook, shareWhatsApp, copy, copied, copyFailed, addFavorite, savedFavorite]] of Object.entries(articleToolsTranslations)) {
+  Object.assign(translations[locale], {
+    articleToolsAria: tools,
+    articleShareLabel: share,
+    articleShareX: shareX,
+    articleShareLinkedIn: shareLinkedIn,
+    articleShareFacebook: shareFacebook,
+    articleShareWhatsApp: shareWhatsApp,
+    articleCopyLink: copy,
+    articleLinkCopied: copied,
+    articleCopyFailed: copyFailed,
+    articleAddFavorite: addFavorite,
+    articleSavedFavorite: savedFavorite
+  });
+}
+
 const localizedBrandNames = {
   en: "Pharmora",
   ar: "فارمورا",
@@ -1279,6 +1318,39 @@ function updateArticleStepMap() {
   }
 }
 
+function updateArticleShareLinks() {
+  const shareLinks = document.querySelectorAll(".article-sharing-link[data-share-network]");
+  if (!shareLinks.length) return;
+
+  const url = encodeURIComponent(document.querySelector('link[rel="canonical"]')?.href || window.location.href);
+  const title = encodeURIComponent(document.querySelector(".article-detail-hero h1")?.textContent.trim() || document.title);
+  const shareTargets = {
+    x: `https://twitter.com/intent/tweet?url=${url}&text=${title}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+    whatsapp: `https://wa.me/?text=${title}%20${url}`
+  };
+
+  shareLinks.forEach((link) => {
+    const target = shareTargets[link.dataset.shareNetwork];
+    if (!target) throw new Error(`Unknown article share network: ${link.dataset.shareNetwork || "(empty)"}`);
+    link.href = target;
+  });
+}
+
+function updateArticleFavoriteState() {
+  const button = document.querySelector(".article-favorite-button");
+  if (!button) return;
+
+  const saved = localStorage.getItem(button.dataset.favoriteKey) === "true";
+  const labelKey = saved ? "articleSavedFavorite" : "articleAddFavorite";
+  const label = button.querySelector("span");
+  if (!label) throw new Error("Article favorite button is missing its label.");
+  button.setAttribute("aria-pressed", String(saved));
+  label.dataset.i18n = labelKey;
+  label.textContent = translations[language][labelKey];
+}
+
 function setLanguage(nextLanguage, updateUrl = true) {
   if (!translations[nextLanguage]) {
     throw new RangeError(`Missing public-site translations for locale: ${nextLanguage}`);
@@ -1315,6 +1387,8 @@ function setLanguage(nextLanguage, updateUrl = true) {
   if (pharmacySelect) pharmacySelect.setAttribute("aria-label", translations[language].staffSelectPharmacy);
   updateThemeToggle();
   updatePageMetadata();
+  updateArticleShareLinks();
+  updateArticleFavoriteState();
   const passwordToggle = document.querySelector(".password-toggle");
   const passwordInput = document.querySelector(".password-control input");
   if (passwordToggle && passwordInput) {
@@ -2898,6 +2972,63 @@ function initializeRelatedArticles() {
   actions.before(section);
 }
 
+function initializeArticleSharing() {
+  const publishedDate = document.querySelector(".article-hero-meta");
+  if (!publishedDate) return;
+  if (document.querySelector(".article-sharing-tools")) return;
+
+  const canonicalUrl = document.body.dataset.canonicalUrl || window.location.pathname;
+  const articleSlug = new URL(canonicalUrl, window.location.href).pathname.split("/").pop()?.replace(/\.html$/, "");
+  if (!articleSlug) throw new Error("Article sharing tools could not identify the current guide.");
+
+  const tools = document.createElement("div");
+  tools.className = "article-sharing-tools";
+  tools.setAttribute("role", "group");
+  tools.dataset.i18nAriaLabel = "articleToolsAria";
+  tools.innerHTML = `
+    <div class="article-sharing-group">
+      <span class="article-sharing-label" data-i18n="articleShareLabel">Share</span>
+      <div class="article-sharing-buttons">
+        <a class="article-sharing-link" href="#" data-share-network="x" data-i18n-aria-label="articleShareX" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">X</span></a>
+        <a class="article-sharing-link" href="#" data-share-network="linkedin" data-i18n-aria-label="articleShareLinkedIn" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">in</span></a>
+        <a class="article-sharing-link" href="#" data-share-network="facebook" data-i18n-aria-label="articleShareFacebook" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">f</span></a>
+        <a class="article-sharing-link" href="#" data-share-network="whatsapp" data-i18n-aria-label="articleShareWhatsApp" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">WA</span></a>
+        <button class="article-copy-link" type="button" data-i18n-aria-label="articleCopyLink">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>
+        </button>
+      </div>
+    </div>
+    <button class="article-favorite-button" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.75L6 21V4.75Z" /></svg>
+      <span data-i18n="articleAddFavorite">Add to favorites</span>
+    </button>
+    <span class="article-sharing-status" role="status" aria-live="polite"></span>`;
+
+  const favoriteButton = tools.querySelector(".article-favorite-button");
+  favoriteButton.dataset.favoriteKey = `habbaty-guide-favorite:${articleSlug}`;
+  publishedDate.after(tools);
+
+  tools.querySelector(".article-copy-link").addEventListener("click", async () => {
+    const status = tools.querySelector(".article-sharing-status");
+    const url = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      status.dataset.i18n = "articleLinkCopied";
+      status.textContent = translations[language].articleLinkCopied;
+    } catch {
+      status.dataset.i18n = "articleCopyFailed";
+      status.textContent = translations[language].articleCopyFailed;
+    }
+  });
+
+  favoriteButton.addEventListener("click", () => {
+    const isSaved = localStorage.getItem(favoriteButton.dataset.favoriteKey) === "true";
+    if (isSaved) localStorage.removeItem(favoriteButton.dataset.favoriteKey);
+    else localStorage.setItem(favoriteButton.dataset.favoriteKey, "true");
+    updateArticleFavoriteState();
+  });
+}
+
 function initializeArticleCategoryFilter() {
   const filterGroup = document.querySelector("[data-article-filters]");
   const grid = document.querySelector(".article-grid");
@@ -3350,6 +3481,7 @@ initializeFooterNavigation();
 initializeHomeDemo();
 initializeRelatedArticles();
 initializeArticleCategoryFilter();
+initializeArticleSharing();
 setLanguage(language, false);
 const savedTheme = localStorage.getItem("habbaty-theme");
 setTheme(savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
