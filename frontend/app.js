@@ -1073,7 +1073,7 @@ for (const [locale, label] of Object.entries(homeDemoSpeedLabels)) {
 
 const homeDemoVoiceTranslations = {
   en: ["Voice narration", "No voice is available for this language in your browser."],
-  ar: ["التعليق الصوتي", "لا يتوفر صوت لهذه اللغة في متصفحك."],
+  ar: ["التعليق الصوتي", "تعذر تحميل التعليق الصوتي العربي. يُرجى المحاولة مرة أخرى بعد قليل.", "جارٍ تحميل التعليق الصوتي..."],
   fr: ["Narration vocale", "Aucune voix n’est disponible pour cette langue dans votre navigateur."],
   es: ["Narración de voz", "No hay una voz disponible para este idioma en tu navegador."],
   de: ["Sprachausgabe", "Für diese Sprache ist in Ihrem Browser keine Stimme verfügbar."],
@@ -1094,9 +1094,10 @@ const homeDemoVoiceTranslations = {
   vi: ["Thuyết minh bằng giọng nói", "Trình duyệt của bạn không có giọng đọc cho ngôn ngữ này."],
   th: ["เสียงบรรยาย", "เบราว์เซอร์ของคุณไม่มีเสียงสำหรับภาษานี้"]
 };
-for (const [locale, [label, unavailableMessage]] of Object.entries(homeDemoVoiceTranslations)) {
+for (const [locale, [label, unavailableMessage, loadingMessage]] of Object.entries(homeDemoVoiceTranslations)) {
   translations[locale].homeDemoVoiceLabel = label;
   translations[locale].homeDemoVoiceUnavailable = unavailableMessage;
+  if (loadingMessage) translations[locale].homeDemoVoiceLoading = loadingMessage;
 }
 
 const homeDemoSampleAddresses = {
@@ -2919,8 +2920,56 @@ function initializeHomeDemo() {
   let narrationEnabled = true;
   let narrationStarted = false;
   const speech = window.speechSynthesis;
+  let narrationAudio = null;
+  const stopNarrationAudio = () => {
+    if (!narrationAudio) return;
+    narrationAudio.pause();
+    narrationAudio.removeAttribute("src");
+    narrationAudio.load();
+    narrationAudio = null;
+  };
+  const showNarrationPlaybackError = (error) => {
+    if (!playing || !narrationEnabled || !narrationStarted) return;
+    narrationStatus.textContent = translations[language].homeDemoVoiceUnavailable;
+    narrationStatus.hidden = false;
+    narrationStarted = false;
+    console.error("Home demo narration playback failed.", error);
+  };
+  const playNarrationAudio = (audio) => {
+    const playback = audio.play();
+    playback?.catch((error) => {
+      if (narrationAudio === audio && error.name !== "AbortError") {
+        showNarrationPlaybackError(error);
+      }
+    });
+  };
   const speakNarration = (startAtScene = 0) => {
     if (!narrationEnabled || !playing) return;
+    if (language === "ar") {
+      speech?.cancel();
+      stopNarrationAudio();
+      const audioUrl = `${apiBaseUrl.replace(/\/+$/, "")}/home-demo/narration/${startAtScene}?v=1`;
+      const audio = new Audio(audioUrl);
+      audio.preload = "auto";
+      audio.playbackRate = playbackRate;
+      audio.addEventListener("error", (event) => {
+        if (narrationAudio === audio) showNarrationPlaybackError(event);
+      });
+      audio.addEventListener("ended", () => {
+        if (narrationAudio === audio) narrationStarted = false;
+      });
+      audio.addEventListener("playing", () => {
+        if (narrationAudio === audio) narrationStatus.hidden = true;
+      });
+      narrationAudio = audio;
+      narrationStarted = true;
+      narrationStatus.textContent = translations.ar.homeDemoVoiceLoading;
+      narrationStatus.hidden = false;
+      playNarrationAudio(audio);
+      return;
+    }
+
+    stopNarrationAudio();
     if (!speech || typeof window.SpeechSynthesisUtterance !== "function") {
       narrationStatus.textContent = translations[language].homeDemoVoiceUnavailable;
       narrationStatus.hidden = false;
@@ -2939,23 +2988,36 @@ function initializeHomeDemo() {
       return;
     }
 
-    const feminineVoicePattern = /female|woman|zira|samantha|victoria|karen|moira|tessa|susan|ava|aria|jenny|heera|veena|fiona|amelie|paulina|kyoko|sora|yuna|hazel/i;
-    const voice = languageVoices.find((candidate) => feminineVoicePattern.test(candidate.name))
-      || languageVoices.find((candidate) => candidate.default)
-      || languageVoices[0];
+    const feminineVoicePattern = /female|woman|zira|samantha|victoria|karen|moira|tessa|susan|ava|aria|jenny|heera|veena|fiona|amelie|paulina|kyoko|sora|yuna|hazel|salma|hoda|rana|layla|leila|zeina|zariyah|noura|amira|yasmin|yasmine/i;
+    const premiumVoicePattern = /natural|neural|premium|enhanced/i;
+    const feminineVoices = languageVoices.filter((candidate) =>
+      feminineVoicePattern.test(candidate.name)
+    );
+    const voiceCandidates = feminineVoices.length ? feminineVoices : languageVoices;
+    const voiceScore = (candidate) => {
+      const name = candidate.name.toLowerCase();
+      const voiceLanguage = candidate.lang.toLowerCase().replace("_", "-");
+      return (premiumVoicePattern.test(name) ? 100 : 0)
+        + (/\bgoogle\b/i.test(name) ? 60 : 0)
+        + (/\bonline\b/i.test(name) || candidate.localService === false ? 20 : 0)
+        + (language === "ar" && /^ar-eg(?:-|$)/i.test(voiceLanguage) ? 10 : 0)
+        + (candidate.default ? 1 : 0);
+    };
+    const voice = [...voiceCandidates].sort((first, second) =>
+      voiceScore(second) - voiceScore(first)
+    )[0];
     const narrationSegments = scenes.map((scene) => {
       const heading = scene.querySelector(".home-demo-copy h4, .demo-outro-card h4")?.textContent.trim();
       const description = scene.querySelector(".home-demo-copy p, .demo-outro-card p")?.textContent.trim();
       const brand = scene.querySelector(".demo-outro-brand")?.textContent.trim();
       return [heading, description, brand].filter(Boolean).join(". ");
     });
-    const utterance = new SpeechSynthesisUtterance(
-      narrationSegments.slice(startAtScene).filter(Boolean).join(". ")
-    );
+    const narrationText = narrationSegments.slice(startAtScene).filter(Boolean).join(". ");
+    const utterance = new SpeechSynthesisUtterance(narrationText);
     utterance.lang = languageTag;
     utterance.voice = voice;
     utterance.pitch = 1.08;
-    utterance.rate = playbackRate === 2 ? 2 : 1.15;
+    utterance.rate = playbackRate;
     utterance.onerror = (event) => {
       if (event.error === "canceled" || event.error === "interrupted") return;
       narrationStatus.textContent = translations[language].homeDemoVoiceUnavailable;
@@ -3042,6 +3104,7 @@ function initializeHomeDemo() {
       elapsed = duration;
       playing = false;
       speech?.cancel();
+      stopNarrationAudio();
       narrationStarted = false;
       render(elapsed);
       return;
@@ -3054,7 +3117,8 @@ function initializeHomeDemo() {
       elapsed = Math.min(elapsed + (performance.now() - startedAt) * playbackRate, duration);
       playing = false;
       window.cancelAnimationFrame(animationFrame);
-      speech?.pause();
+      if (language === "ar") narrationAudio?.pause();
+      else speech?.pause();
       render(elapsed);
       return;
     }
@@ -3067,7 +3131,9 @@ function initializeHomeDemo() {
     playing = true;
     render(elapsed);
     if (narrationEnabled) {
-      if (speech?.paused) speech.resume();
+      if (narrationStarted && language === "ar" && narrationAudio?.paused) {
+        playNarrationAudio(narrationAudio);
+      } else if (narrationStarted && speech?.paused) speech.resume();
       else if (!narrationStarted) speakNarration(activeScene);
     }
     animationFrame = window.requestAnimationFrame(advance);
@@ -3081,13 +3147,17 @@ function initializeHomeDemo() {
     }
     playbackRate = playbackRate === 1 ? 2 : 1;
     render(elapsed);
-    if (playing && narrationEnabled && narrationStarted) speakNarration(activeScene);
+    if (playing && narrationEnabled && narrationStarted) {
+      if (language === "ar" && narrationAudio) narrationAudio.playbackRate = playbackRate;
+      else speakNarration(activeScene);
+    }
   });
 
   voiceToggle.addEventListener("click", () => {
     narrationEnabled = !narrationEnabled;
     if (!narrationEnabled) {
       speech?.cancel();
+      stopNarrationAudio();
       narrationStarted = false;
       narrationStatus.hidden = true;
     } else if (playing) {

@@ -86,6 +86,18 @@ npm run dev
 Open `http://127.0.0.1:3000`. For production, set `PHARMORA_API_ORIGIN`
 before running `npm run build`, then use `npm start`.
 
+## Arabic demo narration
+
+The Arabic homepage demo uses Azure Speech's `ar-EG-SalmaNeural` voice so it
+does not depend on visitors having an Arabic voice installed in their browser.
+Set `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` in the Laravel environment
+before publishing. Keep the key on the server; do not add it to frontend
+configuration. Use the key and region from the same Azure Speech resource,
+then refresh Laravel's cached configuration. The backend caches the six fixed
+demo narration tracks and returns an error if Azure is not configured or
+available. Verify deployment with
+`GET /api/v1/home-demo/narration/0`; a configured service returns `audio/mpeg`.
+
 The frontend listens on all network interfaces. To open it from another device
 on the same network, visit `http://<machine-LAN-IP>:3000`. API requests use the
 same frontend origin and are proxied to `PHARMORA_API_ORIGIN` (Laravel by

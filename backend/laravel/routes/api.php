@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\ApiController;
+use App\Http\Controllers\HomeDemoNarrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::get('/health', [ApiController::class, 'health']);
+    Route::get('/home-demo/narration/{scene}', HomeDemoNarrationController::class)
+        ->where('scene', '[0-5]')
+        ->middleware('throttle:30,1');
     Route::post('/contact', [ApiController::class, 'submitContact'])->middleware('throttle:5,1');
     Route::post('/auth/register', [ApiController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/auth/login', [ApiController::class, 'login'])->middleware('throttle:10,1');
