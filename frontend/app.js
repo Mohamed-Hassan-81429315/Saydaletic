@@ -1003,13 +1003,154 @@ const homeDemoTranslations = {
   vi: ["Xem cách thiết lập tài khoản nhà thuốc trong 30 giây", "Theo dõi ví dụ đăng ký rồi xem không gian làm việc sau khi được duyệt. Thông tin đều là giả lập và không được gửi đi.", "Phát, tạm dừng hoặc phát lại bản demo 30 giây", "KHÔNG GIAN LÀM VIỆC ĐÃ SẴN SÀNG", "Bảng điều khiển nhà thuốc đã sẵn sàng", "Xem nhanh doanh số, hàng sắp hết và hạn dùng của thuốc."],
   th: ["ชมวิธีตั้งค่าบัญชีร้านยาใน 30 วินาที", "ดูตัวอย่างการสมัครและพื้นที่ทำงานหลังได้รับอนุมัติ ข้อมูลทั้งหมดเป็นข้อมูลสมมติและไม่มีการส่งออกไป", "เล่น หยุดชั่วคราว หรือเล่นตัวอย่าง 30 วินาทีซ้ำ", "พื้นที่ทำงานของคุณพร้อมแล้ว", "แดชบอร์ดร้านยาของคุณพร้อมแล้ว", "ดูยอดขาย สินค้าใกล้หมด และวันหมดอายุของยาได้ในหน้าเดียว"]
 };
+const updateHomeDemoDurationText = (text) =>
+  text.replace(/30/g, "35").replace(/٣٠/g, "٣٥").replace(/۳۰/g, "۳۵");
+
 for (const [locale, [title, description, controlLabel, readyLabel, landingTitle, landingDescription]] of Object.entries(homeDemoTranslations)) {
-  translations[locale].homeDemoTitle = title;
+  translations[locale].homeDemoTitle = updateHomeDemoDurationText(title);
   translations[locale].homeDemoDescription = description;
-  translations[locale].homeDemoControlLabel = controlLabel;
+  translations[locale].homeDemoControlLabel = updateHomeDemoDurationText(controlLabel);
   translations[locale].homeDemoReadyLabel = readyLabel;
   translations[locale].homeDemoLandingTitle = landingTitle;
   translations[locale].homeDemoLandingDescription = landingDescription;
+}
+
+const homeDemoOutroTranslations = {
+  en: ["Thank you for your time!", "Try our website to make managing your pharmacy safer and easier.", "With Pharmora"],
+  ar: ["شكرًا لوقتكم!", "جرّب موقعنا لإدارة صيدليتك بأمان وسهولة أكبر.", "مع Pharmora"],
+  fr: ["Merci pour votre temps !", "Essayez notre site pour gérer votre pharmacie plus facilement et en toute sécurité.", "Avec Pharmora"],
+  es: ["¡Gracias por tu tiempo!", "Prueba nuestro sitio para gestionar tu farmacia de forma más segura y sencilla.", "Con Pharmora"],
+  de: ["Vielen Dank für Ihre Zeit!", "Testen Sie unsere Website und verwalten Sie Ihre Apotheke sicherer und einfacher.", "Mit Pharmora"],
+  it: ["Grazie per il tuo tempo!", "Prova il nostro sito per gestire la tua farmacia in modo più sicuro e semplice.", "Con Pharmora"],
+  pt: ["Obrigado pelo seu tempo!", "Acesse nosso site e gerencie sua farmácia com mais segurança e facilidade.", "Com Pharmora"],
+  ru: ["Спасибо, что уделили время!", "Попробуйте наш сайт, чтобы управлять аптекой безопаснее и проще.", "С Pharmora"],
+  zh: ["感谢您抽出时间！", "欢迎使用我们的网站，让药房管理更安全、更轻松。", "与 Pharmora 一起"],
+  ja: ["ご覧いただきありがとうございます！", "Pharmoraのサイトを使って、薬局の管理をより安全で簡単に。", "Pharmoraとともに"],
+  ko: ["시간 내 주셔서 감사합니다!", "Pharmora 웹사이트로 약국을 더 안전하고 편리하게 관리해 보세요.", "Pharmora와 함께"],
+  hi: ["आपका समय देने के लिए धन्यवाद!", "हमारी वेबसाइट आज़माएँ और अपनी फ़ार्मेसी का प्रबंधन अधिक सुरक्षित और आसान बनाएँ।", "Pharmora के साथ"],
+  tr: ["Zaman ayırdığınız için teşekkürler!", "Eczanenizi daha güvenli ve kolay yönetmek için web sitemizi deneyin.", "Pharmora ile"],
+  nl: ["Bedankt voor uw tijd!", "Probeer onze website en beheer uw apotheek veiliger en eenvoudiger.", "Met Pharmora"],
+  ur: ["اپنا وقت دینے کا شکریہ!", "ہماری ویب سائٹ آزمائیں اور اپنی فارمیسی کا انتظام زیادہ محفوظ اور آسان بنائیں۔", "Pharmora کے ساتھ"],
+  id: ["Terima kasih atas waktu Anda!", "Coba situs kami untuk mengelola apotek dengan lebih aman dan mudah.", "Bersama Pharmora"],
+  fa: ["از وقتی که گذاشتید سپاسگزاریم!", "با وب‌سایت ما، داروخانه‌تان را امن‌تر و آسان‌تر مدیریت کنید.", "با Pharmora"],
+  el: ["Ευχαριστούμε για τον χρόνο σας!", "Δοκιμάστε τον ιστότοπό μας για να διαχειρίζεστε το φαρμακείο σας με μεγαλύτερη ασφάλεια και ευκολία.", "Με την Pharmora"],
+  pl: ["Dziękujemy za poświęcony czas!", "Wypróbuj naszą stronę i zarządzaj apteką bezpieczniej i łatwiej.", "Z Pharmora"],
+  vi: ["Cảm ơn bạn đã dành thời gian!", "Hãy dùng thử website của chúng tôi để quản lý nhà thuốc an toàn và dễ dàng hơn.", "Cùng Pharmora"],
+  th: ["ขอบคุณที่สละเวลา!", "ลองใช้เว็บไซต์ของเราเพื่อจัดการร้านขายยาได้อย่างปลอดภัยและง่ายยิ่งขึ้น", "กับ Pharmora"]
+};
+for (const [locale, [title, message, brand]] of Object.entries(homeDemoOutroTranslations)) {
+  translations[locale].homeDemoOutroTitle = title;
+  translations[locale].homeDemoOutroMessage = message;
+  translations[locale].homeDemoOutroBrand = brand;
+}
+
+const homeDemoSpeedLabels = {
+  en: "Playback speed",
+  ar: "سرعة التشغيل",
+  fr: "Vitesse de lecture",
+  es: "Velocidad de reproducción",
+  de: "Wiedergabegeschwindigkeit",
+  it: "Velocità di riproduzione",
+  pt: "Velocidade de reprodução",
+  ru: "Скорость воспроизведения",
+  zh: "播放速度",
+  ja: "再生速度",
+  ko: "재생 속도",
+  hi: "प्लेबैक गति",
+  tr: "Oynatma hızı",
+  nl: "Afspeelsnelheid",
+  ur: "پلے بیک کی رفتار",
+  id: "Kecepatan pemutaran",
+  fa: "سرعت پخش",
+  el: "Ταχύτητα αναπαραγωγής",
+  pl: "Szybkość odtwarzania",
+  vi: "Tốc độ phát",
+  th: "ความเร็วในการเล่น"
+};
+for (const [locale, label] of Object.entries(homeDemoSpeedLabels)) {
+  translations[locale].homeDemoSpeedLabel = label;
+}
+
+const homeDemoVoiceTranslations = {
+  en: ["Voice narration", "No voice is available for this language in your browser."],
+  ar: ["التعليق الصوتي", "لا يتوفر صوت لهذه اللغة في متصفحك."],
+  fr: ["Narration vocale", "Aucune voix n’est disponible pour cette langue dans votre navigateur."],
+  es: ["Narración de voz", "No hay una voz disponible para este idioma en tu navegador."],
+  de: ["Sprachausgabe", "Für diese Sprache ist in Ihrem Browser keine Stimme verfügbar."],
+  it: ["Voce narrante", "Nel browser non è disponibile una voce per questa lingua."],
+  pt: ["Narração por voz", "Não há uma voz disponível para este idioma no seu navegador."],
+  ru: ["Голосовое сопровождение", "В браузере нет голоса для этого языка."],
+  zh: ["语音讲解", "您的浏览器没有可用于此语言的语音。"],
+  ja: ["音声ナレーション", "この言語の音声はブラウザーで利用できません。"],
+  ko: ["음성 안내", "브라우저에서 이 언어의 음성을 사용할 수 없습니다."],
+  hi: ["आवाज़ में विवरण", "आपके ब्राउज़र में इस भाषा की आवाज़ उपलब्ध नहीं है।"],
+  tr: ["Sesli anlatım", "Tarayıcınızda bu dil için kullanılabilir bir ses yok."],
+  nl: ["Gesproken uitleg", "Er is geen stem voor deze taal beschikbaar in uw browser."],
+  ur: ["آواز میں وضاحت", "آپ کے براؤزر میں اس زبان کے لیے آواز دستیاب نہیں ہے۔"],
+  id: ["Narasi suara", "Suara untuk bahasa ini tidak tersedia di browser Anda."],
+  fa: ["راهنمای صوتی", "صدایی برای این زبان در مرورگر شما موجود نیست."],
+  el: ["Φωνητική αφήγηση", "Δεν υπάρχει διαθέσιμη φωνή για αυτή τη γλώσσα στο πρόγραμμα περιήγησής σας."],
+  pl: ["Narracja głosowa", "W przeglądarce nie ma głosu dla tego języka."],
+  vi: ["Thuyết minh bằng giọng nói", "Trình duyệt của bạn không có giọng đọc cho ngôn ngữ này."],
+  th: ["เสียงบรรยาย", "เบราว์เซอร์ของคุณไม่มีเสียงสำหรับภาษานี้"]
+};
+for (const [locale, [label, unavailableMessage]] of Object.entries(homeDemoVoiceTranslations)) {
+  translations[locale].homeDemoVoiceLabel = label;
+  translations[locale].homeDemoVoiceUnavailable = unavailableMessage;
+}
+
+const homeDemoSampleAddresses = {
+  en: "Cairo, Egypt",
+  ar: "القاهرة، مصر",
+  fr: "Le Caire, Égypte",
+  es: "El Cairo, Egipto",
+  de: "Kairo, Ägypten",
+  it: "Il Cairo, Egitto",
+  pt: "Cairo, Egito",
+  ru: "Каир, Египет",
+  zh: "埃及开罗",
+  ja: "エジプト、カイロ",
+  ko: "이집트 카이로",
+  hi: "काहिरा, मिस्र",
+  tr: "Kahire, Mısır",
+  nl: "Caïro, Egypte",
+  ur: "قاہرہ، مصر",
+  id: "Kairo, Mesir",
+  fa: "قاهره، مصر",
+  el: "Κάιρο, Αίγυπτος",
+  pl: "Kair, Egipt",
+  vi: "Cairo, Ai Cập",
+  th: "ไคโร ประเทศอียิปต์"
+};
+for (const [locale, address] of Object.entries(homeDemoSampleAddresses)) {
+  translations[locale].homeDemoSampleAddress = address;
+}
+
+const articlePublishedPrefixes = {
+  en: "Published on",
+  ar: "نُشر في",
+  fr: "Publié le",
+  es: "Publicado el",
+  de: "Veröffentlicht am",
+  it: "Pubblicato il",
+  pt: "Publicado em",
+  ru: "Опубликовано",
+  zh: "发布于",
+  ja: "公開日：",
+  ko: "게시일:",
+  hi: "प्रकाशित",
+  tr: "Yayınlanma tarihi:",
+  nl: "Gepubliceerd op",
+  ur: "شائع ہوا",
+  id: "Dipublikasikan",
+  fa: "منتشر شده در",
+  el: "Δημοσιεύτηκε στις",
+  pl: "Opublikowano",
+  vi: "Được xuất bản ngày",
+  th: "เผยแพร่เมื่อ"
+};
+for (const [locale, prefix] of Object.entries(articlePublishedPrefixes)) {
+  translations[locale].articlePublishedPrefix = prefix;
 }
 
 const homeTrustTranslations = {
@@ -1367,6 +1508,8 @@ function setLanguage(nextLanguage, updateUrl = true) {
     const text = translations[language][element.dataset.i18n];
     if (text) element.innerHTML = text;
   });
+  updateArticlePublishedDates();
+  document.dispatchEvent(new Event("pharmora:languagechange"));
   updateArticleStepMap();
   updateInputPlaceholders();
   updateCountryOptionLabels();
@@ -1401,6 +1544,22 @@ function setLanguage(nextLanguage, updateUrl = true) {
     passwordToggle.setAttribute("aria-pressed", String(passwordInput.type !== "password"));
   }
   if (authForm) updateAuthView();
+}
+
+function updateArticlePublishedDates() {
+  const prefix = translations[language].articlePublishedPrefix;
+  const separator = language === "ja" ? "" : " ";
+  const formatter = new Intl.DateTimeFormat(
+    window.habbatyPageController.getLanguageTag(language),
+    { dateStyle: "long", timeZone: "UTC" }
+  );
+  document.querySelectorAll(".article-hero-meta time[datetime]").forEach((element) => {
+    const date = new Date(`${element.dateTime}T00:00:00Z`);
+    if (Number.isNaN(date.getTime())) {
+      throw new RangeError(`Invalid article publication date: ${element.dateTime}`);
+    }
+    element.textContent = `${prefix}${separator}${formatter.format(date)}`;
+  });
 }
 
 function updateInputPlaceholders() {
@@ -2732,34 +2891,104 @@ function initializeHomeDemo() {
   if (!player) return;
 
   const toggle = player.querySelector("[data-demo-toggle]");
+  const speedToggle = player.querySelector("[data-demo-speed-toggle]");
+  const speedLabel = player.querySelector("[data-demo-speed-label]");
+  const voiceToggle = player.querySelector("[data-demo-voice-toggle]");
+  const narrationStatus = player.querySelector("[data-demo-narration-status]");
   const progress = player.querySelector(".home-demo-progress");
   const progressFill = player.querySelector(".home-demo-progress-fill");
   const timeLabel = player.querySelector("[data-demo-time]");
   const scenes = [...player.querySelectorAll("[data-demo-scene]")];
   const typingFields = [...player.querySelectorAll("[data-demo-typing]")].map((element) => ({
     element,
-    value: Array.from(element.dataset.demoTyping),
+    translationKey: element.dataset.demoTypingKey,
     startTime: Number(element.dataset.demoStart),
     container: element.closest(".demo-field, .demo-login-field")
   }));
   const keyDelays = [108, 146, 117, 162, 99, 135, 123, 151];
-  if (!toggle || !progress || !progressFill || !timeLabel || scenes.length !== 5) return;
+  if (!toggle || !speedToggle || !speedLabel || !voiceToggle || !narrationStatus || !progress || !progressFill || !timeLabel || scenes.length !== 6) return;
 
-  const sceneEnds = [3500, 18700, 22700, 27300, 30000];
+  const sceneEnds = [3500, 18700, 22700, 27300, 30000, 35000];
   const duration = sceneEnds[sceneEnds.length - 1];
   let elapsed = 0;
   let startedAt = 0;
   let activeScene = -1;
   let animationFrame = 0;
   let playing = false;
+  let playbackRate = 1;
+  let narrationEnabled = true;
+  let narrationStarted = false;
+  const speech = window.speechSynthesis;
+  const speakNarration = (startAtScene = 0) => {
+    if (!narrationEnabled || !playing) return;
+    if (!speech || typeof window.SpeechSynthesisUtterance !== "function") {
+      narrationStatus.textContent = translations[language].homeDemoVoiceUnavailable;
+      narrationStatus.hidden = false;
+      return;
+    }
+
+    const voices = speech.getVoices();
+    const languageTag = window.habbatyPageController.getLanguageTag(language);
+    const languageVoices = voices.filter((voice) =>
+      voice.lang.toLowerCase().split("-")[0] === language
+    );
+    if (languageVoices.length === 0) {
+      narrationStatus.textContent = translations[language].homeDemoVoiceUnavailable;
+      narrationStatus.hidden = false;
+      narrationStarted = false;
+      return;
+    }
+
+    const feminineVoicePattern = /female|woman|zira|samantha|victoria|karen|moira|tessa|susan|ava|aria|jenny|heera|veena|fiona|amelie|paulina|kyoko|sora|yuna|hazel/i;
+    const voice = languageVoices.find((candidate) => feminineVoicePattern.test(candidate.name))
+      || languageVoices.find((candidate) => candidate.default)
+      || languageVoices[0];
+    const narrationSegments = scenes.map((scene) => {
+      const heading = scene.querySelector(".home-demo-copy h4, .demo-outro-card h4")?.textContent.trim();
+      const description = scene.querySelector(".home-demo-copy p, .demo-outro-card p")?.textContent.trim();
+      const brand = scene.querySelector(".demo-outro-brand")?.textContent.trim();
+      return [heading, description, brand].filter(Boolean).join(". ");
+    });
+    const utterance = new SpeechSynthesisUtterance(
+      narrationSegments.slice(startAtScene).filter(Boolean).join(". ")
+    );
+    utterance.lang = languageTag;
+    utterance.voice = voice;
+    utterance.pitch = 1.08;
+    utterance.rate = playbackRate === 2 ? 2 : 1.15;
+    utterance.onerror = (event) => {
+      if (event.error === "canceled" || event.error === "interrupted") return;
+      narrationStatus.textContent = translations[language].homeDemoVoiceUnavailable;
+      narrationStatus.hidden = false;
+      narrationStarted = false;
+    };
+    speech.cancel();
+    speech.speak(utterance);
+    narrationStarted = true;
+    narrationStatus.hidden = true;
+  };
+  speech?.addEventListener?.("voiceschanged", () => {
+    if (playing && narrationEnabled && !narrationStarted) speakNarration(activeScene);
+  });
+  document.addEventListener("pharmora:languagechange", () => {
+    if (playing && narrationEnabled) speakNarration(activeScene);
+  });
 
   const formatTime = (milliseconds) => {
     const seconds = Math.floor(milliseconds / 1000);
-    return `00:${String(seconds).padStart(2, "0")} / 00:30`;
+    const totalSeconds = Math.floor(duration / 1000);
+    return `00:${String(seconds).padStart(2, "0")} / 00:${String(totalSeconds).padStart(2, "0")}`;
   };
 
   const typeDemoFields = (currentTime) => {
-    typingFields.forEach(({ element, value, startTime, container }) => {
+    typingFields.forEach(({ element, translationKey, startTime, container }) => {
+      const fieldValue = translationKey
+        ? translations[language][translationKey]
+        : element.dataset.demoTyping;
+      if (!fieldValue) {
+        throw new Error(`Missing demo field translation: ${translationKey}`);
+      }
+      const value = Array.from(fieldValue);
       const timeSinceStart = currentTime - startTime;
       let typedCharacters = 0;
       let nextCharacterAt = 0;
@@ -2779,6 +3008,7 @@ function initializeHomeDemo() {
       );
     });
   };
+  document.addEventListener("pharmora:languagechange", () => typeDemoFields(elapsed));
 
   const render = (milliseconds) => {
     const currentTime = Math.min(milliseconds, duration);
@@ -2795,6 +3025,9 @@ function initializeHomeDemo() {
     progressFill.style.transform = `scaleX(${currentTime / duration})`;
     timeLabel.textContent = formatTime(currentTime);
     toggle.setAttribute("aria-pressed", String(playing));
+    speedToggle.setAttribute("aria-pressed", String(playbackRate === 2));
+    voiceToggle.setAttribute("aria-pressed", String(narrationEnabled));
+    speedLabel.textContent = playbackRate === 2 ? "2×" : "1×";
     player.classList.toggle("is-playing", playing);
     player.classList.toggle("is-finished", !playing && currentTime >= duration);
   };
@@ -2803,11 +3036,13 @@ function initializeHomeDemo() {
 
   const advance = (now) => {
     if (!playing) return;
-    const currentTime = Math.min(elapsed + now - startedAt, duration);
+    const currentTime = Math.min(elapsed + (now - startedAt) * playbackRate, duration);
     render(currentTime);
     if (currentTime >= duration) {
       elapsed = duration;
       playing = false;
+      speech?.cancel();
+      narrationStarted = false;
       render(elapsed);
       return;
     }
@@ -2816,18 +3051,49 @@ function initializeHomeDemo() {
 
   toggle.addEventListener("click", () => {
     if (playing) {
-      elapsed = Math.min(elapsed + performance.now() - startedAt, duration);
+      elapsed = Math.min(elapsed + (performance.now() - startedAt) * playbackRate, duration);
       playing = false;
       window.cancelAnimationFrame(animationFrame);
+      speech?.pause();
       render(elapsed);
       return;
     }
 
-    if (elapsed >= duration) elapsed = 0;
+    if (elapsed >= duration) {
+      elapsed = 0;
+      narrationStarted = false;
+    }
     startedAt = performance.now();
     playing = true;
     render(elapsed);
+    if (narrationEnabled) {
+      if (speech?.paused) speech.resume();
+      else if (!narrationStarted) speakNarration(activeScene);
+    }
     animationFrame = window.requestAnimationFrame(advance);
+  });
+
+  speedToggle.addEventListener("click", () => {
+    const now = performance.now();
+    if (playing) {
+      elapsed = Math.min(elapsed + (now - startedAt) * playbackRate, duration);
+      startedAt = now;
+    }
+    playbackRate = playbackRate === 1 ? 2 : 1;
+    render(elapsed);
+    if (playing && narrationEnabled && narrationStarted) speakNarration(activeScene);
+  });
+
+  voiceToggle.addEventListener("click", () => {
+    narrationEnabled = !narrationEnabled;
+    if (!narrationEnabled) {
+      speech?.cancel();
+      narrationStarted = false;
+      narrationStatus.hidden = true;
+    } else if (playing) {
+      speakNarration(activeScene);
+    }
+    render(elapsed);
   });
 
   render(0);

@@ -44,12 +44,12 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=30" />
+    <link rel="stylesheet" href="./styles.css?v=33" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=2" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
-    <script src="./locales-west.js?v=1" defer></script><script src="./locales-east.js?v=1" defer></script><script src="./locales-south.js?v=1" defer></script><script src="./locales-other.js?v=1" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=36" defer></script>
+    <script src="./locales-west.js?v=2" defer></script><script src="./locales-east.js?v=2" defer></script><script src="./locales-south.js?v=2" defer></script><script src="./locales-other.js?v=2" defer></script><script src="./page-controller.js?v=3" defer></script>
+    <script src="./app.js?v=40" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -196,10 +196,10 @@
             <div class="home-demo-heading">
               <div>
                 <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="contentLearnHow">See how it works</span></p>
-                <h3 id="home-demo-title" data-i18n="homeDemoTitle">See Pharmora's real setup flow in 30 seconds</h3>
+                <h3 id="home-demo-title" data-i18n="homeDemoTitle">See Pharmora's real setup flow in 35 seconds</h3>
                 <p data-i18n="homeDemoDescription">Follow a realistic pharmacy signup—from adding details and sending the account for review to signing in after approval. Sample only; nothing is submitted.</p>
               </div>
-              <span class="home-demo-duration" aria-hidden="true">00:30</span>
+              <span class="home-demo-duration" aria-hidden="true">00:35</span>
             </div>
             <div class="home-demo-player" data-home-demo role="group" aria-labelledby="home-demo-title">
               <div class="home-demo-windowbar" aria-hidden="true">
@@ -235,10 +235,10 @@
                       <div class="demo-form-heading"><span class="demo-brand-mark">P</span><strong data-i18n="registerTitle">Get your pharmacy started</strong></div>
                       <div class="demo-form-grid">
                         <div class="demo-field"><span data-i18n="registerName">Your name</span><strong data-demo-typing="Sara Hassan" data-demo-start="3800"></strong></div>
-                        <div class="demo-field"><span data-i18n="registerPharmacy">Pharmacy name</span><strong data-demo-typing="El Amal Pharmacy" data-demo-start="5800"></strong></div>
+                        <div class="demo-field"><span data-i18n="registerPharmacy">Pharmacy name</span><strong data-demo-typing="" data-demo-typing-key="dashPharmacy" data-demo-start="5800"></strong></div>
                         <div class="demo-field"><span data-i18n="registerEmail">Email address</span><strong data-demo-typing="sara.hassan@example.com" data-demo-start="8300"></strong></div>
                         <div class="demo-field"><span data-i18n="registerPhone">Mobile number</span><strong data-demo-typing="+20 10 0000 0000" data-demo-start="12000"></strong></div>
-                        <div class="demo-field demo-field-wide"><span data-i18n="registerAddress">Pharmacy address</span><strong data-demo-typing="Nasr City, Cairo" data-demo-start="14700"></strong></div>
+                        <div class="demo-field demo-field-wide"><span data-i18n="registerAddress">Pharmacy address</span><strong data-demo-typing="" data-demo-typing-key="homeDemoSampleAddress" data-demo-start="14700"></strong></div>
                         <div class="demo-field demo-field-wide"><span data-i18n="password">Password</span><strong class="demo-password" data-demo-typing="••••••••••" data-demo-start="17300"></strong></div>
                       </div>
                     </div>
@@ -312,18 +312,33 @@
                     </div>
                   </div>
                 </article>
+                <article class="home-demo-scene" data-demo-scene hidden>
+                  <div class="demo-outro-card">
+                    <span class="demo-outro-mark" aria-hidden="true">✓</span>
+                    <h4 data-i18n="homeDemoOutroTitle">Thank you for your time!</h4>
+                    <p data-i18n="homeDemoOutroMessage">Try our website to make managing your pharmacy safer and easier.</p>
+                    <span class="demo-outro-brand" data-i18n="homeDemoOutroBrand">With Pharmora</span>
+                  </div>
+                </article>
               </div>
               <div class="home-demo-controls">
-                <button class="home-demo-toggle" type="button" data-demo-toggle aria-label="Play, pause, or replay the 30-second demo" data-i18n-aria-label="homeDemoControlLabel" aria-pressed="false">
+                <button class="home-demo-toggle" type="button" data-demo-toggle aria-label="Play, pause, or replay the 35-second demo" data-i18n-aria-label="homeDemoControlLabel" aria-pressed="false">
                   <svg class="demo-icon demo-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
                   <svg class="demo-icon demo-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" /></svg>
                   <svg class="demo-icon demo-replay-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8m0-5v5h5m-5 5a8 8 0 0 0 14 5l2-2m0 5v-5h-5" /></svg>
                 </button>
+                <button class="home-demo-speed-toggle" type="button" data-demo-speed-toggle aria-label="Playback speed" data-i18n-aria-label="homeDemoSpeedLabel" aria-pressed="false">
+                  <span data-demo-speed-label>1×</span>
+                </button>
+                <button class="home-demo-voice-toggle" type="button" data-demo-voice-toggle aria-label="Voice narration" data-i18n-aria-label="homeDemoVoiceLabel" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zm13.5-2.5a6 6 0 0 1 0 9m2.5-11.5a9.5 9.5 0 0 1 0 14" /></svg>
+                </button>
                 <div class="home-demo-progress" aria-hidden="true">
                   <span class="home-demo-progress-fill"></span>
                 </div>
-                <span class="home-demo-time" dir="ltr" data-demo-time>00:00 / 00:30</span>
+                <span class="home-demo-time" dir="ltr" data-demo-time>00:00 / 00:35</span>
               </div>
+              <p class="home-demo-narration-status" data-demo-narration-status role="status" aria-live="polite" hidden></p>
             </div>
           </section>
           <div class="home-journey-actions">
