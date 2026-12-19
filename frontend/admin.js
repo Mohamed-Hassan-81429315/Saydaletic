@@ -49,6 +49,7 @@ const copy = {
     actionPause: "Suspend", activityApproved: "Approved", activityRejected: "Rejected",
     activitySuspended: "Suspended", activityRegistered: "Registered",
     activityLogin: "Signed in", activityLicense: "Updated license",
+    activityStaffDeleted: "Deleted a staff account",
     activityTimeNow: "Just now", emptyResults: "No records match this search.",
     tableShowing: "Showing {start}–{end} of {total}", noRequests: "No applications in this view.",
     statusActive: "Active", statusReview: "Under review", statusSuspended: "Suspended",
@@ -75,6 +76,7 @@ const copy = {
     accountActive: "Active", accountInactive: "Deactivated", deactivateAccount: "Deactivate",
     reactivateAccount: "Reactivate", sendNotification: "Notify", accountsEmpty: "No accounts match your search.",
     accountCountTemplate: "Showing {start}–{end} of {total} accounts",
+    confirmDeactivateTitle: "Deactivate account",
     confirmDeactivateAccount: "Deactivate this account? It will be signed out and can be reactivated later.",
     accountChanged: "Account access updated.", notificationDialogTitle: "Send a notification",
     notificationSubject: "Subject", notificationMessage: "Message", notificationCancel: "Cancel",
@@ -139,6 +141,7 @@ const copy = {
     actionPause: "تعليق", activityApproved: "تم اعتماد", activityRejected: "تم رفض",
     activitySuspended: "تم تعليق", activityRegistered: "تم تسجيل",
     activityLogin: "تسجيل دخول", activityLicense: "تم تحديث الترخيص",
+    activityStaffDeleted: "تم حذف حساب موظف",
     activityTimeNow: "الآن", emptyResults: "لا توجد نتائج تطابق البحث.",
     tableShowing: "عرض {start}–{end} من {total}", noRequests: "لا توجد طلبات في هذا العرض.",
     statusActive: "نشطة", statusReview: "قيد المراجعة", statusSuspended: "موقوفة",
@@ -166,6 +169,7 @@ const copy = {
     accountActive: "نشط", accountInactive: "معطّل", deactivateAccount: "تعطيل",
     reactivateAccount: "إعادة التفعيل", sendNotification: "إشعار", accountsEmpty: "لا توجد حسابات تطابق البحث.",
     accountCountTemplate: "عرض {start}–{end} من {total} حساب",
+    confirmDeactivateTitle: "تعطيل الحساب",
     confirmDeactivateAccount: "هل تريد تعطيل هذا الحساب؟ سيتم تسجيل خروجه ويمكن إعادة تفعيله لاحقاً.",
     accountChanged: "تم تحديث صلاحية الحساب.", notificationDialogTitle: "إرسال إشعار",
     notificationSubject: "العنوان", notificationMessage: "الرسالة", notificationCancel: "إلغاء",
@@ -516,7 +520,8 @@ function activityType(action) {
     suspended: "activitySuspended",
     registered: "activityRegistered",
     login: "activityLogin",
-    license: "activityLicense"
+    license: "activityLicense",
+    account_deleted: "activityStaffDeleted"
   })[type] || null;
 }
 
@@ -1048,7 +1053,16 @@ function openAccountNotification(accountId) {
 }
 
 async function updateAccountStatus(accountId, isActive) {
-  if (!isActive && !window.confirm(text("confirmDeactivateAccount"))) return;
+  if (!isActive) {
+    const confirmed = await window.habbatyPageController.confirm({
+      title: text("confirmDeactivateTitle"),
+      message: text("confirmDeactivateAccount"),
+      confirmLabel: text("deactivateAccount"),
+      cancelLabel: text("notificationCancel"),
+      destructive: true
+    });
+    if (!confirmed) return;
+  }
   try {
     await request(`/accounts/${accountId}`, {
       method: "PATCH",

@@ -442,6 +442,60 @@ class ApiController extends Controller
         return response()->json(['message' => 'Staff QR badge revoked.']);
     }
 
+    public function deleteStaff(Request $request, int $pharmacyId, int $staffId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+
+        $deleted = DB::transaction(function () use ($actor, $pharmacyId, $staffId): bool {
+            $staff = DB::table('pharmacy_staff')
+                ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
+                ->where('pharmacy_staff.pharmacy_id', $pharmacyId)
+                ->where('users.id', $staffId)
+                ->where('users.role', 'staff')
+                ->lockForUpdate()
+                ->select('users.id', 'users.name', 'users.email')
+                ->first();
+            if ($staff === null) {
+                return false;
+            }
+
+            DB::table('activity_logs')->where('actor_id', $staffId)->update(['actor_id' => null]);
+            DB::table('activity_logs')->insert([
+                'actor_id' => $actor->id,
+                'pharmacy_id' => $pharmacyId,
+                'action' => 'staff.account_deleted',
+                'metadata' => json_encode([
+                    'staff_id' => $staffId,
+                    'staff_name' => $staff->name,
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+            ]);
+            DB::table('api_tokens')->where('user_id', $staffId)->delete();
+            DB::table('sessions')->where('user_id', $staffId)->delete();
+            DB::table('password_reset_codes')->where('user_id', $staffId)->delete();
+            if ($staff->email !== null) {
+                DB::table('password_reset_tokens')->where('email', $staff->email)->delete();
+            }
+            DB::table('staff_qr_badges')->where('user_id', $staffId)->delete();
+            DB::table('pharmacy_staff')
+                ->where('user_id', $staffId)
+                ->where('pharmacy_id', $pharmacyId)
+                ->delete();
+            User::query()->whereKey($staffId)->delete();
+
+            return true;
+        });
+        if (! $deleted) {
+            return response()->json(['message' => 'Staff member not found.'], 404);
+        }
+
+        return response()->json(['message' => 'Staff account permanently deleted.']);
+    }
+
     private function isGeneratedStaffAlias(?User $user): bool
     {
         if ($user === null) {

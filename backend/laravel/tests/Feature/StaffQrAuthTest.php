@@ -65,6 +65,19 @@ class StaffQrAuthTest extends TestCase
             $table->timestamp('expires_at');
             $table->timestamps();
         });
+        Schema::create('sessions', function (Blueprint $table): void {
+            $table->string('id')->primary();
+            $table->unsignedBigInteger('user_id')->nullable();
+        });
+        Schema::create('password_reset_codes', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id')->nullable();
+        });
+        Schema::create('password_reset_tokens', function (Blueprint $table): void {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
         Schema::create('activity_logs', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('actor_id')->nullable();
@@ -143,6 +156,75 @@ class StaffQrAuthTest extends TestCase
         $this->assertNotNull(DB::table('staff_qr_badges')->where('user_id', $staffId)->value('revoked_at'));
         $this->postJson('/api/v1/auth/staff/qr', ['credential' => $replacement])->assertUnauthorized();
         $this->withToken($newLogin)->getJson('/api/v1/me')->assertUnauthorized();
+    }
+
+    public function test_owner_can_permanently_delete_staff_and_revoke_all_access(): void
+    {
+        $created = $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Staff Member To Remove',
+                'phone' => '+15550000037',
+                'email' => 'staff-remove-123@gmail.com',
+            ])
+            ->assertCreated();
+        $staffId = $created->json('data.user.id');
+        $credential = $created->json('data.badge.credential');
+        $staffToken = $this->postJson('/api/v1/auth/staff/qr', ['credential' => $credential])
+            ->assertOk()
+            ->json('data.token');
+        DB::table('sessions')->insert(['id' => 'staff-session', 'user_id' => $staffId]);
+        DB::table('password_reset_codes')->insert(['user_id' => $staffId]);
+        DB::table('password_reset_tokens')->insert([
+            'email' => 'staff-remove-123@gmail.com',
+            'token' => 'temporary-reset-token',
+            'created_at' => now(),
+        ]);
+
+        $this->withToken($this->ownerToken)
+            ->deleteJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff/{$staffId}")
+            ->assertOk()
+            ->assertJsonPath('message', 'Staff account permanently deleted.');
+
+        $this->assertDatabaseMissing('users', ['id' => $staffId]);
+        $this->assertDatabaseMissing('pharmacy_staff', ['user_id' => $staffId]);
+        $this->assertDatabaseMissing('staff_qr_badges', ['user_id' => $staffId]);
+        $this->assertDatabaseMissing('api_tokens', ['user_id' => $staffId]);
+        $this->assertDatabaseMissing('sessions', ['user_id' => $staffId]);
+        $this->assertDatabaseMissing('password_reset_codes', ['user_id' => $staffId]);
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'staff-remove-123@gmail.com']);
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $this->owner->id,
+            'action' => 'staff.account_deleted',
+        ]);
+        $this->postJson('/api/v1/auth/staff/qr', ['credential' => $credential])->assertUnauthorized();
+        $this->withToken($staffToken)->getJson('/api/v1/me')->assertUnauthorized();
+    }
+
+    public function test_owner_cannot_delete_a_staff_member_from_another_pharmacy(): void
+    {
+        $created = $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Protected Staff Member',
+                'phone' => '+15550000038',
+                'email' => 'protected-member-123@gmail.com',
+            ])
+            ->assertCreated();
+        $staffId = $created->json('data.user.id');
+        $otherPharmacy = Pharmacy::query()->create([
+            'owner_id' => $this->owner->id,
+            'name' => 'Another Pharmacy',
+            'status' => 'active',
+        ]);
+
+        $this->withToken($this->ownerToken)
+            ->deleteJson("/api/v1/pharmacies/{$otherPharmacy->id}/staff/{$staffId}")
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('users', ['id' => $staffId, 'role' => 'staff']);
+        $this->assertDatabaseHas('pharmacy_staff', [
+            'user_id' => $staffId,
+            'pharmacy_id' => $this->pharmacy->id,
+        ]);
     }
 
     public function test_staff_email_must_match_generated_name_and_three_digit_gmail_format(): void

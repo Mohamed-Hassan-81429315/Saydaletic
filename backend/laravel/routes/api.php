@@ -41,6 +41,9 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/pharmacies/{pharmacyId}/staff/{staffId}/qr-badge', [ApiController::class, 'revokeStaffBadge'])
             ->whereNumber('pharmacyId')
             ->whereNumber('staffId');
+        Route::delete('/pharmacies/{pharmacyId}/staff/{staffId}', [ApiController::class, 'deleteStaff'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
 
         Route::middleware('api.owner')->group(function (): void {
             Route::get('/accounts', [ApiController::class, 'accounts']);

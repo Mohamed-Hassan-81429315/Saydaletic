@@ -407,7 +407,14 @@ const translations = {
     staffBadgeIssue: "Issue badge",
     staffBadgeReissue: "Reissue badge",
     staffBadgeRevoke: "Revoke badge",
+    staffBadgeActionTitle: "Issue a new staff QR badge?",
     staffBadgeActionReissueWarning: "A new badge must be issued to share or download it. This will invalidate the current badge and sign the staff member out. Continue?",
+    staffDialogCancel: "Cancel",
+    staffDialogContinue: "Continue",
+    staffDeletePermanently: "Delete permanently",
+    staffDeleteTitle: "Permanently delete this staff member?",
+    staffDeleteMessage: "Delete {name} and revoke their badge, sessions, and access? This cannot be undone.",
+    staffDeletedNotice: "The staff account was permanently deleted.",
     staffBadgeCreated: "Staff account created. Save this QR badge now; its code will not be shown again.",
     staffBadgeReissued: "A new badge was issued. The previous badge and its active sessions are no longer valid.",
     staffBadgeRevokedNotice: "The staff badge has been revoked, along with all active staff sessions.",
@@ -896,7 +903,14 @@ const translations = {
     staffBadgeIssue: "إصدار بادج",
     staffBadgeReissue: "إصدار بادج جديد",
     staffBadgeRevoke: "إلغاء البادج",
+    staffBadgeActionTitle: "إصدار بادج QR جديد للموظف؟",
     staffBadgeActionReissueWarning: "لازم نصدر بادج جديد لمشاركته أو تنزيله. ده هيلغي البادج الحالي ويسجل خروج الموظف. هل تريد المتابعة؟",
+    staffDialogCancel: "إلغاء",
+    staffDialogContinue: "متابعة",
+    staffDeletePermanently: "حذف نهائي",
+    staffDeleteTitle: "حذف هذا الموظف نهائياً؟",
+    staffDeleteMessage: "سيتم حذف حساب {name} وإلغاء البادج والجلسات وكل صلاحيات الوصول. لا يمكن التراجع عن هذا الإجراء.",
+    staffDeletedNotice: "تم حذف حساب الموظف نهائياً.",
     staffBadgeCreated: "تم إنشاء حساب الموظف. احفظ البادج الآن، مش هيتعرض الرمز مرة تانية.",
     staffBadgeReissued: "تم إصدار بادج جديد، والبادج القديم وكل جلساته لم تعد صالحة.",
     staffBadgeRevokedNotice: "تم إلغاء بادج الموظف وجميع جلساته النشطة.",
@@ -1508,6 +1522,7 @@ let generatedStaffEmailBase = null;
 let existingStaffEmails = new Set();
 let existingStaffMembers = [];
 let issuedBadgeStaffName = "";
+let issuedBadgeStaffId = null;
 const regionLookupCache = new Map();
 const cityLookupCache = new Map();
 let egyptLocationDataPromise;
@@ -2044,10 +2059,10 @@ async function requestApi(path, options = {}) {
   return result;
 }
 
-function addTranslatedButton(container, action, labelKey, staffId) {
+function addTranslatedButton(container, action, labelKey, staffId, destructive = false) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "button button-outline staff-action";
+  button.className = `button button-outline staff-action${destructive ? " is-danger" : ""}`;
   button.dataset.staffAction = action;
   button.dataset.staffId = String(staffId);
   button.dataset.i18n = labelKey;
@@ -2221,6 +2236,7 @@ async function loadStaffRoster() {
     if (staff.badge_active) addTranslatedButton(actions, "revoke", "staffBadgeRevoke", staff.id);
     addTranslatedButton(actions, "share", "staffBadgeShare", staff.id);
     addTranslatedButton(actions, "download", "staffBadgeDownload", staff.id);
+    addTranslatedButton(actions, "delete", "staffDeletePermanently", staff.id, true);
     row.append(details, actions);
     row.dataset.email = staff.email || "";
     list.append(row);
@@ -2391,7 +2407,7 @@ async function loadMedicineInventory() {
   });
 }
 
-async function showIssuedBadge(badge, staffName, staffEmail, successKey) {
+async function showIssuedBadge(badge, staffName, staffEmail, successKey, staffId = null) {
   const panel = document.querySelector(".issued-badge");
   const codeInput = document.querySelector(".issued-badge-code");
   const expiry = document.querySelector(".issued-badge-expiry");
@@ -2411,6 +2427,7 @@ async function showIssuedBadge(badge, staffName, staffEmail, successKey) {
     email.append(document.createTextNode(prefix), address, document.createTextNode(suffix));
   }
   issuedBadgeStaffName = staffName;
+  issuedBadgeStaffId = staffId;
   panel.hidden = false;
   document.querySelector(".staff-manager-notice").textContent = translations[language][successKey];
 
@@ -4233,25 +4250,59 @@ document.addEventListener("click", (event) => {
     let shareWindow = null;
     (async () => {
       try {
-        if (action === "revoke") {
+        if (action === "delete") {
+          const confirmed = await window.habbatyPageController.confirm({
+            title: translations[language].staffDeleteTitle,
+            message: translations[language].staffDeleteMessage.replace("{name}", staffName),
+            confirmLabel: translations[language].staffDeletePermanently,
+            cancelLabel: translations[language].staffDialogCancel,
+            destructive: true
+          });
+          if (!confirmed) return;
+
+          await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}`, {
+            method: "DELETE"
+          });
+          if (Number(issuedBadgeStaffId) === Number(staffId)) {
+            const panel = document.querySelector(".issued-badge");
+            const codeInput = document.querySelector(".issued-badge-code");
+            const qrCanvas = document.querySelector(".issued-badge-qr");
+            panel.hidden = true;
+            codeInput.value = "";
+            qrCanvas.getContext("2d")?.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
+            issuedBadgeStaffId = null;
+            issuedBadgeStaffName = "";
+          }
+          managerNotice.textContent = translations[language].staffDeletedNotice;
+        } else if (action === "revoke") {
           await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
             method: "DELETE"
           });
           managerNotice.textContent = translations[language].staffBadgeRevokedNotice;
-        } else {
-          if (["share", "download"].includes(action)
-            && !window.confirm(translations[language].staffBadgeActionReissueWarning)) return;
-          if (action === "share") {
-            shareWindow = window.open("about:blank", "_blank");
-            if (shareWindow) shareWindow.opener = null;
+        } else if (["reissue", "share", "download"].includes(action)) {
+          if (["share", "download"].includes(action)) {
+            const confirmed = await window.habbatyPageController.confirm({
+              title: translations[language].staffBadgeActionTitle,
+              message: translations[language].staffBadgeActionReissueWarning,
+              confirmLabel: translations[language].staffDialogContinue,
+              cancelLabel: translations[language].staffDialogCancel,
+              destructive: true,
+              onConfirm: action === "share" ? () => {
+                shareWindow = window.open("about:blank", "_blank");
+                if (shareWindow) shareWindow.opener = null;
+              } : null
+            });
+            if (!confirmed) return;
           }
 
           const result = await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
             method: "POST"
           });
-          await showIssuedBadge(result.data.badge, staffName, staffAction.closest(".staff-row").dataset.email, "staffBadgeReissued");
+          await showIssuedBadge(result.data.badge, staffName, staffAction.closest(".staff-row").dataset.email, "staffBadgeReissued", staffId);
           if (action === "share") await shareIssuedBadge(shareWindow);
           if (action === "download") downloadIssuedBadge();
+        } else {
+          throw new Error(translations[language].staffManagerFailed);
         }
         await loadStaffRoster();
       } catch (error) {
@@ -4616,7 +4667,7 @@ if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) =>
         body.email = staffCreateForm.elements.namedItem("email").value;
       }
     }
-    await showIssuedBadge(result.data.badge, result.data.user.name, result.data.user.email, "staffBadgeCreated");
+    await showIssuedBadge(result.data.badge, result.data.user.name, result.data.user.email, "staffBadgeCreated", result.data.user.id);
     staffCreateForm.reset();
     updateStaffEmailPreview();
     await loadStaffRoster();

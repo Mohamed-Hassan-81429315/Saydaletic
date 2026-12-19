@@ -55,6 +55,7 @@ class LanguagePageController {
     this.languageMenuSequence = 0;
     this.popStateListeners = new Set();
     this.countryLookup = null;
+    this.confirmationSequence = 0;
     const indexableLanguages = document.body?.dataset.indexableLanguages
       ?.split(",")
       .map((language) => language.trim())
@@ -278,6 +279,67 @@ class LanguagePageController {
 
   localizedCanonicalPath(language, pathname) {
     return this.localizedPath(language, pathname);
+  }
+
+  confirm({ title, message, confirmLabel, cancelLabel, destructive = false, onConfirm = null }) {
+    const dialog = document.createElement("dialog");
+    const titleId = `pharmora-confirm-title-${++this.confirmationSequence}`;
+    const card = document.createElement("section");
+    card.className = "pharmora-confirm-card";
+    const heading = document.createElement("h2");
+    heading.id = titleId;
+    heading.textContent = title;
+    const description = document.createElement("p");
+    description.textContent = message;
+    const actions = document.createElement("div");
+    actions.className = "pharmora-confirm-actions";
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "button button-outline pharmora-confirm-cancel";
+    cancelButton.textContent = cancelLabel;
+    const confirmButton = document.createElement("button");
+    confirmButton.type = "button";
+    confirmButton.className = `button button-primary pharmora-confirm-accept${destructive ? " is-danger" : ""}`;
+    confirmButton.textContent = confirmLabel;
+    actions.append(cancelButton, confirmButton);
+    card.append(heading, description, actions);
+    dialog.className = "pharmora-confirm-dialog";
+    dialog.setAttribute("aria-labelledby", titleId);
+    dialog.setAttribute("aria-describedby", `${titleId}-description`);
+    description.id = `${titleId}-description`;
+    dialog.append(card);
+    document.body.append(dialog);
+
+    return new Promise((resolve, reject) => {
+      dialog.addEventListener("close", () => {
+        resolve(dialog.returnValue === "confirm");
+        dialog.remove();
+      }, { once: true });
+      cancelButton.addEventListener("click", () => dialog.close("cancel"));
+      confirmButton.addEventListener("click", () => {
+        try {
+          onConfirm?.();
+          dialog.close("confirm");
+        } catch (error) {
+          dialog.close("cancel");
+          reject(error);
+        }
+      });
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close("cancel");
+      });
+
+      try {
+        if (typeof dialog.showModal !== "function") {
+          throw new Error("This browser does not support accessible confirmation dialogs.");
+        }
+        dialog.showModal();
+        cancelButton.focus();
+      } catch (error) {
+        dialog.remove();
+        reject(error);
+      }
+    });
   }
 
   onPopState(listener) {
