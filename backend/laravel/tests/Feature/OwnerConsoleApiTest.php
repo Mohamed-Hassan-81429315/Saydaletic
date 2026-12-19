@@ -47,6 +47,12 @@ class OwnerConsoleApiTest extends TestCase
             $table->decimal('rating', 3, 2)->nullable();
             $table->timestamps();
         });
+        Schema::create('pharmacy_staff', function (Blueprint $table): void {
+            $table->unsignedBigInteger('user_id')->primary();
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+        });
         Schema::create('api_tokens', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('user_id');
@@ -213,6 +219,20 @@ class OwnerConsoleApiTest extends TestCase
 
     public function test_owner_can_filter_accounts_by_role(): void
     {
+        User::query()->create([
+            'name' => 'Staff account',
+            'email' => 'staff@example.test',
+            'phone' => '+15550000105',
+            'password' => Hash::make('test-password'),
+            'role' => 'staff',
+        ]);
+
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/accounts')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonMissing(['role' => 'staff']);
+
         $this->withToken($this->ownerToken)
             ->getJson('/api/v1/accounts?role=pharmacist')
             ->assertOk()
@@ -221,9 +241,55 @@ class OwnerConsoleApiTest extends TestCase
             ->assertJsonPath('data.0.name', 'Pharmacist');
 
         $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/accounts?role=staff')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['role']);
+
+        $this->withToken($this->ownerToken)
             ->getJson('/api/v1/accounts?role=invalid')
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['role']);
+    }
+
+    public function test_pharmacy_employee_count_matches_linked_staff_and_identifies_its_pharmacist(): void
+    {
+        $pharmacist = User::query()->where('role', 'pharmacist')->firstOrFail();
+        $pharmacy = Pharmacy::query()->create([
+            'owner_id' => $pharmacist->id,
+            'name' => 'Pharmacist Pharmacy',
+            'city' => 'Mansoura',
+            'status' => 'active',
+        ]);
+        $staff = User::query()->create([
+            'name' => 'Assigned Staff',
+            'email' => 'assigned-staff@example.test',
+            'phone' => '+15550000106',
+            'password' => Hash::make('test-password'),
+            'role' => 'staff',
+        ]);
+        DB::table('pharmacy_staff')->insert([
+            'user_id' => $staff->id,
+            'pharmacy_id' => $pharmacy->id,
+            'created_by' => $pharmacist->id,
+            'created_at' => now(),
+        ]);
+
+        $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$pharmacy->id}")
+            ->assertOk()
+            ->assertJsonPath('data.employees', 1)
+            ->assertJsonPath('data.owner_name', 'Pharmacist')
+            ->assertJsonPath('data.owner_email', 'pharmacist@example.test');
+
+        $pharmacyList = $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/pharmacies?limit=100')
+            ->assertOk()
+            ->json('data');
+        $listedPharmacy = collect($pharmacyList)->firstWhere('id', $pharmacy->id);
+
+        $this->assertNotNull($listedPharmacy);
+        $this->assertSame(1, $listedPharmacy['employees']);
+        $this->assertSame('Pharmacist', $listedPharmacy['owner_name']);
     }
 
     public function test_owner_cannot_deactivate_the_last_active_platform_owner(): void

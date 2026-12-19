@@ -774,6 +774,7 @@ class ApiController extends Controller
         $query = DB::table('pharmacies')
             ->join('users', 'users.id', '=', 'pharmacies.owner_id')
             ->select('pharmacies.*', 'users.name as owner_name', 'users.email as owner_email');
+        $query->selectSub($this->pharmacyStaffCountSubquery(), 'staff_count');
 
         if ($user->role === 'staff') {
             $query->whereIn('pharmacies.id', DB::table('pharmacy_staff')
@@ -820,12 +821,19 @@ class ApiController extends Controller
         $page = $filters['page'] ?? 1;
         $total = (clone $query)->count('pharmacies.id');
 
+        $pharmacies = $query
+            ->orderByDesc('pharmacies.created_at')
+            ->offset(($page - 1) * $limit)
+            ->limit($limit)
+            ->get()
+            ->map(static function (object $pharmacy): object {
+                $pharmacy->employees = (int) $pharmacy->staff_count;
+
+                return $pharmacy;
+            });
+
         return response()->json([
-            'data' => $query
-                ->orderByDesc('pharmacies.created_at')
-                ->offset(($page - 1) * $limit)
-                ->limit($limit)
-                ->get(),
+            'data' => $pharmacies,
             'meta' => [
                 'page' => $page,
                 'limit' => $limit,
@@ -841,6 +849,7 @@ class ApiController extends Controller
         $query = DB::table('pharmacies')
             ->join('users', 'users.id', '=', 'pharmacies.owner_id')
             ->select('pharmacies.*', 'users.name as owner_name', 'users.email as owner_email');
+        $query->selectSub($this->pharmacyStaffCountSubquery(), 'staff_count');
 
         if ($user->role === 'staff') {
             $query->whereIn('pharmacies.id', DB::table('pharmacy_staff')
@@ -854,6 +863,8 @@ class ApiController extends Controller
         if ($pharmacy === null) {
             return response()->json(['message' => 'Pharmacy not found.'], 404);
         }
+
+        $pharmacy->employees = (int) $pharmacy->staff_count;
 
         return response()->json(['data' => $pharmacy]);
     }
@@ -1086,7 +1097,7 @@ class ApiController extends Controller
     {
         $validator = Validator::make($request->query(), [
             'search' => ['nullable', 'string', 'max:120'],
-            'role' => ['nullable', Rule::in(['owner', 'pharmacist', 'staff'])],
+            'role' => ['nullable', Rule::in(['owner', 'pharmacist'])],
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
@@ -1104,6 +1115,7 @@ class ApiController extends Controller
             'users.is_active',
             'users.created_at',
         ]);
+        $query->whereIn('users.role', ['owner', 'pharmacist']);
         if (! empty($filters['search'])) {
             $search = '%'.addcslashes($filters['search'], '%_\\').'%';
             $query->where(function ($builder) use ($search): void {
@@ -1367,6 +1379,15 @@ class ApiController extends Controller
         });
 
         return $plainTextToken;
+    }
+
+    private function pharmacyStaffCountSubquery(): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('pharmacy_staff')
+            ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
+            ->whereColumn('pharmacy_staff.pharmacy_id', 'pharmacies.id')
+            ->where('users.role', 'staff')
+            ->selectRaw('COUNT(*)');
     }
 
     private function managedPharmacy(User $actor, int $pharmacyId): ?Pharmacy

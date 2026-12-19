@@ -27,7 +27,7 @@ const copy = {
     pharmacyCount: "Registered pharmacies", pharmacyCountTemplate: "{count} registered pharmacies", pharmaciesTitle: "All pharmacies",
     pharmaciesSubtitle: "Search and manage pharmacy accounts.", filterAll: "All", filterActive: "Active",
     filterReview: "Under review", filterSuspended: "Suspended", filterRejected: "Rejected",
-    tableSearch: "Search by pharmacy or owner...", tablePharmacy: "Pharmacy and owner", tableCity: "City",
+    tableSearch: "Search by pharmacy or owner...", tablePharmacy: "Pharmacy and pharmacist", tableCity: "City",
     tablePlan: "Plan", tableLicense: "License expiry", tableStatus: "Status", tableAction: "Action",
     tableDate: "Registered", requestsPageTitle: "Registration requests",
     requestsPageSubtitle: "Review new pharmacy registrations.", requestsPendingDate: "Registration requests",
@@ -41,7 +41,7 @@ const copy = {
     reportsSubtitle: "Registration and pharmacy status from the database.", thisMonth: "this month",
     activityFullSubtitle: "Recorded owner actions and account changes.", backToRegistry: "Back to pharmacies",
     detailCaption: "Pharmacy record · Owner console", suspendAccount: "Suspend account",
-    registryTitle: "Pharmacies", pharmacyRecord: "Pharmacy record",
+    registryTitle: "Pharmacies", pharmacyRecord: "Pharmacy record", pharmacistLabel: "Pharmacist",
     ordersMonth: "Orders this month", rating: "Average rating", employees: "Employees",
     staffMembersTitle: "Staff members", staffMembersSubtitle: "Attendance and working hours for this month.",
     staffColumnName: "Staff member", staffColumnEmail: "Email", staffColumnPhone: "Phone",
@@ -123,7 +123,7 @@ const copy = {
     pharmacyCount: "الصيدليات المسجلة", pharmacyCountTemplate: "{count} صيدلية مسجلة", pharmaciesTitle: "كل الصيدليات",
     pharmaciesSubtitle: "ابحث عن حسابات الصيدليات وأدرها.", filterAll: "الكل", filterActive: "نشطة",
     filterReview: "قيد المراجعة", filterSuspended: "موقوفة", filterRejected: "مرفوضة",
-    tableSearch: "ابحث بالاسم أو المالك...", tablePharmacy: "الصيدلية والمالك", tableCity: "المحافظة",
+    tableSearch: "ابحث بالاسم أو المالك...", tablePharmacy: "الصيدلية والصيدلي", tableCity: "المحافظة",
     tablePlan: "الخطة", tableLicense: "انتهاء الترخيص", tableStatus: "الحالة", tableAction: "الإجراء",
     tableDate: "تاريخ التسجيل", requestsPageTitle: "طلبات التسجيل",
     requestsPageSubtitle: "راجع تسجيلات الصيدليات الجديدة.", requestsPendingDate: "طلبات التسجيل",
@@ -137,7 +137,7 @@ const copy = {
     reportsSubtitle: "التسجيلات وحالات الصيدليات من قاعدة البيانات.", thisMonth: "هذا الشهر",
     activityFullSubtitle: "إجراءات المالك وتغييرات الحسابات المسجلة.", backToRegistry: "العودة إلى الصيدليات",
     detailCaption: "سجل الصيدلية · لوحة المالك", suspendAccount: "تعليق الحساب",
-    registryTitle: "الصيدليات", pharmacyRecord: "سجل الصيدلية",
+    registryTitle: "الصيدليات", pharmacyRecord: "سجل الصيدلية", pharmacistLabel: "الصيدلي المسؤول",
     ordersMonth: "طلبات هذا الشهر", rating: "متوسط التقييم", employees: "عدد الموظفين",
     staffMembersTitle: "أعضاء فريق العمل", staffMembersSubtitle: "الحضور وساعات العمل خلال هذا الشهر.",
     staffColumnName: "الموظف", staffColumnEmail: "البريد الإلكتروني", staffColumnPhone: "الهاتف",
@@ -468,7 +468,7 @@ function pharmacyMarkup(pharmacy, options = {}) {
     }
   }
   return `<tr>
-    <td><div class="pharmacy-cell"><span class="table-avatar">${escapeHtml(name.trim()[0] || "?")}</span><span><strong>${name}</strong><small>${owner}</small></span></div></td>
+    <td><div class="pharmacy-cell"><span class="table-avatar">${escapeHtml(name.trim()[0] || "?")}</span><span><strong>${name}</strong><small>${escapeHtml(text("pharmacistLabel"))}: ${owner || "—"}</small></span></div></td>
     <td>${city}</td><td><span class="plan-badge">${plan}</span></td><td>${expiry}</td>
     <td><span class="status-badge status-${status}">${escapeHtml(statusLabel(pharmacy.status))}</span></td>
     <td><div class="table-actions">${actions}</div></td>
@@ -507,7 +507,7 @@ function renderLicenseRows() {
   const records = state.licenses;
   document.querySelector("#license-rows").innerHTML = records.length
     ? records.map((pharmacy) => `<tr>
-        <td><div class="pharmacy-cell"><span class="table-avatar">${escapeHtml(pharmacy.name.trim()[0] || "?")}</span><span><strong>${escapeHtml(pharmacy.name)}</strong><small>${escapeHtml(pharmacy.owner_name)}</small></span></div></td>
+        <td><div class="pharmacy-cell"><span class="table-avatar">${escapeHtml(pharmacy.name.trim()[0] || "?")}</span><span><strong>${escapeHtml(pharmacy.name)}</strong><small>${escapeHtml(text("pharmacistLabel"))}: ${escapeHtml(pharmacy.owner_name || "—")}</small></span></div></td>
         <td>${escapeHtml(pharmacy.city || "—")}</td><td>${dateValue(pharmacy.license_expires_at)}</td>
         <td><span class="status-badge status-${escapeHtml(pharmacy.status)}">${escapeHtml(statusLabel(pharmacy.status))}</span></td>
         <td><button type="button" class="table-action detail-action" data-action="details" data-id="${Number(pharmacy.id)}">${text("actionDetails")}</button></td>
@@ -553,7 +553,7 @@ function renderRequestPreview() {
   const records = state.requests.slice(0, 3);
   document.querySelector("#request-preview").innerHTML = records.length ? records.map((pharmacy) => `
     <div class="request-row"><span class="request-avatar">${escapeHtml(pharmacy.name.trim()[0] || "?")}</span>
-      <div><strong>${escapeHtml(pharmacy.name)}</strong><small>${escapeHtml(pharmacy.city || "—")} · ${escapeHtml(pharmacy.owner_name)}</small></div>
+      <div><strong>${escapeHtml(pharmacy.name)}</strong><small>${escapeHtml(pharmacy.city || "—")} · ${escapeHtml(text("pharmacistLabel"))}: ${escapeHtml(pharmacy.owner_name || "—")}</small></div>
       <div class="request-actions"><button type="button" class="mini-action accept" data-action="accept" data-id="${Number(pharmacy.id)}">${text("actionAccept")}</button>
       <button type="button" class="mini-action reject" data-action="reject" data-id="${Number(pharmacy.id)}">${text("actionReject")}</button></div></div>`).join("")
     : `<p class="empty-row">${text("noRequests")}</p>`;
@@ -578,7 +578,7 @@ function renderDetail(pharmacy) {
   const name = pharmacy.name || "";
   const owner = pharmacy.owner_name || "";
   const city = pharmacy.city || "—";
-  const subtitle = `${owner}${city ? ` · ${city}` : ""}`;
+  const subtitle = `${text("pharmacistLabel")}: ${owner || "—"}${city ? ` · ${city}` : ""}`;
   document.querySelector("#detail-title").textContent = name;
   document.querySelector("#detail-subtitle").textContent = subtitle;
   document.querySelector("#detail-name").textContent = name;
