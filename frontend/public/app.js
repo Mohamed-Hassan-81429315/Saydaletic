@@ -425,6 +425,10 @@ const translations = {
     staffBadgeRevoked: "Revoked",
     staffBadgeMissing: "No badge",
     staffBadgeIssue: "Issue badge",
+    staffBadgeView: "Show current badge",
+    staffBadgeCurrent: "Current staff badge",
+    staffBadgeShown: "Current QR badge displayed. Keep the code private.",
+    staffBadgeViewNeedsReissue: "This older badge cannot be displayed. Reissue it to create a viewable badge.",
     staffBadgeReissue: "Reissue badge",
     staffBadgeRevoke: "Revoke badge",
     staffBadgeActionTitle: "Issue a new staff QR badge?",
@@ -977,6 +981,10 @@ const translations = {
     staffBadgeRevoked: "ملغي",
     staffBadgeMissing: "بدون بادج",
     staffBadgeIssue: "إصدار بادج",
+    staffBadgeView: "عرض البادج الحالي",
+    staffBadgeCurrent: "البادج الحالي للموظف",
+    staffBadgeShown: "تم عرض بادج QR الحالي. يرجى الحفاظ على سرية الرمز.",
+    staffBadgeViewNeedsReissue: "تعذر عرض هذا البادج القديم. أعد إصداره لإنشاء بادج يمكن عرضه.",
     staffBadgeReissue: "إصدار بادج جديد",
     staffBadgeRevoke: "إلغاء البادج",
     staffBadgeActionTitle: "إصدار بادج QR جديد للموظف؟",
@@ -2189,7 +2197,7 @@ function addTranslatedButton(container, action, labelKey, staffId, destructive =
   button.dataset.staffAction = action;
   button.dataset.staffId = String(staffId);
   button.dataset.i18n = labelKey;
-  button.textContent = translations[language][labelKey];
+  button.textContent = translate(labelKey);
   container.append(button);
 }
 
@@ -2389,6 +2397,8 @@ async function downloadStaffReport(staff, reportLanguage) {
         ? "staffBadgeExpired"
         : "staffBadgeMissing";
   const labels = translations[reportLanguage];
+  const reportBrand = reportLanguage === "ar" ? labels.brandName : "PHARMORA";
+  const brandLetterSpacing = reportLanguage === "ar" ? "0" : ".14em";
   const todayAttendance = getStaffAttendanceSummary("today", staff.id);
   const monthAttendance = getStaffAttendanceSummary("month", staff.id);
   const reportRows = [
@@ -2422,7 +2432,7 @@ async function downloadStaffReport(staff, reportLanguage) {
     body{margin:0;padding:32px;background:#edf3f8;color:var(--ink);font:15px/1.6 Arial,"Noto Sans Arabic",sans-serif}
     main{max-width:900px;margin:0 auto}
     .banner{padding:26px 30px;border-radius:20px;background:linear-gradient(125deg,#142d53,#087f83);color:#fff;box-shadow:0 12px 30px #142d5326}
-    .brand{margin:0;font-size:26px;font-weight:800;letter-spacing:.14em}
+    .brand{margin:0;font-size:26px;font-weight:800;letter-spacing:${brandLetterSpacing}}
     .tagline{margin:4px 0 0;color:#d9edf2}
     .identity{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
     .identity div,.report-card{padding:17px 19px;border:1px solid var(--line);border-radius:15px;background:var(--paper)}
@@ -2441,7 +2451,7 @@ async function downloadStaffReport(staff, reportLanguage) {
 <body>
   <main>
     <header class="banner">
-      <p class="brand">PHARMORA</p>
+      <p class="brand">${escapeStaffReportHtml(reportBrand)}</p>
       <p class="tagline">${escapeStaffReportHtml(labels.staffReportTitle)}</p>
     </header>
     <section class="identity" aria-label="${escapeStaffReportHtml(labels.staffReportPharmacy)}">
@@ -2548,6 +2558,7 @@ function renderStaffRoster() {
 
     const actions = document.createElement("div");
     actions.className = "staff-row-actions";
+    if (staff.badge_active) addTranslatedButton(actions, "view", "staffBadgeView", staff.id);
     addTranslatedButton(actions, "reissue", "staffBadgeReissue", staff.id);
     if (staff.badge_active) addTranslatedButton(actions, "revoke", "staffBadgeRevoke", staff.id);
     addTranslatedButton(actions, "share", "staffBadgeShare", staff.id);
@@ -2725,11 +2736,38 @@ async function loadMedicineInventory() {
   });
 }
 
-async function showIssuedBadge(badge, staffName, staffEmail, successKey, staffId = null) {
+function clearIssuedBadge() {
+  issuedBadgeStaffId = null;
+  issuedBadgeStaffName = "";
+  const panel = document.querySelector(".issued-badge");
+  if (!panel) return;
+
+  panel.hidden = true;
+  document.querySelector(".issued-badge-code").value = "";
+  document.querySelector(".issued-badge-expiry").textContent = "";
+  document.querySelector(".issued-badge-email").replaceChildren();
+  const qrCanvas = document.querySelector(".issued-badge-qr");
+  qrCanvas.getContext("2d")?.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
+  const heading = document.querySelector(".issued-badge-details h3");
+  heading.dataset.i18n = "staffBadgeIssued";
+  heading.textContent = translate("staffBadgeIssued");
+}
+
+async function showIssuedBadge(
+  badge,
+  staffName,
+  staffEmail,
+  successKey,
+  staffId = null,
+  headingKey = "staffBadgeIssued"
+) {
   const panel = document.querySelector(".issued-badge");
   const codeInput = document.querySelector(".issued-badge-code");
   const expiry = document.querySelector(".issued-badge-expiry");
   const email = document.querySelector(".issued-badge-email");
+  const heading = document.querySelector(".issued-badge-details h3");
+  heading.dataset.i18n = headingKey;
+  heading.textContent = translate(headingKey);
   const expiryDate = new Date(badge.expires_at);
   const formattedDate = Number.isNaN(expiryDate.getTime())
     ? badge.expires_at
@@ -2747,7 +2785,7 @@ async function showIssuedBadge(badge, staffName, staffEmail, successKey, staffId
   issuedBadgeStaffName = staffName;
   issuedBadgeStaffId = staffId;
   panel.hidden = false;
-  document.querySelector(".staff-manager-notice").textContent = translations[language][successKey];
+  document.querySelector(".staff-manager-notice").textContent = translate(successKey);
 
   if (!window.HabbatyQr) {
     throw new Error(translations[language].qrRenderFailed);
@@ -2854,7 +2892,7 @@ async function loadStaffManager() {
   const createForm = document.querySelector(".staff-create-form");
   noticeElement.textContent = "";
   selector.replaceChildren();
-  document.querySelector(".issued-badge").hidden = true;
+  clearIssuedBadge();
   document.querySelector(".staff-list").replaceChildren();
 
   try {
@@ -2896,7 +2934,7 @@ async function refreshSelectedPharmacy() {
   const createForm = document.querySelector(".staff-create-form");
   createForm.hidden = pharmacy?.status !== "active";
   medicineCreateForm.hidden = pharmacy?.status !== "active";
-  document.querySelector(".issued-badge").hidden = true;
+  clearIssuedBadge();
   const noticeElement = document.querySelector(".staff-manager-notice");
   noticeElement.textContent = pharmacy?.status === "active"
     ? ""
@@ -3156,8 +3194,7 @@ function clearLocalSessionState() {
   managerPharmacies = [];
   selectedPharmacyId = null;
   staffAttendanceReport = null;
-  document.querySelector(".issued-badge-code").value = "";
-  document.querySelector(".issued-badge-qr").getContext("2d").clearRect(0, 0, 220, 220);
+  clearIssuedBadge();
   document.querySelectorAll(".account-notification-list").forEach((list) => list.replaceChildren());
   document.querySelectorAll(".account-notifications-status").forEach((status) => {
     status.textContent = "";
@@ -4591,9 +4628,7 @@ function showView(view, updateHistory = true) {
   if (staffManager) {
     staffManager.hidden = true;
     staffSignedIn.hidden = true;
-    document.querySelector(".issued-badge").hidden = true;
-    document.querySelector(".issued-badge-code").value = "";
-    document.querySelector(".issued-badge-qr").getContext("2d").clearRect(0, 0, 220, 220);
+    clearIssuedBadge();
     authCard.classList.remove("staff-manager-active");
   }
   authScreen.hidden = !isAuth;
@@ -4719,6 +4754,24 @@ document.addEventListener("click", (event) => {
           document.querySelector(".staff-report-dialog").showModal();
           return;
         }
+        if (action === "view") {
+          const staff = managerStaffMembers.find((member) => String(member.id) === staffId);
+          if (!staff) throw new Error(translations[language].staffManagerFailed);
+          const result = await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`);
+          await showIssuedBadge(
+            result.data.badge,
+            staff.name,
+            staff.email,
+            "staffBadgeShown",
+            staff.id,
+            "staffBadgeCurrent"
+          );
+          document.querySelector(".issued-badge").scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+          });
+          return;
+        }
         if (action === "delete") {
           const confirmed = await window.habbatyPageController.confirm({
             title: translations[language].staffDeleteTitle,
@@ -4733,20 +4786,14 @@ document.addEventListener("click", (event) => {
             method: "DELETE"
           });
           if (Number(issuedBadgeStaffId) === Number(staffId)) {
-            const panel = document.querySelector(".issued-badge");
-            const codeInput = document.querySelector(".issued-badge-code");
-            const qrCanvas = document.querySelector(".issued-badge-qr");
-            panel.hidden = true;
-            codeInput.value = "";
-            qrCanvas.getContext("2d")?.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
-            issuedBadgeStaffId = null;
-            issuedBadgeStaffName = "";
+            clearIssuedBadge();
           }
           managerNotice.textContent = translations[language].staffDeletedNotice;
         } else if (action === "revoke") {
           await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
             method: "DELETE"
           });
+          if (Number(issuedBadgeStaffId) === Number(staffId)) clearIssuedBadge();
           managerNotice.textContent = translations[language].staffBadgeRevokedNotice;
         } else if (["reissue", "share", "download"].includes(action)) {
           if (["share", "download"].includes(action)) {
@@ -4777,7 +4824,9 @@ document.addEventListener("click", (event) => {
       } catch (error) {
         if (shareWindow && !shareWindow.closed) shareWindow.close();
         console.error("Pharmora staff badge action failed.", error);
-        managerNotice.textContent = error.message || translations[language].staffManagerFailed;
+        managerNotice.textContent = action === "view" && error.status === 409
+          ? translate("staffBadgeViewNeedsReissue")
+          : error.message || translations[language].staffManagerFailed;
       } finally {
         staffAction.disabled = false;
       }

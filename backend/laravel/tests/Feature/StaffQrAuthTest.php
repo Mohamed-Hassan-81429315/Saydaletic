@@ -150,6 +150,7 @@ class StaffQrAuthTest extends TestCase
         $this->assertDatabaseHas('staff_qr_badges', ['user_id' => $staffId, 'token_hash' => $oldHash]);
         $this->assertDatabaseMissing('staff_qr_badges', ['token_hash' => $oldCredential]);
         $encryptedCredential = DB::table('staff_qr_badges')->where('user_id', $staffId)->value('credential_encrypted');
+        $this->assertNotNull($encryptedCredential);
         $this->assertNotSame($oldCredential, $encryptedCredential);
         $this->assertSame($oldCredential, Crypt::decryptString($encryptedCredential));
         $this->assertGreaterThan(now()->addDays(89)->timestamp, strtotime($created->json('data.badge.expires_at')));
@@ -187,6 +188,9 @@ class StaffQrAuthTest extends TestCase
         $this->assertDatabaseCount('api_tokens', 1);
         $this->assertNotNull(DB::table('staff_qr_badges')->where('user_id', $staffId)->value('revoked_at'));
         $this->assertNull(DB::table('staff_qr_badges')->where('user_id', $staffId)->value('credential_encrypted'));
+        $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff/{$staffId}/qr-badge")
+            ->assertNotFound();
         $this->postJson('/api/v1/auth/staff/qr', ['credential' => $replacement])->assertUnauthorized();
         $this->withToken($newLogin)->getJson('/api/v1/me')->assertUnauthorized();
     }
@@ -220,7 +224,7 @@ class StaffQrAuthTest extends TestCase
             ->assertCreated();
         $staffId = $created->json('data.user.id');
         $otherPharmacy = Pharmacy::query()->create([
-            'owner_id' => $this->owner->id + 1,
+            'owner_id' => $this->owner->id,
             'name' => 'Another Pharmacy',
             'status' => 'active',
         ]);

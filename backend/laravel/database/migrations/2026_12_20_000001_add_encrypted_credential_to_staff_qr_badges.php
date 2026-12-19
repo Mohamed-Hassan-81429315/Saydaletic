@@ -19,7 +19,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasColumn('staff_qr_badges', 'credential_encrypted')) {
+        if (Schema::hasTable('staff_qr_badges') && Schema::hasColumn('staff_qr_badges', 'credential_encrypted')) {
             Schema::table('staff_qr_badges', function (Blueprint $table): void {
                 $table->dropColumn('credential_encrypted');
             });

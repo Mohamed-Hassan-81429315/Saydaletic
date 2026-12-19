@@ -57,6 +57,7 @@ class PharmacyInventoryApiTest extends TestCase
             $table->unsignedBigInteger('user_id')->primary();
             $table->unsignedBigInteger('pharmacy_id');
             $table->string('token_hash', 64)->unique();
+            $table->text('credential_encrypted')->nullable();
             $table->timestamp('expires_at');
             $table->timestamp('revoked_at')->nullable();
         });

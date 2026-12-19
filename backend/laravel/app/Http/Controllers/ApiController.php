@@ -12,11 +12,11 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -446,7 +446,7 @@ class ApiController extends Controller
             ->where('user_id', $staffId)
             ->where('pharmacy_id', $pharmacyId)
             ->first(['credential_encrypted', 'expires_at', 'revoked_at']);
-        if ($badge === null || $badge->revoked_at !== null || ! now()->lt($badge->expires_at)) {
+        if ($badge === null || $badge->revoked_at !== null || now()->gte($badge->expires_at)) {
             return response()->json(['message' => 'No active QR badge was found for this staff member.'], 404);
         }
         if ($badge->credential_encrypted === null) {
