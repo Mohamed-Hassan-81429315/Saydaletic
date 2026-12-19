@@ -669,6 +669,19 @@ body.dark-mode .password-toggle:hover { background: #214f49; }
 .staff-pharmacy-field { max-width: 430px; }
 .staff-pharmacy-select { width: 100%; height: 44px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 12px; }
 .staff-manager-notice { min-height: 18px; margin: 7px 0 12px; color: var(--teal); font-size: 11px; line-height: 1.5; }
+.account-notifications { margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: start; }
+.account-notifications h3, .staff-signed-in .account-notifications h2 { margin: 0; color: var(--deep-teal); font-size: 14px; }
+.account-notifications-status { min-height: 0; margin: 0; color: #b26148; font-size: 10px; }
+.account-notifications-status:not(:empty) { margin-top: 7px; }
+.account-notification-list { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.account-notification-card { padding: 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--page); }
+.account-notification-card.is-unread { border-inline-start: 3px solid var(--teal); }
+.account-notification-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.account-notification-heading strong { color: var(--deep-teal); font-size: 11px; }
+.account-notification-heading time { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
+.account-notification-card > p { margin: 7px 0 0; color: var(--ink); font-size: 10px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.account-notification-card button { margin-top: 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--teal); font-size: 9px; font-weight: 700; cursor: pointer; }
+.account-notification-empty { padding: 12px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 10px; text-align: center; }
 .dashboard-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 17px 0 25px; }
 .dashboard-metric { min-width: 0; display: grid; gap: 8px; padding: 15px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--page); }
 .dashboard-metric > span { color: var(--muted); font-size: 10px; line-height: 1.4; }
@@ -815,6 +828,8 @@ body.dark-mode .register-brand-remove { background: #563d36; color: #ffc0a5; }
 body.dark-mode .register-brand-error { color: #ffb4a2; }
 body.dark-mode .form-notice, body.dark-mode .staff-badge-status { color: #ffb4a2; }
 body.dark-mode .staff-create-form, body.dark-mode .medicine-create-form, body.dark-mode .dashboard-metric, body.dark-mode .inventory-table th, body.dark-mode .qr-camera-panel, body.dark-mode .staff-signed-in { background: #0e2b56; }
+body.dark-mode .account-notifications { background: #102f60; }
+body.dark-mode .account-notification-card { background: #0e2b56; }
 body.dark-mode .button-outline { background: #102f60; }
 body.dark-mode .trust-check, body.dark-mode .feature-teal { background: #174b67; color: #83e4c2; }
 body.dark-mode .step-number { background: #174b67; color: #9de7f0; }

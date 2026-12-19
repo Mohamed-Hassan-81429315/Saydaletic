@@ -526,6 +526,12 @@
             </label>
             <p class="staff-manager-notice" role="status" aria-live="polite"></p>
 
+            <section class="account-notifications" aria-labelledby="account-notifications-title">
+              <h3 id="account-notifications-title" data-i18n="accountNotificationsTitle">Account notifications</h3>
+              <p class="account-notifications-status" role="status" aria-live="polite"></p>
+              <ul class="account-notification-list"></ul>
+            </section>
+
             <div class="dashboard-metrics" aria-label="Pharmacy overview">
               <article class="dashboard-metric">
                 <span data-i18n="dashboardMedicineCount">Medicines</span>
@@ -626,6 +632,11 @@
           </section>
           <section class="staff-signed-in" aria-live="polite" hidden>
             <p data-i18n="staffSignedIn">You are signed in with your pharmacy staff badge.</p>
+            <section class="account-notifications" aria-labelledby="staff-account-notifications-title">
+              <h2 id="staff-account-notifications-title" data-i18n="accountNotificationsTitle">Account notifications</h2>
+              <p class="account-notifications-status" role="status" aria-live="polite"></p>
+              <ul class="account-notification-list"></ul>
+            </section>
             <button type="button" class="auth-logout" data-i18n="authLogout">Sign out</button>
           </section>
         </div>

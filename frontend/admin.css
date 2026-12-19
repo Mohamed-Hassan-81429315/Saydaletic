@@ -208,8 +208,13 @@ tbody tr:hover { background: #f8fcfa; }
 .plan-badge { display: inline-flex; padding: 3px 7px; border-radius: 6px; background: #f1f3fc; color: #6f77ad; font: 700 8px "DM Sans", sans-serif; }
 .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 20px; font-size: 8px; font-weight: 700; }
 .status-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.status-active { background: #eaf7f0; color: #27936f; }.status-review { background: #fff4e6; color: #c98d36; }.status-suspended { background: #fff0ed; color: #ce6c58; }.status-rejected { background: #f2eefb; color: #7862ae; }
+.status-active { background: #eaf7f0; color: #27936f; }.status-inactive { background: #fff0ed; color: #ce6c58; }.status-review { background: #fff4e6; color: #c98d36; }.status-suspended { background: #fff0ed; color: #ce6c58; }.status-rejected { background: #f2eefb; color: #7862ae; }
 .table-actions { display: flex; align-items: center; gap: 5px; }
+.account-actions { display: flex; align-items: center; gap: 5px; }
+.account-actions .mini-action { min-height: 28px; }
+.account-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.account-deactivate { border-color: #f4d9d0; background: #fff6f2; color: #cb7055; }
+.account-empty { padding: 24px; color: var(--admin-muted); text-align: center; }
 .table-action { min-height: 26px; padding: 0 7px; border: 1px solid var(--admin-line); border-radius: 7px; background: var(--admin-surface); color: var(--admin-dark); font-size: 8px; font-weight: 700; cursor: pointer; }
 .table-action:hover { border-color: #9fd9ca; color: var(--admin-teal); }
 .table-action.detail-action { border-color: transparent; background: transparent; color: var(--admin-teal); }
@@ -237,6 +242,17 @@ tbody tr:hover { background: #f8fcfa; }
 .contact-message-sender { margin: 5px 0 0; color: var(--admin-teal); font-size: 10px; overflow-wrap: anywhere; }
 .contact-message-body { margin: 13px 0 0; color: var(--admin-ink); font-size: 11px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
 .contact-message-empty { margin: 0; padding: 24px 12px; color: var(--admin-muted); font-size: 11px; text-align: center; }
+.account-notification-dialog { width: min(520px, calc(100vw - 24px)); max-height: min(90vh, 760px); padding: 0; overflow: auto; border: 1px solid var(--admin-line); border-radius: 16px; background: var(--admin-surface); color: var(--admin-ink); box-shadow: var(--admin-shadow); }
+.account-notification-dialog::backdrop { background: rgb(6 23 48 / 56%); backdrop-filter: blur(3px); }
+.account-notification-dialog form { display: grid; gap: 14px; padding: 24px; }
+.account-notification-dialog h2 { margin: 0; color: var(--admin-dark); font-size: 18px; }
+.account-notification-dialog #notification-recipient { margin: -7px 0 0; color: var(--admin-teal); font-size: 11px; overflow-wrap: anywhere; }
+.account-notification-dialog textarea { width: 100%; padding: 10px 11px; resize: vertical; border: 1px solid var(--admin-line); border-radius: 9px; outline: 0; background: var(--admin-surface); color: var(--admin-ink); font: 11px/1.6 "DM Sans", "Tajawal", sans-serif; }
+.account-notification-dialog textarea:focus { border-color: var(--admin-teal); box-shadow: 0 0 0 3px rgb(17 153 158 / 10%); }
+#notification-dialog-status { min-height: 15px; margin: 0; color: #c06f55; font-size: 10px; line-height: 1.5; }
+.notification-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+body.admin-dark .status-inactive, body.admin-dark .account-deactivate { border-color: #70463b; background: #49352f; color: #f3b4a1; }
+body.admin-dark .account-notification-dialog { border-color: var(--admin-line); }
 @keyframes contact-message-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 
 .detail-page-heading { align-items: end; }
