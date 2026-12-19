@@ -703,19 +703,19 @@ class ApiController extends Controller
             'name' => ['required', 'string', 'max:160'],
             'generic_name' => ['nullable', 'string', 'max:160'],
             'barcode' => [
-                'nullable',
+                'required',
                 'string',
                 'max:64',
                 Rule::unique('pharmacy_medicines', 'barcode')
                     ->where(fn ($query) => $query->where('pharmacy_id', $pharmacyId)),
             ],
             'batch_number' => ['nullable', 'string', 'max:80'],
-            'quantity' => ['required', 'integer', 'min:0', 'max:10000000'],
-            'minimum_stock' => ['required', 'integer', 'min:0', 'max:10000000'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:10000000'],
+            'minimum_stock' => ['required', 'integer', 'min:1', 'lt:quantity', 'max:10000000'],
             'unit' => ['required', Rule::in(['piece', 'box', 'bottle', 'pack', 'strip'])],
-            'expiration_date' => ['nullable', 'date'],
-            'purchase_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
-            'selling_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'expiration_date' => ['required', 'date'],
+            'purchase_price' => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
+            'selling_price' => ['required', 'numeric', 'min:0.01', 'gt:purchase_price', 'max:99999999.99'],
             'supplier' => ['nullable', 'string', 'max:160'],
         ]);
         if ($validator->fails()) {

@@ -200,6 +200,42 @@ class PharmacyInventoryApiTest extends TestCase
             ->assertJsonValidationErrors(['quantity']);
     }
 
+    public function test_medicine_requires_barcode_expiry_positive_stock_and_profitable_prices(): void
+    {
+        $validMedicine = [
+            'name' => 'Validation medicine',
+            'barcode' => 'VALID-123',
+            'quantity' => 10,
+            'minimum_stock' => 5,
+            'unit' => 'box',
+            'expiration_date' => today()->addYear()->toDateString(),
+            'purchase_price' => 1.50,
+            'selling_price' => 2.00,
+        ];
+        $invalidCases = [
+            'barcode' => [['barcode' => null], 'barcode'],
+            'expiration date' => [['expiration_date' => null], 'expiration_date'],
+            'zero quantity' => [['quantity' => 0], 'quantity'],
+            'zero reorder point' => [['minimum_stock' => 0], 'minimum_stock'],
+            'reorder point not below quantity' => [['minimum_stock' => 10], 'minimum_stock'],
+            'zero purchase price' => [['purchase_price' => 0], 'purchase_price'],
+            'zero selling price' => [['selling_price' => 0], 'selling_price'],
+            'selling price not above purchase price' => [['selling_price' => 1.50], 'selling_price'],
+        ];
+
+        foreach ($invalidCases as [$overrides, $invalidField]) {
+            $this->withToken($this->pharmacistToken)
+                ->postJson(
+                    "/api/v1/pharmacies/{$this->pharmacyId}/inventory",
+                    array_replace($validMedicine, $overrides),
+                )
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors([$invalidField]);
+        }
+
+        $this->assertDatabaseCount('pharmacy_medicines', 0);
+    }
+
     public function test_inventory_cannot_be_added_before_pharmacy_approval(): void
     {
         DB::table('pharmacies')->where('id', $this->pharmacyId)->update(['status' => 'review']);
