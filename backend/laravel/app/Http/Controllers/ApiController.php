@@ -6,6 +6,8 @@ use App\Mail\AccountNotificationMail;
 use App\Mail\PasswordResetCodeMail;
 use App\Models\Pharmacy;
 use App\Models\User;
+use App\Services\StaffAttendanceService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -20,6 +22,10 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ApiController extends Controller
 {
+    public function __construct(private StaffAttendanceService $staffAttendance)
+    {
+    }
+
     private const INVALID_BRAND_IMAGE_MESSAGE = 'ONLY IMAGE TYPE ARE ALLOWED TO BE BRAND ,  CHECK YOUR DATA THEN TRY AGAIN';
 
     private const BRAND_IMAGE_MIMES = [
@@ -392,6 +398,7 @@ class ApiController extends Controller
         $badge = DB::transaction(function () use ($staffId, $pharmacyId, $actor): array {
             $badge = $this->newStaffBadge($staffId, $pharmacyId, $actor->id);
             DB::table('api_tokens')->where('user_id', $staffId)->delete();
+            $this->staffAttendance->closeForUser($staffId, CarbonImmutable::now('UTC'));
             DB::table('activity_logs')->insert([
                 'actor_id' => $actor->id,
                 'pharmacy_id' => $pharmacyId,
@@ -425,6 +432,7 @@ class ApiController extends Controller
             }
 
             DB::table('api_tokens')->where('user_id', $staffId)->delete();
+            $this->staffAttendance->closeForUser($staffId, CarbonImmutable::now('UTC'));
             DB::table('activity_logs')->insert([
                 'actor_id' => $actor->id,
                 'pharmacy_id' => $pharmacyId,
@@ -494,6 +502,106 @@ class ApiController extends Controller
         }
 
         return response()->json(['message' => 'Staff account permanently deleted.']);
+    }
+
+    public function staffAttendance(Request $request, int $pharmacyId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        if ($this->managedPharmacy($actor, $pharmacyId) === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+
+        $validator = Validator::make($request->query(), [
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+            'timezone' => ['required', 'timezone'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $filters = $validator->validated();
+        $hasFrom = isset($filters['from']);
+        $hasTo = isset($filters['to']);
+        if ($hasFrom !== $hasTo) {
+            return response()->json([
+                'message' => 'Choose both the start and end dates for a custom period.',
+                'errors' => ['period' => ['Both from and to dates are required.']],
+            ], 422);
+        }
+
+        $timezone = $filters['timezone'];
+        $localNow = CarbonImmutable::now($timezone);
+        $today = $localNow->toDateString();
+        $from = $filters['from'] ?? $localNow->startOfMonth()->toDateString();
+        $to = $filters['to'] ?? $today;
+        if ($from > $to || $to > $today) {
+            return response()->json([
+                'message' => 'Choose a valid date range that ends today or earlier.',
+                'errors' => ['period' => ['The date range is invalid.']],
+            ], 422);
+        }
+
+        $periodStartLocal = CarbonImmutable::createFromFormat('!Y-m-d', $from, $timezone);
+        $periodLastDayLocal = CarbonImmutable::createFromFormat('!Y-m-d', $to, $timezone);
+        if ($periodStartLocal->diffInDays($periodLastDayLocal) >= 366) {
+            return response()->json([
+                'message' => 'The selected period cannot exceed 366 days.',
+                'errors' => ['period' => ['Choose a period of 366 days or less.']],
+            ], 422);
+        }
+
+        $now = $localNow->utc();
+        $todayStart = $localNow->startOfDay()->utc();
+        $monthStart = $localNow->startOfMonth()->startOfDay()->utc();
+        $periodStart = $periodStartLocal->utc();
+        $periodEnd = $periodLastDayLocal->addDay()->startOfDay()->utc()->min($now);
+        $earliestStart = $periodStart->lessThan($monthStart) ? $periodStart : $monthStart;
+
+        $this->staffAttendance->closeStaleForPharmacy($pharmacyId, $now);
+        $staffMembers = DB::table('pharmacy_staff')
+            ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
+            ->where('pharmacy_staff.pharmacy_id', $pharmacyId)
+            ->where('users.role', 'staff')
+            ->orderBy('users.name')
+            ->get(['users.id', 'users.name']);
+        $sessions = DB::table('staff_attendance_sessions')
+            ->where('pharmacy_id', $pharmacyId)
+            ->where('started_at', '<', $now)
+            ->where(function ($query) use ($earliestStart): void {
+                $query->whereNull('ended_at')->orWhere('ended_at', '>', $earliestStart);
+            })
+            ->get(['user_id', 'started_at', 'last_seen_at', 'ended_at']);
+
+        return response()->json([
+            'data' => [
+                'timezone' => $timezone,
+                'today' => [
+                    'date' => $today,
+                    'staff' => $this->staffAttendance->summarize($staffMembers, $sessions, $todayStart, $now, $now, $timezone),
+                ],
+                'month' => [
+                    'from' => $localNow->startOfMonth()->toDateString(),
+                    'to' => $today,
+                    'staff' => $this->staffAttendance->summarize($staffMembers, $sessions, $monthStart, $now, $now, $timezone),
+                ],
+                'period' => [
+                    'from' => $from,
+                    'to' => $to,
+                    'staff' => $this->staffAttendance->summarize($staffMembers, $sessions, $periodStart, $periodEnd, $now, $timezone),
+                ],
+            ],
+        ]);
+    }
+
+    public function staffAttendanceHeartbeat(Request $request): JsonResponse
+    {
+        $user = $request->attributes->get('apiUser');
+        if ($user->role !== 'staff') {
+            return response()->json(['message' => 'Only pharmacy staff can update attendance.'], 403);
+        }
+
+        return response()->json(['data' => ['last_seen_at' => CarbonImmutable::now('UTC')->toIso8601String()]]);
     }
 
     private function isGeneratedStaffAlias(?User $user): bool
@@ -622,6 +730,7 @@ class ApiController extends Controller
                 'email_verified_at' => $user->email_verified_at ?? $now,
             ])->save();
             DB::table('api_tokens')->where('user_id', $user->id)->delete();
+            $this->staffAttendance->closeForUser($user->id, CarbonImmutable::now('UTC'));
             DB::table('password_reset_codes')->where('id', $reset->id)->update(['used_at' => $now]);
 
             return 'updated';
@@ -636,7 +745,11 @@ class ApiController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        DB::table('api_tokens')->where('id', $request->attributes->get('apiTokenId'))->delete();
+        $apiTokenId = (int) $request->attributes->get('apiTokenId');
+        DB::transaction(function () use ($apiTokenId): void {
+            $this->staffAttendance->closeForToken($apiTokenId, CarbonImmutable::now('UTC'));
+            DB::table('api_tokens')->where('id', $apiTokenId)->delete();
+        });
 
         return response()->json(['message' => 'Signed out.']);
     }
@@ -1234,14 +1347,18 @@ class ApiController extends Controller
     private function issueToken(User $user): string
     {
         $plainTextToken = bin2hex(random_bytes(32));
-        DB::table('api_tokens')->insert([
-            'user_id' => $user->id,
-            'token_hash' => hash('sha256', $plainTextToken),
-            'name' => 'web',
-            'expires_at' => now()->addDays(30),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $now = CarbonImmutable::now('UTC');
+        DB::transaction(function () use ($user, $plainTextToken, $now): void {
+            $apiTokenId = DB::table('api_tokens')->insertGetId([
+                'user_id' => $user->id,
+                'token_hash' => hash('sha256', $plainTextToken),
+                'name' => 'web',
+                'expires_at' => $now->addDays(30),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $this->staffAttendance->start($user, $apiTokenId, $now);
+        });
 
         return $plainTextToken;
     }
