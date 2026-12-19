@@ -89,6 +89,16 @@ class PharmacyInventoryApiTest extends TestCase
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
         });
+        Schema::create('staff_attendance_sessions', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->unsignedBigInteger('api_token_id')->unique();
+            $table->timestamp('started_at');
+            $table->timestamp('last_seen_at');
+            $table->timestamp('ended_at')->nullable();
+            $table->timestamps();
+        });
 
         $pharmacist = User::query()->create([
             'name' => 'Inventory Pharmacist',
@@ -207,6 +217,25 @@ class PharmacyInventoryApiTest extends TestCase
             'pharmacy_id' => $this->pharmacyId,
             'action' => 'account.notification_sent',
         ]);
+        DB::table('api_tokens')->insert([
+            'user_id' => $staff->id,
+            'token_hash' => hash('sha256', 'inventory-staff-token'),
+            'name' => 'test',
+            'expires_at' => now()->addDay(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->withToken('inventory-staff-token')
+            ->getJson('/api/v1/notifications')
+            ->assertOk()
+            ->assertJsonPath('data.0.title', 'Shift update')
+            ->assertJsonPath('data.0.body', 'Please review the updated shift schedule.');
+        $this->withToken($this->pharmacistToken)
+            ->postJson("/api/v1/accounts/{$staff->id}/notifications", [
+                'title' => 'Global alert',
+                'body' => 'A pharmacist cannot send alerts through the global account route.',
+            ])
+            ->assertForbidden();
 
         $otherPharmacyId = (int) DB::table('pharmacies')
             ->where('owner_id', '<>', $pharmacist->id)
@@ -263,6 +292,7 @@ class PharmacyInventoryApiTest extends TestCase
 
         Mail::assertNothingSent();
         $this->assertDatabaseCount('account_notifications', 1);
+        $this->assertDatabaseCount('staff_attendance_sessions', 1);
     }
 
     public function test_pharmacist_can_add_valid_medicine_and_invalid_stock_is_rejected(): void

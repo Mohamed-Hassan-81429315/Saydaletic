@@ -4448,7 +4448,7 @@ document.addEventListener("click", (event) => {
           const staffAlertForm = document.querySelector(".staff-alert-form");
           document.querySelector(".staff-alert-status").textContent = "";
           document.querySelector(".staff-alert-recipient").textContent =
-            translations[language].staffAlertRecipient.replace("{name}", staffName);
+            translations[language].staffAlertRecipient.replace("{name}", () => staffName);
           staffAlertForm.reset();
           staffAlertForm.dataset.staffId = staffId;
           document.querySelector(".staff-alert-dialog").showModal();

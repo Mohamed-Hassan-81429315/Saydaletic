@@ -1261,6 +1261,9 @@ class ApiController extends Controller
         if ($recipient === null) {
             return response()->json(['message' => 'Account not found.'], 404);
         }
+        if (! is_string($recipient->email) || $recipient->email === '') {
+            return response()->json(['message' => 'This account does not have an email address.'], 422);
+        }
 
         $data = $validator->validated();
         $title = trim($data['title']);
