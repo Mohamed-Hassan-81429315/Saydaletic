@@ -639,6 +639,117 @@ class ApiController extends Controller
         return response()->json(['data' => $pharmacy]);
     }
 
+    public function pharmacyDashboard(Request $request, int $pharmacyId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        if ($this->managedPharmacy($actor, $pharmacyId) === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+
+        $inventory = DB::table('pharmacy_medicines')->where('pharmacy_id', $pharmacyId);
+
+        return response()->json([
+            'data' => [
+                'medicine_count' => (clone $inventory)->count(),
+                'units_in_stock' => (int) (clone $inventory)->sum('quantity'),
+                'low_stock_count' => (clone $inventory)
+                    ->whereColumn('quantity', '<=', 'minimum_stock')
+                    ->count(),
+                'expiring_soon_count' => (clone $inventory)
+                    ->whereNotNull('expiration_date')
+                    ->whereDate('expiration_date', '>=', today())
+                    ->whereDate('expiration_date', '<=', today()->addDays(90))
+                    ->count(),
+                'staff_count' => DB::table('pharmacy_staff')
+                    ->where('pharmacy_id', $pharmacyId)
+                    ->count(),
+            ],
+        ]);
+    }
+
+    public function inventory(Request $request, int $pharmacyId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        if ($this->managedPharmacy($actor, $pharmacyId) === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+
+        $medicines = DB::table('pharmacy_medicines')
+            ->where('pharmacy_id', $pharmacyId)
+            ->orderBy('name')
+            ->get();
+
+        return response()->json(['data' => $medicines]);
+    }
+
+    public function createMedicine(Request $request, int $pharmacyId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+        if ($pharmacy->status !== 'active') {
+            return response()->json(['message' => 'Inventory is available after the pharmacy is approved.'], 409);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:160'],
+            'generic_name' => ['nullable', 'string', 'max:160'],
+            'barcode' => [
+                'nullable',
+                'string',
+                'max:64',
+                Rule::unique('pharmacy_medicines', 'barcode')
+                    ->where(fn ($query) => $query->where('pharmacy_id', $pharmacyId)),
+            ],
+            'batch_number' => ['nullable', 'string', 'max:80'],
+            'quantity' => ['required', 'integer', 'min:0', 'max:10000000'],
+            'minimum_stock' => ['required', 'integer', 'min:0', 'max:10000000'],
+            'unit' => ['required', Rule::in(['piece', 'box', 'bottle', 'pack', 'strip'])],
+            'expiration_date' => ['nullable', 'date'],
+            'purchase_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'selling_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'supplier' => ['nullable', 'string', 'max:160'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $data = $validator->validated();
+        $medicine = DB::transaction(function () use ($data, $pharmacy, $actor): object {
+            $now = now();
+            $medicineId = DB::table('pharmacy_medicines')->insertGetId([
+                'pharmacy_id' => $pharmacy->id,
+                'created_by' => $actor->id,
+                'name' => trim($data['name']),
+                'generic_name' => isset($data['generic_name']) ? trim($data['generic_name']) : null,
+                'barcode' => isset($data['barcode']) ? trim($data['barcode']) : null,
+                'batch_number' => isset($data['batch_number']) ? trim($data['batch_number']) : null,
+                'quantity' => $data['quantity'],
+                'minimum_stock' => $data['minimum_stock'],
+                'unit' => $data['unit'],
+                'expiration_date' => $data['expiration_date'] ?? null,
+                'purchase_price' => $data['purchase_price'] ?? 0,
+                'selling_price' => $data['selling_price'] ?? 0,
+                'supplier' => isset($data['supplier']) ? trim($data['supplier']) : null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            DB::table('activity_logs')->insert([
+                'actor_id' => $actor->id,
+                'pharmacy_id' => $pharmacy->id,
+                'action' => 'medicine.created',
+                'metadata' => json_encode(['medicine_id' => $medicineId], JSON_THROW_ON_ERROR),
+                'created_at' => $now,
+            ]);
+
+            return DB::table('pharmacy_medicines')->where('id', $medicineId)->first();
+        });
+
+        return response()->json(['data' => $medicine], 201);
+    }
+
     public function reviewPharmacy(Request $request, int $pharmacyId): JsonResponse
     {
         $validator = Validator::make($request->all(), [

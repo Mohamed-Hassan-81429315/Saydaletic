@@ -1,0 +1,219 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class PharmacyInventoryApiTest extends TestCase
+{
+    private string $pharmacistToken = 'inventory-pharmacist-token';
+
+    private int $pharmacyId;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Schema::create('users', function (Blueprint $table): void {
+            $table->id();
+            $table->string('name', 120);
+            $table->string('email', 190)->nullable()->unique();
+            $table->string('phone', 32)->unique();
+            $table->string('password');
+            $table->string('role')->default('pharmacist');
+            $table->timestamp('email_verified_at')->nullable();
+            $table->rememberToken();
+            $table->timestamps();
+        });
+        Schema::create('pharmacies', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('owner_id');
+            $table->string('name', 160);
+            $table->string('status')->default('active');
+            $table->timestamps();
+        });
+        Schema::create('api_tokens', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->string('token_hash', 64)->unique();
+            $table->string('name', 80);
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamp('expires_at');
+            $table->timestamps();
+        });
+        Schema::create('pharmacy_staff', function (Blueprint $table): void {
+            $table->unsignedBigInteger('user_id')->primary();
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+        });
+        Schema::create('pharmacy_medicines', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->string('name', 160);
+            $table->string('generic_name', 160)->nullable();
+            $table->string('barcode', 64)->nullable();
+            $table->string('batch_number', 80)->nullable();
+            $table->unsignedInteger('quantity')->default(0);
+            $table->unsignedInteger('minimum_stock')->default(5);
+            $table->string('unit', 32)->default('piece');
+            $table->date('expiration_date')->nullable();
+            $table->decimal('purchase_price', 10, 2)->default(0);
+            $table->decimal('selling_price', 10, 2)->default(0);
+            $table->string('supplier', 160)->nullable();
+            $table->timestamps();
+            $table->unique(['pharmacy_id', 'barcode']);
+        });
+        Schema::create('activity_logs', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('actor_id')->nullable();
+            $table->unsignedBigInteger('pharmacy_id')->nullable();
+            $table->string('action', 80);
+            $table->json('metadata')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+        });
+
+        $pharmacist = User::query()->create([
+            'name' => 'Inventory Pharmacist',
+            'email' => 'inventory@example.test',
+            'phone' => '+15550000401',
+            'password' => Hash::make('test-password'),
+            'role' => 'pharmacist',
+        ]);
+        $otherPharmacist = User::query()->create([
+            'name' => 'Other Pharmacist',
+            'email' => 'other@example.test',
+            'phone' => '+15550000402',
+            'password' => Hash::make('test-password'),
+            'role' => 'pharmacist',
+        ]);
+
+        $this->pharmacyId = DB::table('pharmacies')->insertGetId([
+            'owner_id' => $pharmacist->id,
+            'name' => 'Inventory Pharmacy',
+            'status' => 'active',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('pharmacies')->insert([
+            'owner_id' => $otherPharmacist->id,
+            'name' => 'Other Pharmacy',
+            'status' => 'active',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('api_tokens')->insert([
+            'user_id' => $pharmacist->id,
+            'token_hash' => hash('sha256', $this->pharmacistToken),
+            'name' => 'test',
+            'expires_at' => now()->addDay(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function test_pharmacy_dashboard_counts_inventory_and_hides_other_pharmacies(): void
+    {
+        DB::table('pharmacy_medicines')->insert([
+            [
+                'pharmacy_id' => $this->pharmacyId,
+                'name' => 'Low stock medicine',
+                'quantity' => 3,
+                'minimum_stock' => 5,
+                'expiration_date' => today()->addDays(30),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'pharmacy_id' => $this->pharmacyId,
+                'name' => 'Healthy stock medicine',
+                'quantity' => 12,
+                'minimum_stock' => 5,
+                'expiration_date' => today()->addDays(120),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+
+        $this->getJson("/api/v1/pharmacies/{$this->pharmacyId}/dashboard")
+            ->assertUnauthorized();
+
+        $this->withToken($this->pharmacistToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacyId}/dashboard")
+            ->assertOk()
+            ->assertJsonPath('data.medicine_count', 2)
+            ->assertJsonPath('data.units_in_stock', 15)
+            ->assertJsonPath('data.low_stock_count', 1)
+            ->assertJsonPath('data.expiring_soon_count', 1)
+            ->assertJsonPath('data.staff_count', 0);
+
+        $this->withToken($this->pharmacistToken)
+            ->getJson('/api/v1/pharmacies/2/dashboard')
+            ->assertNotFound();
+    }
+
+    public function test_pharmacist_can_add_valid_medicine_and_invalid_stock_is_rejected(): void
+    {
+        $this->withToken($this->pharmacistToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacyId}/inventory", [
+                'name' => '  Example medicine  ',
+                'generic_name' => 'Example ingredient',
+                'barcode' => '1234567890123',
+                'batch_number' => 'BATCH-42',
+                'quantity' => 18,
+                'minimum_stock' => 4,
+                'unit' => 'box',
+                'expiration_date' => today()->addYear()->toDateString(),
+                'purchase_price' => 12.50,
+                'selling_price' => 20,
+                'supplier' => 'Example supplier',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.name', 'Example medicine')
+            ->assertJsonPath('data.quantity', 18)
+            ->assertJsonPath('data.unit', 'box');
+
+        $this->assertDatabaseHas('pharmacy_medicines', [
+            'pharmacy_id' => $this->pharmacyId,
+            'name' => 'Example medicine',
+            'barcode' => '1234567890123',
+        ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'pharmacy_id' => $this->pharmacyId,
+            'action' => 'medicine.created',
+        ]);
+
+        $this->withToken($this->pharmacistToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacyId}/inventory", [
+                'name' => 'Invalid medicine',
+                'quantity' => -1,
+                'minimum_stock' => 0,
+                'unit' => 'piece',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['quantity']);
+    }
+
+    public function test_inventory_cannot_be_added_before_pharmacy_approval(): void
+    {
+        DB::table('pharmacies')->where('id', $this->pharmacyId)->update(['status' => 'review']);
+
+        $this->withToken($this->pharmacistToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacyId}/inventory", [
+                'name' => 'Unapproved medicine',
+                'quantity' => 5,
+                'minimum_stock' => 1,
+                'unit' => 'piece',
+            ])
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'Inventory is available after the pharmacy is approved.');
+
+        $this->assertDatabaseCount('pharmacy_medicines', 0);
+    }
+}

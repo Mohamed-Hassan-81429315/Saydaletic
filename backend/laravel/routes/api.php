@@ -22,6 +22,12 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/pharmacies', [ApiController::class, 'pharmacies']);
         Route::get('/pharmacies/{pharmacyId}', [ApiController::class, 'pharmacy'])
             ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/dashboard', [ApiController::class, 'pharmacyDashboard'])
+            ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/inventory', [ApiController::class, 'inventory'])
+            ->whereNumber('pharmacyId');
+        Route::post('/pharmacies/{pharmacyId}/inventory', [ApiController::class, 'createMedicine'])
+            ->whereNumber('pharmacyId');
         Route::get('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'staff'])
             ->whereNumber('pharmacyId');
         Route::post('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'createStaff'])
