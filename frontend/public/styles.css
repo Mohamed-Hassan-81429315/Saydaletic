@@ -733,7 +733,7 @@ body.dark-mode .password-toggle:hover { background: #214f49; }
 .staff-row-email, .issued-badge-email { overflow-wrap: anywhere; }
 .staff-badge-status { color: #b26148; font-size: 9px; font-weight: 700; }
 .staff-badge-status.is-active { color: var(--teal); }
-.staff-row-actions { display: flex; flex: 0 0 auto; gap: 6px; }
+.staff-row-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .staff-row-actions .button { min-height: 31px; padding-inline: 9px; border-color: var(--line); font-size: 9px; }
 .staff-list-empty { padding: 18px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 11px; text-align: center; }
 .issued-badge { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 20px; margin-top: 17px; padding: 18px; }
@@ -1101,7 +1101,7 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .staff-create-button { grid-column: 1; justify-self: stretch; }
   .staff-row { align-items: flex-start; flex-direction: column; }
   .staff-row-actions { width: 100%; }
-  .staff-row-actions .button { flex: 1; }
+  .staff-row-actions .button { flex: 1 1 calc(50% - 6px); }
   .issued-badge { grid-template-columns: 1fr; justify-items: center; padding: 14px; }
   .issued-badge-details { width: 100%; }
   .issued-badge-qr { width: 200px; height: 200px; }

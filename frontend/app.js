@@ -407,6 +407,7 @@ const translations = {
     staffBadgeIssue: "Issue badge",
     staffBadgeReissue: "Reissue badge",
     staffBadgeRevoke: "Revoke badge",
+    staffBadgeActionReissueWarning: "A new badge must be issued to share or download it. This will invalidate the current badge and sign the staff member out. Continue?",
     staffBadgeCreated: "Staff account created. Save this QR badge now; its code will not be shown again.",
     staffBadgeReissued: "A new badge was issued. The previous badge and its active sessions are no longer valid.",
     staffBadgeRevokedNotice: "The staff badge has been revoked, along with all active staff sessions.",
@@ -418,8 +419,8 @@ const translations = {
     staffBadgeShare: "Share QR badge",
     staffBadgeShareTitle: "Pharmora staff badge",
     staffBadgeShareDone: "Staff QR badge shared.",
-    staffBadgeShareUnavailable: "Sharing is unavailable here. Download the QR badge to share it.",
     staffBadgeShareFailed: "Could not share the QR badge.",
+    staffBadgeWhatsAppOpened: "WhatsApp is ready with the badge code. Send it directly to the staff member.",
     staffBadgeDownload: "Download QR badge",
     staffBadgeCopied: "Badge code copied.",
     staffBadgeCopyFailed: "Could not copy the code. Select and copy it manually.",
@@ -895,6 +896,7 @@ const translations = {
     staffBadgeIssue: "إصدار بادج",
     staffBadgeReissue: "إصدار بادج جديد",
     staffBadgeRevoke: "إلغاء البادج",
+    staffBadgeActionReissueWarning: "لازم نصدر بادج جديد لمشاركته أو تنزيله. ده هيلغي البادج الحالي ويسجل خروج الموظف. هل تريد المتابعة؟",
     staffBadgeCreated: "تم إنشاء حساب الموظف. احفظ البادج الآن، مش هيتعرض الرمز مرة تانية.",
     staffBadgeReissued: "تم إصدار بادج جديد، والبادج القديم وكل جلساته لم تعد صالحة.",
     staffBadgeRevokedNotice: "تم إلغاء بادج الموظف وجميع جلساته النشطة.",
@@ -906,8 +908,8 @@ const translations = {
     staffBadgeShare: "مشاركة بادج QR",
     staffBadgeShareTitle: "بادج موظف فارمورا",
     staffBadgeShareDone: "تمت مشاركة بادج الموظف.",
-    staffBadgeShareUnavailable: "المشاركة غير متاحة هنا. نزّل بادج QR لمشاركته.",
     staffBadgeShareFailed: "تعذرت مشاركة بادج QR.",
+    staffBadgeWhatsAppOpened: "واتساب جاهز برمز البادج. أرسله مباشرةً للموظف.",
     staffBadgeDownload: "تنزيل بادج QR",
     staffBadgeCopied: "تم نسخ رمز البادج.",
     staffBadgeCopyFailed: "تعذّر نسخ الرمز. حدده وانسخه يدوياً.",
@@ -2217,6 +2219,8 @@ async function loadStaffRoster() {
     actions.className = "staff-row-actions";
     addTranslatedButton(actions, "reissue", "staffBadgeReissue", staff.id);
     if (staff.badge_active) addTranslatedButton(actions, "revoke", "staffBadgeRevoke", staff.id);
+    addTranslatedButton(actions, "share", "staffBadgeShare", staff.id);
+    addTranslatedButton(actions, "download", "staffBadgeDownload", staff.id);
     row.append(details, actions);
     row.dataset.email = staff.email || "";
     list.append(row);
@@ -2416,35 +2420,89 @@ async function showIssuedBadge(badge, staffName, staffEmail, successKey) {
   await window.HabbatyQr.renderBadge(document.querySelector(".issued-badge-qr"), badge.credential);
 }
 
-async function shareIssuedBadge() {
-  const managerNotice = document.querySelector(".staff-manager-notice");
-  if (!navigator.share) {
-    managerNotice.textContent = translations[language].staffBadgeShareUnavailable;
+function getIssuedBadgePng() {
+  const dataUrl = document.querySelector(".issued-badge-qr").toDataURL("image/png");
+  const encoded = dataUrl.split(",")[1];
+  if (!encoded) throw new Error(translations[language].qrRenderFailed);
+
+  const binary = atob(encoded);
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  return new Blob([bytes], { type: "image/png" });
+}
+
+function downloadIssuedBadge() {
+  const link = document.createElement("a");
+  link.download = "Pharmora-STAFF-badge.png";
+  link.href = document.querySelector(".issued-badge-qr").toDataURL("image/png");
+  link.click();
+}
+
+function openWhatsAppBadgeShare(name, code, shareWindow = null) {
+  const url = `https://wa.me/?text=${encodeURIComponent(`${name}\n${code}`)}`;
+  if (shareWindow && !shareWindow.closed) {
+    shareWindow.location.replace(url);
     return;
   }
 
-  try {
-    const canvas = document.querySelector(".issued-badge-qr");
-    const image = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!image) throw new Error(translations[language].qrRenderFailed);
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
 
-    const shareData = {
-      title: translations[language].staffBadgeShareTitle,
-      text: issuedBadgeStaffName || document.querySelector(".issued-badge-code").value
-    };
-    const file = window.File ? new File([image], "Pharmora-STAFF-badge.png", { type: "image/png" }) : null;
-    if (file && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ ...shareData, files: [file] });
-    } else {
-      shareData.text = `${shareData.text}\n${document.querySelector(".issued-badge-code").value}`;
-      await navigator.share(shareData);
+async function shareIssuedBadge(shareWindow = null) {
+  const managerNotice = document.querySelector(".staff-manager-notice");
+  const code = document.querySelector(".issued-badge-code").value;
+  const name = issuedBadgeStaffName || code;
+
+  if (!navigator.share) {
+    try {
+      openWhatsAppBadgeShare(name, code, shareWindow);
+      managerNotice.textContent = translations[language].staffBadgeWhatsAppOpened;
+    } catch (error) {
+      console.error("WhatsApp QR badge sharing failed.", error);
+      managerNotice.textContent = translations[language].staffBadgeShareFailed;
     }
+    return;
+  }
 
+  let image = null;
+  try {
+    image = getIssuedBadgePng();
+  } catch (error) {
+    console.warn("QR badge image is unavailable; sharing the badge code instead.", error);
+  }
+
+  try {
+    const file = image && window.File
+      ? new File([image], "Pharmora-STAFF-badge.png", { type: "image/png" })
+      : null;
+    const shareData = { title: translations[language].staffBadgeShareTitle };
+    const canShareFile = file && navigator.canShare?.({ files: [file] });
+    const sharePromise = navigator.share(
+      canShareFile
+        ? { ...shareData, text: name, files: [file] }
+        : { ...shareData, text: `${name}\n${code}` }
+    );
+    await sharePromise;
+    if (shareWindow && !shareWindow.closed) shareWindow.close();
     managerNotice.textContent = translations[language].staffBadgeShareDone;
   } catch (error) {
-    if (error?.name === "AbortError") return;
-    console.error("Pharmora QR badge sharing failed.", error);
-    managerNotice.textContent = translations[language].staffBadgeShareFailed;
+    if (error?.name === "AbortError") {
+      if (shareWindow && !shareWindow.closed) shareWindow.close();
+      return;
+    }
+    console.warn("Native QR badge sharing failed; opening WhatsApp share.", error);
+    try {
+      openWhatsAppBadgeShare(name, code, shareWindow);
+      managerNotice.textContent = translations[language].staffBadgeWhatsAppOpened;
+    } catch (fallbackError) {
+      console.error("WhatsApp QR badge sharing failed.", fallbackError);
+      managerNotice.textContent = translations[language].staffBadgeShareFailed;
+    }
   }
 }
 
@@ -4172,21 +4230,32 @@ document.addEventListener("click", (event) => {
     const managerNotice = document.querySelector(".staff-manager-notice");
     const staffName = staffAction.closest(".staff-row").querySelector(".staff-row-details strong").textContent;
     staffAction.disabled = true;
+    let shareWindow = null;
     (async () => {
       try {
-        if (action === "reissue") {
-          const result = await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
-            method: "POST"
-          });
-          await showIssuedBadge(result.data.badge, staffName, staffAction.closest(".staff-row").dataset.email, "staffBadgeReissued");
-        } else {
+        if (action === "revoke") {
           await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
             method: "DELETE"
           });
           managerNotice.textContent = translations[language].staffBadgeRevokedNotice;
+        } else {
+          if (["share", "download"].includes(action)
+            && !window.confirm(translations[language].staffBadgeActionReissueWarning)) return;
+          if (action === "share") {
+            shareWindow = window.open("about:blank", "_blank");
+            if (shareWindow) shareWindow.opener = null;
+          }
+
+          const result = await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
+            method: "POST"
+          });
+          await showIssuedBadge(result.data.badge, staffName, staffAction.closest(".staff-row").dataset.email, "staffBadgeReissued");
+          if (action === "share") await shareIssuedBadge(shareWindow);
+          if (action === "download") downloadIssuedBadge();
         }
         await loadStaffRoster();
       } catch (error) {
+        if (shareWindow && !shareWindow.closed) shareWindow.close();
         console.error("Pharmora staff badge action failed.", error);
         managerNotice.textContent = error.message || translations[language].staffManagerFailed;
       } finally {
@@ -4217,10 +4286,7 @@ document.addEventListener("click", (event) => {
 
   if (event.target.closest(".badge-download")) {
     try {
-      const link = document.createElement("a");
-      link.download = "Pharmora-STAFF-badge.png";
-      link.href = document.querySelector(".issued-badge-qr").toDataURL("image/png");
-      link.click();
+      downloadIssuedBadge();
     } catch (error) {
       console.error("Pharmora QR badge download failed.", error);
       document.querySelector(".staff-manager-notice").textContent = translations[language].qrRenderFailed;
