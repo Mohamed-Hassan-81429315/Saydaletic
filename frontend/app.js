@@ -1445,6 +1445,10 @@ const authForm = document.querySelector(".auth-form");
 const notice = document.querySelector(".form-notice");
 const staffManager = document.querySelector(".staff-manager");
 const medicineCreateForm = document.querySelector(".medicine-create-form");
+const medicineQuantityInput = medicineCreateForm?.elements.namedItem("quantity");
+const medicineReorderPointInput = medicineCreateForm?.elements.namedItem("minimum_stock");
+const medicinePurchasePriceInput = medicineCreateForm?.elements.namedItem("purchase_price");
+const medicineSellingPriceInput = medicineCreateForm?.elements.namedItem("selling_price");
 const staffSignedIn = document.querySelector(".staff-signed-in");
 const apiBaseUrl = window.HABBATY_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
 const invalidPharmacyBrandMessage = "ONLY IMAGE TYPE ARE ALLOWED TO BE BRAND ,  CHECK YOUR DATA THEN TRY AGAIN";
@@ -1463,6 +1467,10 @@ let qrScannerControls = null;
 let qrScannerStream = null;
 let qrScannerStarting = false;
 let qrScannerGeneration = 0;
+let medicineBarcodeScannerControls = null;
+let medicineBarcodeScannerStream = null;
+let medicineBarcodeScannerStarting = false;
+let medicineBarcodeScannerGeneration = 0;
 let managerPharmacies = [];
 let selectedPharmacyId = null;
 let pharmacyDashboardSummary = {};
@@ -1609,6 +1617,7 @@ function setLanguage(nextLanguage, updateUrl = true) {
     const text = translations[language][element.dataset.i18n];
     if (text) element.innerHTML = text;
   });
+  updateMedicineFormConstraints();
   updateArticlePublishedDates();
   document.dispatchEvent(new Event("pharmora:languagechange"));
   updateArticleStepMap();
@@ -1627,6 +1636,14 @@ function setLanguage(nextLanguage, updateUrl = true) {
   );
   const qrButton = document.querySelector(".qr-scan");
   if (qrButton && (qrScannerControls || qrScannerStarting)) qrButton.textContent = translations[language].stopQr;
+  const barcodeCameraStatus = document.querySelector(".medicine-barcode-camera-status");
+  if (barcodeCameraStatus) {
+    if (medicineBarcodeScannerStarting) {
+      barcodeCameraStatus.textContent = translate("medicineBarcodeCameraStarting");
+    } else if (medicineBarcodeScannerControls) {
+      barcodeCameraStatus.textContent = translate("medicineBarcodeCameraReady");
+    }
+  }
   const pharmacySelect = document.querySelector(".staff-pharmacy-select");
   if (pharmacySelect) pharmacySelect.setAttribute("aria-label", translations[language].staffSelectPharmacy);
   updateThemeToggle();
@@ -1810,6 +1827,160 @@ function stopQrScanner() {
   if (cameraPanel) cameraPanel.hidden = true;
   const scanButton = document.querySelector(".qr-scan");
   if (scanButton) scanButton.textContent = translations[language].scanQr;
+}
+
+function stopMedicineBarcodeScanner({ hidePanel = true } = {}) {
+  medicineBarcodeScannerGeneration += 1;
+  medicineBarcodeScannerStarting = false;
+  medicineBarcodeScannerControls?.stop();
+  medicineBarcodeScannerControls = null;
+  medicineBarcodeScannerStream?.getTracks().forEach((track) => track.stop());
+  medicineBarcodeScannerStream = null;
+
+  const video = document.querySelector(".medicine-barcode-video");
+  video?.srcObject?.getTracks().forEach((track) => track.stop());
+  if (video) {
+    video.pause();
+    video.srcObject = null;
+    video.hidden = true;
+  }
+  const stopButton = document.querySelector(".medicine-barcode-stop");
+  if (stopButton) stopButton.hidden = true;
+  const cameraPanel = document.querySelector(".medicine-barcode-camera");
+  if (cameraPanel && hidePanel) cameraPanel.hidden = true;
+}
+
+function getMedicineBarcodeCameraError(error) {
+  if (!window.isSecureContext || error?.name === "SecurityError") {
+    return translate("medicineBarcodeCameraSecure");
+  }
+  if (["NotAllowedError", "PermissionDeniedError"].includes(error?.name)) {
+    return translate("medicineBarcodeCameraPermission");
+  }
+  if (["NotFoundError", "DevicesNotFoundError", "OverconstrainedError"].includes(error?.name)) {
+    return translate("medicineBarcodeCameraNotFound");
+  }
+  if (["NotReadableError", "TrackStartError", "AbortError"].includes(error?.name)) {
+    return translate("medicineBarcodeCameraBusy");
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return translate("medicineBarcodeCameraUnsupported");
+  }
+  return translate("medicineBarcodeCameraError");
+}
+
+function announceMedicineBarcodeRead() {
+  const SpeechUtterance = window.SpeechSynthesisUtterance;
+  if (!window.speechSynthesis || !SpeechUtterance) return;
+
+  window.speechSynthesis.cancel();
+  const announcement = new SpeechUtterance(translate("medicineBarcodeCameraSuccess"));
+  announcement.lang = language === "ar" ? "ar-EG" : "en-US";
+  window.speechSynthesis.speak(announcement);
+}
+
+async function startMedicineBarcodeScanner() {
+  const cameraPanel = document.querySelector(".medicine-barcode-camera");
+  const cameraStatus = document.querySelector(".medicine-barcode-camera-status");
+  const video = document.querySelector(".medicine-barcode-video");
+  const stopButton = document.querySelector(".medicine-barcode-stop");
+  const barcodeInput = medicineCreateForm?.elements.namedItem("barcode");
+  if (!cameraPanel || !cameraStatus || !video || !stopButton || !barcodeInput) return;
+
+  cameraPanel.hidden = false;
+  if (!window.HabbatyQr?.BrowserMultiFormatReader) {
+    cameraStatus.textContent = translate("medicineBarcodeCameraUnsupported");
+    return;
+  }
+  if (!window.isSecureContext) {
+    cameraStatus.textContent = translate("medicineBarcodeCameraSecure");
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    cameraStatus.textContent = translate("medicineBarcodeCameraUnsupported");
+    return;
+  }
+  if (medicineBarcodeScannerStarting || medicineBarcodeScannerControls) return;
+
+  const scannerGeneration = ++medicineBarcodeScannerGeneration;
+  medicineBarcodeScannerStarting = true;
+  video.hidden = false;
+  stopButton.hidden = false;
+  cameraStatus.textContent = translate("medicineBarcodeCameraStarting");
+
+  try {
+    const reader = new window.HabbatyQr.BrowserMultiFormatReader();
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: "environment" } }
+      });
+    } catch (error) {
+      if (error?.name !== "OverconstrainedError") throw error;
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+    }
+
+    if (scannerGeneration !== medicineBarcodeScannerGeneration) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    medicineBarcodeScannerStream = stream;
+    const controls = await reader.decodeFromStream(stream, video, (result) => {
+      if (scannerGeneration !== medicineBarcodeScannerGeneration || !result) return;
+
+      const barcode = result.getText().trim();
+      if (!barcode) return;
+      barcodeInput.value = barcode;
+      barcodeInput.dispatchEvent(new Event("input", { bubbles: true }));
+      barcodeInput.dispatchEvent(new Event("change", { bubbles: true }));
+      cameraStatus.textContent = translate("medicineBarcodeCameraSuccess");
+      stopMedicineBarcodeScanner({ hidePanel: false });
+      announceMedicineBarcodeRead();
+    });
+    if (scannerGeneration !== medicineBarcodeScannerGeneration) {
+      controls.stop();
+      return;
+    }
+    medicineBarcodeScannerControls = controls;
+    medicineBarcodeScannerStarting = false;
+    cameraStatus.textContent = translate("medicineBarcodeCameraReady");
+  } catch (error) {
+    console.error("Pharmora medicine barcode camera failed.", error);
+    if (scannerGeneration !== medicineBarcodeScannerGeneration) return;
+    stopMedicineBarcodeScanner({ hidePanel: false });
+    cameraPanel.hidden = false;
+    cameraStatus.textContent = getMedicineBarcodeCameraError(error);
+  }
+}
+
+function updateMedicineFormConstraints() {
+  if (!medicineQuantityInput || !medicineReorderPointInput || !medicinePurchasePriceInput || !medicineSellingPriceInput) {
+    return;
+  }
+
+  const quantity = Number(medicineQuantityInput.value);
+  if (medicineQuantityInput.value && Number.isInteger(quantity) && quantity > 0) {
+    medicineReorderPointInput.max = String(quantity - 1);
+  } else {
+    medicineReorderPointInput.removeAttribute("max");
+  }
+
+  const reorderPoint = Number(medicineReorderPointInput.value);
+  const invalidReorderPoint = medicineReorderPointInput.value !== ""
+    && Number.isFinite(quantity)
+    && quantity > 0
+    && reorderPoint >= quantity;
+  medicineReorderPointInput.setCustomValidity(
+    invalidReorderPoint ? translate("medicineRequestLimitInvalid") : ""
+  );
+
+  const invalidSellingPrice = medicinePurchasePriceInput.value !== ""
+    && medicineSellingPriceInput.value !== ""
+    && Number(medicineSellingPriceInput.value) <= Number(medicinePurchasePriceInput.value);
+  medicineSellingPriceInput.setCustomValidity(
+    invalidSellingPrice ? translate("medicineSellingPriceInvalid") : ""
+  );
 }
 
 async function requestApi(path, options = {}) {
@@ -2252,6 +2423,7 @@ async function signOut() {
   const token = sessionStorage.getItem("habbaty_api_token");
   let serverSignOutFailed = false;
   stopQrScanner();
+  stopMedicineBarcodeScanner();
   if (token) {
     try {
       await requestApi("/auth/logout", { method: "POST" });
@@ -4066,9 +4238,23 @@ if (authForm) authForm.addEventListener("submit", async (event) => {
 });
 
 const staffCreateForm = document.querySelector(".staff-create-form");
+document.querySelector(".medicine-barcode-scan")?.addEventListener("click", () => {
+  void startMedicineBarcodeScanner();
+});
+document.querySelector(".medicine-barcode-stop")?.addEventListener("click", () => {
+  stopMedicineBarcodeScanner();
+});
+[
+  medicineQuantityInput,
+  medicineReorderPointInput,
+  medicinePurchasePriceInput,
+  medicineSellingPriceInput
+].forEach((input) => input?.addEventListener("input", updateMedicineFormConstraints));
+
 if (medicineCreateForm) medicineCreateForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const noticeElement = document.querySelector(".medicine-notice");
+  updateMedicineFormConstraints();
   if (!medicineCreateForm.reportValidity() || !selectedPharmacyId) return;
 
   const formData = new FormData(medicineCreateForm);
@@ -4093,6 +4279,7 @@ if (medicineCreateForm) medicineCreateForm.addEventListener("submit", async (eve
       }
     });
     medicineCreateForm.reset();
+    updateMedicineFormConstraints();
     noticeElement.textContent = translate("medicineAdded");
     await Promise.all([loadMedicineInventory(), loadPharmacyDashboard()]);
   } catch (error) {

@@ -44,12 +44,12 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=33" />
+    <link rel="stylesheet" href="./styles.css?v=34" />
     <script src="./api-config.js?v=2" defer></script>
-    <script src="./qr-auth-bundle.js?v=2" defer></script>
+    <script src="./qr-auth-bundle.js?v=3" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=2" defer></script><script src="./locales-east.js?v=2" defer></script><script src="./locales-south.js?v=2" defer></script><script src="./locales-other.js?v=2" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=46" defer></script>
+    <script src="./app.js?v=47" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -565,10 +565,21 @@
               <form class="medicine-create-form">
                 <label class="form-field"><span data-i18n="medicineName">Medicine name</span><input name="name" maxlength="160" placeholder="e.g. Paracetamol 500 mg" data-i18n-placeholder="medicineNamePlaceholder" required /></label>
                 <label class="form-field"><span data-i18n="medicineGenericName">Generic name (optional)</span><input name="generic_name" maxlength="160" placeholder="Active ingredient" data-i18n-placeholder="medicineGenericPlaceholder" /></label>
-                <label class="form-field"><span data-i18n="medicineBarcode">Barcode (optional)</span><input name="barcode" maxlength="64" inputmode="numeric" /></label>
+                <div class="form-field medicine-barcode-field">
+                  <label for="medicine-barcode" data-i18n="medicineBarcode">Barcode</label>
+                  <div class="medicine-barcode-entry">
+                    <input id="medicine-barcode" name="barcode" maxlength="64" autocomplete="off" required />
+                    <button class="button button-outline medicine-barcode-scan" type="button" aria-controls="medicine-barcode-camera" data-i18n="medicineBarcodeScan">Scan with camera</button>
+                  </div>
+                </div>
+                <div class="medicine-barcode-camera" id="medicine-barcode-camera" hidden>
+                  <video class="medicine-barcode-video" playsinline muted></video>
+                  <p class="medicine-barcode-camera-status" role="status" aria-live="polite"></p>
+                  <button class="button button-outline medicine-barcode-stop" type="button" data-i18n="medicineBarcodeStop">Stop camera</button>
+                </div>
                 <label class="form-field"><span data-i18n="medicineBatch">Batch number (optional)</span><input name="batch_number" maxlength="80" /></label>
-                <label class="form-field"><span data-i18n="medicineQuantity">Quantity</span><input name="quantity" type="number" min="0" max="10000000" step="1" value="0" required /></label>
-                <label class="form-field"><span data-i18n="medicineMinimumStock">Reorder point</span><input name="minimum_stock" type="number" min="0" max="10000000" step="1" value="5" required /></label>
+                <label class="form-field"><span data-i18n="medicineQuantity">Quantity</span><input name="quantity" type="number" min="1" max="10000000" step="1" required /></label>
+                <label class="form-field"><span data-i18n="medicineMinimumStock">Reorder point</span><input name="minimum_stock" type="number" min="1" max="10000000" step="1" required /></label>
                 <label class="form-field">
                   <span data-i18n="medicineUnit">Unit</span>
                   <select name="unit" required>
@@ -579,9 +590,9 @@
                     <option value="strip" data-i18n="medicineUnitStrip">Strip</option>
                   </select>
                 </label>
-                <label class="form-field"><span data-i18n="medicineExpiry">Expiry date (optional)</span><input name="expiration_date" type="date" /></label>
-                <label class="form-field"><span data-i18n="medicinePurchasePrice">Purchase price</span><input name="purchase_price" type="number" min="0" max="99999999.99" step="0.01" value="0" /></label>
-                <label class="form-field"><span data-i18n="medicineSellingPrice">Selling price</span><input name="selling_price" type="number" min="0" max="99999999.99" step="0.01" value="0" /></label>
+                <label class="form-field"><span data-i18n="medicineExpiry">Expiry date</span><input name="expiration_date" type="date" required /></label>
+                <label class="form-field"><span data-i18n="medicinePurchasePrice">Purchase price</span><input name="purchase_price" type="number" min="0.01" max="99999999.99" step="0.01" required /></label>
+                <label class="form-field"><span data-i18n="medicineSellingPrice">Selling price</span><input name="selling_price" type="number" min="0.01" max="99999999.99" step="0.01" required /></label>
                 <label class="form-field"><span data-i18n="medicineSupplier">Supplier (optional)</span><input name="supplier" maxlength="160" /></label>
                 <button class="button button-primary medicine-create-button" type="submit" data-i18n="medicineAddButton">Add medicine to inventory</button>
               </form>

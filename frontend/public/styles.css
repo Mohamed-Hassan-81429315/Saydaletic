@@ -693,6 +693,15 @@ body.dark-mode .password-toggle:hover { background: #214f49; }
 .medicine-create-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 12px; padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: color-mix(in srgb, var(--page) 66%, var(--surface)); }
 .medicine-create-form .form-field { min-width: 0; margin-bottom: 12px; }
 .medicine-create-form .form-field > input, .medicine-create-form .form-field > select { min-width: 0; }
+.medicine-barcode-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; min-width: 0; }
+.medicine-barcode-entry > input { width: 100%; min-width: 0; height: 46px; padding: 0 10px; border: 1px solid #dfebe7; border-radius: 10px; outline: 0; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 400; }
+.medicine-barcode-entry > input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb(17 153 158 / 10%); }
+.medicine-barcode-entry .button { min-height: 46px; padding: 0 9px; font-size: 9px; white-space: nowrap; }
+.medicine-barcode-camera { grid-column: 1 / -1; display: grid; gap: 8px; margin: 0 0 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--page); }
+.medicine-barcode-camera[hidden], .medicine-barcode-video[hidden] { display: none; }
+.medicine-barcode-video { width: 100%; max-height: 260px; display: block; border-radius: 9px; background: #102c31; object-fit: cover; }
+.medicine-barcode-camera-status { min-height: 0; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.medicine-barcode-stop { justify-self: start; min-height: 34px; font-size: 10px; }
 .medicine-create-button { grid-column: 1 / -1; justify-self: start; min-height: 39px; }
 .medicine-notice { min-height: 18px; margin: 8px 0; color: var(--teal); font-size: 11px; line-height: 1.5; }
 .inventory-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; }
@@ -830,6 +839,8 @@ body.dark-mode .form-notice, body.dark-mode .staff-badge-status { color: #ffb4a2
 body.dark-mode .staff-create-form, body.dark-mode .medicine-create-form, body.dark-mode .dashboard-metric, body.dark-mode .inventory-table th, body.dark-mode .qr-camera-panel, body.dark-mode .staff-signed-in { background: #0e2b56; }
 body.dark-mode .account-notifications { background: #102f60; }
 body.dark-mode .account-notification-card { background: #0e2b56; }
+body.dark-mode .medicine-barcode-entry > input { border-color: #36577c; }
+body.dark-mode .medicine-barcode-camera { background: #0e2b56; }
 body.dark-mode .button-outline { background: #102f60; }
 body.dark-mode .trust-check, body.dark-mode .feature-teal { background: #174b67; color: #83e4c2; }
 body.dark-mode .step-number { background: #174b67; color: #9de7f0; }
@@ -1077,6 +1088,8 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   .dashboard-metric { padding: 12px 10px; }
   .dashboard-metric > strong { font-size: 21px; }
   .medicine-create-form { grid-template-columns: 1fr; gap: 0; padding: 14px; }
+  .medicine-barcode-camera { grid-column: 1; }
+  .medicine-barcode-entry { grid-template-columns: 1fr; }
   .medicine-create-button { grid-column: 1; justify-self: stretch; }
   .staff-create-form { grid-template-columns: 1fr; gap: 0; padding: 14px; }
   .staff-create-button { grid-column: 1; justify-self: stretch; }

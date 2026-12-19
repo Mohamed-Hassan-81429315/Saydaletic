@@ -168,6 +168,7 @@ Both apps expose the same `/api/v1` routes:
 - `POST /auth/staff/qr` (staff badge sign-in)
 - `POST /auth/forgot-password`, `POST /auth/reset-password`
 - `GET /me`, `GET /pharmacies`, `GET /pharmacies/{id}`
+- Laravel pharmacy owner: `GET|POST /pharmacies/{id}/inventory`
 - Pharmacy owner: `GET|POST /pharmacies/{id}/staff`,
   `POST|DELETE /pharmacies/{id}/staff/{staffId}/qr-badge`
 - Owner-only: `PATCH /pharmacies/{id}/review`, `GET /dashboard/summary`,
@@ -191,6 +192,12 @@ notification menu. These account-management endpoints are not yet implemented
 in the CakePHP backend. The console does not show weekly order history,
 uploaded documents, or send pharmacy license reminders because those features
 are not represented by the current API.
+
+Laravel inventory creation requires a barcode and expiry date, positive stock
+and reorder quantities with the reorder point below stock, and positive buy and
+sell prices with the sell price above the buy price. The pharmacist form can
+scan a barcode with the device camera and announce a successful scan using the
+browser's speech support.
 
 Registration creates a pharmacist account and a pharmacy in review status. An
 email address is required so the account can receive password-reset codes.
