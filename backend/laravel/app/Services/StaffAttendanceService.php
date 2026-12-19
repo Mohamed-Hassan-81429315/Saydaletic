@@ -245,7 +245,10 @@ class StaffAttendanceService
                     $lastLogoutAt = $endedAt;
                 }
 
+                $hasActiveToken = $session->active_api_token_id !== null
+                    && CarbonImmutable::parse($session->api_token_expires_at, 'UTC')->greaterThan($now);
                 if ($session->ended_at === null
+                    && $hasActiveToken
                     && $rangeEnd->greaterThanOrEqualTo($now)
                     && $lastSeenAt->addMinutes(self::IDLE_TIMEOUT_MINUTES)->greaterThan($now)) {
                     $isClockedIn = true;

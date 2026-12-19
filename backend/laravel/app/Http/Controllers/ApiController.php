@@ -628,12 +628,20 @@ class ApiController extends Controller
             ->orderBy('users.name')
             ->get(['users.id', 'users.name']);
         $sessions = DB::table('staff_attendance_sessions')
+            ->leftJoin('api_tokens', 'api_tokens.id', '=', 'staff_attendance_sessions.api_token_id')
             ->where('pharmacy_id', $pharmacyId)
             ->where('started_at', '<', $now)
             ->where(function ($query) use ($earliestStart): void {
                 $query->whereNull('ended_at')->orWhere('ended_at', '>', $earliestStart);
             })
-            ->get(['user_id', 'started_at', 'last_seen_at', 'ended_at']);
+            ->get([
+                'staff_attendance_sessions.user_id',
+                'staff_attendance_sessions.started_at',
+                'staff_attendance_sessions.last_seen_at',
+                'staff_attendance_sessions.ended_at',
+                'api_tokens.id as active_api_token_id',
+                'api_tokens.expires_at as api_token_expires_at',
+            ]);
 
         return response()->json([
             'data' => [
@@ -653,7 +661,7 @@ class ApiController extends Controller
                     'staff' => $this->staffAttendance->summarize($staffMembers, $sessions, $periodStart, $periodEnd, $now, $timezone),
                 ],
             ],
-        ]);
+        ])->header('Cache-Control', 'no-store, private');
     }
 
     public function staffAttendanceHeartbeat(Request $request): JsonResponse

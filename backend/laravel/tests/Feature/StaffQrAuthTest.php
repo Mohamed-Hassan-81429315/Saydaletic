@@ -294,6 +294,15 @@ class StaffQrAuthTest extends TestCase
         $session = DB::table('staff_attendance_sessions')->where('user_id', $staffId)->first();
         $this->assertNotNull($session);
         $this->assertNull($session->ended_at);
+        $now = CarbonImmutable::now('UTC');
+        DB::table('staff_attendance_sessions')->where('id', $session->id)->update([
+            'started_at' => $now->subMinute(),
+            'last_seen_at' => $now,
+        ]);
+        $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/attendance?timezone=UTC")
+            ->assertOk()
+            ->assertJsonPath('data.today.staff.0.is_clocked_in', true);
 
         $this->withToken($token)->postJson('/api/v1/attendance/heartbeat')->assertOk();
         $this->withToken($token)->postJson('/api/v1/auth/logout')->assertOk();
@@ -301,6 +310,12 @@ class StaffQrAuthTest extends TestCase
         $session = DB::table('staff_attendance_sessions')->where('id', $session->id)->first();
         $this->assertNotNull($session->ended_at);
         $this->assertDatabaseMissing('api_tokens', ['token_hash' => hash('sha256', $token)]);
+
+        $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/attendance?timezone=UTC")
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonPath('data.today.staff.0.is_clocked_in', false);
     }
 
     public function test_inactive_staff_session_is_automatically_closed_and_token_revoked(): void

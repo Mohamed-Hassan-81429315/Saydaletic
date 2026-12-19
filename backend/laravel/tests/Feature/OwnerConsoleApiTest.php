@@ -62,6 +62,16 @@ class OwnerConsoleApiTest extends TestCase
             $table->timestamp('expires_at');
             $table->timestamps();
         });
+        Schema::create('staff_attendance_sessions', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->unsignedBigInteger('api_token_id')->unique();
+            $table->timestamp('started_at');
+            $table->timestamp('last_seen_at');
+            $table->timestamp('ended_at')->nullable();
+            $table->timestamps();
+        });
         Schema::create('activity_logs', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('actor_id')->nullable();
@@ -414,6 +424,11 @@ class OwnerConsoleApiTest extends TestCase
             'phone' => '+15550000104',
             'password' => Hash::make('test-password'),
             'role' => 'staff',
+        ]);
+        DB::table('pharmacy_staff')->insert([
+            'user_id' => $staff->id,
+            'pharmacy_id' => DB::table('pharmacies')->where('status', 'active')->value('id'),
+            'created_at' => now(),
         ]);
         DB::table('api_tokens')->insert([
             'user_id' => $staff->id,

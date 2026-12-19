@@ -1652,6 +1652,8 @@ let selectedPharmacyId = null;
 let pharmacyDashboardSummary = {};
 let staffAttendanceReport = null;
 let staffAttendanceRefreshTimer = null;
+let staffAttendanceRequestController = null;
+let staffAttendanceRequestGeneration = 0;
 let staffAttendanceHeartbeatTimer = null;
 let staffAttendanceHeartbeatGeneration = 0;
 let phoneCountryCode = "EG";
@@ -2186,7 +2188,9 @@ async function requestApi(path, options = {}) {
   const response = await fetch(`${apiBaseUrl}${path}`, {
     method: options.method || "GET",
     headers,
-    body: options.body ? isFormData ? options.body : JSON.stringify(options.body) : undefined
+    body: options.body ? isFormData ? options.body : JSON.stringify(options.body) : undefined,
+    cache: "no-store",
+    signal: options.signal
   });
   let result;
   try {
@@ -2972,9 +2976,13 @@ async function loadStaffManager() {
 }
 
 function stopStaffAttendanceRefresh() {
-  if (staffAttendanceRefreshTimer === null) return;
-  window.clearInterval(staffAttendanceRefreshTimer);
-  staffAttendanceRefreshTimer = null;
+  if (staffAttendanceRefreshTimer !== null) {
+    window.clearInterval(staffAttendanceRefreshTimer);
+    staffAttendanceRefreshTimer = null;
+  }
+  staffAttendanceRequestGeneration++;
+  staffAttendanceRequestController?.abort();
+  staffAttendanceRequestController = null;
 }
 
 function startStaffAttendanceRefresh() {
@@ -2988,6 +2996,16 @@ function startStaffAttendanceRefresh() {
     void loadStaffAttendance();
   }, 30_000);
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (
+    document.visibilityState === "visible"
+    && !staffManager.hidden
+    && selectedPharmacyId
+  ) {
+    void loadStaffAttendance();
+  }
+});
 
 async function refreshSelectedPharmacy() {
   staffAttendanceReport = null;
@@ -3020,6 +3038,12 @@ function localDateInputValue(date) {
 }
 
 async function loadStaffAttendance(from = null, to = null) {
+  const pharmacyId = selectedPharmacyId;
+  if (!pharmacyId) return;
+  staffAttendanceRequestController?.abort();
+  const controller = new AbortController();
+  const requestGeneration = ++staffAttendanceRequestGeneration;
+  staffAttendanceRequestController = controller;
   const noticeElement = document.querySelector(".attendance-notice");
   const fromInput = document.querySelector('.attendance-period-form input[name="from"]');
   const toInput = document.querySelector('.attendance-period-form input[name="to"]');
@@ -3035,16 +3059,26 @@ async function loadStaffAttendance(from = null, to = null) {
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
   });
   try {
-    const result = await requestApi(`/pharmacies/${selectedPharmacyId}/attendance?${params}`);
+    const result = await requestApi(`/pharmacies/${pharmacyId}/attendance?${params}`, {
+      signal: controller.signal
+    });
+    if (requestGeneration !== staffAttendanceRequestGeneration || pharmacyId !== selectedPharmacyId) return;
     staffAttendanceReport = result.data;
     noticeElement.textContent = "";
     renderStaffAttendance(staffAttendanceReport);
     renderStaffRoster();
   } catch (error) {
+    if (controller.signal.aborted || requestGeneration !== staffAttendanceRequestGeneration) return;
     console.error("Pharmora attendance report request failed.", error);
+    staffAttendanceReport = null;
+    renderStaffRoster();
     noticeElement.textContent = error instanceof TypeError
       ? translations[language].apiConnectionError
       : error.message || translate("attendanceLoadFailed");
+  } finally {
+    if (requestGeneration === staffAttendanceRequestGeneration) {
+      staffAttendanceRequestController = null;
+    }
   }
 }
 

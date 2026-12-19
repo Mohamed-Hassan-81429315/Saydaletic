@@ -47,6 +47,16 @@ class PasswordResetTest extends TestCase
             $table->timestamp('expires_at');
             $table->timestamps();
         });
+        Schema::create('staff_attendance_sessions', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->unsignedBigInteger('api_token_id')->unique();
+            $table->timestamp('started_at');
+            $table->timestamp('last_seen_at');
+            $table->timestamp('ended_at')->nullable();
+            $table->timestamps();
+        });
     }
 
     public function test_email_code_resets_password_and_revokes_api_tokens(): void
