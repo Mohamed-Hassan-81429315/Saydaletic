@@ -388,10 +388,11 @@ const translations = {
     staffPhone: "Staff mobile number",
     staffPhonePlaceholder: "e.g. 01XXXXXXXXX",
     staffEmail: "Generated staff email",
-    staffEmailPlaceholder: "Type a staff name to generate an alias",
-    staffInternalEmailNote: "This is an internal alias only and cannot receive email.",
+    staffEmailPlaceholder: "Type a staff name to generate an address",
+    staffInternalEmailNote: "This Gmail-style address is only an account alias; Pharmora does not create or verify a mailbox. Notifications stay in the app.",
     staffEmailDisplay: "Staff account email: {email}",
     staffEmailGenerationFailed: "Could not generate the staff email alias in this browser.",
+    staffEmailSuffixesExhausted: "No unused three-digit suffix is available for this name.",
     staffCreateButton: "Create staff badge",
     staffListTitle: "Staff badges",
     staffNoMembers: "No staff members yet. Create an account above.",
@@ -871,10 +872,11 @@ const translations = {
     staffPhone: "رقم موبايل الموظف",
     staffPhonePlaceholder: "مثال: 01XXXXXXXXX",
     staffEmail: "البريد الإلكتروني المُنشأ",
-    staffEmailPlaceholder: "اكتب اسم الموظف لإنشاء عنوان داخلي",
-    staffInternalEmailNote: "هذا عنوان داخلي للحساب فقط ولا يستقبل رسائل البريد.",
+    staffEmailPlaceholder: "اكتب اسم الموظف لإنشاء العنوان",
+    staffInternalEmailNote: "العنوان بصيغة Gmail اسم للحساب فقط؛ فارمورا لا تنشئ أو تتحقق من صندوق بريد. الإشعارات تصل داخل التطبيق.",
     staffEmailDisplay: "بريد حساب الموظف: {email}",
     staffEmailGenerationFailed: "تعذر إنشاء عنوان الموظف في هذا المتصفح.",
+    staffEmailSuffixesExhausted: "لا يوجد رقم ثلاثي متاح لهذا الاسم.",
     staffCreateButton: "إنشاء بادج موظف",
     staffListTitle: "بادجات الموظفين",
     staffNoMembers: "لسه مفيش موظفين. أنشئ حساباً من النموذج أعلاه.",
@@ -1491,7 +1493,9 @@ let managerPharmacies = [];
 let selectedPharmacyId = null;
 let pharmacyDashboardSummary = {};
 let phoneCountryCode = "EG";
-let generatedStaffEmailToken = null;
+let generatedStaffEmailSuffix = null;
+let generatedStaffEmailBase = null;
+let existingStaffEmails = new Set();
 let issuedBadgeStaffName = "";
 const regionLookupCache = new Map();
 const cityLookupCache = new Map();
@@ -2023,6 +2027,7 @@ async function requestApi(path, options = {}) {
     const firstValidationError = Object.values(result.errors || {}).flat()[0];
     const error = new Error(firstValidationError || result.message || translations[language].apiConnectionError);
     error.status = response.status;
+    error.validationErrors = result.errors || {};
     throw error;
   }
   return result;
@@ -2060,14 +2065,27 @@ function staffEmailSlug(name) {
   return slug || "staff";
 }
 
-function createStaffEmailToken() {
+function staffEmailNameSlug(name) {
+  const parts = staffEmailSlug(name).split("-").filter(Boolean);
+  return parts.length > 1 ? `${parts[0]}-${parts[parts.length - 1]}` : parts[0] || "staff";
+}
+
+function createStaffEmailToken(nameSlug) {
   if (!window.crypto?.getRandomValues) {
     throw new Error(translations[language].staffEmailGenerationFailed);
   }
 
-  const bytes = new Uint8Array(8);
-  window.crypto.getRandomValues(bytes);
-  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const randomValue = new Uint16Array(1);
+  window.crypto.getRandomValues(randomValue);
+  const start = randomValue[0] % 1000;
+
+  for (let offset = 0; offset < 1000; offset += 1) {
+    const suffix = String((start + offset) % 1000).padStart(3, "0");
+    const email = `${nameSlug}-${suffix}@gmail.com`;
+    if (!existingStaffEmails.has(email)) return suffix;
+  }
+
+  throw new Error(translations[language].staffEmailSuffixesExhausted);
 }
 
 function updateStaffEmailPreview() {
@@ -2077,16 +2095,24 @@ function updateStaffEmailPreview() {
 
   const name = nameInput.value.trim();
   if (!name) {
-    generatedStaffEmailToken = null;
+    generatedStaffEmailSuffix = null;
+    generatedStaffEmailBase = null;
     emailInput.value = "";
     return;
   }
 
-  generatedStaffEmailToken ||= createStaffEmailToken();
-  emailInput.value = `${staffEmailSlug(name)}.${generatedStaffEmailToken}@staff.pharmora.invalid`;
+  const nameSlug = staffEmailNameSlug(name);
+  if (generatedStaffEmailBase !== nameSlug) {
+    generatedStaffEmailBase = nameSlug;
+    generatedStaffEmailSuffix = createStaffEmailToken(nameSlug);
+  }
+  emailInput.value = `${nameSlug}-${generatedStaffEmailSuffix}@gmail.com`;
 }
 
 function updateStaffNameSuggestions(staffMembers) {
+  existingStaffEmails = new Set(
+    staffMembers.map((staff) => staff.email?.toLowerCase()).filter(Boolean)
+  );
   const suggestions = document.querySelector("#staff-name-suggestions");
   if (!suggestions) return;
 
@@ -4450,17 +4476,30 @@ if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) =>
   const button = staffCreateForm.querySelector("button[type='submit']");
   button.disabled = true;
   try {
-    const result = await requestApi(`/pharmacies/${selectedPharmacyId}/staff`, {
-      method: "POST",
-      body: {
-        name: formData.get("name"),
-        phone: formData.get("phone"),
-        email: formData.get("email") || null
+    const body = {
+      name: formData.get("name"),
+      phone: formData.get("phone"),
+      email: formData.get("email") || null
+    };
+    let result;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        result = await requestApi(`/pharmacies/${selectedPharmacyId}/staff`, {
+          method: "POST",
+          body
+        });
+        break;
+      } catch (error) {
+        if (!error.validationErrors?.email || attempt === 2) throw error;
+        existingStaffEmails.add(String(body.email).toLowerCase());
+        generatedStaffEmailSuffix = null;
+        generatedStaffEmailBase = null;
+        updateStaffEmailPreview();
+        body.email = staffCreateForm.elements.namedItem("email").value;
       }
-    });
+    }
     await showIssuedBadge(result.data.badge, result.data.user.name, result.data.user.email, "staffBadgeCreated");
     staffCreateForm.reset();
-    generatedStaffEmailToken = null;
     updateStaffEmailPreview();
     await loadStaffRoster();
   } catch (error) {

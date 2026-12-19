@@ -102,11 +102,11 @@ class StaffQrAuthTest extends TestCase
             ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
                 'name' => 'Shift Pharmacist',
                 'phone' => '+15550000032',
-                'email' => 'shift-pharmacist.a1b2c3d4e5f60718@staff.pharmora.invalid',
+                'email' => 'shift-pharmacist-123@gmail.com',
             ])
             ->assertCreated()
             ->assertJsonPath('data.user.role', 'staff')
-            ->assertJsonPath('data.user.email', 'shift-pharmacist.a1b2c3d4e5f60718@staff.pharmora.invalid');
+            ->assertJsonPath('data.user.email', 'shift-pharmacist-123@gmail.com');
 
         $staffId = $created->json('data.user.id');
         $oldCredential = $created->json('data.badge.credential');
@@ -117,7 +117,7 @@ class StaffQrAuthTest extends TestCase
         $this->withToken($this->ownerToken)
             ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff")
             ->assertOk()
-            ->assertJsonPath('data.0.email', 'shift-pharmacist.a1b2c3d4e5f60718@staff.pharmora.invalid');
+            ->assertJsonPath('data.0.email', 'shift-pharmacist-123@gmail.com');
 
         $login = $this->postJson('/api/v1/auth/staff/qr', ['credential' => $oldCredential])
             ->assertOk()
@@ -145,7 +145,7 @@ class StaffQrAuthTest extends TestCase
         $this->withToken($newLogin)->getJson('/api/v1/me')->assertUnauthorized();
     }
 
-    public function test_staff_email_must_be_a_generated_internal_alias(): void
+    public function test_staff_email_must_match_generated_name_and_three_digit_gmail_format(): void
     {
         $payload = [
             'name' => 'Generated Alias Staff',
@@ -161,6 +161,14 @@ class StaffQrAuthTest extends TestCase
             ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
                 ...$payload,
                 'email' => 'generated-alias-staff@gmail.com',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+
+        $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                ...$payload,
+                'email' => 'generated-alias-staff-1234@gmail.com',
             ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['email']);

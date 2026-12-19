@@ -111,6 +111,26 @@ class PasswordResetTest extends TestCase
         $this->assertNull(DB::table('password_reset_codes')->first()->code_hash);
     }
 
+    public function test_generated_staff_gmail_style_alias_does_not_send_password_reset_email(): void
+    {
+        Mail::fake();
+        User::query()->create([
+            'name' => 'Generated Alias Staff',
+            'email' => 'generated-staff-123@gmail.com',
+            'phone' => '+15550000003',
+            'password' => Hash::make('staff-password'),
+            'role' => 'staff',
+        ]);
+
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'generated-staff-123@gmail.com'])
+            ->assertAccepted()
+            ->assertJsonPath('message', 'If an account exists for this email, a verification code has been sent.');
+
+        Mail::assertNothingSent();
+        $this->assertNull(DB::table('password_reset_codes')->value('user_id'));
+        $this->assertNull(DB::table('password_reset_codes')->value('code_hash'));
+    }
+
     public function test_registration_requires_an_email_for_password_recovery(): void
     {
         $this->postJson('/api/v1/auth/register', [

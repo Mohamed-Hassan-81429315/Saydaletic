@@ -286,7 +286,7 @@ class OwnerConsoleApiTest extends TestCase
         Mail::fake();
         $staff = User::query()->create([
             'name' => 'Generated Alias Staff',
-            'email' => 'generated-alias-staff.a1b2c3d4e5f60718@staff.pharmora.invalid',
+            'email' => 'generated-staff-123@gmail.com',
             'phone' => '+15550000104',
             'password' => Hash::make('test-password'),
             'role' => 'staff',

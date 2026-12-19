@@ -307,7 +307,7 @@ class ApiController extends Controller
                 'required',
                 'email',
                 'max:190',
-                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-f0-9]{16})@staff\.pharmora\.invalid$/',
+                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)?-[0-9]{3}@gmail\.com$/',
                 'unique:users,email',
             ],
         ]);
@@ -419,6 +419,19 @@ class ApiController extends Controller
         return response()->json(['message' => 'Staff QR badge revoked.']);
     }
 
+    private function isGeneratedStaffAlias(?User $user): bool
+    {
+        if ($user === null) {
+            return false;
+        }
+
+        $email = strtolower((string) $user->email);
+
+        return str_ends_with($email, '@staff.pharmora.invalid')
+            || ($user->role === 'staff'
+                && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)?-[0-9]{3}@gmail\.com$/', $email) === 1);
+    }
+
     public function sendPasswordResetCode(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -450,6 +463,9 @@ class ApiController extends Controller
                 ->update(['used_at' => $now]);
 
             $user = User::query()->where('email', $email)->where('is_active', true)->first();
+            if ($this->isGeneratedStaffAlias($user)) {
+                $user = null;
+            }
             $code = $user ? (string) random_int(100000, 999999) : null;
             $id = DB::table('password_reset_codes')->insertGetId([
                 'user_id' => $user?->id,
@@ -1074,9 +1090,9 @@ class ApiController extends Controller
             return $id;
         });
 
-        if (str_ends_with(strtolower($recipient->email), '@staff.pharmora.invalid')) {
+        if ($this->isGeneratedStaffAlias($recipient)) {
             return response()->json([
-                'message' => 'The in-app notification was saved; generated staff aliases cannot receive email.',
+                'message' => 'The in-app notification was saved; generated staff aliases are not sent email.',
                 'data' => ['notification_id' => $notificationId, 'email_sent' => false, 'in_app_sent' => true],
             ], 201);
         }
