@@ -6,6 +6,7 @@ use App\Models\Pharmacy;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
@@ -52,6 +53,7 @@ class StaffQrAuthTest extends TestCase
             $table->unsignedBigInteger('user_id')->primary();
             $table->unsignedBigInteger('pharmacy_id');
             $table->string('token_hash', 64)->unique();
+            $table->text('credential_encrypted')->nullable();
             $table->unsignedBigInteger('issued_by')->nullable();
             $table->timestamp('expires_at');
             $table->timestamp('revoked_at')->nullable();
@@ -147,12 +149,20 @@ class StaffQrAuthTest extends TestCase
         $oldHash = hash('sha256', substr($oldCredential, strlen('Pharmora-STAFF:v1:')));
         $this->assertDatabaseHas('staff_qr_badges', ['user_id' => $staffId, 'token_hash' => $oldHash]);
         $this->assertDatabaseMissing('staff_qr_badges', ['token_hash' => $oldCredential]);
+        $encryptedCredential = DB::table('staff_qr_badges')->where('user_id', $staffId)->value('credential_encrypted');
+        $this->assertNotSame($oldCredential, $encryptedCredential);
+        $this->assertSame($oldCredential, Crypt::decryptString($encryptedCredential));
         $this->assertGreaterThan(now()->addDays(89)->timestamp, strtotime($created->json('data.badge.expires_at')));
         $this->withToken($this->ownerToken)
             ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff")
             ->assertOk()
             ->assertJsonPath('data.0.email', 'shift-pharmacist-123@gmail.com')
             ->assertJsonPath('data.0.notification_count', 0);
+        $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff/{$staffId}/qr-badge")
+            ->assertOk()
+            ->assertJsonPath('data.badge.credential', $oldCredential);
+        $this->assertDatabaseHas('staff_qr_badges', ['user_id' => $staffId, 'token_hash' => $oldHash]);
 
         $login = $this->postJson('/api/v1/auth/staff/qr', ['credential' => $oldCredential])
             ->assertOk()
@@ -176,8 +186,48 @@ class StaffQrAuthTest extends TestCase
             ->assertOk();
         $this->assertDatabaseCount('api_tokens', 1);
         $this->assertNotNull(DB::table('staff_qr_badges')->where('user_id', $staffId)->value('revoked_at'));
+        $this->assertNull(DB::table('staff_qr_badges')->where('user_id', $staffId)->value('credential_encrypted'));
         $this->postJson('/api/v1/auth/staff/qr', ['credential' => $replacement])->assertUnauthorized();
         $this->withToken($newLogin)->getJson('/api/v1/me')->assertUnauthorized();
+    }
+
+    public function test_legacy_badge_without_a_recoverable_credential_requires_reissue(): void
+    {
+        $created = $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Legacy Badge Staff',
+                'phone' => '+15550000043',
+                'email' => 'legacy-badge-123@gmail.com',
+            ])
+            ->assertCreated();
+        $staffId = $created->json('data.user.id');
+        DB::table('staff_qr_badges')->where('user_id', $staffId)->update(['credential_encrypted' => null]);
+
+        $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff/{$staffId}/qr-badge")
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'badge_credential_unavailable');
+    }
+
+    public function test_pharmacist_cannot_view_staff_badges_from_another_pharmacy(): void
+    {
+        $created = $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Scoped Badge Staff',
+                'phone' => '+15550000044',
+                'email' => 'scoped-badge-123@gmail.com',
+            ])
+            ->assertCreated();
+        $staffId = $created->json('data.user.id');
+        $otherPharmacy = Pharmacy::query()->create([
+            'owner_id' => $this->owner->id + 1,
+            'name' => 'Another Pharmacy',
+            'status' => 'active',
+        ]);
+
+        $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$otherPharmacy->id}/staff/{$staffId}/qr-badge")
+            ->assertNotFound();
     }
 
     public function test_owner_can_permanently_delete_staff_and_revoke_all_access(): void

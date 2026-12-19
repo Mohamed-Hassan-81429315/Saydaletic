@@ -41,6 +41,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/pharmacies/{pharmacyId}/staff/{staffId}/notifications', [ApiController::class, 'sendStaffNotification'])
             ->whereNumber('pharmacyId')
             ->whereNumber('staffId');
+        Route::get('/pharmacies/{pharmacyId}/staff/{staffId}/qr-badge', [ApiController::class, 'showStaffBadge'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
         Route::post('/pharmacies/{pharmacyId}/staff/{staffId}/qr-badge', [ApiController::class, 'issueStaffBadge'])
             ->whereNumber('pharmacyId')
             ->whereNumber('staffId');

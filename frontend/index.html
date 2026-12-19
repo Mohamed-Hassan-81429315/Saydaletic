@@ -44,12 +44,12 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=34" />
+    <link rel="stylesheet" href="./styles.css?v=35" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=3" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=2" defer></script><script src="./locales-east.js?v=2" defer></script><script src="./locales-south.js?v=2" defer></script><script src="./locales-other.js?v=2" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=47" defer></script>
+    <script src="./app.js?v=48" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -473,6 +473,25 @@
           <div class="contact-actions">
             <button type="button" class="button button-outline" data-close-staff-alert data-i18n="staffAlertCancel">Cancel</button>
             <button type="submit" class="button button-primary" data-i18n="staffAlertSubmit">Send alert</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="contact-dialog staff-report-dialog" aria-labelledby="staff-report-language-title">
+        <form class="contact-card staff-report-form">
+          <h2 id="staff-report-language-title" data-i18n="staffReportLanguageTitle">Choose report language</h2>
+          <p class="contact-intro" data-i18n="staffReportLanguagePrompt">Select the language for the downloadable staff report PDF.</p>
+          <label class="contact-field">
+            <span data-i18n="staffReportLanguageLabel">Report language</span>
+            <select name="language" required>
+              <option value="en" data-i18n="staffReportLanguageEnglish">English</option>
+              <option value="ar" data-i18n="staffReportLanguageArabic">Arabic</option>
+            </select>
+          </label>
+          <p class="staff-report-status" role="status" aria-live="polite"></p>
+          <div class="staff-report-actions">
+            <button type="button" class="button button-outline" data-close-staff-report data-i18n="staffReportCancel">Cancel</button>
+            <button type="submit" class="button button-primary" data-i18n="staffReportGeneratePdf">Download PDF</button>
           </div>
         </form>
       </dialog>

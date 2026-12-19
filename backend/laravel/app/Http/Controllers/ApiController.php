@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -422,6 +423,54 @@ class ApiController extends Controller
         return response()->json(['data' => ['badge' => $badge]]);
     }
 
+    public function showStaffBadge(Request $request, int $pharmacyId, int $staffId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+
+        $staff = DB::table('pharmacy_staff')
+            ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
+            ->where('pharmacy_staff.pharmacy_id', $pharmacyId)
+            ->where('users.id', $staffId)
+            ->where('users.role', 'staff')
+            ->select('users.id')
+            ->first();
+        if ($staff === null) {
+            return response()->json(['message' => 'Staff member not found.'], 404);
+        }
+
+        $badge = DB::table('staff_qr_badges')
+            ->where('user_id', $staffId)
+            ->where('pharmacy_id', $pharmacyId)
+            ->first(['credential_encrypted', 'expires_at', 'revoked_at']);
+        if ($badge === null || $badge->revoked_at !== null || ! now()->lt($badge->expires_at)) {
+            return response()->json(['message' => 'No active QR badge was found for this staff member.'], 404);
+        }
+        if ($badge->credential_encrypted === null) {
+            return response()->json([
+                'code' => 'badge_credential_unavailable',
+                'message' => 'This QR badge must be reissued before it can be displayed.',
+            ], 409);
+        }
+
+        $credential = Crypt::decryptString($badge->credential_encrypted);
+        DB::table('activity_logs')->insert([
+            'actor_id' => $actor->id,
+            'pharmacy_id' => $pharmacyId,
+            'action' => 'staff.qr_badge_viewed',
+            'metadata' => json_encode(['staff_id' => $staffId], JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+        ]);
+
+        return response()->json(['data' => ['badge' => [
+            'credential' => $credential,
+            'expires_at' => CarbonImmutable::parse($badge->expires_at)->toISOString(),
+        ]]]);
+    }
+
     public function revokeStaffBadge(Request $request, int $pharmacyId, int $staffId): JsonResponse
     {
         $actor = $request->attributes->get('apiUser');
@@ -435,7 +484,11 @@ class ApiController extends Controller
                 ->where('user_id', $staffId)
                 ->where('pharmacy_id', $pharmacyId)
                 ->whereNull('revoked_at')
-                ->update(['revoked_at' => now(), 'updated_at' => now()]);
+                ->update([
+                    'credential_encrypted' => null,
+                    'revoked_at' => now(),
+                    'updated_at' => now(),
+                ]);
             if ($updated === 0) {
                 return false;
             }
@@ -1474,12 +1527,14 @@ class ApiController extends Controller
     private function newStaffBadge(int $staffId, int $pharmacyId, int $issuedBy): array
     {
         $token = bin2hex(random_bytes(32));
+        $credential = 'Pharmora-STAFF:v1:'.$token;
         $expiresAt = now()->addDays(90);
         DB::table('staff_qr_badges')->updateOrInsert(
             ['user_id' => $staffId],
             [
                 'pharmacy_id' => $pharmacyId,
                 'token_hash' => hash('sha256', $token),
+                'credential_encrypted' => Crypt::encryptString($credential),
                 'issued_by' => $issuedBy,
                 'expires_at' => $expiresAt,
                 'revoked_at' => null,
@@ -1489,7 +1544,7 @@ class ApiController extends Controller
         );
 
         return [
-            'credential' => 'Pharmora-STAFF:v1:'.$token,
+            'credential' => $credential,
             'expires_at' => $expiresAt->toISOString(),
         ];
     }

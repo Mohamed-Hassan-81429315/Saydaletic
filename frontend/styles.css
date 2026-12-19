@@ -585,9 +585,9 @@ body.dark-mode .pharmora-confirm-cancel { border-color: #426661; background: #19
 .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .contact-field { display: grid; gap: 7px; color: var(--deep-teal); font-size: 11px; font-weight: 700; }
 .contact-field:nth-of-type(3), .contact-field:nth-of-type(4) { grid-column: 1 / -1; }
-.contact-field input, .contact-field textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #dfebe7; border-radius: 10px; outline: 0; background: var(--surface); color: var(--ink); font: 400 12px/1.6 "Tajawal", sans-serif; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.contact-field input, .contact-field textarea, .contact-field select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #dfebe7; border-radius: 10px; outline: 0; background: var(--surface); color: var(--ink); font: 400 12px/1.6 "Tajawal", sans-serif; transition: border-color 160ms ease, box-shadow 160ms ease; }
 .contact-field textarea { min-height: 125px; resize: vertical; }
-.contact-field input:focus, .contact-field textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb(17 153 158 / 10%); }
+.contact-field input:focus, .contact-field textarea:focus, .contact-field select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb(17 153 158 / 10%); }
 .contact-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .contact-note, .contact-status { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 .contact-status { min-height: 16px; color: var(--deep-teal); }
@@ -597,6 +597,12 @@ body.dark-mode .pharmora-confirm-cancel { border-color: #426661; background: #19
 .staff-duplicate-dialog .contact-card { padding: 27px; }
 .staff-duplicate-message { margin: 14px 0 20px; color: var(--muted); font-size: 12px; line-height: 1.7; white-space: pre-line; }
 .staff-duplicate-ok { display: block; min-width: 82px; min-height: 40px; margin-inline-start: auto; }
+.staff-report-dialog { width: min(480px, calc(100vw - 32px)); }
+.staff-report-dialog .contact-card { padding: 27px; }
+.staff-report-dialog .contact-intro { margin-bottom: 20px; }
+.staff-report-status { min-height: 18px; margin: 0 0 12px; color: #b13e35; font-size: 11px; line-height: 1.5; }
+.staff-report-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.staff-report-actions .button { min-height: 40px; }
 @keyframes contact-dialog-enter { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 .auth-screen { min-height: calc(100vh - 88px); position: relative; display: grid; place-items: center; padding: 60px 20px; }
