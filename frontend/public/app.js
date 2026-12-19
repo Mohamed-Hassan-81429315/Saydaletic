@@ -387,8 +387,11 @@ const translations = {
     staffNamePlaceholder: "e.g. Sara Ahmed",
     staffPhone: "Staff mobile number",
     staffPhonePlaceholder: "e.g. 01XXXXXXXXX",
-    staffEmail: "Email address (optional)",
-    staffEmailPlaceholder: "name@example.com",
+    staffEmail: "Generated staff email",
+    staffEmailPlaceholder: "Type a staff name to generate an alias",
+    staffInternalEmailNote: "This is an internal alias only and cannot receive email.",
+    staffEmailDisplay: "Staff account email: {email}",
+    staffEmailGenerationFailed: "Could not generate the staff email alias in this browser.",
     staffCreateButton: "Create staff badge",
     staffListTitle: "Staff badges",
     staffNoMembers: "No staff members yet. Create an account above.",
@@ -407,6 +410,11 @@ const translations = {
     staffBadgeCode: "Badge code (keep private)",
     staffBadgePlaceholder: "Issued badge code",
     staffBadgeCopy: "Copy badge code",
+    staffBadgeShare: "Share QR badge",
+    staffBadgeShareTitle: "Pharmora staff badge",
+    staffBadgeShareDone: "Staff QR badge shared.",
+    staffBadgeShareUnavailable: "Sharing is unavailable here. Download the QR badge to share it.",
+    staffBadgeShareFailed: "Could not share the QR badge.",
     staffBadgeDownload: "Download QR badge",
     staffBadgeCopied: "Badge code copied.",
     staffBadgeCopyFailed: "Could not copy the code. Select and copy it manually.",
@@ -862,8 +870,11 @@ const translations = {
     staffNamePlaceholder: "مثال: سارة أحمد",
     staffPhone: "رقم موبايل الموظف",
     staffPhonePlaceholder: "مثال: 01XXXXXXXXX",
-    staffEmail: "البريد الإلكتروني (اختياري)",
-    staffEmailPlaceholder: "name@example.com",
+    staffEmail: "البريد الإلكتروني المُنشأ",
+    staffEmailPlaceholder: "اكتب اسم الموظف لإنشاء عنوان داخلي",
+    staffInternalEmailNote: "هذا عنوان داخلي للحساب فقط ولا يستقبل رسائل البريد.",
+    staffEmailDisplay: "بريد حساب الموظف: {email}",
+    staffEmailGenerationFailed: "تعذر إنشاء عنوان الموظف في هذا المتصفح.",
     staffCreateButton: "إنشاء بادج موظف",
     staffListTitle: "بادجات الموظفين",
     staffNoMembers: "لسه مفيش موظفين. أنشئ حساباً من النموذج أعلاه.",
@@ -882,6 +893,11 @@ const translations = {
     staffBadgeCode: "رمز البادج (احتفظ به سرياً)",
     staffBadgePlaceholder: "رمز البادج الصادر",
     staffBadgeCopy: "نسخ رمز البادج",
+    staffBadgeShare: "مشاركة بادج QR",
+    staffBadgeShareTitle: "بادج موظف فارمورا",
+    staffBadgeShareDone: "تمت مشاركة بادج الموظف.",
+    staffBadgeShareUnavailable: "المشاركة غير متاحة هنا. نزّل بادج QR لمشاركته.",
+    staffBadgeShareFailed: "تعذرت مشاركة بادج QR.",
     staffBadgeDownload: "تنزيل بادج QR",
     staffBadgeCopied: "تم نسخ رمز البادج.",
     staffBadgeCopyFailed: "تعذّر نسخ الرمز. حدده وانسخه يدوياً.",
@@ -1475,6 +1491,8 @@ let managerPharmacies = [];
 let selectedPharmacyId = null;
 let pharmacyDashboardSummary = {};
 let phoneCountryCode = "EG";
+let generatedStaffEmailToken = null;
+let issuedBadgeStaffName = "";
 const regionLookupCache = new Map();
 const cityLookupCache = new Map();
 let egyptLocationDataPromise;
@@ -2021,13 +2039,78 @@ function addTranslatedButton(container, action, labelKey, staffId) {
   container.append(button);
 }
 
+const staffEmailTransliteration = {
+  ا: "a", أ: "a", إ: "i", آ: "a", ؤ: "w", ئ: "y", ب: "b", ت: "t", ث: "th",
+  ج: "j", ح: "h", خ: "kh", د: "d", ذ: "dh", ر: "r", ز: "z", س: "s", ش: "sh",
+  ص: "s", ض: "d", ط: "t", ظ: "z", ع: "a", غ: "gh", ف: "f", ق: "q", ك: "k",
+  ل: "l", م: "m", ن: "n", ه: "h", و: "w", ي: "y", ى: "a", ة: "a",
+  پ: "p", چ: "ch", ژ: "zh", گ: "g", ڤ: "v",
+  "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
+  "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9"
+};
+
+function staffEmailSlug(name) {
+  const slug = [...name.normalize("NFKD").toLowerCase()].map((character) => {
+    if (staffEmailTransliteration[character]) return staffEmailTransliteration[character];
+    if (/[a-z0-9]/.test(character)) return character;
+    if (/\s/.test(character)) return "-";
+    return "";
+  }).join("").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 55).replace(/-+$/g, "");
+
+  return slug || "staff";
+}
+
+function createStaffEmailToken() {
+  if (!window.crypto?.getRandomValues) {
+    throw new Error(translations[language].staffEmailGenerationFailed);
+  }
+
+  const bytes = new Uint8Array(8);
+  window.crypto.getRandomValues(bytes);
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function updateStaffEmailPreview() {
+  const nameInput = staffCreateForm?.elements.namedItem("name");
+  const emailInput = staffCreateForm?.elements.namedItem("email");
+  if (!nameInput || !emailInput) return;
+
+  const name = nameInput.value.trim();
+  if (!name) {
+    generatedStaffEmailToken = null;
+    emailInput.value = "";
+    return;
+  }
+
+  generatedStaffEmailToken ||= createStaffEmailToken();
+  emailInput.value = `${staffEmailSlug(name)}.${generatedStaffEmailToken}@staff.pharmora.invalid`;
+}
+
+function updateStaffNameSuggestions(staffMembers) {
+  const suggestions = document.querySelector("#staff-name-suggestions");
+  if (!suggestions) return;
+
+  suggestions.replaceChildren();
+  const uniqueNames = new Set(staffMembers.map((staff) => staff.name).filter(Boolean));
+  uniqueNames.forEach((name) => {
+    const option = document.createElement("option");
+    option.value = name;
+    suggestions.append(option);
+  });
+}
+
 async function loadStaffRoster() {
   const list = document.querySelector(".staff-list");
   const pharmacyId = selectedPharmacyId;
   list.replaceChildren();
-  if (!pharmacyId) return;
+  if (!pharmacyId) {
+    updateStaffNameSuggestions([]);
+    return;
+  }
 
+  updateStaffNameSuggestions([]);
   const result = await requestApi(`/pharmacies/${pharmacyId}/staff`);
+  updateStaffNameSuggestions(result.data);
   if (!result.data.length) {
     const empty = document.createElement("li");
     empty.className = "staff-list-empty";
@@ -2046,6 +2129,10 @@ async function loadStaffRoster() {
     name.textContent = staff.name;
     const contact = document.createElement("span");
     contact.textContent = staff.phone;
+    const email = document.createElement("span");
+    email.className = "staff-row-email";
+    email.dir = "ltr";
+    email.textContent = staff.email || "";
     const status = document.createElement("span");
     status.className = `staff-badge-status${staff.badge_active ? " is-active" : ""}`;
     status.dataset.i18n = staff.badge_active
@@ -2056,12 +2143,15 @@ async function loadStaffRoster() {
           ? "staffBadgeExpired"
           : "staffBadgeMissing";
     status.textContent = translations[language][status.dataset.i18n];
-    details.append(name, contact, status);
+    details.append(name, contact);
+    if (staff.email) details.append(email);
+    details.append(status);
     const actions = document.createElement("div");
     actions.className = "staff-row-actions";
     addTranslatedButton(actions, "reissue", "staffBadgeReissue", staff.id);
     if (staff.badge_active) addTranslatedButton(actions, "revoke", "staffBadgeRevoke", staff.id);
     row.append(details, actions);
+    row.dataset.email = staff.email || "";
     list.append(row);
   });
 }
@@ -2230,16 +2320,26 @@ async function loadMedicineInventory() {
   });
 }
 
-async function showIssuedBadge(badge, staffName, successKey) {
+async function showIssuedBadge(badge, staffName, staffEmail, successKey) {
   const panel = document.querySelector(".issued-badge");
   const codeInput = document.querySelector(".issued-badge-code");
   const expiry = document.querySelector(".issued-badge-expiry");
+  const email = document.querySelector(".issued-badge-email");
   const expiryDate = new Date(badge.expires_at);
   const formattedDate = Number.isNaN(expiryDate.getTime())
     ? badge.expires_at
     : new Intl.DateTimeFormat(window.habbatyPageController.getLanguageTag(language), { dateStyle: "medium" }).format(expiryDate);
   codeInput.value = badge.credential;
   expiry.textContent = `${translations[language].staffBadgeExpires.replace("{date}", formattedDate)} · ${staffName}`;
+  email.replaceChildren();
+  if (staffEmail) {
+    const [prefix, suffix = ""] = translations[language].staffEmailDisplay.split("{email}");
+    const address = document.createElement("bdi");
+    address.dir = "ltr";
+    address.textContent = staffEmail;
+    email.append(document.createTextNode(prefix), address, document.createTextNode(suffix));
+  }
+  issuedBadgeStaffName = staffName;
   panel.hidden = false;
   document.querySelector(".staff-manager-notice").textContent = translations[language][successKey];
 
@@ -2247,6 +2347,38 @@ async function showIssuedBadge(badge, staffName, successKey) {
     throw new Error(translations[language].qrRenderFailed);
   }
   await window.HabbatyQr.renderBadge(document.querySelector(".issued-badge-qr"), badge.credential);
+}
+
+async function shareIssuedBadge() {
+  const managerNotice = document.querySelector(".staff-manager-notice");
+  if (!navigator.share) {
+    managerNotice.textContent = translations[language].staffBadgeShareUnavailable;
+    return;
+  }
+
+  try {
+    const canvas = document.querySelector(".issued-badge-qr");
+    const image = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!image) throw new Error(translations[language].qrRenderFailed);
+
+    const shareData = {
+      title: translations[language].staffBadgeShareTitle,
+      text: issuedBadgeStaffName || document.querySelector(".issued-badge-code").value
+    };
+    const file = window.File ? new File([image], "Pharmora-STAFF-badge.png", { type: "image/png" }) : null;
+    if (file && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ ...shareData, files: [file] });
+    } else {
+      shareData.text = `${shareData.text}\n${document.querySelector(".issued-badge-code").value}`;
+      await navigator.share(shareData);
+    }
+
+    managerNotice.textContent = translations[language].staffBadgeShareDone;
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    console.error("Pharmora QR badge sharing failed.", error);
+    managerNotice.textContent = translations[language].staffBadgeShareFailed;
+  }
 }
 
 async function loadStaffManager() {
@@ -3979,7 +4111,7 @@ document.addEventListener("click", (event) => {
           const result = await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
             method: "POST"
           });
-          await showIssuedBadge(result.data.badge, staffName, "staffBadgeReissued");
+          await showIssuedBadge(result.data.badge, staffName, staffAction.closest(".staff-row").dataset.email, "staffBadgeReissued");
         } else {
           await requestApi(`/pharmacies/${pharmacyId}/staff/${staffId}/qr-badge`, {
             method: "DELETE"
@@ -4010,6 +4142,10 @@ document.addEventListener("click", (event) => {
         code.select();
         managerNotice.textContent = translations[language].staffBadgeCopyFailed;
       });
+  }
+
+  if (event.target.closest(".badge-share")) {
+    void shareIssuedBadge();
   }
 
   if (event.target.closest(".badge-download")) {
@@ -4238,6 +4374,16 @@ if (authForm) authForm.addEventListener("submit", async (event) => {
 });
 
 const staffCreateForm = document.querySelector(".staff-create-form");
+staffCreateForm?.elements.namedItem("name")?.addEventListener("input", () => {
+  try {
+    updateStaffEmailPreview();
+  } catch (error) {
+    console.error("Pharmora staff email alias generation failed.", error);
+    document.querySelector(".staff-manager-notice").textContent =
+      error.message || translations[language].staffEmailGenerationFailed;
+  }
+});
+
 document.querySelector(".medicine-barcode-scan")?.addEventListener("click", () => {
   void startMedicineBarcodeScanner();
 });
@@ -4292,6 +4438,13 @@ if (medicineCreateForm) medicineCreateForm.addEventListener("submit", async (eve
 
 if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  try {
+    updateStaffEmailPreview();
+  } catch (error) {
+    document.querySelector(".staff-manager-notice").textContent =
+      error.message || translations[language].staffEmailGenerationFailed;
+    return;
+  }
   if (!staffCreateForm.reportValidity() || !selectedPharmacyId) return;
   const formData = new FormData(staffCreateForm);
   const button = staffCreateForm.querySelector("button[type='submit']");
@@ -4305,8 +4458,10 @@ if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) =>
         email: formData.get("email") || null
       }
     });
-    await showIssuedBadge(result.data.badge, result.data.user.name, "staffBadgeCreated");
+    await showIssuedBadge(result.data.badge, result.data.user.name, result.data.user.email, "staffBadgeCreated");
     staffCreateForm.reset();
+    generatedStaffEmailToken = null;
+    updateStaffEmailPreview();
     await loadStaffRoster();
   } catch (error) {
     console.error("Pharmora staff creation failed.", error);

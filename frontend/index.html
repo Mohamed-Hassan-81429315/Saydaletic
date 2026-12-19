@@ -619,7 +619,7 @@
             <form class="staff-create-form">
               <label class="form-field"><span data-i18n="staffName">Staff member name</span><input name="name" list="staff-name-suggestions" autocomplete="name" maxlength="120" placeholder="e.g. Sara Ahmed" data-i18n-placeholder="staffNamePlaceholder" required /></label>
               <label class="form-field"><span data-i18n="staffPhone">Staff mobile number</span><input name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="e.g. 01XXXXXXXXX" data-i18n-placeholder="staffPhonePlaceholder" required /></label>
-              <label class="form-field"><span data-i18n="staffEmail">Generated staff email</span><input name="email" type="email" autocomplete="off" maxlength="190" data-i18n-placeholder="staffEmailPlaceholder" readonly /></label>
+              <label class="form-field"><span data-i18n="staffEmail">Generated staff email</span><input name="email" type="email" dir="ltr" autocomplete="off" maxlength="190" data-i18n-placeholder="staffEmailPlaceholder" readonly /></label>
               <datalist id="staff-name-suggestions"></datalist>
               <p class="staff-email-note" data-i18n="staffInternalEmailNote">This is an internal account alias and cannot receive email.</p>
               <button class="button button-primary staff-create-button" type="submit" data-i18n="staffCreateButton">Create staff badge</button>
@@ -633,7 +633,7 @@
               <div class="issued-badge-details">
                 <h3 data-i18n="staffBadgeIssued">Badge ready</h3>
                 <p class="issued-badge-expiry"></p>
-                <p class="issued-badge-email"></p>
+                <p class="issued-badge-email" dir="auto"></p>
                 <label class="form-field"><span data-i18n="staffBadgeCode">Badge code (keep private)</span><input class="issued-badge-code" placeholder="Issued badge code" data-i18n-placeholder="staffBadgePlaceholder" readonly /></label>
                 <div class="issued-badge-actions">
                   <button class="button button-outline badge-copy" type="button" data-i18n="staffBadgeCopy">Copy badge code</button>

@@ -2108,6 +2108,7 @@ async function loadStaffRoster() {
     return;
   }
 
+  updateStaffNameSuggestions([]);
   const result = await requestApi(`/pharmacies/${pharmacyId}/staff`);
   updateStaffNameSuggestions(result.data);
   if (!result.data.length) {
@@ -2130,6 +2131,7 @@ async function loadStaffRoster() {
     contact.textContent = staff.phone;
     const email = document.createElement("span");
     email.className = "staff-row-email";
+    email.dir = "ltr";
     email.textContent = staff.email || "";
     const status = document.createElement("span");
     status.className = `staff-badge-status${staff.badge_active ? " is-active" : ""}`;
@@ -2329,9 +2331,14 @@ async function showIssuedBadge(badge, staffName, staffEmail, successKey) {
     : new Intl.DateTimeFormat(window.habbatyPageController.getLanguageTag(language), { dateStyle: "medium" }).format(expiryDate);
   codeInput.value = badge.credential;
   expiry.textContent = `${translations[language].staffBadgeExpires.replace("{date}", formattedDate)} · ${staffName}`;
-  email.textContent = staffEmail
-    ? translations[language].staffEmailDisplay.replace("{email}", staffEmail)
-    : "";
+  email.replaceChildren();
+  if (staffEmail) {
+    const [prefix, suffix = ""] = translations[language].staffEmailDisplay.split("{email}");
+    const address = document.createElement("bdi");
+    address.dir = "ltr";
+    address.textContent = staffEmail;
+    email.append(document.createTextNode(prefix), address, document.createTextNode(suffix));
+  }
   issuedBadgeStaffName = staffName;
   panel.hidden = false;
   document.querySelector(".staff-manager-notice").textContent = translations[language][successKey];

@@ -81,6 +81,7 @@ const copy = {
     notificationSend: "Send notification",
     notificationRecipientTemplate: "To: {name} ({email})",
     notificationSent: "Email and in-app notification sent.",
+    notificationInAppOnly: "In-app notification saved; this generated staff address cannot receive email.",
     notificationEmailFailed: "The in-app notification was saved, but email delivery failed.",
     notificationNeedEmail: "This account does not have an email address.",
     ownerNotificationsEmpty: "No account notifications yet.",
@@ -171,6 +172,7 @@ const copy = {
     notificationSend: "إرسال الإشعار",
     notificationRecipientTemplate: "إلى: {name} ({email})",
     notificationSent: "تم إرسال الإشعار بالبريد وداخل الحساب.",
+    notificationInAppOnly: "تم حفظ الإشعار داخل الحساب؛ عنوان الموظف المُنشأ لا يستقبل رسائل البريد.",
     notificationEmailFailed: "تم حفظ الإشعار داخل الحساب لكن تعذر إرسال البريد.",
     notificationNeedEmail: "لا يوجد بريد إلكتروني لهذا الحساب.",
     ownerNotificationsEmpty: "لا توجد إشعارات للحساب حتى الآن.",
@@ -1072,7 +1074,7 @@ async function sendAccountNotification(event) {
   submit.disabled = true;
   status.textContent = "";
   try {
-    await request(`/accounts/${state.notificationAccountId}/notifications`, {
+    const result = await request(`/accounts/${state.notificationAccountId}/notifications`, {
       method: "POST",
       body: JSON.stringify({
         title: form.elements.title.value.trim(),
@@ -1082,7 +1084,7 @@ async function sendAccountNotification(event) {
     document.querySelector("#account-notification-dialog").close();
     form.reset();
     state.notificationAccountId = null;
-    toast(text("notificationSent"));
+    toast(result.data.email_sent ? text("notificationSent") : text("notificationInAppOnly"));
     setStatus(text("demoBanner"));
   } catch (error) {
     console.error("Could not send account notification.", error);
