@@ -102,9 +102,11 @@ class StaffQrAuthTest extends TestCase
             ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
                 'name' => 'Shift Pharmacist',
                 'phone' => '+15550000032',
+                'email' => 'shift-pharmacist.a1b2c3d4e5f60718@staff.pharmora.invalid',
             ])
             ->assertCreated()
-            ->assertJsonPath('data.user.role', 'staff');
+            ->assertJsonPath('data.user.role', 'staff')
+            ->assertJsonPath('data.user.email', 'shift-pharmacist.a1b2c3d4e5f60718@staff.pharmora.invalid');
 
         $staffId = $created->json('data.user.id');
         $oldCredential = $created->json('data.badge.credential');
@@ -112,6 +114,10 @@ class StaffQrAuthTest extends TestCase
         $this->assertDatabaseHas('staff_qr_badges', ['user_id' => $staffId, 'token_hash' => $oldHash]);
         $this->assertDatabaseMissing('staff_qr_badges', ['token_hash' => $oldCredential]);
         $this->assertGreaterThan(now()->addDays(89)->timestamp, strtotime($created->json('data.badge.expires_at')));
+        $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff")
+            ->assertOk()
+            ->assertJsonPath('data.0.email', 'shift-pharmacist.a1b2c3d4e5f60718@staff.pharmora.invalid');
 
         $login = $this->postJson('/api/v1/auth/staff/qr', ['credential' => $oldCredential])
             ->assertOk()
@@ -137,6 +143,29 @@ class StaffQrAuthTest extends TestCase
         $this->assertNotNull(DB::table('staff_qr_badges')->where('user_id', $staffId)->value('revoked_at'));
         $this->postJson('/api/v1/auth/staff/qr', ['credential' => $replacement])->assertUnauthorized();
         $this->withToken($newLogin)->getJson('/api/v1/me')->assertUnauthorized();
+    }
+
+    public function test_staff_email_must_be_a_generated_internal_alias(): void
+    {
+        $payload = [
+            'name' => 'Generated Alias Staff',
+            'phone' => '+15550000036',
+        ];
+
+        $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+
+        $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                ...$payload,
+                'email' => 'generated-alias-staff@gmail.com',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+
+        $this->assertDatabaseCount('pharmacy_staff', 0);
     }
 
     public function test_staff_badges_cannot_be_created_by_another_pharmacy_or_before_approval(): void

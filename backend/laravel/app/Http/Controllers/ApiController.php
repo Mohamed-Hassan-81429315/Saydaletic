@@ -303,7 +303,13 @@ class ApiController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:32', 'unique:users,phone'],
-            'email' => ['nullable', 'email', 'max:190', 'unique:users,email'],
+            'email' => [
+                'required',
+                'email',
+                'max:190',
+                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-f0-9]{16})@staff\.pharmora\.invalid$/',
+                'unique:users,email',
+            ],
         ]);
         if ($validator->fails()) {
             return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
@@ -1068,6 +1074,13 @@ class ApiController extends Controller
             return $id;
         });
 
+        if (str_ends_with(strtolower($recipient->email), '@staff.pharmora.invalid')) {
+            return response()->json([
+                'message' => 'The in-app notification was saved; generated staff aliases cannot receive email.',
+                'data' => ['notification_id' => $notificationId, 'email_sent' => false, 'in_app_sent' => true],
+            ], 201);
+        }
+
         try {
             Mail::to($recipient->email)->send(new AccountNotificationMail($title, $body));
         } catch (TransportExceptionInterface $exception) {
@@ -1078,7 +1091,7 @@ class ApiController extends Controller
 
             return response()->json([
                 'message' => 'The in-app notification was saved, but email delivery failed.',
-                'data' => ['notification_id' => $notificationId, 'email_sent' => false],
+                'data' => ['notification_id' => $notificationId, 'email_sent' => false, 'in_app_sent' => true],
             ], 503);
         }
 
@@ -1088,7 +1101,7 @@ class ApiController extends Controller
         ]);
 
         return response()->json([
-            'data' => ['notification_id' => $notificationId, 'email_sent' => true],
+            'data' => ['notification_id' => $notificationId, 'email_sent' => true, 'in_app_sent' => true],
         ], 201);
     }
 

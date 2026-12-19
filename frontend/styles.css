@@ -717,6 +717,7 @@ body.dark-mode .password-toggle:hover { background: #214f49; }
 .inventory-empty { padding: 23px !important; color: var(--muted) !important; text-align: center !important; }
 .staff-create-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: color-mix(in srgb, var(--page) 66%, var(--surface)); }
 .staff-create-form .form-field { margin-bottom: 12px; }
+.staff-email-note { grid-column: 1 / -1; margin: -4px 0 12px; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .staff-create-button { grid-column: 1 / -1; justify-self: start; min-height: 39px; }
 .staff-roster { margin-top: 22px; }
 .staff-roster > h3 { margin: 0 0 11px; color: var(--deep-teal); font-size: 13px; }
@@ -725,6 +726,7 @@ body.dark-mode .password-toggle:hover { background: #214f49; }
 .staff-row-details { min-width: 0; display: grid; gap: 3px; }
 .staff-row-details strong { overflow: hidden; color: var(--deep-teal); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .staff-row-details > span:not(.staff-badge-status) { color: var(--muted); font-size: 10px; }
+.staff-row-email, .issued-badge-email { overflow-wrap: anywhere; }
 .staff-badge-status { color: #b26148; font-size: 9px; font-weight: 700; }
 .staff-badge-status.is-active { color: var(--teal); }
 .staff-row-actions { display: flex; flex: 0 0 auto; gap: 6px; }

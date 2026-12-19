@@ -280,4 +280,39 @@ class OwnerConsoleApiTest extends TestCase
 
         $this->assertDatabaseCount('account_notifications', 0);
     }
+
+    public function test_generated_staff_alias_notifications_are_in_app_only(): void
+    {
+        Mail::fake();
+        $staff = User::query()->create([
+            'name' => 'Generated Alias Staff',
+            'email' => 'generated-alias-staff.a1b2c3d4e5f60718@staff.pharmora.invalid',
+            'phone' => '+15550000104',
+            'password' => Hash::make('test-password'),
+            'role' => 'staff',
+        ]);
+        DB::table('api_tokens')->insert([
+            'user_id' => $staff->id,
+            'token_hash' => hash('sha256', 'generated-alias-staff-token'),
+            'name' => 'test',
+            'expires_at' => now()->addDay(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/accounts/{$staff->id}/notifications", [
+                'title' => 'Staff update',
+                'body' => 'Please check the pharmacy dashboard.',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.email_sent', false)
+            ->assertJsonPath('data.in_app_sent', true);
+
+        Mail::assertNothingSent();
+        $this->withToken('generated-alias-staff-token')
+            ->getJson('/api/v1/notifications')
+            ->assertOk()
+            ->assertJsonPath('data.0.title', 'Staff update');
+    }
 }
