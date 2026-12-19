@@ -44,12 +44,12 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=35" />
+    <link rel="stylesheet" href="./styles.css?v=36" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=3" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=2" defer></script><script src="./locales-east.js?v=2" defer></script><script src="./locales-south.js?v=2" defer></script><script src="./locales-other.js?v=2" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=51" defer></script>
+    <script src="./app.js?v=54" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -464,15 +464,32 @@
       </dialog>
 
       <dialog class="contact-dialog staff-alert-dialog" aria-labelledby="staff-alert-title">
-        <form class="contact-card staff-alert-form">
-          <h2 id="staff-alert-title" data-i18n="staffAlertTitle">Send an alert to a staff member</h2>
+        <form class="contact-card staff-alert-form" novalidate>
+          <div class="staff-alert-header">
+            <span class="staff-alert-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4.5 5.75h15a1.75 1.75 0 0 1 1.75 1.75v9a1.75 1.75 0 0 1-1.75 1.75h-9l-5.5 3v-14A1.75 1.75 0 0 1 4.5 5.75Z" />
+                <path d="M8 10h8M8 14h5" />
+              </svg>
+            </span>
+            <div>
+              <h2 id="staff-alert-title" data-i18n="staffAlertTitle">Send an alert to a staff member</h2>
+              <p class="staff-alert-description" data-i18n="staffAlertDescription">This message will appear in the staff member's in-app notifications.</p>
+            </div>
+          </div>
           <p class="staff-alert-recipient"></p>
-          <label class="contact-field"><span data-i18n="staffAlertSubject">Subject</span><input name="title" maxlength="160" required /></label>
-          <label class="contact-field"><span data-i18n="staffAlertMessage">Alert message</span><textarea name="body" rows="5" maxlength="5000" required></textarea></label>
+          <label class="contact-field">
+            <span data-i18n="staffAlertSubject">Subject</span>
+            <input name="title" maxlength="160" autocomplete="off" placeholder="e.g. Shift schedule update" data-i18n-placeholder="staffAlertSubjectPlaceholder" required autofocus />
+          </label>
+          <label class="contact-field">
+            <span data-i18n="staffAlertMessage">Alert message</span>
+            <textarea name="body" rows="5" maxlength="5000" placeholder="Write the details, action required, and any deadline..." data-i18n-placeholder="staffAlertMessagePlaceholder" required></textarea>
+          </label>
           <p class="staff-alert-status" role="status" aria-live="polite"></p>
           <div class="contact-actions">
             <button type="button" class="button button-outline" data-close-staff-alert data-i18n="staffAlertCancel">Cancel</button>
-            <button type="submit" class="button button-primary" data-i18n="staffAlertSubmit">Send alert</button>
+            <button type="submit" class="button button-primary staff-alert-submit" data-i18n="staffAlertSubmit">Send alert</button>
           </div>
         </form>
       </dialog>

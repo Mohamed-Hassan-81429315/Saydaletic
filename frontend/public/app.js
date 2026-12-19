@@ -443,10 +443,17 @@ const translations = {
     staffSendAlert: "Send alert",
     staffAlertTitle: "Send an alert to a staff member",
     staffAlertRecipient: "To: {name}",
+    staffAlertDescription: "This message will appear in the staff member's in-app notifications.",
     staffAlertSubject: "Subject",
+    staffAlertSubjectPlaceholder: "e.g. Shift schedule update",
+    staffAlertDefaultSubject: "Update from {pharmacy}",
     staffAlertMessage: "Alert message",
+    staffAlertMessagePlaceholder: "Write the details, action required, and any deadline...",
+    staffAlertDefaultMessage: "Hello {name},\n\nThis is a message from {pharmacy}.\n\nPlease review the following update:",
+    staffAlertRequired: "Enter a subject and message before sending.",
     staffAlertCancel: "Cancel",
     staffAlertSubmit: "Send alert",
+    staffAlertSending: "Sending...",
     staffAlertSent: "Alert sent to the staff member.",
     staffAlertFailed: "Could not send the alert.",
     staffNotificationsCount: "Alerts received",
@@ -1005,10 +1012,17 @@ const translations = {
     staffSendAlert: "إرسال تنبيه",
     staffAlertTitle: "إرسال تنبيه إلى موظف",
     staffAlertRecipient: "إلى: {name}",
+    staffAlertDescription: "سيظهر هذا التنبيه ضمن إشعارات الموظف داخل التطبيق.",
     staffAlertSubject: "الموضوع",
+    staffAlertSubjectPlaceholder: "مثال: تحديث جدول الورديات",
+    staffAlertDefaultSubject: "تحديث من {pharmacy}",
     staffAlertMessage: "نص التنبيه",
+    staffAlertMessagePlaceholder: "اكتب التفاصيل والإجراء المطلوب وأي موعد نهائي...",
+    staffAlertDefaultMessage: "مرحباً {name}،\n\nنرسل إليك هذا التنبيه من {pharmacy}.\n\nيرجى مراجعة التحديث التالي:",
+    staffAlertRequired: "يرجى إدخال موضوع ونص للتنبيه قبل الإرسال.",
     staffAlertCancel: "إلغاء",
     staffAlertSubmit: "إرسال التنبيه",
+    staffAlertSending: "جارٍ الإرسال...",
     staffAlertSent: "تم إرسال التنبيه إلى الموظف.",
     staffAlertFailed: "تعذر إرسال التنبيه.",
     staffNotificationsCount: "التنبيهات المستلمة",
@@ -2796,6 +2810,27 @@ function clearIssuedBadge() {
   const heading = document.querySelector(".issued-badge-details h3");
   heading.dataset.i18n = "staffBadgeIssued";
   heading.textContent = translate("staffBadgeIssued");
+}
+
+function copyTextWithExecCommand(text) {
+  const helper = document.createElement("textarea");
+  helper.value = text;
+  helper.setAttribute("readonly", "");
+  helper.style.position = "fixed";
+  helper.style.opacity = "0";
+  helper.style.pointerEvents = "none";
+  let copied = false;
+  try {
+    document.body.append(helper);
+    helper.select();
+    helper.setSelectionRange(0, text.length);
+    copied = document.execCommand("copy");
+  } catch (error) {
+    console.warn("Legacy clipboard copy failed.", error);
+  } finally {
+    helper.remove();
+  }
+  return copied;
 }
 
 async function showIssuedBadge(
@@ -4836,11 +4871,26 @@ document.addEventListener("click", (event) => {
         }
         if (action === "alert") {
           const staffAlertForm = document.querySelector(".staff-alert-form");
-          document.querySelector(".staff-alert-status").textContent = "";
+          const staffAlertStatus = document.querySelector(".staff-alert-status");
+          staffAlertStatus.textContent = "";
+          staffAlertStatus.classList.remove("is-error");
           document.querySelector(".staff-alert-recipient").textContent =
             translations[language].staffAlertRecipient.replace("{name}", () => staffName);
           staffAlertForm.reset();
           staffAlertForm.dataset.staffId = staffId;
+          const pharmacyName = managerPharmacies.find(
+            (pharmacy) => String(pharmacy.id) === String(pharmacyId)
+          )?.name || "Pharmora";
+          const fillTemplate = (template) => template
+            .replaceAll("{name}", staffName)
+            .replaceAll("{pharmacy}", pharmacyName);
+          staffAlertForm.elements.namedItem("title").value =
+            fillTemplate(translate("staffAlertDefaultSubject"));
+          staffAlertForm.elements.namedItem("body").value =
+            fillTemplate(translate("staffAlertDefaultMessage"));
+          staffAlertForm.querySelectorAll("[aria-invalid]").forEach((field) => {
+            field.removeAttribute("aria-invalid");
+          });
           document.querySelector(".staff-alert-dialog").showModal();
           return;
         }
@@ -4940,17 +4990,31 @@ document.addEventListener("click", (event) => {
   if (event.target.closest(".badge-copy")) {
     const code = document.querySelector(".issued-badge-code");
     const managerNotice = document.querySelector(".staff-manager-notice");
-    if (!navigator.clipboard?.writeText) {
-      code.select();
+    const value = code.value;
+    if (!value) {
       managerNotice.textContent = translations[language].staffBadgeCopyFailed;
       return;
     }
-    navigator.clipboard.writeText(code.value)
-      .then(() => { managerNotice.textContent = translations[language].staffBadgeCopied; })
-      .catch(() => {
-        code.select();
-        managerNotice.textContent = translations[language].staffBadgeCopyFailed;
-      });
+    void (async () => {
+      let copied = false;
+      if (window.isSecureContext && navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        } catch (error) {
+          console.warn("Browser clipboard API failed; trying the compatibility copy.", error);
+        }
+      }
+      if (!copied) copied = copyTextWithExecCommand(value);
+      if (copied) {
+        managerNotice.textContent = translations[language].staffBadgeCopied;
+        return;
+      }
+      code.focus();
+      code.select();
+      code.setSelectionRange(0, value.length);
+      managerNotice.textContent = translations[language].staffBadgeCopyFailed;
+    })();
   }
 
   if (event.target.closest(".badge-share")) {
@@ -5298,25 +5362,46 @@ if (medicineCreateForm) medicineCreateForm.addEventListener("submit", async (eve
 
 if (staffAlertForm) staffAlertForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!staffAlertForm.reportValidity()) return;
 
   const staffId = staffAlertForm.dataset.staffId;
   const notice = document.querySelector(".staff-alert-status");
   const submitButton = staffAlertForm.querySelector("button[type='submit']");
   const formData = new FormData(staffAlertForm);
+  const titleField = staffAlertForm.elements.namedItem("title");
+  const bodyField = staffAlertForm.elements.namedItem("body");
+  const title = String(formData.get("title") || "").trim();
+  const body = String(formData.get("body") || "").trim();
+  const missingFields = [];
+  if (title) titleField.removeAttribute("aria-invalid");
+  else titleField.setAttribute("aria-invalid", "true");
+  if (body) bodyField.removeAttribute("aria-invalid");
+  else bodyField.setAttribute("aria-invalid", "true");
+  if (!title) missingFields.push(titleField);
+  if (!body) missingFields.push(bodyField);
+  if (missingFields.length) {
+    notice.classList.add("is-error");
+    notice.textContent = translate("staffAlertRequired");
+    missingFields[0].focus();
+    return;
+  }
+
   if (!selectedPharmacyId || !staffId) {
+    notice.classList.add("is-error");
     notice.textContent = translations[language].staffAlertFailed;
     return;
   }
 
   submitButton.disabled = true;
+  submitButton.classList.add("is-loading");
+  submitButton.textContent = translate("staffAlertSending");
   notice.textContent = "";
+  notice.classList.remove("is-error");
   try {
     await requestApi(`/pharmacies/${selectedPharmacyId}/staff/${staffId}/notifications`, {
       method: "POST",
       body: {
-        title: formData.get("title"),
-        body: formData.get("body")
+        title,
+        body
       }
     });
     staffAlertDialog.close();
@@ -5324,9 +5409,23 @@ if (staffAlertForm) staffAlertForm.addEventListener("submit", async (event) => {
     document.querySelector(".staff-manager-notice").textContent = translations[language].staffAlertSent;
   } catch (error) {
     console.error("Could not send a pharmacy staff alert.", error);
+    notice.classList.add("is-error");
     notice.textContent = error.message || translations[language].staffAlertFailed;
   } finally {
     submitButton.disabled = false;
+    submitButton.classList.remove("is-loading");
+    submitButton.textContent = translate("staffAlertSubmit");
+  }
+});
+
+staffAlertForm?.addEventListener("input", (event) => {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+  if (field.value.trim()) field.removeAttribute("aria-invalid");
+  if (staffAlertForm.elements.namedItem("title").value.trim()
+    && staffAlertForm.elements.namedItem("body").value.trim()) {
+    document.querySelector(".staff-alert-status").textContent = "";
+    document.querySelector(".staff-alert-status").classList.remove("is-error");
   }
 });
 
