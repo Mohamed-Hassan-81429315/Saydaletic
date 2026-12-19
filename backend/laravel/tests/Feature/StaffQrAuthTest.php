@@ -176,6 +176,37 @@ class StaffQrAuthTest extends TestCase
         $this->assertDatabaseCount('pharmacy_staff', 0);
     }
 
+    public function test_staff_name_and_phone_must_not_duplicate_existing_staff(): void
+    {
+        $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Existing Staff',
+                'phone' => '+15550000037',
+                'email' => 'existing-staff-123@gmail.com',
+            ])
+            ->assertCreated();
+
+        $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => ' existing   staff ',
+                'phone' => '+15550000038',
+                'email' => 'existing-staff-456@gmail.com',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name']);
+
+        $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Different Staff',
+                'phone' => '+15550000037',
+                'email' => 'different-staff-456@gmail.com',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['phone']);
+
+        $this->assertDatabaseCount('pharmacy_staff', 1);
+    }
+
     public function test_staff_badges_cannot_be_created_by_another_pharmacy_or_before_approval(): void
     {
         $otherOwner = User::query()->create([

@@ -311,6 +311,29 @@ class ApiController extends Controller
                 'unique:users,email',
             ],
         ]);
+        $validator->after(function ($validator) use ($request, $pharmacy): void {
+            $name = trim((string) $request->input('name', ''));
+            if ($name === '') {
+                return;
+            }
+
+            $normalizeName = static function (string $value): string {
+                $normalized = preg_replace('/\s+/u', ' ', trim($value)) ?? trim($value);
+
+                return mb_strtolower($normalized);
+            };
+            $existingNames = DB::table('pharmacy_staff')
+                ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
+                ->where('pharmacy_staff.pharmacy_id', $pharmacy->id)
+                ->pluck('users.name');
+
+            foreach ($existingNames as $existingName) {
+                if ($normalizeName((string) $existingName) === $normalizeName($name)) {
+                    $validator->errors()->add('name', 'This staff member already exists in this pharmacy.');
+                    break;
+                }
+            }
+        });
         if ($validator->fails()) {
             return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
         }

@@ -4556,8 +4556,15 @@ if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) =>
     await loadStaffRoster();
   } catch (error) {
     console.error("Pharmora staff creation failed.", error);
+    const serverDuplicateWarnings = [];
+    if (error.validationErrors?.name) {
+      serverDuplicateWarnings.push(translations[language].staffDuplicateName);
+    }
     if (error.validationErrors?.phone) {
-      showStaffDuplicateWarning([translations[language].staffDuplicatePhone]);
+      serverDuplicateWarnings.push(translations[language].staffDuplicatePhone);
+    }
+    if (serverDuplicateWarnings.length) {
+      showStaffDuplicateWarning(serverDuplicateWarnings);
     } else {
       document.querySelector(".staff-manager-notice").textContent =
         error.message || translations[language].staffManagerFailed;
