@@ -22,6 +22,7 @@ class RegistrationTest extends TestCase
             $table->string('phone', 32)->unique();
             $table->string('password');
             $table->string('role')->default('pharmacist');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
         Schema::create('pharmacies', function (Blueprint $table): void {

@@ -27,6 +27,7 @@ class StaffQrAuthTest extends TestCase
             $table->string('phone', 32)->unique();
             $table->string('password');
             $table->string('role')->default('pharmacist');
+            $table->boolean('is_active')->default(true);
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();

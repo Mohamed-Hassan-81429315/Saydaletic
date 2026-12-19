@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Pharmacy;
 use App\Models\User;
+use App\Mail\AccountNotificationMail;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -25,6 +27,7 @@ class OwnerConsoleApiTest extends TestCase
             $table->string('phone', 32)->unique();
             $table->string('password');
             $table->string('role')->default('pharmacist');
+            $table->boolean('is_active')->default(true);
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
@@ -60,6 +63,23 @@ class OwnerConsoleApiTest extends TestCase
             $table->string('action', 80);
             $table->json('metadata')->nullable();
             $table->timestamp('created_at')->useCurrent();
+        });
+        Schema::create('staff_qr_badges', function (Blueprint $table): void {
+            $table->unsignedBigInteger('user_id')->primary();
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->string('token_hash', 64)->unique();
+            $table->timestamp('revoked_at')->nullable();
+            $table->timestamp('updated_at')->nullable();
+        });
+        Schema::create('account_notifications', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('recipient_id');
+            $table->unsignedBigInteger('sender_id')->nullable();
+            $table->string('title', 160);
+            $table->text('body');
+            $table->timestamp('email_sent_at')->nullable();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
         });
 
         $owner = User::query()->create([
@@ -157,5 +177,107 @@ class OwnerConsoleApiTest extends TestCase
             'pharmacy_id' => 1,
             'action' => 'pharmacy.rejected',
         ]);
+    }
+
+    public function test_owner_can_deactivate_and_reactivate_accounts_but_not_the_last_owner(): void
+    {
+        $this->withToken('pharmacist-test-token')
+            ->getJson('/api/v1/accounts')
+            ->assertForbidden();
+
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/accounts?search=Pharmacist')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.role', 'pharmacist')
+            ->assertJsonPath('data.0.is_active', true);
+
+        $this->withToken($this->ownerToken)
+            ->patchJson('/api/v1/accounts/2', ['is_active' => false])
+            ->assertOk()
+            ->assertJsonPath('data.is_active', false);
+
+        $this->assertDatabaseHas('users', ['id' => 2, 'is_active' => false]);
+        $this->assertDatabaseMissing('api_tokens', ['user_id' => 2]);
+        $this->withToken('pharmacist-test-token')
+            ->getJson('/api/v1/me')
+            ->assertUnauthorized();
+        $this->postJson('/api/v1/auth/login', [
+            'identifier' => 'pharmacist@example.test',
+            'password' => 'test-password',
+        ])->assertForbidden();
+
+        $this->withToken($this->ownerToken)
+            ->patchJson('/api/v1/accounts/2', ['is_active' => true])
+            ->assertOk()
+            ->assertJsonPath('data.is_active', true);
+        $this->postJson('/api/v1/auth/login', [
+            'identifier' => 'pharmacist@example.test',
+            'password' => 'test-password',
+        ])->assertOk();
+
+        $this->withToken($this->ownerToken)
+            ->patchJson('/api/v1/accounts/1', ['is_active' => false])
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'The last active platform owner cannot be deactivated.');
+
+        $this->assertDatabaseHas('activity_logs', ['action' => 'account.deactivated']);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'account.reactivated']);
+    }
+
+    public function test_owner_sends_email_and_in_app_notification_to_selected_account(): void
+    {
+        Mail::fake();
+
+        $this->withToken($this->ownerToken)
+            ->postJson('/api/v1/accounts/2/notifications', [
+                'title' => 'Pharmacy update',
+                'body' => 'Your account has an important update.',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.email_sent', true);
+
+        Mail::assertSent(AccountNotificationMail::class, function (AccountNotificationMail $mail): bool {
+            return $mail->hasTo('pharmacist@example.test')
+                && $mail->title === 'Pharmacy update'
+                && $mail->body === 'Your account has an important update.';
+        });
+
+        $this->withToken('pharmacist-test-token')
+            ->getJson('/api/v1/notifications')
+            ->assertOk()
+            ->assertJsonPath('data.0.title', 'Pharmacy update')
+            ->assertJsonPath('data.0.body', 'Your account has an important update.')
+            ->assertJsonPath('data.0.email_sent_at', fn ($value): bool => is_string($value));
+
+        $this->withToken('pharmacist-test-token')
+            ->patchJson('/api/v1/notifications/1/read')
+            ->assertOk();
+
+        $this->withToken('pharmacist-test-token')
+            ->getJson('/api/v1/notifications')
+            ->assertOk()
+            ->assertJsonPath('data.0.read_at', fn ($value): bool => is_string($value));
+    }
+
+    public function test_accounts_without_email_cannot_receive_email_and_in_app_notifications(): void
+    {
+        $recipient = User::query()->create([
+            'name' => 'Staff without email',
+            'email' => null,
+            'phone' => '+15550000103',
+            'password' => Hash::make('test-password'),
+            'role' => 'staff',
+        ]);
+
+        $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/accounts/{$recipient->id}/notifications", [
+                'title' => 'Update',
+                'body' => 'Account update.',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'This account does not have an email address.');
+
+        $this->assertDatabaseCount('account_notifications', 0);
     }
 }

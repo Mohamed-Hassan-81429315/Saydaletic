@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\PasswordResetCodeMail;
+use App\Mail\AccountNotificationMail;
 use App\Models\Pharmacy;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -205,6 +206,9 @@ class ApiController extends Controller
         if (! $user || ! Hash::check($validator->validated()['password'], $user->password)) {
             return response()->json(['message' => 'The provided credentials are incorrect.'], 401);
         }
+        if (! $user->is_active) {
+            return response()->json(['message' => 'This account has been deactivated.'], 403);
+        }
 
         return response()->json(['data' => ['user' => $this->userData($user), 'token' => $this->issueToken($user)]]);
     }
@@ -228,6 +232,7 @@ class ApiController extends Controller
                 ->where('staff_qr_badges.expires_at', '>', now())
                 ->where('pharmacies.status', 'active')
                 ->where('users.role', 'staff')
+                ->where('users.is_active', true)
                 ->select('users.*')
                 ->lockForUpdate()
                 ->first();
@@ -438,7 +443,7 @@ class ApiController extends Controller
                 ->whereNull('used_at')
                 ->update(['used_at' => $now]);
 
-            $user = User::query()->where('email', $email)->first();
+            $user = User::query()->where('email', $email)->where('is_active', true)->first();
             $code = $user ? (string) random_int(100000, 999999) : null;
             $id = DB::table('password_reset_codes')->insertGetId([
                 'user_id' => $user?->id,
@@ -507,7 +512,7 @@ class ApiController extends Controller
             }
 
             $user = User::query()->lockForUpdate()->find($reset->user_id);
-            if ($user === null) {
+            if ($user === null || ! $user->is_active) {
                 DB::table('password_reset_codes')->where('id', $reset->id)->update(['used_at' => $now]);
 
                 return 'invalid';
@@ -862,6 +867,262 @@ class ApiController extends Controller
                 'pages' => $messages->lastPage(),
             ],
         ]);
+    }
+
+    public function accounts(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->query(), [
+            'search' => ['nullable', 'string', 'max:120'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $filters = $validator->validated();
+        $query = DB::table('users')->select([
+            'users.id',
+            'users.name',
+            'users.email',
+            'users.phone',
+            'users.role',
+            'users.is_active',
+            'users.created_at',
+        ]);
+        if (! empty($filters['search'])) {
+            $search = '%'.addcslashes($filters['search'], '%_\\').'%';
+            $query->where(function ($builder) use ($search): void {
+                $builder->where('users.name', 'like', $search)
+                    ->orWhere('users.email', 'like', $search)
+                    ->orWhere('users.phone', 'like', $search)
+                    ->orWhere('users.role', 'like', $search);
+            });
+        }
+
+        $limit = $filters['limit'] ?? 20;
+        $page = $filters['page'] ?? 1;
+        $total = (clone $query)->count('users.id');
+        $accounts = $query
+            ->orderByDesc('users.created_at')
+            ->orderByDesc('users.id')
+            ->offset(($page - 1) * $limit)
+            ->limit($limit)
+            ->get();
+        $activeOwnerIds = User::query()
+            ->where('role', 'owner')
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->pluck('id');
+        $lastOwnerId = $activeOwnerIds->count() === 1 ? (int) $activeOwnerIds->first() : null;
+
+        return response()->json([
+            'data' => $accounts->map(static function (object $account) use ($lastOwnerId): object {
+                $account->is_active = (bool) $account->is_active;
+                $account->is_last_owner = $lastOwnerId === (int) $account->id;
+
+                return $account;
+            }),
+            'meta' => [
+                'page' => $page,
+                'limit' => $limit,
+                'total' => $total,
+                'pages' => (int) ceil($total / $limit),
+            ],
+        ]);
+    }
+
+    public function updateAccountStatus(Request $request, int $accountId): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'is_active' => ['required', 'boolean'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $isActive = (bool) $validator->validated()['is_active'];
+        $targetRole = User::query()->whereKey($accountId)->value('role');
+        if ($targetRole === null) {
+            return response()->json(['message' => 'Account not found.'], 404);
+        }
+
+        $result = DB::transaction(function () use ($accountId, $isActive, $request, $targetRole): array|string {
+            if ($targetRole === 'owner' && ! $isActive) {
+                $owners = DB::table('users')
+                    ->where('role', 'owner')
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get(['id', 'is_active']);
+                $target = $owners->firstWhere('id', $accountId);
+                if ($target === null) {
+                    return 'not_found';
+                }
+                if ((bool) $target->is_active && $owners->where('is_active', true)->count() <= 1) {
+                    return 'last_owner';
+                }
+            }
+
+            $account = User::query()->lockForUpdate()->find($accountId);
+            if ($account === null) {
+                return 'not_found';
+            }
+            if ($account->is_active === $isActive) {
+                return [
+                    'id' => $account->id,
+                    'name' => $account->name,
+                    'email' => $account->email,
+                    'role' => $account->role,
+                    'is_active' => $account->is_active,
+                ];
+            }
+
+            $account->forceFill(['is_active' => $isActive])->save();
+            if (! $isActive) {
+                DB::table('api_tokens')->where('user_id', $account->id)->delete();
+                DB::table('staff_qr_badges')
+                    ->where('user_id', $account->id)
+                    ->whereNull('revoked_at')
+                    ->update(['revoked_at' => now(), 'updated_at' => now()]);
+            }
+
+            DB::table('activity_logs')->insert([
+                'actor_id' => $request->attributes->get('apiUser')->id,
+                'pharmacy_id' => null,
+                'action' => $isActive ? 'account.reactivated' : 'account.deactivated',
+                'metadata' => json_encode([
+                    'account_id' => $account->id,
+                    'role' => $account->role,
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+            ]);
+
+            return [
+                'id' => $account->id,
+                'name' => $account->name,
+                'email' => $account->email,
+                'role' => $account->role,
+                'is_active' => $account->is_active,
+            ];
+        });
+
+        if ($result === 'not_found') {
+            return response()->json(['message' => 'Account not found.'], 404);
+        }
+        if ($result === 'last_owner') {
+            return response()->json(['message' => 'The last active platform owner cannot be deactivated.'], 409);
+        }
+
+        return response()->json(['data' => $result]);
+    }
+
+    public function sendAccountNotification(Request $request, int $accountId): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'title' => ['required', 'string', 'max:160', 'not_regex:/[\r\n]/'],
+            'body' => ['required', 'string', 'max:5000'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $recipient = User::query()->find($accountId);
+        if ($recipient === null) {
+            return response()->json(['message' => 'Account not found.'], 404);
+        }
+        if (! is_string($recipient->email) || $recipient->email === '') {
+            return response()->json(['message' => 'This account does not have an email address.'], 422);
+        }
+
+        $data = $validator->validated();
+        $title = trim($data['title']);
+        $body = trim($data['body']);
+        if ($title === '' || $body === '') {
+            return response()->json(['message' => 'Enter a notification title and message.'], 422);
+        }
+
+        $actor = $request->attributes->get('apiUser');
+        $notificationId = DB::transaction(function () use ($actor, $body, $recipient, $title): int {
+            $now = now();
+            $id = DB::table('account_notifications')->insertGetId([
+                'recipient_id' => $recipient->id,
+                'sender_id' => $actor->id,
+                'title' => $title,
+                'body' => $body,
+                'email_sent_at' => null,
+                'read_at' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            DB::table('activity_logs')->insert([
+                'actor_id' => $actor->id,
+                'pharmacy_id' => null,
+                'action' => 'account.notification_sent',
+                'metadata' => json_encode([
+                    'account_id' => $recipient->id,
+                    'notification_id' => $id,
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => $now,
+            ]);
+
+            return $id;
+        });
+
+        try {
+            Mail::to($recipient->email)->send(new AccountNotificationMail($title, $body));
+        } catch (TransportExceptionInterface $exception) {
+            Log::error('Account notification email delivery failed.', [
+                'account_id' => $recipient->id,
+                'exception' => $exception::class,
+            ]);
+
+            return response()->json([
+                'message' => 'The in-app notification was saved, but email delivery failed.',
+                'data' => ['notification_id' => $notificationId, 'email_sent' => false],
+            ], 503);
+        }
+
+        DB::table('account_notifications')->where('id', $notificationId)->update([
+            'email_sent_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return response()->json([
+            'data' => ['notification_id' => $notificationId, 'email_sent' => true],
+        ], 201);
+    }
+
+    public function accountNotifications(Request $request): JsonResponse
+    {
+        $user = $request->attributes->get('apiUser');
+        $notifications = DB::table('account_notifications')
+            ->where('recipient_id', $user->id)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get(['id', 'title', 'body', 'email_sent_at', 'read_at', 'created_at']);
+
+        return response()->json(['data' => $notifications]);
+    }
+
+    public function markAccountNotificationRead(Request $request, int $notificationId): JsonResponse
+    {
+        $user = $request->attributes->get('apiUser');
+        $notification = DB::table('account_notifications')
+            ->where('id', $notificationId)
+            ->where('recipient_id', $user->id)
+            ->first(['id', 'read_at']);
+        if ($notification === null) {
+            return response()->json(['message' => 'Notification not found.'], 404);
+        }
+        if ($notification->read_at === null) {
+            DB::table('account_notifications')->where('id', $notificationId)->update([
+                'read_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        return response()->json(['message' => 'Notification marked as read.']);
     }
 
     private function issueToken(User $user): string

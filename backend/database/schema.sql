@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
     phone VARCHAR(32) NOT NULL,
     password VARCHAR(255) NOT NULL,
     role ENUM('owner', 'pharmacist', 'staff') NOT NULL DEFAULT 'pharmacist',
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
     email_verified_at TIMESTAMP NULL DEFAULT NULL,
     remember_token VARCHAR(100) NULL,
     created_at TIMESTAMP NULL DEFAULT NULL,
@@ -131,4 +132,22 @@ CREATE TABLE IF NOT EXISTS activity_logs (
         FOREIGN KEY (actor_id) REFERENCES users (id) ON DELETE SET NULL,
     CONSTRAINT activity_logs_pharmacy_id_foreign
         FOREIGN KEY (pharmacy_id) REFERENCES pharmacies (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS account_notifications (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    recipient_id BIGINT UNSIGNED NOT NULL,
+    sender_id BIGINT UNSIGNED NULL,
+    title VARCHAR(160) NOT NULL,
+    body TEXT NOT NULL,
+    email_sent_at TIMESTAMP NULL DEFAULT NULL,
+    read_at TIMESTAMP NULL DEFAULT NULL,
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (id),
+    KEY account_notifications_recipient_read_created_index (recipient_id, read_at, created_at),
+    CONSTRAINT account_notifications_recipient_id_foreign
+        FOREIGN KEY (recipient_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT account_notifications_sender_id_foreign
+        FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

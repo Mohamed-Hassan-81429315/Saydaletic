@@ -19,6 +19,9 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('api.token')->group(function (): void {
         Route::post('/auth/logout', [ApiController::class, 'logout']);
         Route::get('/me', [ApiController::class, 'me']);
+        Route::get('/notifications', [ApiController::class, 'accountNotifications']);
+        Route::patch('/notifications/{notificationId}/read', [ApiController::class, 'markAccountNotificationRead'])
+            ->whereNumber('notificationId');
         Route::get('/pharmacies', [ApiController::class, 'pharmacies']);
         Route::get('/pharmacies/{pharmacyId}', [ApiController::class, 'pharmacy'])
             ->whereNumber('pharmacyId');
@@ -40,6 +43,11 @@ Route::prefix('v1')->group(function (): void {
             ->whereNumber('staffId');
 
         Route::middleware('api.owner')->group(function (): void {
+            Route::get('/accounts', [ApiController::class, 'accounts']);
+            Route::patch('/accounts/{accountId}', [ApiController::class, 'updateAccountStatus'])
+                ->whereNumber('accountId');
+            Route::post('/accounts/{accountId}/notifications', [ApiController::class, 'sendAccountNotification'])
+                ->whereNumber('accountId');
             Route::get('/contact-messages', [ApiController::class, 'contactMessages']);
             Route::patch('/pharmacies/{pharmacyId}/review', [ApiController::class, 'reviewPharmacy'])
                 ->whereNumber('pharmacyId');
