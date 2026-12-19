@@ -44,6 +44,7 @@ const nextConfig = {
     return {
       beforeFiles: [
         { source: "/", destination: "/index.html" },
+        { source: "/admin", destination: "/admin.html" },
         ...locales.map((locale) => ({ source: `/${locale}`, destination: "/index.html" })),
         ...locales.map((locale) => ({ source: `/${locale}/index`, destination: "/index.html" })),
         ...localizedPageRewrites,
