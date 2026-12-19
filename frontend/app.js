@@ -441,6 +441,26 @@ const translations = {
     staffAlertSubmit: "Send alert",
     staffAlertSent: "Alert sent to the staff member.",
     staffAlertFailed: "Could not send the alert.",
+    staffNotificationsCount: "Alerts received",
+    staffHoursToday: "Hours today",
+    staffAverageHoursMonth: "Monthly avg / work day",
+    staffTotalHoursMonth: "Total hours this month",
+    staffWorkDaysMonth: "Work days this month",
+    staffReportDownload: "Download report",
+    staffReportDownloaded: "Staff report downloaded.",
+    staffReportFailed: "Could not create the staff report.",
+    staffReportTitle: "Staff member report",
+    staffReportId: "Account ID",
+    staffReportName: "Staff member",
+    staffReportPhone: "Phone number",
+    staffReportEmail: "Email address",
+    staffReportCreated: "Account created",
+    staffReportBadge: "Badge status",
+    staffReportBadgeExpires: "Badge expires",
+    staffReportPharmacy: "Pharmacy",
+    staffReportPharmacist: "Pharmacist",
+    staffReportGenerated: "Report generated",
+    staffReportPrintNote: "Print this report or save it as PDF from your browser.",
     staffDeleteTitle: "Permanently delete this staff member?",
     staffDeleteMessage: "Delete {name} and revoke their badge, sessions, and access? This cannot be undone.",
     staffDeletedNotice: "The staff account was permanently deleted.",
@@ -966,6 +986,26 @@ const translations = {
     staffAlertSubmit: "إرسال التنبيه",
     staffAlertSent: "تم إرسال التنبيه إلى الموظف.",
     staffAlertFailed: "تعذر إرسال التنبيه.",
+    staffNotificationsCount: "التنبيهات المستلمة",
+    staffHoursToday: "ساعات اليوم",
+    staffAverageHoursMonth: "متوسط ساعات الشهر / يوم عمل",
+    staffTotalHoursMonth: "إجمالي ساعات الشهر",
+    staffWorkDaysMonth: "أيام العمل هذا الشهر",
+    staffReportDownload: "تنزيل التقرير",
+    staffReportDownloaded: "تم تنزيل تقرير الموظف.",
+    staffReportFailed: "تعذر إنشاء تقرير الموظف.",
+    staffReportTitle: "تقرير الموظف",
+    staffReportId: "رقم الحساب",
+    staffReportName: "الموظف",
+    staffReportPhone: "رقم الهاتف",
+    staffReportEmail: "البريد الإلكتروني",
+    staffReportCreated: "تاريخ إنشاء الحساب",
+    staffReportBadge: "حالة البادج",
+    staffReportBadgeExpires: "انتهاء صلاحية البادج",
+    staffReportPharmacy: "الصيدلية",
+    staffReportPharmacist: "الصيدلي",
+    staffReportGenerated: "تاريخ إنشاء التقرير",
+    staffReportPrintNote: "يمكنك طباعة التقرير أو حفظه بصيغة PDF من المتصفح.",
     staffDeleteTitle: "حذف هذا الموظف نهائياً؟",
     staffDeleteMessage: "سيتم حذف حساب {name} وإلغاء البادج والجلسات وكل صلاحيات الوصول. لا يمكن التراجع عن هذا الإجراء.",
     staffDeletedNotice: "تم حذف حساب الموظف نهائياً.",
@@ -1572,6 +1612,7 @@ let medicineBarcodeScannerStream = null;
 let medicineBarcodeScannerStarting = false;
 let medicineBarcodeScannerGeneration = 0;
 let managerPharmacies = [];
+let managerStaffMembers = [];
 let selectedPharmacyId = null;
 let pharmacyDashboardSummary = {};
 let staffAttendanceReport = null;
@@ -2249,10 +2290,143 @@ function showStaffDuplicateWarning(messages) {
   document.querySelector(".staff-duplicate-dialog").showModal();
 }
 
+function escapeStaffReportHtml(value) {
+  return String(value ?? "—").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function getStaffAttendanceSummary(period, staffId) {
+  return staffAttendanceReport?.[period]?.staff?.find(
+    (staff) => String(staff.user_id) === String(staffId)
+  );
+}
+
+function formatStaffMetric(value) {
+  return new Intl.NumberFormat(
+    window.habbatyPageController.getLanguageTag(language),
+    { maximumFractionDigits: 2 }
+  ).format(Number(value || 0));
+}
+
+function formatStaffReportDate(value, includeTime = false) {
+  if (!value) return "—";
+  const date = new Date(String(value).replace(" ", "T"));
+  if (Number.isNaN(date.getTime())) return String(value);
+  const options = includeTime
+    ? { dateStyle: "medium", timeStyle: "short" }
+    : { dateStyle: "medium" };
+  return new Intl.DateTimeFormat(
+    window.habbatyPageController.getLanguageTag(language),
+    options
+  ).format(date);
+}
+
+function downloadStaffReport(staff) {
+  const pharmacy = managerPharmacies.find((item) => String(item.id) === selectedPharmacyId);
+  if (!pharmacy || !staff) {
+    throw new Error(translations[language].staffReportFailed);
+  }
+
+  const locale = window.habbatyPageController.getLanguageTag(language);
+  const numberFormat = new Intl.NumberFormat(locale);
+  const badgeStatusKey = staff.badge_active
+    ? "staffBadgeActive"
+    : staff.badge_revoked_at
+      ? "staffBadgeRevoked"
+      : staff.badge_expires_at
+        ? "staffBadgeExpired"
+        : "staffBadgeMissing";
+  const labels = translations[language];
+  const todayAttendance = getStaffAttendanceSummary("today", staff.id);
+  const monthAttendance = getStaffAttendanceSummary("month", staff.id);
+  const reportRows = [
+    [labels.staffReportId, staff.id],
+    [labels.staffReportName, staff.name],
+    [labels.staffReportPhone, staff.phone],
+    [labels.staffReportEmail, staff.email],
+    [labels.staffReportCreated, formatStaffReportDate(staff.created_at, true)],
+    [labels.staffNotificationsCount, numberFormat.format(Number(staff.notification_count || 0))],
+    [labels.staffHoursToday, formatStaffMetric(todayAttendance?.total_hours)],
+    [labels.staffAverageHoursMonth, formatStaffMetric(monthAttendance?.average_hours_per_work_day)],
+    [labels.staffTotalHoursMonth, formatStaffMetric(monthAttendance?.total_hours)],
+    [labels.staffWorkDaysMonth, formatStaffMetric(monthAttendance?.work_days)],
+    [labels.staffReportBadge, labels[badgeStatusKey]],
+    [labels.staffReportBadgeExpires, formatStaffReportDate(staff.badge_expires_at, true)]
+  ].map(([label, value]) => `
+    <div class="detail">
+      <dt>${escapeStaffReportHtml(label)}</dt>
+      <dd>${escapeStaffReportHtml(value)}</dd>
+    </div>`).join("");
+  const generatedAt = formatStaffReportDate(new Date().toISOString(), true);
+  const html = `<!doctype html>
+<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeStaffReportHtml(labels.staffReportTitle)} · ${escapeStaffReportHtml(staff.name)}</title>
+  <style>
+    :root{color-scheme:light;--navy:#142d53;--teal:#087f83;--ink:#1d3150;--muted:#60748f;--line:#dce6f0;--paper:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;padding:32px;background:#edf3f8;color:var(--ink);font:15px/1.6 Arial,"Noto Sans Arabic",sans-serif}
+    main{max-width:900px;margin:0 auto}
+    .banner{padding:26px 30px;border-radius:20px;background:linear-gradient(125deg,#142d53,#087f83);color:#fff;box-shadow:0 12px 30px #142d5326}
+    .brand{margin:0;font-size:26px;font-weight:800;letter-spacing:.14em}
+    .tagline{margin:4px 0 0;color:#d9edf2}
+    .identity{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+    .identity div,.report-card{padding:17px 19px;border:1px solid var(--line);border-radius:15px;background:var(--paper)}
+    .identity span,.detail dt{display:block;color:var(--muted);font-size:12px;font-weight:700}
+    .identity strong{display:block;margin-top:3px;color:var(--navy);font-size:17px}
+    .report-card{padding:22px}
+    h1{margin:0 0 16px;color:var(--navy);font-size:22px}
+    dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+    .detail{padding:13px;border:1px solid var(--line);border-radius:12px;background:#f8fbfd}
+    .detail dd{margin:4px 0 0;font-weight:700;overflow-wrap:anywhere}
+    .footer{margin:15px 3px 0;color:var(--muted);font-size:12px;text-align:center}
+    @media(max-width:600px){body{padding:14px}.banner{padding:20px}.identity,dl{grid-template-columns:1fr}}
+    @media print{body{padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.banner,.report-card,.identity div{break-inside:avoid;box-shadow:none}}
+  </style>
+</head>
+<body>
+  <main>
+    <header class="banner">
+      <p class="brand">PHARMORA</p>
+      <p class="tagline">${escapeStaffReportHtml(labels.staffReportTitle)}</p>
+    </header>
+    <section class="identity" aria-label="${escapeStaffReportHtml(labels.staffReportPharmacy)}">
+      <div><span>${escapeStaffReportHtml(labels.staffReportPharmacy)}</span><strong>${escapeStaffReportHtml(pharmacy.name)}</strong></div>
+      <div><span>${escapeStaffReportHtml(labels.staffReportPharmacist)}</span><strong>${escapeStaffReportHtml(pharmacy.owner_name)}</strong></div>
+    </section>
+    <section class="report-card">
+      <h1>${escapeStaffReportHtml(staff.name)}</h1>
+      <dl>${reportRows}</dl>
+    </section>
+    <p class="footer">${escapeStaffReportHtml(labels.staffReportPrintNote)}<br>${escapeStaffReportHtml(labels.staffReportGenerated)}: ${escapeStaffReportHtml(generatedAt)}</p>
+  </main>
+</body>
+</html>`;
+  const slug = String(staff.name || "").normalize("NFKD").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `staff-${staff.id}`;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `pharmora-${slug}-report.html`;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 async function loadStaffRoster() {
   const list = document.querySelector(".staff-list");
   const pharmacyId = selectedPharmacyId;
   list.replaceChildren();
+  managerStaffMembers = [];
   if (!pharmacyId) {
     updateStaffNameSuggestions([]);
     return;
@@ -2261,7 +2435,14 @@ async function loadStaffRoster() {
   updateStaffNameSuggestions([]);
   const result = await requestApi(`/pharmacies/${pharmacyId}/staff`);
   updateStaffNameSuggestions(result.data);
-  if (!result.data.length) {
+  managerStaffMembers = result.data;
+  renderStaffRoster();
+}
+
+function renderStaffRoster() {
+  const list = document.querySelector(".staff-list");
+  list.replaceChildren();
+  if (!managerStaffMembers.length) {
     const empty = document.createElement("li");
     empty.className = "staff-list-empty";
     empty.dataset.i18n = "staffNoMembers";
@@ -2270,7 +2451,10 @@ async function loadStaffRoster() {
     return;
   }
 
-  result.data.forEach((staff) => {
+  const locale = window.habbatyPageController.getLanguageTag(language);
+  managerStaffMembers.forEach((staff) => {
+    const todayAttendance = getStaffAttendanceSummary("today", staff.id);
+    const monthAttendance = getStaffAttendanceSummary("month", staff.id);
     const row = document.createElement("li");
     row.className = "staff-row";
     const details = document.createElement("div");
@@ -2296,6 +2480,32 @@ async function loadStaffRoster() {
     details.append(name, contact);
     if (staff.email) details.append(email);
     details.append(status);
+    const notificationCount = document.createElement("span");
+    notificationCount.className = "staff-notification-count";
+    notificationCount.textContent = `${translations[language].staffNotificationsCount}: ${new Intl.NumberFormat(
+      locale
+    ).format(Number(staff.notification_count || 0))}`;
+    details.append(notificationCount);
+
+    const attendanceMetrics = document.createElement("div");
+    attendanceMetrics.className = "staff-attendance-metrics";
+    [
+      [translations[language].staffHoursToday, todayAttendance?.total_hours],
+      [translations[language].staffAverageHoursMonth, monthAttendance?.average_hours_per_work_day],
+      [translations[language].staffTotalHoursMonth, monthAttendance?.total_hours],
+      [translations[language].staffWorkDaysMonth, monthAttendance?.work_days]
+    ].forEach(([label, value]) => {
+      const metric = document.createElement("div");
+      metric.className = "staff-attendance-metric";
+      const metricLabel = document.createElement("span");
+      metricLabel.textContent = label;
+      const metricValue = document.createElement("strong");
+      metricValue.textContent = formatStaffMetric(value);
+      metric.append(metricLabel, metricValue);
+      attendanceMetrics.append(metric);
+    });
+    details.append(attendanceMetrics);
+
     const actions = document.createElement("div");
     actions.className = "staff-row-actions";
     addTranslatedButton(actions, "reissue", "staffBadgeReissue", staff.id);
@@ -2303,6 +2513,7 @@ async function loadStaffRoster() {
     addTranslatedButton(actions, "share", "staffBadgeShare", staff.id);
     addTranslatedButton(actions, "download", "staffBadgeDownload", staff.id);
     addTranslatedButton(actions, "alert", "staffSendAlert", staff.id);
+    addTranslatedButton(actions, "report", "staffReportDownload", staff.id);
     addTranslatedButton(actions, "delete", "staffDeletePermanently", staff.id, true);
     row.append(details, actions);
     row.dataset.email = staff.email || "";
@@ -2640,6 +2851,7 @@ async function loadStaffManager() {
 }
 
 async function refreshSelectedPharmacy() {
+  staffAttendanceReport = null;
   const pharmacy = managerPharmacies.find((item) => String(item.id) === selectedPharmacyId);
   const createForm = document.querySelector(".staff-create-form");
   createForm.hidden = pharmacy?.status !== "active";
@@ -2688,6 +2900,7 @@ async function loadStaffAttendance(from = null, to = null) {
     staffAttendanceReport = result.data;
     noticeElement.textContent = "";
     renderStaffAttendance(staffAttendanceReport);
+    renderStaffRoster();
   } catch (error) {
     console.error("Pharmora attendance report request failed.", error);
     noticeElement.textContent = error instanceof TypeError
@@ -4452,6 +4665,13 @@ document.addEventListener("click", (event) => {
           staffAlertForm.reset();
           staffAlertForm.dataset.staffId = staffId;
           document.querySelector(".staff-alert-dialog").showModal();
+          return;
+        }
+        if (action === "report") {
+          const staff = managerStaffMembers.find((member) => String(member.id) === staffId);
+          if (!staff) throw new Error(translations[language].staffReportFailed);
+          downloadStaffReport(staff);
+          managerNotice.textContent = translations[language].staffReportDownloaded;
           return;
         }
         if (action === "delete") {

@@ -271,15 +271,23 @@ class ApiController extends Controller
             return response()->json(['message' => 'Pharmacy not found.'], 404);
         }
 
+        $notificationCounts = DB::table('account_notifications')
+            ->select('recipient_id')
+            ->selectRaw('COUNT(*) as notification_count')
+            ->groupBy('recipient_id');
         $staff = DB::table('pharmacy_staff')
             ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
             ->leftJoin('staff_qr_badges', 'staff_qr_badges.user_id', '=', 'users.id')
+            ->leftJoinSub($notificationCounts, 'notification_counts', 'notification_counts.recipient_id', '=', 'users.id')
             ->where('pharmacy_staff.pharmacy_id', $pharmacyId)
+            ->where('users.role', 'staff')
             ->select(
                 'users.id',
                 'users.name',
                 'users.email',
                 'users.phone',
+                'users.created_at',
+                DB::raw('COALESCE(notification_counts.notification_count, 0) as notification_count'),
                 'staff_qr_badges.expires_at as badge_expires_at',
                 'staff_qr_badges.revoked_at as badge_revoked_at',
             )
@@ -1273,6 +1281,7 @@ class ApiController extends Controller
         }
 
         $actor = $request->attributes->get('apiUser');
+
         return $this->persistAccountNotification($actor, $recipient, $title, $body, null, true);
     }
 

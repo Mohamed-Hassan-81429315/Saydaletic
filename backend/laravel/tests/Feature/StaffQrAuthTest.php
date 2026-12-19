@@ -76,6 +76,16 @@ class StaffQrAuthTest extends TestCase
             $table->timestamp('ended_at')->nullable();
             $table->timestamps();
         });
+        Schema::create('account_notifications', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('recipient_id');
+            $table->unsignedBigInteger('sender_id')->nullable();
+            $table->string('title', 160);
+            $table->text('body');
+            $table->timestamp('email_sent_at')->nullable();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+        });
         Schema::create('sessions', function (Blueprint $table): void {
             $table->string('id')->primary();
             $table->unsignedBigInteger('user_id')->nullable();
@@ -141,7 +151,8 @@ class StaffQrAuthTest extends TestCase
         $this->withToken($this->ownerToken)
             ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff")
             ->assertOk()
-            ->assertJsonPath('data.0.email', 'shift-pharmacist-123@gmail.com');
+            ->assertJsonPath('data.0.email', 'shift-pharmacist-123@gmail.com')
+            ->assertJsonPath('data.0.notification_count', 0);
 
         $login = $this->postJson('/api/v1/auth/staff/qr', ['credential' => $oldCredential])
             ->assertOk()

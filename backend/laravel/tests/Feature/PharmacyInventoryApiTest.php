@@ -53,6 +53,13 @@ class PharmacyInventoryApiTest extends TestCase
             $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamp('created_at')->useCurrent();
         });
+        Schema::create('staff_qr_badges', function (Blueprint $table): void {
+            $table->unsignedBigInteger('user_id')->primary();
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->string('token_hash', 64)->unique();
+            $table->timestamp('expires_at');
+            $table->timestamp('revoked_at')->nullable();
+        });
         Schema::create('pharmacy_medicines', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('pharmacy_id');
@@ -197,6 +204,10 @@ class PharmacyInventoryApiTest extends TestCase
             'created_by' => $pharmacist->id,
             'created_at' => now(),
         ]);
+        $this->withToken($this->pharmacistToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacyId}/staff")
+            ->assertOk()
+            ->assertJsonPath('data.0.notification_count', 0);
 
         $this->withToken($this->pharmacistToken)
             ->postJson("/api/v1/pharmacies/{$this->pharmacyId}/staff/{$staff->id}/notifications", [
@@ -212,6 +223,10 @@ class PharmacyInventoryApiTest extends TestCase
             'sender_id' => $pharmacist->id,
             'title' => 'Shift update',
         ]);
+        $this->withToken($this->pharmacistToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacyId}/staff")
+            ->assertOk()
+            ->assertJsonPath('data.0.notification_count', 1);
         $this->assertDatabaseHas('activity_logs', [
             'actor_id' => $pharmacist->id,
             'pharmacy_id' => $this->pharmacyId,
