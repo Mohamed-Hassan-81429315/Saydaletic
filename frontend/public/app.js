@@ -432,6 +432,15 @@ const translations = {
     staffDialogCancel: "Cancel",
     staffDialogContinue: "Continue",
     staffDeletePermanently: "Delete permanently",
+    staffSendAlert: "Send alert",
+    staffAlertTitle: "Send an alert to a staff member",
+    staffAlertRecipient: "To: {name}",
+    staffAlertSubject: "Subject",
+    staffAlertMessage: "Alert message",
+    staffAlertCancel: "Cancel",
+    staffAlertSubmit: "Send alert",
+    staffAlertSent: "Alert sent to the staff member.",
+    staffAlertFailed: "Could not send the alert.",
     staffDeleteTitle: "Permanently delete this staff member?",
     staffDeleteMessage: "Delete {name} and revoke their badge, sessions, and access? This cannot be undone.",
     staffDeletedNotice: "The staff account was permanently deleted.",
@@ -948,6 +957,15 @@ const translations = {
     staffDialogCancel: "إلغاء",
     staffDialogContinue: "متابعة",
     staffDeletePermanently: "حذف نهائي",
+    staffSendAlert: "إرسال تنبيه",
+    staffAlertTitle: "إرسال تنبيه إلى موظف",
+    staffAlertRecipient: "إلى: {name}",
+    staffAlertSubject: "الموضوع",
+    staffAlertMessage: "نص التنبيه",
+    staffAlertCancel: "إلغاء",
+    staffAlertSubmit: "إرسال التنبيه",
+    staffAlertSent: "تم إرسال التنبيه إلى الموظف.",
+    staffAlertFailed: "تعذر إرسال التنبيه.",
     staffDeleteTitle: "حذف هذا الموظف نهائياً؟",
     staffDeleteMessage: "سيتم حذف حساب {name} وإلغاء البادج والجلسات وكل صلاحيات الوصول. لا يمكن التراجع عن هذا الإجراء.",
     staffDeletedNotice: "تم حذف حساب الموظف نهائياً.",
@@ -2284,6 +2302,7 @@ async function loadStaffRoster() {
     if (staff.badge_active) addTranslatedButton(actions, "revoke", "staffBadgeRevoke", staff.id);
     addTranslatedButton(actions, "share", "staffBadgeShare", staff.id);
     addTranslatedButton(actions, "download", "staffBadgeDownload", staff.id);
+    addTranslatedButton(actions, "alert", "staffSendAlert", staff.id);
     addTranslatedButton(actions, "delete", "staffDeletePermanently", staff.id, true);
     row.append(details, actions);
     row.dataset.email = staff.email || "";
@@ -4425,6 +4444,16 @@ document.addEventListener("click", (event) => {
     let shareWindow = null;
     (async () => {
       try {
+        if (action === "alert") {
+          const staffAlertForm = document.querySelector(".staff-alert-form");
+          document.querySelector(".staff-alert-status").textContent = "";
+          document.querySelector(".staff-alert-recipient").textContent =
+            translations[language].staffAlertRecipient.replace("{name}", staffName);
+          staffAlertForm.reset();
+          staffAlertForm.dataset.staffId = staffId;
+          document.querySelector(".staff-alert-dialog").showModal();
+          return;
+        }
         if (action === "delete") {
           const confirmed = await window.habbatyPageController.confirm({
             title: translations[language].staffDeleteTitle,
@@ -4734,6 +4763,11 @@ if (authForm) authForm.addEventListener("submit", async (event) => {
 });
 
 const staffCreateForm = document.querySelector(".staff-create-form");
+const staffAlertForm = document.querySelector(".staff-alert-form");
+const staffAlertDialog = document.querySelector(".staff-alert-dialog");
+document.querySelector("[data-close-staff-alert]")?.addEventListener("click", () => {
+  staffAlertDialog.close();
+});
 document.querySelector(".attendance-period-form")?.addEventListener("submit", (event) => {
   event.preventDefault();
   const formData = new FormData(event.currentTarget);
@@ -4805,6 +4839,40 @@ if (medicineCreateForm) medicineCreateForm.addEventListener("submit", async (eve
     noticeElement.textContent = error.message || translations[language].staffManagerFailed;
   } finally {
     button.disabled = false;
+  }
+});
+
+if (staffAlertForm) staffAlertForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!staffAlertForm.reportValidity()) return;
+
+  const staffId = staffAlertForm.dataset.staffId;
+  const notice = document.querySelector(".staff-alert-status");
+  const submitButton = staffAlertForm.querySelector("button[type='submit']");
+  const formData = new FormData(staffAlertForm);
+  if (!selectedPharmacyId || !staffId) {
+    notice.textContent = translations[language].staffAlertFailed;
+    return;
+  }
+
+  submitButton.disabled = true;
+  notice.textContent = "";
+  try {
+    await requestApi(`/pharmacies/${selectedPharmacyId}/staff/${staffId}/notifications`, {
+      method: "POST",
+      body: {
+        title: formData.get("title"),
+        body: formData.get("body")
+      }
+    });
+    staffAlertDialog.close();
+    staffAlertForm.reset();
+    document.querySelector(".staff-manager-notice").textContent = translations[language].staffAlertSent;
+  } catch (error) {
+    console.error("Could not send a pharmacy staff alert.", error);
+    notice.textContent = error.message || translations[language].staffAlertFailed;
+  } finally {
+    submitButton.disabled = false;
   }
 });
 

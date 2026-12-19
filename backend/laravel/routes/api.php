@@ -38,6 +38,9 @@ Route::prefix('v1')->group(function (): void {
             ->whereNumber('pharmacyId');
         Route::post('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'createStaff'])
             ->whereNumber('pharmacyId');
+        Route::post('/pharmacies/{pharmacyId}/staff/{staffId}/notifications', [ApiController::class, 'sendStaffNotification'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
         Route::post('/pharmacies/{pharmacyId}/staff/{staffId}/qr-badge', [ApiController::class, 'issueStaffBadge'])
             ->whereNumber('pharmacyId')
             ->whereNumber('staffId');

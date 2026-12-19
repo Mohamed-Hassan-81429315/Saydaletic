@@ -8,6 +8,7 @@ use App\Models\Pharmacy;
 use App\Models\User;
 use App\Services\StaffAttendanceService;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -1260,9 +1261,6 @@ class ApiController extends Controller
         if ($recipient === null) {
             return response()->json(['message' => 'Account not found.'], 404);
         }
-        if (! is_string($recipient->email) || $recipient->email === '') {
-            return response()->json(['message' => 'This account does not have an email address.'], 422);
-        }
 
         $data = $validator->validated();
         $title = trim($data['title']);
@@ -1272,7 +1270,61 @@ class ApiController extends Controller
         }
 
         $actor = $request->attributes->get('apiUser');
-        $notificationId = DB::transaction(function () use ($actor, $body, $recipient, $title): int {
+        return $this->persistAccountNotification($actor, $recipient, $title, $body, null, true);
+    }
+
+    public function sendStaffNotification(Request $request, int $pharmacyId, int $staffId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        if ($actor->role !== 'pharmacist') {
+            return response()->json(['message' => 'Only pharmacists can send staff alerts.'], 403);
+        }
+        if ($this->managedPharmacy($actor, $pharmacyId) === null) {
+            return response()->json(['message' => 'Pharmacy not found.'], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'title' => ['required', 'string', 'max:160', 'not_regex:/[\r\n]/'],
+            'body' => ['required', 'string', 'max:5000'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
+        }
+
+        $recipient = DB::table('pharmacy_staff')
+            ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
+            ->where('pharmacy_staff.pharmacy_id', $pharmacyId)
+            ->where('pharmacy_staff.user_id', $staffId)
+            ->where('users.role', 'staff')
+            ->first(['users.id']);
+        if ($recipient === null) {
+            return response()->json(['message' => 'Staff member not found in this pharmacy.'], 404);
+        }
+
+        $staff = User::query()->findOrFail($recipient->id);
+        $data = $validator->validated();
+        $title = trim($data['title']);
+        $body = trim($data['body']);
+        if ($title === '' || $body === '') {
+            return response()->json(['message' => 'Enter a notification title and message.'], 422);
+        }
+
+        return $this->persistAccountNotification($actor, $staff, $title, $body, $pharmacyId, false);
+    }
+
+    private function persistAccountNotification(
+        User $actor,
+        User $recipient,
+        string $title,
+        string $body,
+        ?int $pharmacyId,
+        bool $requireEmail,
+    ): JsonResponse {
+        if ($requireEmail && (! is_string($recipient->email) || $recipient->email === '')) {
+            return response()->json(['message' => 'This account does not have an email address.'], 422);
+        }
+
+        $notificationId = DB::transaction(function () use ($actor, $body, $pharmacyId, $recipient, $title): int {
             $now = now();
             $id = DB::table('account_notifications')->insertGetId([
                 'recipient_id' => $recipient->id,
@@ -1286,7 +1338,7 @@ class ApiController extends Controller
             ]);
             DB::table('activity_logs')->insert([
                 'actor_id' => $actor->id,
-                'pharmacy_id' => null,
+                'pharmacy_id' => $pharmacyId,
                 'action' => 'account.notification_sent',
                 'metadata' => json_encode([
                     'account_id' => $recipient->id,
@@ -1298,9 +1350,13 @@ class ApiController extends Controller
             return $id;
         });
 
-        if ($this->isGeneratedStaffAlias($recipient)) {
+        if (! is_string($recipient->email) || $recipient->email === '' || $this->isGeneratedStaffAlias($recipient)) {
+            $message = is_string($recipient->email) && $recipient->email !== ''
+                ? 'The in-app notification was saved; generated staff aliases are not sent email.'
+                : 'The in-app notification was saved; this account has no email address.';
+
             return response()->json([
-                'message' => 'The in-app notification was saved; generated staff aliases are not sent email.',
+                'message' => $message,
                 'data' => ['notification_id' => $notificationId, 'email_sent' => false, 'in_app_sent' => true],
             ], 201);
         }
@@ -1381,7 +1437,7 @@ class ApiController extends Controller
         return $plainTextToken;
     }
 
-    private function pharmacyStaffCountSubquery(): \Illuminate\Database\Query\Builder
+    private function pharmacyStaffCountSubquery(): Builder
     {
         return DB::table('pharmacy_staff')
             ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')

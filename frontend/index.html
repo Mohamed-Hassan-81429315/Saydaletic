@@ -463,6 +463,20 @@
         </section>
       </dialog>
 
+      <dialog class="contact-dialog staff-alert-dialog" aria-labelledby="staff-alert-title">
+        <form class="contact-card staff-alert-form">
+          <h2 id="staff-alert-title" data-i18n="staffAlertTitle">Send an alert to a staff member</h2>
+          <p class="staff-alert-recipient"></p>
+          <label class="contact-field"><span data-i18n="staffAlertSubject">Subject</span><input name="title" maxlength="160" required /></label>
+          <label class="contact-field"><span data-i18n="staffAlertMessage">Alert message</span><textarea name="body" rows="5" maxlength="5000" required></textarea></label>
+          <p class="staff-alert-status" role="status" aria-live="polite"></p>
+          <div class="contact-actions">
+            <button type="button" class="button button-outline" data-close-staff-alert data-i18n="staffAlertCancel">Cancel</button>
+            <button type="submit" class="button button-primary" data-i18n="staffAlertSubmit">Send alert</button>
+          </div>
+        </form>
+      </dialog>
+
       <section class="auth-screen" aria-labelledby="auth-title" hidden>
         <div class="auth-card">
           <button class="auth-back" type="button" data-view="home"><span class="auth-back-arrow" aria-hidden="true">←</span> <span data-i18n="backHome">Back to home</span></button>

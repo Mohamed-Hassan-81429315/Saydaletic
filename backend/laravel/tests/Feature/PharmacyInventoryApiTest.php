@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -77,6 +78,16 @@ class PharmacyInventoryApiTest extends TestCase
             $table->string('action', 80);
             $table->json('metadata')->nullable();
             $table->timestamp('created_at')->useCurrent();
+        });
+        Schema::create('account_notifications', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('recipient_id');
+            $table->unsignedBigInteger('sender_id')->nullable();
+            $table->string('title', 160);
+            $table->text('body');
+            $table->timestamp('email_sent_at')->nullable();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
         });
 
         $pharmacist = User::query()->create([
@@ -156,6 +167,102 @@ class PharmacyInventoryApiTest extends TestCase
         $this->withToken($this->pharmacistToken)
             ->getJson('/api/v1/pharmacies/2/dashboard')
             ->assertNotFound();
+    }
+
+    public function test_pharmacist_can_alert_only_staff_assigned_to_their_pharmacy(): void
+    {
+        Mail::fake();
+
+        $pharmacist = User::query()->where('role', 'pharmacist')->firstOrFail();
+        $staff = User::query()->create([
+            'name' => 'Assigned Staff',
+            'email' => 'assigned-staff-123@gmail.com',
+            'phone' => '+15550000403',
+            'password' => Hash::make('test-password'),
+            'role' => 'staff',
+        ]);
+        DB::table('pharmacy_staff')->insert([
+            'user_id' => $staff->id,
+            'pharmacy_id' => $this->pharmacyId,
+            'created_by' => $pharmacist->id,
+            'created_at' => now(),
+        ]);
+
+        $this->withToken($this->pharmacistToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacyId}/staff/{$staff->id}/notifications", [
+                'title' => 'Shift update',
+                'body' => 'Please review the updated shift schedule.',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.email_sent', false)
+            ->assertJsonPath('data.in_app_sent', true);
+
+        $this->assertDatabaseHas('account_notifications', [
+            'recipient_id' => $staff->id,
+            'sender_id' => $pharmacist->id,
+            'title' => 'Shift update',
+        ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $pharmacist->id,
+            'pharmacy_id' => $this->pharmacyId,
+            'action' => 'account.notification_sent',
+        ]);
+
+        $otherPharmacyId = (int) DB::table('pharmacies')
+            ->where('owner_id', '<>', $pharmacist->id)
+            ->value('id');
+        $otherStaff = User::query()->create([
+            'name' => 'Other Pharmacy Staff',
+            'email' => 'other-staff-123@gmail.com',
+            'phone' => '+15550000404',
+            'password' => Hash::make('test-password'),
+            'role' => 'staff',
+        ]);
+        DB::table('pharmacy_staff')->insert([
+            'user_id' => $otherStaff->id,
+            'pharmacy_id' => $otherPharmacyId,
+            'created_by' => $pharmacist->id,
+            'created_at' => now(),
+        ]);
+
+        $this->withToken($this->pharmacistToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacyId}/staff/{$otherStaff->id}/notifications", [
+                'title' => 'Unauthorized alert',
+                'body' => 'This alert must not be sent.',
+            ])
+            ->assertNotFound();
+
+        $this->withToken($this->pharmacistToken)
+            ->postJson("/api/v1/pharmacies/{$otherPharmacyId}/staff/{$staff->id}/notifications", [
+                'title' => 'Unauthorized alert',
+                'body' => 'This alert must not be sent.',
+            ])
+            ->assertNotFound();
+
+        $owner = User::query()->create([
+            'name' => 'Platform Owner',
+            'email' => 'owner@example.test',
+            'phone' => '+15550000405',
+            'password' => Hash::make('test-password'),
+            'role' => 'owner',
+        ]);
+        DB::table('api_tokens')->insert([
+            'user_id' => $owner->id,
+            'token_hash' => hash('sha256', 'inventory-owner-token'),
+            'name' => 'test',
+            'expires_at' => now()->addDay(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->withToken('inventory-owner-token')
+            ->postJson("/api/v1/pharmacies/{$this->pharmacyId}/staff/{$staff->id}/notifications", [
+                'title' => 'Owner alert',
+                'body' => 'Only the pharmacist can use the staff alert endpoint.',
+            ])
+            ->assertForbidden();
+
+        Mail::assertNothingSent();
+        $this->assertDatabaseCount('account_notifications', 1);
     }
 
     public function test_pharmacist_can_add_valid_medicine_and_invalid_stock_is_rejected(): void
