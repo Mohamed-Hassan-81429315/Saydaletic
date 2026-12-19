@@ -2,7 +2,7 @@ const copy = {
   en: {
     brandName: "Pharmora", brandTagline: "Smarter Pharmacy Management",
     brandSubtitle: "Owner console", ownerName: "Platform owner", ownerRole: "Platform administrator",
-    navOverview: "Overview", navPharmacies: "Pharmacies", navRequests: "Join requests",
+    navOverview: "Overview", navPharmacies: "Pharmacies", navAccounts: "Accounts", navRequests: "Join requests",
     navLicenses: "Licenses", navReports: "Reports", navActivity: "Activity log", navMessages: "Contact inbox",
     restrictedLabel: "Owner access", restrictedText: "Live, protected data", globalSearch: "Search pharmacy or owner...",
     demoChip: "Live data", backHome: "Back to website", notificationsTitle: "Notifications",
@@ -67,12 +67,31 @@ const copy = {
     messagesTitle: "Contact inbox", messagesSubtitle: "Messages submitted from the public contact form.",
     messagesEmpty: "There are no contact messages yet.",
     messagesCount: "Showing {start}–{end} of {total} messages",
+    accountsDate: "Platform account directory", accountsTitle: "Accounts",
+    accountsSubtitle: "Manage account access and send account notifications.",
+    accountsSearch: "Search name, email, phone, or role...", accountName: "Account",
+    accountEmail: "Email", accountPhone: "Phone", accountRole: "Role", accountStatus: "Access",
+    roleOwner: "Platform owner", rolePharmacist: "Pharmacist", roleStaff: "Staff",
+    accountActive: "Active", accountInactive: "Deactivated", deactivateAccount: "Deactivate",
+    reactivateAccount: "Reactivate", sendNotification: "Notify", accountsEmpty: "No accounts match your search.",
+    accountCountTemplate: "Showing {start}–{end} of {total} accounts",
+    confirmDeactivateAccount: "Deactivate this account? It will be signed out and can be reactivated later.",
+    accountChanged: "Account access updated.", notificationDialogTitle: "Send a notification",
+    notificationSubject: "Subject", notificationMessage: "Message", notificationCancel: "Cancel",
+    notificationSend: "Send notification",
+    notificationRecipientTemplate: "To: {name} ({email})",
+    notificationSent: "Email and in-app notification sent.",
+    notificationEmailFailed: "The in-app notification was saved, but email delivery failed.",
+    notificationNeedEmail: "This account does not have an email address.",
+    ownerNotificationsEmpty: "No account notifications yet.",
+    ownerNotificationsFailed: "Could not load your account notifications.",
+    ownerNotificationMarkRead: "Mark as read",
     themeToDark: "Switch to dark mode", themeToLight: "Switch to light mode"
   },
   ar: {
     brandName: "فارمورا", brandTagline: "إدارة أذكى للصيدليات",
     brandSubtitle: "لوحة المالك", ownerName: "مالك المنصة", ownerRole: "مسؤول المنصة",
-    navOverview: "نظرة عامة", navPharmacies: "الصيدليات", navRequests: "طلبات التسجيل",
+    navOverview: "نظرة عامة", navPharmacies: "الصيدليات", navAccounts: "الحسابات", navRequests: "طلبات التسجيل",
     navLicenses: "التراخيص", navReports: "التقارير", navActivity: "سجل النشاط", navMessages: "صندوق التواصل",
     restrictedLabel: "وصول المالك", restrictedText: "بيانات مباشرة ومحمية", globalSearch: "ابحث عن صيدلية أو مالك...",
     demoChip: "بيانات مباشرة", backHome: "العودة للموقع", notificationsTitle: "الإشعارات",
@@ -138,6 +157,25 @@ const copy = {
     messagesTitle: "صندوق التواصل", messagesSubtitle: "الرسائل الواردة من نموذج التواصل بالموقع.",
     messagesEmpty: "لا توجد رسائل تواصل حتى الآن.",
     messagesCount: "عرض {start}–{end} من {total} رسالة",
+    accountsDate: "إدارة حسابات المنصة", accountsTitle: "الحسابات",
+    accountsSubtitle: "أدر صلاحيات الحسابات وأرسل إشعارات إليها.",
+    accountsSearch: "ابحث بالاسم أو البريد أو الهاتف أو الدور...", accountName: "الحساب",
+    accountEmail: "البريد الإلكتروني", accountPhone: "الهاتف", accountRole: "الدور", accountStatus: "الوصول",
+    roleOwner: "مالك المنصة", rolePharmacist: "صيدلي", roleStaff: "موظف",
+    accountActive: "نشط", accountInactive: "معطّل", deactivateAccount: "تعطيل",
+    reactivateAccount: "إعادة التفعيل", sendNotification: "إشعار", accountsEmpty: "لا توجد حسابات تطابق البحث.",
+    accountCountTemplate: "عرض {start}–{end} من {total} حساب",
+    confirmDeactivateAccount: "هل تريد تعطيل هذا الحساب؟ سيتم تسجيل خروجه ويمكن إعادة تفعيله لاحقاً.",
+    accountChanged: "تم تحديث صلاحية الحساب.", notificationDialogTitle: "إرسال إشعار",
+    notificationSubject: "العنوان", notificationMessage: "الرسالة", notificationCancel: "إلغاء",
+    notificationSend: "إرسال الإشعار",
+    notificationRecipientTemplate: "إلى: {name} ({email})",
+    notificationSent: "تم إرسال الإشعار بالبريد وداخل الحساب.",
+    notificationEmailFailed: "تم حفظ الإشعار داخل الحساب لكن تعذر إرسال البريد.",
+    notificationNeedEmail: "لا يوجد بريد إلكتروني لهذا الحساب.",
+    ownerNotificationsEmpty: "لا توجد إشعارات للحساب حتى الآن.",
+    ownerNotificationsFailed: "تعذر تحميل إشعارات الحساب.",
+    ownerNotificationMarkRead: "تحديد كمقروء",
     themeToDark: "تفعيل الوضع الداكن", themeToLight: "تفعيل الوضع الفاتح"
   }
 };
@@ -154,8 +192,9 @@ const state = {
   language: window.habbatyPageController.getCurrentLanguage(),
   section: "overview",
   filters: { pharmacies: "all", requests: "review" },
-  pages: { pharmacies: 1, requests: 1, licenses: 1, messages: 1 },
+  pages: { pharmacies: 1, requests: 1, licenses: 1, messages: 1, accounts: 1 },
   search: "",
+  accountSearch: "",
   detailSearch: "",
   detailFilter: "all",
   selectedId: null,
@@ -166,6 +205,9 @@ const state = {
   pickerPharmacies: [],
   activities: [],
   contactMessages: [],
+  accounts: [],
+  ownerNotifications: [],
+  notificationAccountId: null,
   detailActivities: [],
   monthlyRegistrations: [],
   currentPageData: [],
@@ -173,7 +215,8 @@ const state = {
     pharmacies: { page: 1, limit: pageSize, total: 0, pages: 0 },
     requests: { page: 1, limit: pageSize, total: 0, pages: 0 },
     licenses: { page: 1, limit: pageSize, total: 0, pages: 0 },
-    messages: { page: 1, limit: pageSize, total: 0, pages: 0 }
+    messages: { page: 1, limit: pageSize, total: 0, pages: 0 },
+    accounts: { page: 1, limit: pageSize, total: 0, pages: 0 }
   }
 };
 
@@ -259,6 +302,8 @@ function setLanguage(language, updateUrl = true) {
   document.querySelectorAll('[data-page="next"]').forEach((button) => button.setAttribute("aria-label", text("nextPage")));
   updateThemeToggle();
   renderVisibleData();
+  renderAccounts();
+  renderOwnerNotifications();
   updateEmptyGrowthChartLabels();
 }
 
@@ -706,6 +751,85 @@ function renderContactMessages() {
   });
 }
 
+function renderAccounts() {
+  const rows = document.querySelector("#account-rows");
+  if (!rows) return;
+  const meta = state.metas.accounts;
+  const start = meta.total ? (meta.page - 1) * meta.limit + 1 : 0;
+  const end = Math.min(meta.page * meta.limit, meta.total);
+  const numberFormat = new Intl.NumberFormat(window.habbatyPageController.getLanguageTag(state.language));
+  document.querySelector("#account-count").textContent = text("accountCountTemplate", {
+    start: numberFormat.format(start),
+    end: numberFormat.format(end),
+    total: numberFormat.format(meta.total)
+  });
+  rows.replaceChildren();
+
+  if (!state.accounts.length) {
+    const row = document.createElement("tr");
+    const empty = document.createElement("td");
+    empty.colSpan = 6;
+    empty.className = "account-empty";
+    empty.textContent = text("accountsEmpty");
+    row.append(empty);
+    rows.append(row);
+    return;
+  }
+
+  state.accounts.forEach((account) => {
+    const row = document.createElement("tr");
+    const roleLabels = {
+      owner: "roleOwner",
+      pharmacist: "rolePharmacist",
+      staff: "roleStaff"
+    };
+    const values = [
+      account.name,
+      account.email || "—",
+      account.phone || "—",
+      text(roleLabels[account.role] || "accountRole")
+    ];
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    });
+
+    const statusCell = document.createElement("td");
+    const status = document.createElement("span");
+    status.className = `status-badge ${account.is_active ? "status-active" : "status-inactive"}`;
+    status.textContent = text(account.is_active ? "accountActive" : "accountInactive");
+    statusCell.append(status);
+    row.append(statusCell);
+
+    const actionCell = document.createElement("td");
+    const actions = document.createElement("div");
+    actions.className = "account-actions";
+    const notify = document.createElement("button");
+    notify.type = "button";
+    notify.className = "mini-action";
+    notify.dataset.action = "account-notify";
+    notify.dataset.id = String(account.id);
+    notify.textContent = text("sendNotification");
+    notify.disabled = !account.email;
+    if (!account.email) notify.title = text("notificationNeedEmail");
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = account.is_active ? "mini-action account-deactivate" : "mini-action accept";
+    toggle.dataset.action = "account-toggle";
+    toggle.dataset.id = String(account.id);
+    toggle.textContent = text(account.is_active ? "deactivateAccount" : "reactivateAccount");
+    toggle.disabled = Boolean(account.is_last_owner && account.is_active);
+    if (toggle.disabled) toggle.title = text("confirmDeactivateAccount");
+
+    actions.append(notify, toggle);
+    actionCell.append(actions);
+    row.append(actionCell);
+    rows.append(row);
+  });
+}
+
 function updatePagination(section, meta) {
   const view = document.querySelector(`.admin-view[data-view="${section}"]`);
   if (!view) return;
@@ -763,6 +887,80 @@ async function loadContactMessages() {
   updatePagination("messages", state.metas.messages);
 }
 
+async function loadAccounts() {
+  const params = new URLSearchParams({
+    page: String(state.pages.accounts),
+    limit: String(pageSize)
+  });
+  if (state.accountSearch.trim()) params.set("search", state.accountSearch.trim());
+  const result = await request(`/accounts?${params}`);
+  state.accounts = result.data || [];
+  state.metas.accounts = result.meta || { page: 1, limit: pageSize, total: state.accounts.length, pages: 1 };
+  renderAccounts();
+  updatePagination("accounts", state.metas.accounts);
+}
+
+function renderOwnerNotifications(errorMessage = "") {
+  const list = document.querySelector("#owner-notification-list");
+  if (!list) return;
+  list.replaceChildren();
+
+  if (errorMessage) {
+    const error = document.createElement("li");
+    error.className = "owner-notification-empty";
+    error.textContent = errorMessage;
+    list.append(error);
+    return;
+  }
+  if (!state.ownerNotifications.length) {
+    const empty = document.createElement("li");
+    empty.className = "owner-notification-empty";
+    empty.textContent = text("ownerNotificationsEmpty");
+    list.append(empty);
+    return;
+  }
+
+  state.ownerNotifications.forEach((notification) => {
+    const item = document.createElement("li");
+    item.className = `owner-notification${notification.read_at ? "" : " is-unread"}`;
+    const title = document.createElement("strong");
+    title.textContent = notification.title;
+    const body = document.createElement("p");
+    body.textContent = notification.body;
+    item.append(title, body);
+    if (!notification.read_at) {
+      const markRead = document.createElement("button");
+      markRead.type = "button";
+      markRead.dataset.ownerNotificationRead = String(notification.id);
+      markRead.textContent = text("ownerNotificationMarkRead");
+      item.append(markRead);
+    }
+    list.append(item);
+  });
+}
+
+async function loadOwnerNotifications() {
+  try {
+    const result = await request("/notifications");
+    state.ownerNotifications = result.data || [];
+    renderOwnerNotifications();
+  } catch (error) {
+    console.error("Could not load owner account notifications.", error);
+    state.ownerNotifications = [];
+    renderOwnerNotifications(error.message || text("ownerNotificationsFailed"));
+  }
+}
+
+async function markOwnerNotificationRead(notificationId) {
+  try {
+    await request(`/notifications/${encodeURIComponent(notificationId)}/read`, { method: "PATCH" });
+    await loadOwnerNotifications();
+  } catch (error) {
+    console.error("Could not mark owner notification as read.", error);
+    toast(error.message || text("statusError"));
+  }
+}
+
 async function loadPicker() {
   const result = await request("/pharmacies?page=1&limit=100");
   state.pickerPharmacies = (result.data || []).map(normalizePharmacy);
@@ -792,6 +990,8 @@ async function loadSection(section) {
       renderVisibleData();
     } else if (section === "messages") {
       await loadContactMessages();
+    } else if (section === "accounts") {
+      await loadAccounts();
     } else if (section === "detail") {
       const selected = state.selectedId;
       if (!selected) {
@@ -826,6 +1026,70 @@ function showSection(section, { load = true } = {}) {
   document.querySelector(".mobile-menu").setAttribute("aria-expanded", "false");
   if (load) void loadSection(section);
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openAccountNotification(accountId) {
+  const account = state.accounts.find((item) => Number(item.id) === accountId);
+  if (!account || !account.email) {
+    toast(text("notificationNeedEmail"));
+    return;
+  }
+
+  state.notificationAccountId = accountId;
+  document.querySelector("#notification-recipient").textContent = text("notificationRecipientTemplate", {
+    name: account.name,
+    email: account.email
+  });
+  document.querySelector("#notification-dialog-status").textContent = "";
+  document.querySelector("#account-notification-form").reset();
+  document.querySelector("#account-notification-dialog").showModal();
+}
+
+async function updateAccountStatus(accountId, isActive) {
+  if (!isActive && !window.confirm(text("confirmDeactivateAccount"))) return;
+  try {
+    await request(`/accounts/${accountId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ is_active: isActive })
+    });
+    await loadAccounts();
+    toast(text("accountChanged"));
+    setStatus(text("demoBanner"));
+  } catch (error) {
+    console.error("Could not update account access.", error);
+    toast(error.message || text("statusError"));
+    setStatus(error.message || text("statusError"), true);
+  }
+}
+
+async function sendAccountNotification(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = form.querySelector('button[type="submit"]');
+  const status = document.querySelector("#notification-dialog-status");
+  if (!state.notificationAccountId || !form.reportValidity()) return;
+
+  submit.disabled = true;
+  status.textContent = "";
+  try {
+    await request(`/accounts/${state.notificationAccountId}/notifications`, {
+      method: "POST",
+      body: JSON.stringify({
+        title: form.elements.title.value.trim(),
+        body: form.elements.body.value.trim()
+      })
+    });
+    document.querySelector("#account-notification-dialog").close();
+    form.reset();
+    state.notificationAccountId = null;
+    toast(text("notificationSent"));
+    setStatus(text("demoBanner"));
+  } catch (error) {
+    console.error("Could not send account notification.", error);
+    status.textContent = error.message || text("statusError");
+  } finally {
+    submit.disabled = false;
+  }
 }
 
 async function updatePharmacy(id, action) {
@@ -897,6 +1161,7 @@ async function login(email, password) {
   document.querySelector("#owner-name").textContent = user.name;
   document.querySelector("#owner-role").textContent = text("ownerRole");
   setGate(false);
+  void loadOwnerNotifications();
   showSection("overview");
 }
 
@@ -916,6 +1181,7 @@ async function verifySession() {
     document.querySelector("#owner-name").textContent = result.data.user.name;
     document.querySelector("#owner-role").textContent = text("ownerRole");
     setGate(false);
+    void loadOwnerNotifications();
     showSection("overview");
   } catch (error) {
     sessionStorage.removeItem(tokenKey);
@@ -942,6 +1208,11 @@ async function logout() {
 document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
+  const notificationButton = target.closest("[data-owner-notification-read]");
+  if (notificationButton) {
+    void markOwnerNotificationRead(notificationButton.dataset.ownerNotificationRead);
+    return;
+  }
   const sectionButton = target.closest("[data-section]");
   if (sectionButton) {
     showSection(sectionButton.dataset.section);
@@ -953,6 +1224,11 @@ document.addEventListener("click", (event) => {
     if (action === "details" || action === "select-detail") {
       state.selectedId = Number(id);
       showSection("detail");
+    } else if (action === "account-notify") {
+      openAccountNotification(Number(id));
+    } else if (action === "account-toggle") {
+      const account = state.accounts.find((item) => Number(item.id) === Number(id));
+      if (account) void updateAccountStatus(Number(id), !account.is_active);
     } else {
       void updatePharmacy(Number(id), action);
     }
@@ -976,6 +1252,9 @@ document.addEventListener("click", (event) => {
     if (view === "messages") {
       state.pages.messages = Math.max(1, state.pages.messages + (pageButton.dataset.page === "next" ? 1 : -1));
       void loadSection("messages");
+    } else if (view === "accounts") {
+      state.pages.accounts = Math.max(1, state.pages.accounts + (pageButton.dataset.page === "next" ? 1 : -1));
+      void loadAccounts();
     } else if (["pharmacies", "requests", "licenses"].includes(view)) {
       state.pages[view] = Math.max(1, (state.pages[view] || 1) + (pageButton.dataset.page === "next" ? 1 : -1));
       void loadPharmacyPage(view);
@@ -1018,12 +1297,17 @@ document.addEventListener("click", (event) => {
   }
   if (target.closest("[data-export]")) exportCsv();
   if (target.closest("[data-refresh]")) void loadSection(state.section);
+  if (target.closest("[data-close-notification]")) {
+    document.querySelector("#account-notification-dialog").close();
+    state.notificationAccountId = null;
+  }
   if (target.closest(".theme-button")) setTheme(!document.body.classList.contains("admin-dark"));
   if (target.closest("[data-logout]")) void logout();
   if (target.closest(".notification-button")) {
     const popover = document.querySelector(".notification-popover");
     popover.hidden = !popover.hidden;
     document.querySelector(".notification-button").setAttribute("aria-expanded", String(!popover.hidden));
+    if (!popover.hidden) void loadOwnerNotifications();
   }
   if (target.closest(".mobile-menu")) {
     app.classList.toggle("sidebar-open");
@@ -1040,6 +1324,8 @@ document.querySelector(".gate-password-toggle").addEventListener("click", () => 
   toggle.setAttribute("aria-label", text(input.type === "password" ? "gateShowPassword" : "gateHidePassword"));
   toggle.setAttribute("aria-pressed", String(input.type !== "password"));
 });
+
+document.querySelector("#account-notification-form").addEventListener("submit", sendAccountNotification);
 
 window.habbatyPageController.onPopState((urlLanguage) => {
   if (urlLanguage !== state.language) setLanguage(urlLanguage, false);
@@ -1073,6 +1359,13 @@ for (const searchId of ["pharmacy-search", "global-search"]) {
     searchTimer = window.setTimeout(() => void loadPharmacyPage("pharmacies"), 250);
   });
 }
+
+document.querySelector("#account-search").addEventListener("input", (event) => {
+  state.accountSearch = event.target.value;
+  state.pages.accounts = 1;
+  window.clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(() => void loadAccounts(), 250);
+});
 
 document.querySelector("#detail-search").addEventListener("input", (event) => {
   state.detailSearch = event.target.value;

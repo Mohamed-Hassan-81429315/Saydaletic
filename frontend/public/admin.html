@@ -9,10 +9,10 @@
     <meta name="theme-color" content="#0b2f6b" />
     <meta name="description" content="لوحة إدارة آمنة لفارمورا لمتابعة حسابات الصيدليات والتسجيلات والتراخيص والنشاط." />
     <title>فارمورا | لوحة الإدارة</title>
-    <link rel="stylesheet" href="./admin.css?v=5" />
+    <link rel="stylesheet" href="./admin.css?v=6" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./locales-west.js?v=1" defer></script><script src="./locales-east.js?v=1" defer></script><script src="./locales-south.js?v=1" defer></script><script src="./locales-other.js?v=1" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./admin.js?v=10" defer></script>
+    <script src="./admin.js?v=11" defer></script>
   </head>
   <body>
     <div class="admin-app">
@@ -28,6 +28,7 @@
         <nav class="admin-nav" aria-label="التنقل">
           <button type="button" class="nav-item is-active" data-section="overview"><span class="nav-icon">◫</span><span data-i18n="navOverview">نظرة عامة</span></button>
           <button type="button" class="nav-item" data-section="pharmacies"><span class="nav-icon">⌂</span><span data-i18n="navPharmacies">الصيدليات</span><span class="nav-count" data-count="total">0</span></button>
+          <button type="button" class="nav-item" data-section="accounts"><span class="nav-icon">♙</span><span data-i18n="navAccounts">الحسابات</span></button>
           <button type="button" class="nav-item" data-section="requests"><span class="nav-icon">♙</span><span data-i18n="navRequests">طلبات التسجيل</span><span class="nav-count count-coral" data-count="pending">0</span></button>
           <button type="button" class="nav-item" data-section="licenses"><span class="nav-icon">◷</span><span data-i18n="navLicenses">التراخيص</span><span class="nav-count count-coral" data-count="licenses_expiring_30_days">0</span></button>
           <button type="button" class="nav-item" data-section="reports"><span class="nav-icon">▥</span><span data-i18n="navReports">التقارير</span></button>
@@ -61,8 +62,7 @@
           </div>
           <div class="notification-popover" hidden>
             <strong data-i18n="notificationsTitle">الإشعارات</strong>
-            <p data-i18n="notificationOne">١٧ ترخيصاً تنتهي خلال ٣٠ يوماً.</p>
-            <p data-i18n="notificationTwo">٢٤ طلب تسجيل بانتظار المراجعة.</p>
+            <ul id="owner-notification-list"></ul>
           </div>
         </header>
 
@@ -193,6 +193,25 @@
             </article>
           </section>
 
+          <section class="admin-view" data-view="accounts" hidden>
+            <div class="page-heading">
+              <div><p class="date-line" data-i18n="accountsDate">Account administration</p><h1 data-i18n="accountsTitle">Accounts</h1><p data-i18n="accountsSubtitle">Deactivate or reactivate accounts and send a notification.</p></div>
+              <button type="button" class="button button-outline" data-refresh data-i18n="refreshData">Refresh data</button>
+            </div>
+            <article class="panel registry-panel">
+              <div class="registry-toolbar">
+                <label class="table-search"><span aria-hidden="true">⌕</span><input id="account-search" type="search" data-i18n-placeholder="accountsSearch" placeholder="Search name, email, phone, or role..." /></label>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th data-i18n="accountName">Name</th><th data-i18n="accountEmail">Email</th><th data-i18n="accountPhone">Phone</th><th data-i18n="accountRole">Role</th><th data-i18n="accountStatus">Status</th><th data-i18n="tableAction">Action</th></tr></thead>
+                  <tbody id="account-rows"></tbody>
+                </table>
+              </div>
+              <div class="table-footer"><span id="account-count"></span><div class="pagination-controls"><button type="button" data-page="prev" aria-label="Previous page">‹</button><span id="account-page-label"></span><button type="button" data-page="next" aria-label="Next page">›</button></div></div>
+            </article>
+          </section>
+
           <section class="admin-view" data-view="requests" hidden>
             <div class="page-heading"><div><p class="date-line" data-i18n="requestsPendingDate">٢٤ طلباً بانتظار المراجعة</p><h1 data-i18n="requestsPageTitle">طلبات التسجيل</h1><p data-i18n="requestsPageSubtitle">راجع بيانات الصيدليات الجديدة واتخذ الإجراء المناسب.</p></div></div>
             <article class="panel registry-panel">
@@ -267,6 +286,19 @@
           </section>
         </main>
       </div>
+      <dialog id="account-notification-dialog" class="account-notification-dialog">
+        <form id="account-notification-form">
+          <h2 data-i18n="notificationDialogTitle">Send a notification</h2>
+          <p id="notification-recipient"></p>
+          <label class="gate-field"><span data-i18n="notificationSubject">Subject</span><input name="title" maxlength="160" required /></label>
+          <label class="gate-field"><span data-i18n="notificationMessage">Message</span><textarea name="body" maxlength="5000" rows="6" required></textarea></label>
+          <p id="notification-dialog-status" role="status" aria-live="polite"></p>
+          <div class="notification-dialog-actions">
+            <button type="button" class="button button-outline" data-close-notification data-i18n="notificationCancel">Cancel</button>
+            <button type="submit" class="button button-primary" data-i18n="notificationSend">Send notification</button>
+          </div>
+        </form>
+      </dialog>
       <div class="gate-overlay">
         <div class="gate-backdrop"></div>
         <section class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-description">
