@@ -426,9 +426,13 @@ const translations = {
     staffBadgeMissing: "No badge",
     staffBadgeIssue: "Issue badge",
     staffBadgeView: "Show current badge",
+    staffBadgeHide: "Hide badge",
     staffBadgeCurrent: "Current staff badge",
     staffBadgeShown: "Current QR badge displayed. Keep the code private.",
     staffBadgeViewNeedsReissue: "This older badge cannot be displayed. Reissue it to create a viewable badge.",
+    staffPresenceOnline: "Currently signed in",
+    staffPresenceOffline: "Not currently signed in",
+    staffPresenceUnknown: "Attendance status unavailable",
     staffBadgeReissue: "Reissue badge",
     staffBadgeRevoke: "Revoke badge",
     staffBadgeActionTitle: "Issue a new staff QR badge?",
@@ -452,6 +456,8 @@ const translations = {
     staffWorkDaysMonth: "Work days this month",
     staffReportDownload: "Download report",
     staffReportDownloaded: "Staff PDF report downloaded.",
+    staffReportSuccessTitle: "Download complete",
+    staffReportSuccessOk: "OK",
     staffReportFailed: "Could not create the staff report.",
     staffReportTitle: "Staff member report",
     staffReportLanguageTitle: "Choose report language",
@@ -982,9 +988,13 @@ const translations = {
     staffBadgeMissing: "بدون بادج",
     staffBadgeIssue: "إصدار بادج",
     staffBadgeView: "عرض البادج الحالي",
+    staffBadgeHide: "إخفاء البادج",
     staffBadgeCurrent: "البادج الحالي للموظف",
     staffBadgeShown: "تم عرض بادج QR الحالي. يرجى الحفاظ على سرية الرمز.",
     staffBadgeViewNeedsReissue: "تعذر عرض هذا البادج القديم. أعد إصداره لإنشاء بادج يمكن عرضه.",
+    staffPresenceOnline: "مسجّل حالياً",
+    staffPresenceOffline: "غير مسجّل حالياً",
+    staffPresenceUnknown: "حالة تسجيل الحضور غير متاحة",
     staffBadgeReissue: "إصدار بادج جديد",
     staffBadgeRevoke: "إلغاء البادج",
     staffBadgeActionTitle: "إصدار بادج QR جديد للموظف؟",
@@ -1008,6 +1018,8 @@ const translations = {
     staffWorkDaysMonth: "أيام العمل هذا الشهر",
     staffReportDownload: "تنزيل التقرير",
     staffReportDownloaded: "تم تنزيل تقرير الموظف بصيغة PDF.",
+    staffReportSuccessTitle: "اكتمل التنزيل",
+    staffReportSuccessOk: "حسناً",
     staffReportFailed: "تعذر إنشاء تقرير الموظف.",
     staffReportTitle: "تقرير الموظف",
     staffReportLanguageTitle: "اختر لغة التقرير",
@@ -1601,6 +1613,7 @@ const page = document.body;
 const authScreen = document.querySelector(".auth-screen");
 const contactDialog = document.querySelector(".contact-dialog");
 const contactForm = document.querySelector(".contact-form");
+const staffReportSuccessDialog = document.querySelector(".staff-report-success-dialog");
 const homeContent = [...document.querySelectorAll("main, .site-footer")];
 const authCard = document.querySelector(".auth-card");
 const authForm = document.querySelector(".auth-form");
@@ -1638,6 +1651,7 @@ let managerStaffMembers = [];
 let selectedPharmacyId = null;
 let pharmacyDashboardSummary = {};
 let staffAttendanceReport = null;
+let staffAttendanceRefreshTimer = null;
 let staffAttendanceHeartbeatTimer = null;
 let staffAttendanceHeartbeatGeneration = 0;
 let phoneCountryCode = "EG";
@@ -2511,6 +2525,24 @@ function renderStaffRoster() {
     details.className = "staff-row-details";
     const name = document.createElement("strong");
     name.textContent = staff.name;
+    const nameLine = document.createElement("div");
+    nameLine.className = "staff-row-name";
+    nameLine.append(name);
+    const attendance = todayAttendance;
+    const presenceDot = document.createElement("span");
+    const isClockedIn = attendance?.is_clocked_in === true;
+    const presenceLabelKey = attendance
+      ? isClockedIn
+        ? "staffPresenceOnline"
+        : "staffPresenceOffline"
+      : "staffPresenceUnknown";
+    presenceDot.className = `staff-presence-dot ${
+      attendance ? isClockedIn ? "is-online" : "is-offline" : "is-unknown"
+    }`;
+    presenceDot.dataset.i18nAriaLabel = presenceLabelKey;
+    presenceDot.setAttribute("aria-label", translations[language][presenceLabelKey]);
+    presenceDot.setAttribute("role", "img");
+    nameLine.append(presenceDot);
     const contact = document.createElement("span");
     contact.textContent = staff.phone;
     const email = document.createElement("span");
@@ -2527,7 +2559,7 @@ function renderStaffRoster() {
           ? "staffBadgeExpired"
           : "staffBadgeMissing";
     status.textContent = translations[language][status.dataset.i18n];
-    details.append(name, contact);
+    details.append(nameLine, contact);
     if (staff.email) details.append(email);
     details.append(status);
     const notificationCount = document.createElement("span");
@@ -2558,7 +2590,16 @@ function renderStaffRoster() {
 
     const actions = document.createElement("div");
     actions.className = "staff-row-actions";
-    if (staff.badge_active) addTranslatedButton(actions, "view", "staffBadgeView", staff.id);
+    if (staff.badge_active) {
+      const badgeVisible = Number(issuedBadgeStaffId) === Number(staff.id)
+        && !document.querySelector(".issued-badge").hidden;
+      addTranslatedButton(
+        actions,
+        badgeVisible ? "hide" : "view",
+        badgeVisible ? "staffBadgeHide" : "staffBadgeView",
+        staff.id
+      );
+    }
     addTranslatedButton(actions, "reissue", "staffBadgeReissue", staff.id);
     if (staff.badge_active) addTranslatedButton(actions, "revoke", "staffBadgeRevoke", staff.id);
     addTranslatedButton(actions, "share", "staffBadgeShare", staff.id);
@@ -2880,6 +2921,7 @@ async function shareIssuedBadge(shareWindow = null) {
 }
 
 async function loadStaffManager() {
+  stopStaffAttendanceRefresh();
   authCard.classList.add("staff-manager-active");
   staffManager.hidden = false;
   staffSignedIn.hidden = true;
@@ -2918,6 +2960,7 @@ async function loadStaffManager() {
       selectedPharmacyId = selector.value;
       await refreshSelectedPharmacy();
     };
+    startStaffAttendanceRefresh();
     await refreshSelectedPharmacy();
   } catch (error) {
     console.error("Pharmora staff management request failed.", error);
@@ -2926,6 +2969,24 @@ async function loadStaffManager() {
       : error.message || translations[language].staffManagerFailed;
     createForm.hidden = true;
   }
+}
+
+function stopStaffAttendanceRefresh() {
+  if (staffAttendanceRefreshTimer === null) return;
+  window.clearInterval(staffAttendanceRefreshTimer);
+  staffAttendanceRefreshTimer = null;
+}
+
+function startStaffAttendanceRefresh() {
+  stopStaffAttendanceRefresh();
+  staffAttendanceRefreshTimer = window.setInterval(() => {
+    if (
+      staffManager.hidden
+      || !selectedPharmacyId
+      || document.visibilityState !== "visible"
+    ) return;
+    void loadStaffAttendance();
+  }, 30_000);
 }
 
 async function refreshSelectedPharmacy() {
@@ -3189,6 +3250,7 @@ async function signOut() {
 }
 
 function clearLocalSessionState() {
+  stopStaffAttendanceRefresh();
   stopStaffAttendanceHeartbeat();
   sessionStorage.removeItem("habbaty_api_token");
   managerPharmacies = [];
@@ -4626,6 +4688,7 @@ function showView(view, updateHistory = true) {
   updatePageMetadata();
   const isAuth = currentView !== "home";
   if (staffManager) {
+    stopStaffAttendanceRefresh();
     staffManager.hidden = true;
     staffSignedIn.hidden = true;
     clearIssuedBadge();
@@ -4732,6 +4795,11 @@ document.addEventListener("click", (event) => {
     let shareWindow = null;
     (async () => {
       try {
+        if (action === "hide") {
+          clearIssuedBadge();
+          renderStaffRoster();
+          return;
+        }
         if (action === "alert") {
           const staffAlertForm = document.querySelector(".staff-alert-form");
           document.querySelector(".staff-alert-status").textContent = "";
@@ -4745,6 +4813,7 @@ document.addEventListener("click", (event) => {
         if (action === "report") {
           const staff = managerStaffMembers.find((member) => String(member.id) === staffId);
           if (!staff) throw new Error(translations[language].staffReportFailed);
+          managerNotice.textContent = "";
           const staffReportForm = document.querySelector(".staff-report-form");
           staffReportForm.reset();
           staffReportForm.elements.namedItem("language").value = language;
@@ -4766,6 +4835,7 @@ document.addEventListener("click", (event) => {
             staff.id,
             "staffBadgeCurrent"
           );
+          renderStaffRoster();
           document.querySelector(".issued-badge").scrollIntoView({
             behavior: "smooth",
             block: "nearest"
@@ -5109,9 +5179,8 @@ staffReportForm?.addEventListener("submit", async (event) => {
   reportStatus.textContent = "";
   try {
     await downloadStaffReport(staff, reportLanguage);
-    document.querySelector(".staff-manager-notice").textContent =
-      translations[language].staffReportDownloaded;
     staffReportDialog.close();
+    staffReportSuccessDialog.showModal();
   } catch (error) {
     console.error("Pharmora staff PDF report generation failed.", error);
     reportStatus.textContent = error.message || translations[language].staffReportFailed;

@@ -49,7 +49,7 @@
     <script src="./qr-auth-bundle.js?v=3" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=2" defer></script><script src="./locales-east.js?v=2" defer></script><script src="./locales-south.js?v=2" defer></script><script src="./locales-other.js?v=2" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=49" defer></script>
+    <script src="./app.js?v=50" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -492,6 +492,16 @@
           <div class="staff-report-actions">
             <button type="button" class="button button-outline" data-close-staff-report data-i18n="staffReportCancel">Cancel</button>
             <button type="submit" class="button button-primary" data-i18n="staffReportGeneratePdf">Download PDF</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="contact-dialog staff-report-success-dialog" aria-labelledby="staff-report-success-title">
+        <form method="dialog" class="contact-card">
+          <h2 id="staff-report-success-title" data-i18n="staffReportSuccessTitle">Download complete</h2>
+          <p class="contact-intro" data-i18n="staffReportDownloaded">Staff PDF report downloaded.</p>
+          <div class="contact-actions">
+            <button type="submit" class="button button-primary" data-i18n="staffReportSuccessOk">OK</button>
           </div>
         </form>
       </dialog>
