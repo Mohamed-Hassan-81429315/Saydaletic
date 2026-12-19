@@ -578,6 +578,10 @@ html[dir="rtl"] .article-card-action:hover span:last-child { transform: translat
 .contact-status { min-height: 16px; color: var(--deep-teal); }
 .contact-status.is-error { color: #b13e35; }
 .contact-submit { grid-column: 1 / -1; justify-self: start; min-height: 44px; }
+.staff-duplicate-dialog { width: min(440px, calc(100vw - 32px)); }
+.staff-duplicate-dialog .contact-card { padding: 27px; }
+.staff-duplicate-message { margin: 14px 0 20px; color: var(--muted); font-size: 12px; line-height: 1.7; white-space: pre-line; }
+.staff-duplicate-ok { display: block; min-width: 82px; min-height: 40px; margin-inline-start: auto; }
 @keyframes contact-dialog-enter { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 .auth-screen { min-height: calc(100vh - 88px); position: relative; display: grid; place-items: center; padding: 60px 20px; }

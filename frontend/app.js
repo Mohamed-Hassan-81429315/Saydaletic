@@ -393,6 +393,10 @@ const translations = {
     staffEmailDisplay: "Staff account email: {email}",
     staffEmailGenerationFailed: "Could not generate the staff email alias in this browser.",
     staffEmailSuffixesExhausted: "No unused three-digit suffix is available for this name.",
+    staffDuplicateTitle: "Check staff details",
+    staffDuplicateName: "This staff member already exists in this pharmacy.",
+    staffDuplicatePhone: "This phone number is already assigned to another account.",
+    staffDuplicateOk: "OK",
     staffCreateButton: "Create staff badge",
     staffListTitle: "Staff badges",
     staffNoMembers: "No staff members yet. Create an account above.",
@@ -877,6 +881,10 @@ const translations = {
     staffEmailDisplay: "بريد حساب الموظف: {email}",
     staffEmailGenerationFailed: "تعذر إنشاء عنوان الموظف في هذا المتصفح.",
     staffEmailSuffixesExhausted: "لا يوجد رقم ثلاثي متاح لهذا الاسم.",
+    staffDuplicateTitle: "راجع بيانات الموظف",
+    staffDuplicateName: "هذا الموظف موجود بالفعل في هذه الصيدلية.",
+    staffDuplicatePhone: "رقم الموبايل ده مسجل بالفعل لحساب آخر.",
+    staffDuplicateOk: "حسناً",
     staffCreateButton: "إنشاء بادج موظف",
     staffListTitle: "بادجات الموظفين",
     staffNoMembers: "لسه مفيش موظفين. أنشئ حساباً من النموذج أعلاه.",
@@ -1496,6 +1504,7 @@ let phoneCountryCode = "EG";
 let generatedStaffEmailSuffix = null;
 let generatedStaffEmailBase = null;
 let existingStaffEmails = new Set();
+let existingStaffMembers = [];
 let issuedBadgeStaffName = "";
 const regionLookupCache = new Map();
 const cityLookupCache = new Map();
@@ -2110,6 +2119,7 @@ function updateStaffEmailPreview() {
 }
 
 function updateStaffNameSuggestions(staffMembers) {
+  existingStaffMembers = staffMembers;
   existingStaffEmails = new Set(
     staffMembers.map((staff) => staff.email?.toLowerCase()).filter(Boolean)
   );
@@ -2123,6 +2133,37 @@ function updateStaffNameSuggestions(staffMembers) {
     option.value = name;
     suggestions.append(option);
   });
+}
+
+function normalizeStaffName(name) {
+  return String(name || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function normalizeStaffPhone(phone) {
+  return String(phone || "")
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/\D/g, "");
+}
+
+function getStaffDuplicateWarnings(name, phone) {
+  const normalizedName = normalizeStaffName(name);
+  const normalizedPhone = normalizeStaffPhone(phone);
+  const warnings = [];
+
+  if (existingStaffMembers.some((staff) => normalizeStaffName(staff.name) === normalizedName)) {
+    warnings.push(translations[language].staffDuplicateName);
+  }
+  if (normalizedPhone && existingStaffMembers.some((staff) => normalizeStaffPhone(staff.phone) === normalizedPhone)) {
+    warnings.push(translations[language].staffDuplicatePhone);
+  }
+
+  return warnings;
+}
+
+function showStaffDuplicateWarning(messages) {
+  document.querySelector(".staff-duplicate-message").textContent = messages.join("\n");
+  document.querySelector(".staff-duplicate-dialog").showModal();
 }
 
 async function loadStaffRoster() {
@@ -4400,6 +4441,11 @@ if (authForm) authForm.addEventListener("submit", async (event) => {
 });
 
 const staffCreateForm = document.querySelector(".staff-create-form");
+const staffDuplicateDialog = document.querySelector(".staff-duplicate-dialog");
+document.querySelector(".staff-duplicate-ok")?.addEventListener("click", () => {
+  staffDuplicateDialog.close();
+});
+
 staffCreateForm?.elements.namedItem("name")?.addEventListener("input", () => {
   try {
     updateStaffEmailPreview();
@@ -4473,6 +4519,12 @@ if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) =>
   }
   if (!staffCreateForm.reportValidity() || !selectedPharmacyId) return;
   const formData = new FormData(staffCreateForm);
+  const duplicateWarnings = getStaffDuplicateWarnings(formData.get("name"), formData.get("phone"));
+  if (duplicateWarnings.length) {
+    showStaffDuplicateWarning(duplicateWarnings);
+    return;
+  }
+
   const button = staffCreateForm.querySelector("button[type='submit']");
   button.disabled = true;
   try {
@@ -4504,8 +4556,12 @@ if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) =>
     await loadStaffRoster();
   } catch (error) {
     console.error("Pharmora staff creation failed.", error);
-    document.querySelector(".staff-manager-notice").textContent =
-      error.message || translations[language].staffManagerFailed;
+    if (error.validationErrors?.phone) {
+      showStaffDuplicateWarning([translations[language].staffDuplicatePhone]);
+    } else {
+      document.querySelector(".staff-manager-notice").textContent =
+        error.message || translations[language].staffManagerFailed;
+    }
   } finally {
     button.disabled = false;
   }
