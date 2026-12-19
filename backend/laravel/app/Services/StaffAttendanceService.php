@@ -86,6 +86,27 @@ class StaffAttendanceService
             if ($startedAt->greaterThan($now)) {
                 $startedAt = $now;
             }
+            $lastSeenAt = isset($apiToken->last_used_at) && $apiToken->last_used_at !== null
+                ? CarbonImmutable::parse($apiToken->last_used_at, 'UTC')
+                : $startedAt;
+            $endedAt = $lastSeenAt->addMinutes(self::IDLE_TIMEOUT_MINUTES);
+            if ($endedAt->lessThanOrEqualTo($now)) {
+                if ($endedAt->lessThan($startedAt)) {
+                    $endedAt = $startedAt;
+                }
+                DB::table('staff_attendance_sessions')->insert([
+                    'user_id' => $user->id,
+                    'pharmacy_id' => $pharmacyId,
+                    'api_token_id' => $apiToken->id,
+                    'started_at' => $startedAt,
+                    'last_seen_at' => $lastSeenAt,
+                    'ended_at' => $endedAt,
+                    'created_at' => $startedAt,
+                    'updated_at' => $now,
+                ]);
+
+                return false;
+            }
 
             DB::table('staff_attendance_sessions')->insert([
                 'user_id' => $user->id,

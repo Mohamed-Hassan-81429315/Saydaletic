@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Pharmacy;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -63,6 +64,16 @@ class StaffQrAuthTest extends TestCase
             $table->string('name', 80);
             $table->timestamp('last_used_at')->nullable();
             $table->timestamp('expires_at');
+            $table->timestamps();
+        });
+        Schema::create('staff_attendance_sessions', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->unsignedBigInteger('api_token_id')->unique();
+            $table->timestamp('started_at');
+            $table->timestamp('last_seen_at');
+            $table->timestamp('ended_at')->nullable();
             $table->timestamps();
         });
         Schema::create('sessions', function (Blueprint $table): void {
@@ -198,6 +209,134 @@ class StaffQrAuthTest extends TestCase
         ]);
         $this->postJson('/api/v1/auth/staff/qr', ['credential' => $credential])->assertUnauthorized();
         $this->withToken($staffToken)->getJson('/api/v1/me')->assertUnauthorized();
+    }
+
+    public function test_staff_login_heartbeat_and_logout_record_attendance(): void
+    {
+        $created = $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Attendance Staff',
+                'phone' => '+15550000039',
+                'email' => 'attendance-staff-123@gmail.com',
+            ])
+            ->assertCreated();
+        $staffId = $created->json('data.user.id');
+        $credential = $created->json('data.badge.credential');
+        $token = $this->postJson('/api/v1/auth/staff/qr', ['credential' => $credential])
+            ->assertOk()
+            ->json('data.token');
+
+        $session = DB::table('staff_attendance_sessions')->where('user_id', $staffId)->first();
+        $this->assertNotNull($session);
+        $this->assertNull($session->ended_at);
+
+        $this->withToken($token)->postJson('/api/v1/attendance/heartbeat')->assertOk();
+        $this->withToken($token)->postJson('/api/v1/auth/logout')->assertOk();
+
+        $session = DB::table('staff_attendance_sessions')->where('id', $session->id)->first();
+        $this->assertNotNull($session->ended_at);
+        $this->assertDatabaseMissing('api_tokens', ['token_hash' => hash('sha256', $token)]);
+    }
+
+    public function test_inactive_staff_session_is_automatically_closed_and_token_revoked(): void
+    {
+        $created = $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Inactive Attendance Staff',
+                'phone' => '+15550000040',
+                'email' => 'inactive-attendance-123@gmail.com',
+            ])
+            ->assertCreated();
+        $staffId = $created->json('data.user.id');
+        $token = $this->postJson('/api/v1/auth/staff/qr', [
+            'credential' => $created->json('data.badge.credential'),
+        ])->assertOk()->json('data.token');
+        $session = DB::table('staff_attendance_sessions')->where('user_id', $staffId)->first();
+        $lastSeenAt = CarbonImmutable::now('UTC')->subMinutes(16);
+        DB::table('staff_attendance_sessions')->where('id', $session->id)->update([
+            'last_seen_at' => $lastSeenAt,
+        ]);
+
+        $this->withToken($token)->getJson('/api/v1/me')->assertUnauthorized();
+
+        $session = DB::table('staff_attendance_sessions')->where('id', $session->id)->first();
+        $this->assertSame(
+            $lastSeenAt->addMinutes(15)->format('Y-m-d H:i:s'),
+            CarbonImmutable::parse($session->ended_at, 'UTC')->format('Y-m-d H:i:s')
+        );
+        $this->assertDatabaseMissing('api_tokens', ['token_hash' => hash('sha256', $token)]);
+    }
+
+    public function test_attendance_report_merges_overlapping_sessions_and_calculates_workday_average(): void
+    {
+        $created = $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Report Attendance Staff',
+                'phone' => '+15550000041',
+                'email' => 'report-attendance-123@gmail.com',
+            ])
+            ->assertCreated();
+        $staffId = $created->json('data.user.id');
+        $this->postJson('/api/v1/auth/staff/qr', [
+            'credential' => $created->json('data.badge.credential'),
+        ])->assertOk();
+        $session = DB::table('staff_attendance_sessions')->where('user_id', $staffId)->first();
+        $reportDay = CarbonImmutable::now('UTC')->subDay()->startOfDay();
+        $firstStart = $reportDay->addHours(8);
+        $firstEnd = $reportDay->addHours(12);
+        DB::table('staff_attendance_sessions')->where('id', $session->id)->update([
+            'started_at' => $firstStart,
+            'last_seen_at' => $firstEnd,
+            'ended_at' => $firstEnd,
+        ]);
+        DB::table('staff_attendance_sessions')->insert([
+            'user_id' => $staffId,
+            'pharmacy_id' => $this->pharmacy->id,
+            'api_token_id' => 999999,
+            'started_at' => $reportDay->addHours(10),
+            'last_seen_at' => $reportDay->addHours(14),
+            'ended_at' => $reportDay->addHours(14),
+            'created_at' => $firstStart,
+            'updated_at' => $firstEnd,
+        ]);
+
+        $report = $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/attendance?from={$reportDay->toDateString()}&to={$reportDay->toDateString()}&timezone=UTC")
+            ->assertOk()
+            ->json('data.period.staff.0');
+
+        $this->assertSame($staffId, $report['user_id']);
+        $this->assertSame(1, $report['work_days']);
+        $this->assertEquals(6, $report['total_hours']);
+        $this->assertEquals(6, $report['average_hours_per_work_day']);
+        $this->assertSame($firstStart->toIso8601String(), $report['first_login_at']);
+    }
+
+    public function test_attendance_report_requires_a_complete_period_and_pharmacy_ownership(): void
+    {
+        $this->withToken($this->ownerToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/attendance?from=2026-01-01&timezone=UTC")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['period']);
+
+        $otherOwner = User::query()->create([
+            'name' => 'Other Owner',
+            'email' => 'attendance-other@example.test',
+            'phone' => '+15550000042',
+            'password' => Hash::make('owner-password'),
+            'role' => 'pharmacist',
+        ]);
+        DB::table('api_tokens')->insert([
+            'user_id' => $otherOwner->id,
+            'token_hash' => hash('sha256', 'attendance-other-owner-token'),
+            'name' => 'test',
+            'expires_at' => now()->addDay(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->withToken('attendance-other-owner-token')
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/attendance?timezone=UTC")
+            ->assertNotFound();
     }
 
     public function test_owner_cannot_delete_a_staff_member_from_another_pharmacy(): void

@@ -563,6 +563,77 @@
               </article>
             </div>
 
+            <section class="attendance-section" aria-labelledby="attendance-title">
+              <div class="attendance-heading">
+                <div>
+                  <h3 id="attendance-title" data-i18n="attendanceTitle">Staff attendance</h3>
+                  <p data-i18n="attendancePolicy">Attendance starts at sign-in. Staff activity is checked every minute; 15 minutes without activity ends the session. “No sign-in recorded” does not mean absent.</p>
+                </div>
+                <form class="attendance-period-form">
+                  <label class="form-field">
+                    <span data-i18n="attendanceFrom">From</span>
+                    <input name="from" type="date" required />
+                  </label>
+                  <label class="form-field">
+                    <span data-i18n="attendanceTo">To</span>
+                    <input name="to" type="date" required />
+                  </label>
+                  <button class="button button-outline" type="submit" data-i18n="attendanceApply">Show period</button>
+                </form>
+              </div>
+              <p class="attendance-notice" role="status" aria-live="polite"></p>
+              <div class="attendance-periods">
+                <section class="attendance-period" aria-labelledby="attendance-today-title">
+                  <h4 id="attendance-today-title" data-i18n="attendanceToday">Today</h4>
+                  <div class="attendance-table-wrap">
+                    <table class="attendance-table">
+                      <thead><tr>
+                        <th scope="col" data-i18n="attendanceStaff">Staff member</th>
+                        <th scope="col" data-i18n="attendanceFirstLogin">First sign-in</th>
+                        <th scope="col" data-i18n="attendanceHours">Hours</th>
+                        <th scope="col" data-i18n="attendanceWorkDays">Work days</th>
+                        <th scope="col" data-i18n="attendanceAverage">Avg / work day</th>
+                        <th scope="col" data-i18n="attendanceStatus">Status</th>
+                      </tr></thead>
+                      <tbody data-attendance-table="today"></tbody>
+                    </table>
+                  </div>
+                </section>
+                <section class="attendance-period" aria-labelledby="attendance-month-title">
+                  <h4 id="attendance-month-title" data-i18n="attendanceMonth">This month</h4>
+                  <div class="attendance-table-wrap">
+                    <table class="attendance-table">
+                      <thead><tr>
+                        <th scope="col" data-i18n="attendanceStaff">Staff member</th>
+                        <th scope="col" data-i18n="attendanceFirstLogin">First sign-in</th>
+                        <th scope="col" data-i18n="attendanceHours">Hours</th>
+                        <th scope="col" data-i18n="attendanceWorkDays">Work days</th>
+                        <th scope="col" data-i18n="attendanceAverage">Avg / work day</th>
+                        <th scope="col" data-i18n="attendanceStatus">Status</th>
+                      </tr></thead>
+                      <tbody data-attendance-table="month"></tbody>
+                    </table>
+                  </div>
+                </section>
+                <section class="attendance-period" aria-labelledby="attendance-custom-title">
+                  <h4 id="attendance-custom-title" data-i18n="attendancePeriod">Selected period</h4>
+                  <div class="attendance-table-wrap">
+                    <table class="attendance-table">
+                      <thead><tr>
+                        <th scope="col" data-i18n="attendanceStaff">Staff member</th>
+                        <th scope="col" data-i18n="attendanceFirstLogin">First sign-in</th>
+                        <th scope="col" data-i18n="attendanceHours">Hours</th>
+                        <th scope="col" data-i18n="attendanceWorkDays">Work days</th>
+                        <th scope="col" data-i18n="attendanceAverage">Avg / work day</th>
+                        <th scope="col" data-i18n="attendanceStatus">Status</th>
+                      </tr></thead>
+                      <tbody data-attendance-table="period"></tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+            </section>
+
             <section class="inventory-section" aria-labelledby="inventory-title">
               <div class="inventory-section-heading">
                 <div>

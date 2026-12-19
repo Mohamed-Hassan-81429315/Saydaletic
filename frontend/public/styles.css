@@ -706,6 +706,26 @@ body.dark-mode .password-toggle:hover { background: #214f49; }
 .dashboard-metric > span { color: var(--muted); font-size: 10px; line-height: 1.4; }
 .dashboard-metric > strong { color: var(--deep-teal); font: 800 24px/1 "Manrope", "Tajawal", sans-serif; }
 .dashboard-metric.is-warning > strong { color: #b26148; }
+.attendance-section { margin-top: 24px; padding-top: 23px; border-top: 1px solid var(--line); }
+.attendance-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.attendance-heading h3, .attendance-period h4 { margin: 0; color: var(--deep-teal); font-size: 15px; }
+.attendance-heading p { max-width: 650px; margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+.attendance-period-form { display: grid; grid-template-columns: repeat(2, minmax(125px, 1fr)) auto; align-items: end; gap: 8px; }
+.attendance-period-form .form-field { margin: 0; }
+.attendance-period-form .form-field > input { height: 38px; }
+.attendance-period-form > .button { min-height: 38px; white-space: nowrap; }
+.attendance-notice { min-height: 0; margin: 0; color: #b26148; font-size: 10px; line-height: 1.5; }
+.attendance-notice:not(:empty) { margin-top: 8px; }
+.attendance-periods { display: grid; gap: 18px; margin-top: 16px; }
+.attendance-period { min-width: 0; }
+.attendance-period h4 { margin-bottom: 8px; font-size: 12px; }
+.attendance-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.attendance-table { width: 100%; min-width: 660px; border-collapse: collapse; text-align: start; }
+.attendance-table th, .attendance-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 10px; text-align: start; white-space: nowrap; }
+.attendance-table th { background: var(--page); color: var(--muted); font-size: 9px; font-weight: 700; }
+.attendance-table tbody tr:last-child td { border-bottom: 0; }
+.attendance-table td:first-child { color: var(--deep-teal); font-weight: 700; }
+.attendance-table .attendance-empty { padding: 16px; color: var(--muted); font-weight: 400; text-align: center; }
 .inventory-section, .team-section { margin-top: 24px; padding-top: 23px; border-top: 1px solid var(--line); }
 .inventory-section-heading h3, .team-section > h3 { margin: 0; color: var(--deep-teal); font-size: 15px; }
 .inventory-section-heading p, .team-section-intro { margin: 5px 0 15px; color: var(--muted); font-size: 10px; line-height: 1.6; }
@@ -860,7 +880,7 @@ body.dark-mode .form-field > input[type="file"]::file-selector-button, body.dark
 body.dark-mode .register-brand-remove { background: #563d36; color: #ffc0a5; }
 body.dark-mode .register-brand-error { color: #ffb4a2; }
 body.dark-mode .form-notice, body.dark-mode .staff-badge-status { color: #ffb4a2; }
-body.dark-mode .staff-create-form, body.dark-mode .medicine-create-form, body.dark-mode .dashboard-metric, body.dark-mode .inventory-table th, body.dark-mode .qr-camera-panel, body.dark-mode .staff-signed-in { background: #0e2b56; }
+body.dark-mode .staff-create-form, body.dark-mode .medicine-create-form, body.dark-mode .dashboard-metric, body.dark-mode .inventory-table th, body.dark-mode .attendance-table th, body.dark-mode .qr-camera-panel, body.dark-mode .staff-signed-in { background: #0e2b56; }
 body.dark-mode .account-notifications { background: #102f60; }
 body.dark-mode .account-notification-card { background: #0e2b56; }
 body.dark-mode .medicine-barcode-entry > input { border-color: #36577c; }
@@ -964,6 +984,9 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
 
 @media (max-width: 640px) {
   .section-wrap, .site-header { width: calc(100% - 36px); }
+  .attendance-heading { flex-direction: column; }
+  .attendance-period-form { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .attendance-period-form > .button { grid-column: 1 / -1; }
   .site-header { min-height: 70px; gap: 9px; }
   .brand { gap: 7px; }
   .brand-logo { width: 38px; height: 38px; }

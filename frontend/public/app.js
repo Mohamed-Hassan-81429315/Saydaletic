@@ -341,6 +341,26 @@ const translations = {
     dashboardExpiringSoon: "Expiring in 90 days",
     dashboardStaffCount: "Team members",
     dashboardNeedsApproval: "Inventory and staff tools are available after the pharmacy is approved.",
+    attendanceTitle: "Staff attendance",
+    attendancePolicy: "Attendance starts at sign-in. Staff activity is checked every minute; 15 minutes without activity ends the session. “No sign-in recorded” does not mean absent.",
+    attendanceFrom: "From",
+    attendanceTo: "To",
+    attendanceApply: "Show period",
+    attendanceToday: "Today",
+    attendanceMonth: "This month",
+    attendancePeriod: "Selected period",
+    attendanceStaff: "Staff member",
+    attendanceFirstLogin: "First sign-in",
+    attendanceHours: "Hours",
+    attendanceWorkDays: "Work days",
+    attendanceAverage: "Avg / work day",
+    attendanceStatus: "Status",
+    attendanceClockedIn: "Clocked in",
+    attendanceSignedOut: "Signed out",
+    attendanceNoSignIn: "No sign-in recorded",
+    attendanceNoStaff: "No staff members to report.",
+    attendanceLoadFailed: "Attendance could not be loaded. Please try again.",
+    attendanceExpired: "Your session ended after 15 minutes without activity. Please sign in again.",
     accountNotificationsTitle: "Account notifications",
     accountNotificationsEmpty: "There are no notifications yet.",
     accountNotificationsFailed: "Could not load your notifications.",
@@ -837,6 +857,26 @@ const translations = {
     dashboardExpiringSoon: "تنتهي خلال ٩٠ يوماً",
     dashboardStaffCount: "أعضاء الفريق",
     dashboardNeedsApproval: "تتاح إدارة المخزون والموظفين بعد الموافقة على الصيدلية.",
+    attendanceTitle: "حضور الموظفين",
+    attendancePolicy: "يبدأ تسجيل الحضور عند تسجيل الدخول. نتحقق من النشاط كل دقيقة، وينتهي التسجيل بعد ١٥ دقيقة من عدم النشاط. «لا يوجد تسجيل دخول» لا يعني أن الموظف غائب.",
+    attendanceFrom: "من",
+    attendanceTo: "إلى",
+    attendanceApply: "عرض الفترة",
+    attendanceToday: "اليوم",
+    attendanceMonth: "هذا الشهر",
+    attendancePeriod: "الفترة المحددة",
+    attendanceStaff: "الموظف",
+    attendanceFirstLogin: "أول تسجيل دخول",
+    attendanceHours: "الساعات",
+    attendanceWorkDays: "أيام العمل",
+    attendanceAverage: "المتوسط / يوم عمل",
+    attendanceStatus: "الحالة",
+    attendanceClockedIn: "مسجّل حالياً",
+    attendanceSignedOut: "سجّل الخروج",
+    attendanceNoSignIn: "لا يوجد تسجيل دخول",
+    attendanceNoStaff: "لا يوجد موظفون لعرض بياناتهم.",
+    attendanceLoadFailed: "تعذّر تحميل الحضور. حاول مرة أخرى.",
+    attendanceExpired: "انتهت جلستك بعد ١٥ دقيقة من عدم النشاط. سجّل الدخول مرة أخرى.",
     accountNotificationsTitle: "إشعارات الحساب",
     accountNotificationsEmpty: "لا توجد إشعارات حتى الآن.",
     accountNotificationsFailed: "تعذر تحميل الإشعارات.",
@@ -1516,6 +1556,9 @@ let medicineBarcodeScannerGeneration = 0;
 let managerPharmacies = [];
 let selectedPharmacyId = null;
 let pharmacyDashboardSummary = {};
+let staffAttendanceReport = null;
+let staffAttendanceHeartbeatTimer = null;
+let staffAttendanceHeartbeatGeneration = 0;
 let phoneCountryCode = "EG";
 let generatedStaffEmailSuffix = null;
 let generatedStaffEmailBase = null;
@@ -1712,6 +1755,11 @@ function setLanguage(nextLanguage, updateUrl = true) {
   if (authForm) updateAuthView();
   if (staffManager && !staffManager.hidden && selectedPharmacyId) {
     updateDashboardMetrics(pharmacyDashboardSummary);
+    if (staffAttendanceReport) renderStaffAttendance(staffAttendanceReport);
+    if (staffAttendanceReport) {
+      document.querySelector("#attendance-custom-title").textContent =
+        `${translate("attendancePeriod")} · ${staffAttendanceReport.period.from} – ${staffAttendanceReport.period.to}`;
+    }
     loadMedicineInventory().catch((error) => {
       console.error("Pharmora medicine inventory refresh failed.", error);
       document.querySelector(".medicine-notice").textContent =
@@ -2586,7 +2634,8 @@ async function refreshSelectedPharmacy() {
     await Promise.all([
       loadStaffRoster(),
       loadMedicineInventory(),
-      loadPharmacyDashboard()
+      loadPharmacyDashboard(),
+      loadStaffAttendance()
     ]);
   } catch (error) {
     console.error("Pharmora staff roster request failed.", error);
@@ -2594,6 +2643,123 @@ async function refreshSelectedPharmacy() {
       ? translations[language].apiConnectionError
       : error.message || translations[language].staffManagerFailed;
   }
+}
+
+function localDateInputValue(date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+async function loadStaffAttendance(from = null, to = null) {
+  const noticeElement = document.querySelector(".attendance-notice");
+  const fromInput = document.querySelector('.attendance-period-form input[name="from"]');
+  const toInput = document.querySelector('.attendance-period-form input[name="to"]');
+  const today = localDateInputValue(new Date());
+  if (!fromInput.value || !toInput.value) {
+    fromInput.value = `${today.slice(0, 7)}-01`;
+    toInput.value = today;
+  }
+
+  const params = new URLSearchParams({
+    from: from || fromInput.value,
+    to: to || toInput.value,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+  });
+  try {
+    const result = await requestApi(`/pharmacies/${selectedPharmacyId}/attendance?${params}`);
+    staffAttendanceReport = result.data;
+    noticeElement.textContent = "";
+    renderStaffAttendance(staffAttendanceReport);
+  } catch (error) {
+    console.error("Pharmora attendance report request failed.", error);
+    noticeElement.textContent = error instanceof TypeError
+      ? translations[language].apiConnectionError
+      : error.message || translate("attendanceLoadFailed");
+  }
+}
+
+function renderStaffAttendance(report) {
+  if (!report) return;
+  const locale = window.habbatyPageController.getLanguageTag(language);
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: report.timezone
+  });
+  const numberFormatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  document.querySelectorAll("[data-attendance-table]").forEach((tableBody) => {
+    const period = tableBody.dataset.attendanceTable;
+    const rows = report[period]?.staff || [];
+    tableBody.replaceChildren();
+    if (!rows.length) {
+      const emptyRow = document.createElement("tr");
+      const emptyCell = document.createElement("td");
+      emptyCell.colSpan = 6;
+      emptyCell.className = "attendance-empty";
+      emptyCell.textContent = translate("attendanceNoStaff");
+      emptyRow.append(emptyCell);
+      tableBody.append(emptyRow);
+      return;
+    }
+
+    rows.forEach((staff) => {
+      const row = document.createElement("tr");
+      const firstLogin = staff.first_login_at
+        ? dateFormatter.format(new Date(staff.first_login_at))
+        : "—";
+      const status = staff.is_clocked_in
+        ? translate("attendanceClockedIn")
+        : staff.total_seconds > 0
+          ? translate("attendanceSignedOut")
+          : translate("attendanceNoSignIn");
+      [
+        staff.name,
+        firstLogin,
+        numberFormatter.format(staff.total_hours),
+        numberFormatter.format(staff.work_days),
+        numberFormatter.format(staff.average_hours_per_work_day),
+        status
+      ].forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = String(value);
+        row.append(cell);
+      });
+      tableBody.append(row);
+    });
+  });
+  const periodTitle = document.querySelector("#attendance-custom-title");
+  if (periodTitle) {
+    periodTitle.textContent = `${translate("attendancePeriod")} · ${report.period.from} – ${report.period.to}`;
+  }
+}
+
+function stopStaffAttendanceHeartbeat() {
+  staffAttendanceHeartbeatGeneration++;
+  if (staffAttendanceHeartbeatTimer !== null) {
+    window.clearInterval(staffAttendanceHeartbeatTimer);
+    staffAttendanceHeartbeatTimer = null;
+  }
+}
+
+function startStaffAttendanceHeartbeat() {
+  stopStaffAttendanceHeartbeat();
+  const generation = staffAttendanceHeartbeatGeneration;
+  staffAttendanceHeartbeatTimer = window.setInterval(async () => {
+    if (generation !== staffAttendanceHeartbeatGeneration || !sessionStorage.getItem("habbaty_api_token")) {
+      return;
+    }
+    try {
+      await requestApi("/attendance/heartbeat", { method: "POST" });
+    } catch (error) {
+      if (generation !== staffAttendanceHeartbeatGeneration || error.status !== 401) {
+        console.error("Pharmora attendance heartbeat failed.", error);
+        return;
+      }
+      stopStaffAttendanceHeartbeat();
+      clearLocalSessionState();
+      showView("login", false);
+      notice.textContent = translate("attendanceExpired");
+    }
+  }, 60_000);
 }
 
 async function startQrScanner() {
@@ -2696,6 +2862,7 @@ function getQrCameraErrorMessage(error) {
 async function signOut() {
   const token = sessionStorage.getItem("habbaty_api_token");
   let serverSignOutFailed = false;
+  stopStaffAttendanceHeartbeat();
   stopQrScanner();
   stopMedicineBarcodeScanner();
   if (token) {
@@ -2706,9 +2873,17 @@ async function signOut() {
       serverSignOutFailed = true;
     }
   }
+  clearLocalSessionState();
+  showView("login", false);
+  if (serverSignOutFailed) notice.textContent = translations[language].staffLogoutFailed;
+}
+
+function clearLocalSessionState() {
+  stopStaffAttendanceHeartbeat();
   sessionStorage.removeItem("habbaty_api_token");
   managerPharmacies = [];
   selectedPharmacyId = null;
+  staffAttendanceReport = null;
   document.querySelector(".issued-badge-code").value = "";
   document.querySelector(".issued-badge-qr").getContext("2d").clearRect(0, 0, 220, 220);
   document.querySelectorAll(".account-notification-list").forEach((list) => list.replaceChildren());
@@ -2719,8 +2894,8 @@ async function signOut() {
   staffManager.hidden = true;
   staffSignedIn.hidden = true;
   authForm.hidden = false;
-  showView("login", false);
-  if (serverSignOutFailed) notice.textContent = translations[language].staffLogoutFailed;
+  document.querySelector(".auth-tabs").hidden = false;
+  document.querySelector(".auth-switch").hidden = false;
 }
 
 function getFormDataHelper() {
@@ -4546,6 +4721,7 @@ if (authForm) authForm.addEventListener("submit", async (event) => {
       staffSignedIn.hidden = false;
       document.querySelector(".auth-subtitle").textContent = translations[language].staffSignedIn;
       void loadAccountNotifications();
+      startStaffAttendanceHeartbeat();
       return;
     }
     await loadStaffManager();
@@ -4558,6 +4734,13 @@ if (authForm) authForm.addEventListener("submit", async (event) => {
 });
 
 const staffCreateForm = document.querySelector(".staff-create-form");
+document.querySelector(".attendance-period-form")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(event.currentTarget);
+  const from = String(formData.get("from") || "");
+  const to = String(formData.get("to") || "");
+  void loadStaffAttendance(from, to);
+});
 const staffDuplicateDialog = document.querySelector(".staff-duplicate-dialog");
 document.querySelector(".staff-duplicate-ok")?.addEventListener("click", () => {
   staffDuplicateDialog.close();

@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\StaffAttendanceService;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ApiTokenAuth
 {
+    public function __construct(private StaffAttendanceService $staffAttendance)
+    {
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         $plainTextToken = $request->bearerToken();
@@ -32,7 +38,16 @@ class ApiTokenAuth
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        DB::table('api_tokens')->where('id', $token->id)->update(['last_used_at' => now()]);
+        $now = CarbonImmutable::now('UTC');
+        if (! $this->staffAttendance->touchOrStart($user, $token, $now)) {
+            DB::table('api_tokens')->where('id', $token->id)->delete();
+
+            return response()->json([
+                'message' => 'Your staff attendance session expired after inactivity. Please sign in again.',
+            ], 401);
+        }
+
+        DB::table('api_tokens')->where('id', $token->id)->update(['last_used_at' => $now]);
         $request->attributes->set('apiUser', $user);
         $request->attributes->set('apiTokenId', $token->id);
 

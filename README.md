@@ -41,7 +41,15 @@ The platform supports both Arabic and English interfaces, with RTL support for A
 - Reissue or revoke staff badges.
 - Automatic session invalidation when badges are revoked or reissued.
 
-### 3. Secure Authentication
+### 3. Staff Attendance
+
+- Staff attendance sessions begin at sign-in and end at sign-out.
+- A one-minute activity heartbeat keeps an active shift open; 15 minutes without activity closes the session.
+- Pharmacists can review daily hours, month-to-date averages per recorded workday, and a timezone-aware custom period (up to 366 days).
+- A day without a recorded sign-in is shown as such; it is not treated as an absence because the system does not define staff schedules.
+- Deployments using the Laravel API must apply the attendance migration with `cd backend/laravel && php artisan migrate --force`.
+
+### 4. Secure Authentication
 
 - User registration and login.
 - Bearer-token authentication.
@@ -50,7 +58,7 @@ The platform supports both Arabic and English interfaces, with RTL support for A
 - Expiring password-reset codes.
 - Session revocation after successful password resets.
 
-### 4. Platform Administration
+### 5. Platform Administration
 
 - Dedicated platform-owner dashboard.
 - Pharmacy management and review.
@@ -59,7 +67,7 @@ The platform supports both Arabic and English interfaces, with RTL support for A
 - Platform activity logs.
 - Protected administrative operations.
 
-### 5. Bilingual Experience
+### 6. Bilingual Experience
 
 - Arabic and English interfaces.
 - Right-to-left Arabic layouts.

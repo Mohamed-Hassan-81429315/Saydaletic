@@ -18,6 +18,7 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware('api.token')->group(function (): void {
         Route::post('/auth/logout', [ApiController::class, 'logout']);
+        Route::post('/attendance/heartbeat', [ApiController::class, 'staffAttendanceHeartbeat']);
         Route::get('/me', [ApiController::class, 'me']);
         Route::get('/notifications', [ApiController::class, 'accountNotifications']);
         Route::patch('/notifications/{notificationId}/read', [ApiController::class, 'markAccountNotificationRead'])
@@ -32,6 +33,8 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/pharmacies/{pharmacyId}/inventory', [ApiController::class, 'createMedicine'])
             ->whereNumber('pharmacyId');
         Route::get('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'staff'])
+            ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/attendance', [ApiController::class, 'staffAttendance'])
             ->whereNumber('pharmacyId');
         Route::post('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'createStaff'])
             ->whereNumber('pharmacyId');

@@ -1192,6 +1192,7 @@ class ApiController extends Controller
             $account->forceFill(['is_active' => $isActive])->save();
             if (! $isActive) {
                 DB::table('api_tokens')->where('user_id', $account->id)->delete();
+                $this->staffAttendance->closeForUser($account->id, CarbonImmutable::now('UTC'));
                 DB::table('staff_qr_badges')
                     ->where('user_id', $account->id)
                     ->whereNull('revoked_at')
