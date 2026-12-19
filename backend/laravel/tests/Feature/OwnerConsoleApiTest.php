@@ -163,6 +163,11 @@ class OwnerConsoleApiTest extends TestCase
             ->assertJsonPath('data.0.owner_name', 'Console Owner');
 
         $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/pharmacies?license_within_days=60')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2);
+
+        $this->withToken($this->ownerToken)
             ->getJson('/api/v1/pharmacies/1')
             ->assertOk()
             ->assertJsonPath('data.license_number', 'LIC-100');
@@ -177,6 +182,58 @@ class OwnerConsoleApiTest extends TestCase
             'pharmacy_id' => 1,
             'action' => 'pharmacy.rejected',
         ]);
+    }
+
+    public function test_owner_lists_new_pharmacies_registered_by_other_accounts(): void
+    {
+        $pharmacist = User::query()->where('role', 'pharmacist')->firstOrFail();
+        $newPharmacy = Pharmacy::query()->create([
+            'owner_id' => $pharmacist->id,
+            'name' => 'Newly Registered Pharmacy',
+            'city' => 'Mansoura',
+            'status' => 'review',
+        ]);
+
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/pharmacies?page=1&limit=100')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 4)
+            ->assertJsonFragment([
+                'id' => $newPharmacy->id,
+                'name' => 'Newly Registered Pharmacy',
+                'owner_name' => 'Pharmacist',
+            ]);
+
+        $this->withToken('pharmacist-test-token')
+            ->getJson('/api/v1/pharmacies?page=1&limit=100')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.name', 'Newly Registered Pharmacy');
+    }
+
+    public function test_owner_can_filter_accounts_by_role(): void
+    {
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/accounts?role=pharmacist')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.role', 'pharmacist')
+            ->assertJsonPath('data.0.name', 'Pharmacist');
+
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/accounts?role=invalid')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['role']);
+    }
+
+    public function test_owner_cannot_deactivate_the_last_active_platform_owner(): void
+    {
+        $this->withToken($this->ownerToken)
+            ->patchJson('/api/v1/accounts/1', ['is_active' => false])
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'The last active platform owner cannot be deactivated.');
+
+        $this->assertDatabaseHas('users', ['id' => 1, 'is_active' => true]);
     }
 
     public function test_owner_can_deactivate_and_reactivate_accounts_but_not_the_last_owner(): void

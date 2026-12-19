@@ -176,8 +176,20 @@ class StaffAttendanceService
                 $endedAt = $startedAt;
             }
 
-            $this->closeSession($session->id, $endedAt, $now);
-            if ($session->api_token_id !== null) {
+            $closed = DB::table('staff_attendance_sessions')
+                ->where('id', $session->id)
+                ->whereNull('ended_at')
+                ->where(function ($query) use ($cutoff, $now): void {
+                    $query->where('last_seen_at', '<=', $cutoff)
+                        ->orWhereNotExists(function ($tokenQuery) use ($now): void {
+                            $tokenQuery->selectRaw('1')
+                                ->from('api_tokens')
+                                ->whereColumn('api_tokens.id', 'staff_attendance_sessions.api_token_id')
+                                ->where('api_tokens.expires_at', '>', $now);
+                        });
+                })
+                ->update(['ended_at' => $endedAt, 'updated_at' => $now]);
+            if ($closed > 0) {
                 DB::table('api_tokens')->where('id', $session->api_token_id)->delete();
             }
         }

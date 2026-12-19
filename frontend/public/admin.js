@@ -43,6 +43,10 @@ const copy = {
     detailCaption: "Pharmacy record · Owner console", suspendAccount: "Suspend account",
     registryTitle: "Pharmacies", pharmacyRecord: "Pharmacy record",
     ordersMonth: "Orders this month", rating: "Average rating", employees: "Employees",
+    staffMembersTitle: "Staff members", staffMembersSubtitle: "Attendance and working hours for this month.",
+    staffColumnName: "Staff member", staffColumnEmail: "Email", staffColumnPhone: "Phone",
+    staffWorkDays: "Work days", staffTotalHours: "Hours this month",
+    staffAverageHours: "Average hours / workday", staffEmpty: "No staff members are registered for this pharmacy.",
     lastActivity: "Last activity", licenseDetails: "License details",
     licenseRecordSubtitle: "Values stored in the database", licenseNumber: "License number",
     actionDetails: "View details", actionAccept: "Approve", actionReject: "Reject",
@@ -135,6 +139,10 @@ const copy = {
     detailCaption: "سجل الصيدلية · لوحة المالك", suspendAccount: "تعليق الحساب",
     registryTitle: "الصيدليات", pharmacyRecord: "سجل الصيدلية",
     ordersMonth: "طلبات هذا الشهر", rating: "متوسط التقييم", employees: "عدد الموظفين",
+    staffMembersTitle: "أعضاء فريق العمل", staffMembersSubtitle: "الحضور وساعات العمل خلال هذا الشهر.",
+    staffColumnName: "الموظف", staffColumnEmail: "البريد الإلكتروني", staffColumnPhone: "الهاتف",
+    staffWorkDays: "أيام العمل", staffTotalHours: "ساعات هذا الشهر",
+    staffAverageHours: "متوسط الساعات لكل يوم عمل", staffEmpty: "لا يوجد موظفون مسجلون لهذه الصيدلية.",
     lastActivity: "آخر نشاط", licenseDetails: "بيانات الترخيص",
     licenseRecordSubtitle: "القيم المسجلة في قاعدة البيانات", licenseNumber: "رقم الترخيص",
     actionDetails: "عرض التفاصيل", actionAccept: "قبول", actionReject: "رفض",
@@ -201,6 +209,7 @@ const state = {
   pages: { pharmacies: 1, requests: 1, licenses: 1, messages: 1, accounts: 1 },
   search: "",
   accountSearch: "",
+  accountRole: "all",
   detailSearch: "",
   detailFilter: "all",
   selectedId: null,
@@ -215,6 +224,7 @@ const state = {
   ownerNotifications: [],
   notificationAccountId: null,
   detailActivities: [],
+  detailStaff: [],
   monthlyRegistrations: [],
   currentPageData: [],
   metas: {
@@ -595,12 +605,66 @@ function renderDetail(pharmacy) {
   document.querySelector("[data-detail-reject]").hidden = pharmacy.status !== "review";
   renderDetailList();
   renderActivityList(document.querySelector("#detail-activity"), state.detailActivities);
+  renderDetailStaff();
+}
+
+function renderDetailStaff() {
+  const rows = document.querySelector("#detail-staff-rows");
+  if (!rows) return;
+  rows.replaceChildren();
+
+  if (!state.detailStaff.length) {
+    const row = document.createElement("tr");
+    const empty = document.createElement("td");
+    empty.colSpan = 6;
+    empty.className = "account-empty";
+    empty.textContent = text("staffEmpty");
+    row.append(empty);
+    rows.append(row);
+    return;
+  }
+
+  const locale = window.habbatyPageController.getLanguageTag(state.language);
+  const countFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const hoursFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  state.detailStaff.forEach((staff) => {
+    const attendance = staff.monthly || {};
+    const row = document.createElement("tr");
+    const name = document.createElement("strong");
+    name.className = "staff-member-name";
+    name.textContent = staff.name || "—";
+    const nameCell = document.createElement("td");
+    nameCell.append(name);
+    row.append(nameCell);
+
+    [staff.email || "—", staff.phone || "—"].forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    });
+
+    [
+      countFormat.format(Number(attendance.work_days || 0)),
+      hoursFormat.format(Number(attendance.total_hours || 0)),
+      hoursFormat.format(Number(attendance.average_hours_per_work_day || 0))
+    ].forEach((value) => {
+      const cell = document.createElement("td");
+      cell.className = "staff-hours-value";
+      cell.textContent = value;
+      row.append(cell);
+    });
+    rows.append(row);
+  });
 }
 
 function renderSummary() {
   if (!state.summary) return;
   const summary = state.summary;
-  const number = (value) => Number(value || 0).toLocaleString(state.language);
+  const numberFormat = new Intl.NumberFormat(
+    window.habbatyPageController.getLanguageTag(state.language),
+    { maximumFractionDigits: 0 }
+  );
+  const number = (value) => numberFormat.format(Number(value || 0));
   document.querySelector("#metric-total").textContent = number(summary.total);
   document.querySelector("#metric-active").textContent = number(summary.active);
   document.querySelector("#metric-pending").textContent = number(summary.pending);
@@ -634,9 +698,15 @@ function renderSummary() {
   document.querySelectorAll('[data-i18n="distributionSubtitle"]').forEach((element) => {
     element.textContent = text("distributionSubtitle");
   });
-  document.querySelector('[data-i18n="requestsPendingDate"]').textContent = text("requestsPendingDateTemplate", { count: number(summary.pending) });
-  document.querySelector('[data-i18n="notificationOne"]').textContent = text("notificationOneTemplate", { count: number(summary.licenses_expiring_30_days) });
-  document.querySelector('[data-i18n="notificationTwo"]').textContent = text("notificationTwoTemplate", { count: number(summary.pending) });
+  document.querySelectorAll('[data-i18n="requestsPendingDate"]').forEach((element) => {
+    element.textContent = text("requestsPendingDateTemplate", { count: number(summary.pending) });
+  });
+  document.querySelectorAll('[data-i18n="notificationOne"]').forEach((element) => {
+    element.textContent = text("notificationOneTemplate", { count: number(summary.licenses_expiring_30_days) });
+  });
+  document.querySelectorAll('[data-i18n="notificationTwo"]').forEach((element) => {
+    element.textContent = text("notificationTwoTemplate", { count: number(summary.pending) });
+  });
   document.querySelectorAll(".donut-chart").forEach((chart) => {
     chart.querySelector("strong").textContent = number(summary.total);
     const values = [summary.active, summary.pending, summary.rejected, summary.suspended].map(Number);
@@ -900,6 +970,7 @@ async function loadAccounts() {
     limit: String(pageSize)
   });
   if (state.accountSearch.trim()) params.set("search", state.accountSearch.trim());
+  if (state.accountRole !== "all") params.set("role", state.accountRole);
   const result = await request(`/accounts?${params}`);
   state.accounts = result.data || [];
   state.metas.accounts = result.meta || { page: 1, limit: pageSize, total: state.accounts.length, pages: 1 };
@@ -978,7 +1049,20 @@ async function loadDetail(id) {
   const result = await request(`/pharmacies/${encodeURIComponent(id)}`);
   const pharmacy = normalizePharmacy(result.data);
   state.selectedId = pharmacy.id;
-  state.detailActivities = await loadActivities(pharmacy.id);
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const [activities, staffResult, attendanceResult] = await Promise.all([
+    loadActivities(pharmacy.id),
+    request(`/pharmacies/${encodeURIComponent(pharmacy.id)}/staff`),
+    request(`/pharmacies/${encodeURIComponent(pharmacy.id)}/attendance?timezone=${encodeURIComponent(timezone)}`)
+  ]);
+  state.detailActivities = activities;
+  const attendanceByStaff = new Map(
+    (attendanceResult.data?.month?.staff || []).map((staff) => [Number(staff.user_id), staff])
+  );
+  state.detailStaff = (staffResult.data || []).map((staff) => ({
+    ...staff,
+    monthly: attendanceByStaff.get(Number(staff.id)) || {}
+  }));
   renderDetail(pharmacy);
 }
 
@@ -1381,6 +1465,12 @@ document.querySelector("#account-search").addEventListener("input", (event) => {
   state.pages.accounts = 1;
   window.clearTimeout(searchTimer);
   searchTimer = window.setTimeout(() => void loadAccounts(), 250);
+});
+
+document.querySelector("#account-role-filter").addEventListener("change", (event) => {
+  state.accountRole = event.target.value;
+  state.pages.accounts = 1;
+  void loadAccounts();
 });
 
 document.querySelector("#detail-search").addEventListener("input", (event) => {

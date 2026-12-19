@@ -809,9 +809,10 @@ class ApiController extends Controller
         }
 
         if (isset($filters['license_within_days'])) {
+            $licenseWithinDays = (int) $filters['license_within_days'];
             $query->whereBetween('pharmacies.license_expires_at', [
                 today(),
-                today()->addDays($filters['license_within_days']),
+                today()->addDays($licenseWithinDays),
             ]);
         }
 
@@ -1085,6 +1086,7 @@ class ApiController extends Controller
     {
         $validator = Validator::make($request->query(), [
             'search' => ['nullable', 'string', 'max:120'],
+            'role' => ['nullable', Rule::in(['owner', 'pharmacist', 'staff'])],
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
@@ -1110,6 +1112,9 @@ class ApiController extends Controller
                     ->orWhere('users.phone', 'like', $search)
                     ->orWhere('users.role', 'like', $search);
             });
+        }
+        if (isset($filters['role'])) {
+            $query->where('users.role', $filters['role']);
         }
 
         $limit = $filters['limit'] ?? 20;

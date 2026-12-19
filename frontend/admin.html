@@ -200,7 +200,15 @@
             </div>
             <article class="panel registry-panel">
               <div class="registry-toolbar">
-                <label class="table-search"><span aria-hidden="true">⌕</span><input id="account-search" type="search" data-i18n-placeholder="accountsSearch" placeholder="Search name, email, phone, or role..." /></label>
+                <div class="account-toolbar-controls">
+                  <label class="table-search"><span aria-hidden="true">⌕</span><input id="account-search" type="search" data-i18n-placeholder="accountsSearch" placeholder="Search name, email, phone, or role..." /></label>
+                  <label class="account-role-filter"><span data-i18n="accountRole">Role</span><select id="account-role-filter" aria-label="Filter accounts by role">
+                    <option value="all" data-i18n="filterAll">All</option>
+                    <option value="owner" data-i18n="roleOwner">Platform owner</option>
+                    <option value="pharmacist" data-i18n="rolePharmacist">Pharmacist</option>
+                    <option value="staff" data-i18n="roleStaff">Staff</option>
+                  </select></label>
+                </div>
               </div>
               <div class="table-wrap">
                 <table>
@@ -281,6 +289,15 @@
                   <article class="panel license-progress"><div class="panel-heading"><div><h2 data-i18n="licenseDetails">بيانات الترخيص</h2><p data-i18n="licenseRecordSubtitle">القيم المسجلة في قاعدة البيانات</p></div></div><dl class="license-record"><div><dt data-i18n="licenseNumber">رقم الترخيص</dt><dd id="detail-license-number">—</dd></div><div><dt data-i18n="tableLicense">انتهاء الترخيص</dt><dd id="detail-license-expiry">—</dd></div><div><dt data-i18n="tableDate">تاريخ التسجيل</dt><dd id="detail-created">—</dd></div></dl></article>
                   <article class="panel license-progress"><div class="panel-heading"><div><h2 data-i18n="activityTitle">سجل النشاط</h2><p data-i18n="activityFullSubtitle">آخر التحديثات على الحساب</p></div></div><ul id="detail-activity" class="activity-list"></ul></article>
                 </section>
+                <article class="panel staff-members-panel">
+                  <div class="panel-heading"><div><h2 data-i18n="staffMembersTitle">أعضاء فريق العمل</h2><p data-i18n="staffMembersSubtitle">الحضور وساعات العمل خلال هذا الشهر.</p></div></div>
+                  <div class="table-wrap">
+                    <table class="staff-members-table">
+                      <thead><tr><th data-i18n="staffColumnName">الموظف</th><th data-i18n="staffColumnEmail">البريد الإلكتروني</th><th data-i18n="staffColumnPhone">الهاتف</th><th data-i18n="staffWorkDays">أيام العمل</th><th data-i18n="staffTotalHours">ساعات هذا الشهر</th><th data-i18n="staffAverageHours">متوسط الساعات لكل يوم عمل</th></tr></thead>
+                      <tbody id="detail-staff-rows"></tbody>
+                    </table>
+                  </div>
+                </article>
               </div>
             </div>
           </section>
