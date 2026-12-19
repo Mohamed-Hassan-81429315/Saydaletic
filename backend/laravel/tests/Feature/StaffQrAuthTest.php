@@ -13,7 +13,9 @@ use Tests\TestCase;
 class StaffQrAuthTest extends TestCase
 {
     private string $ownerToken = 'staff-qr-owner-token';
+
     private User $owner;
+
     private Pharmacy $pharmacy;
 
     protected function setUp(): void

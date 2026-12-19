@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\PasswordResetCodeMail;
 use App\Mail\AccountNotificationMail;
+use App\Mail\PasswordResetCodeMail;
 use App\Models\Pharmacy;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;

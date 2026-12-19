@@ -172,14 +172,25 @@ Both apps expose the same `/api/v1` routes:
   `POST|DELETE /pharmacies/{id}/staff/{staffId}/qr-badge`
 - Owner-only: `PATCH /pharmacies/{id}/review`, `GET /dashboard/summary`,
   `GET /activities`
+- Laravel owner-only: `GET /accounts`, `PATCH /accounts/{id}`, and
+  `POST /accounts/{id}/notifications`
+- Laravel authenticated-account: `GET /notifications` and
+  `PATCH /notifications/{id}/read`
 
 The pharmacy list supports `status`, `search`, `page`, `limit`, and
 `license_within_days` query parameters and returns pagination metadata. The
 owner console at `frontend/admin.html` uses owner login, verifies the account
 role, and reads pharmacy, license, summary, and activity data from these
 protected endpoints. Review actions are persisted and recorded in the activity
-log. The console does not show weekly order history, uploaded documents, or
-send reminders because those features are not represented by the current API.
+log. The Laravel Accounts section can deactivate or reactivate users, revoke
+access tokens and staff badges, and send an email plus an in-app notification.
+Account records are preserved when deactivated, and the last active platform
+owner cannot be deactivated. Recipients can read in-app notifications from
+their pharmacy workspace; platform owners can read theirs from the admin
+notification menu. These account-management endpoints are not yet implemented
+in the CakePHP backend. The console does not show weekly order history,
+uploaded documents, or send pharmacy license reminders because those features
+are not represented by the current API.
 
 Registration creates a pharmacist account and a pharmacy in review status. An
 email address is required so the account can receive password-reset codes.

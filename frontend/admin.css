@@ -92,9 +92,15 @@ body.admin-dark .theme-button .admin-moon-icon { display: none; }
 .back-home { padding: 8px 11px; color: var(--admin-muted); font-size: 10px; font-weight: 700; }
 .back-home:hover { color: var(--admin-teal); }
 .mobile-menu { display: none; }
-.notification-popover { position: absolute; top: 57px; inset-inline-start: 135px; z-index: 30; width: 260px; padding: 15px; border: 1px solid var(--admin-line); border-radius: 13px; background: var(--admin-surface); box-shadow: var(--admin-shadow); }
+.notification-popover { position: absolute; top: 57px; inset-inline-start: 135px; z-index: 30; width: min(330px, calc(100vw - 24px)); max-height: min(65vh, 480px); overflow: auto; padding: 15px; border: 1px solid var(--admin-line); border-radius: 13px; background: var(--admin-surface); box-shadow: var(--admin-shadow); }
 .notification-popover strong { color: var(--admin-dark); font-size: 12px; }
-.notification-popover p { margin: 10px 0 0; padding-top: 9px; border-top: 1px solid var(--admin-line); color: var(--admin-muted); font-size: 10px; line-height: 1.5; }
+.notification-popover ul { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.owner-notification { padding: 9px; border: 1px solid var(--admin-line); border-radius: 9px; }
+.owner-notification.is-unread { border-inline-start: 3px solid var(--admin-teal); }
+.owner-notification strong { display: block; font-size: 10px; }
+.owner-notification p { margin: 5px 0 0; color: var(--admin-muted); font-size: 9px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.owner-notification button { margin-top: 6px; padding: 4px 6px; border: 1px solid var(--admin-line); border-radius: 6px; background: var(--admin-surface); color: var(--admin-teal); font-size: 8px; cursor: pointer; }
+.owner-notification-empty { padding: 10px 0; color: var(--admin-muted); font-size: 10px; }
 
 .admin-content { width: min(100%, 1480px); margin-inline: auto; padding: 23px 32px 50px; }
 .demo-banner { display: flex; align-items: center; gap: 8px; min-height: 34px; margin-bottom: 22px; padding: 7px 11px; border: 1px solid #d9eae4; border-radius: 9px; background: #edf7f3; color: #53746b; font-size: 10px; }

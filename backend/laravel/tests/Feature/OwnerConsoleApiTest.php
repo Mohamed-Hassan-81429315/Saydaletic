@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\AccountNotificationMail;
 use App\Models\Pharmacy;
 use App\Models\User;
-use App\Mail\AccountNotificationMail;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;

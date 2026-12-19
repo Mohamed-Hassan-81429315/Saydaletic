@@ -83,6 +83,9 @@ const copy = {
     notificationSent: "Email and in-app notification sent.",
     notificationEmailFailed: "The in-app notification was saved, but email delivery failed.",
     notificationNeedEmail: "This account does not have an email address.",
+    ownerNotificationsEmpty: "No account notifications yet.",
+    ownerNotificationsFailed: "Could not load your account notifications.",
+    ownerNotificationMarkRead: "Mark as read",
     themeToDark: "Switch to dark mode", themeToLight: "Switch to light mode"
   },
   ar: {
@@ -170,6 +173,9 @@ const copy = {
     notificationSent: "تم إرسال الإشعار بالبريد وداخل الحساب.",
     notificationEmailFailed: "تم حفظ الإشعار داخل الحساب لكن تعذر إرسال البريد.",
     notificationNeedEmail: "لا يوجد بريد إلكتروني لهذا الحساب.",
+    ownerNotificationsEmpty: "لا توجد إشعارات للحساب حتى الآن.",
+    ownerNotificationsFailed: "تعذر تحميل إشعارات الحساب.",
+    ownerNotificationMarkRead: "تحديد كمقروء",
     themeToDark: "تفعيل الوضع الداكن", themeToLight: "تفعيل الوضع الفاتح"
   }
 };
@@ -200,6 +206,7 @@ const state = {
   activities: [],
   contactMessages: [],
   accounts: [],
+  ownerNotifications: [],
   notificationAccountId: null,
   detailActivities: [],
   monthlyRegistrations: [],
@@ -296,6 +303,7 @@ function setLanguage(language, updateUrl = true) {
   updateThemeToggle();
   renderVisibleData();
   renderAccounts();
+  renderOwnerNotifications();
   updateEmptyGrowthChartLabels();
 }
 
@@ -892,6 +900,67 @@ async function loadAccounts() {
   updatePagination("accounts", state.metas.accounts);
 }
 
+function renderOwnerNotifications(errorMessage = "") {
+  const list = document.querySelector("#owner-notification-list");
+  if (!list) return;
+  list.replaceChildren();
+
+  if (errorMessage) {
+    const error = document.createElement("li");
+    error.className = "owner-notification-empty";
+    error.textContent = errorMessage;
+    list.append(error);
+    return;
+  }
+  if (!state.ownerNotifications.length) {
+    const empty = document.createElement("li");
+    empty.className = "owner-notification-empty";
+    empty.textContent = text("ownerNotificationsEmpty");
+    list.append(empty);
+    return;
+  }
+
+  state.ownerNotifications.forEach((notification) => {
+    const item = document.createElement("li");
+    item.className = `owner-notification${notification.read_at ? "" : " is-unread"}`;
+    const title = document.createElement("strong");
+    title.textContent = notification.title;
+    const body = document.createElement("p");
+    body.textContent = notification.body;
+    item.append(title, body);
+    if (!notification.read_at) {
+      const markRead = document.createElement("button");
+      markRead.type = "button";
+      markRead.dataset.ownerNotificationRead = String(notification.id);
+      markRead.textContent = text("ownerNotificationMarkRead");
+      item.append(markRead);
+    }
+    list.append(item);
+  });
+}
+
+async function loadOwnerNotifications() {
+  try {
+    const result = await request("/notifications");
+    state.ownerNotifications = result.data || [];
+    renderOwnerNotifications();
+  } catch (error) {
+    console.error("Could not load owner account notifications.", error);
+    state.ownerNotifications = [];
+    renderOwnerNotifications(error.message || text("ownerNotificationsFailed"));
+  }
+}
+
+async function markOwnerNotificationRead(notificationId) {
+  try {
+    await request(`/notifications/${encodeURIComponent(notificationId)}/read`, { method: "PATCH" });
+    await loadOwnerNotifications();
+  } catch (error) {
+    console.error("Could not mark owner notification as read.", error);
+    toast(error.message || text("statusError"));
+  }
+}
+
 async function loadPicker() {
   const result = await request("/pharmacies?page=1&limit=100");
   state.pickerPharmacies = (result.data || []).map(normalizePharmacy);
@@ -1092,6 +1161,7 @@ async function login(email, password) {
   document.querySelector("#owner-name").textContent = user.name;
   document.querySelector("#owner-role").textContent = text("ownerRole");
   setGate(false);
+  void loadOwnerNotifications();
   showSection("overview");
 }
 
@@ -1111,6 +1181,7 @@ async function verifySession() {
     document.querySelector("#owner-name").textContent = result.data.user.name;
     document.querySelector("#owner-role").textContent = text("ownerRole");
     setGate(false);
+    void loadOwnerNotifications();
     showSection("overview");
   } catch (error) {
     sessionStorage.removeItem(tokenKey);
@@ -1137,6 +1208,11 @@ async function logout() {
 document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
+  const notificationButton = target.closest("[data-owner-notification-read]");
+  if (notificationButton) {
+    void markOwnerNotificationRead(notificationButton.dataset.ownerNotificationRead);
+    return;
+  }
   const sectionButton = target.closest("[data-section]");
   if (sectionButton) {
     showSection(sectionButton.dataset.section);
@@ -1231,6 +1307,7 @@ document.addEventListener("click", (event) => {
     const popover = document.querySelector(".notification-popover");
     popover.hidden = !popover.hidden;
     document.querySelector(".notification-button").setAttribute("aria-expanded", String(!popover.hidden));
+    if (!popover.hidden) void loadOwnerNotifications();
   }
   if (target.closest(".mobile-menu")) {
     app.classList.toggle("sidebar-open");
