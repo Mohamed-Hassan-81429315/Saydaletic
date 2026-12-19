@@ -333,6 +333,38 @@ const translations = {
     qrRenderFailed: "The QR image could not be generated. Copy the badge code below instead.",
     staffManagerTitle: "Manage your pharmacy team",
     staffManagerIntro: "Create a staff account and issue a private QR badge. Badges expire after 90 days.",
+    dashboardTitle: "Pharmacy dashboard",
+    dashboardIntro: "Your stock, expiry alerts, and pharmacy team in one place.",
+    dashboardMedicineCount: "Medicines",
+    dashboardUnitsInStock: "Units in stock",
+    dashboardLowStock: "Low-stock medicines",
+    dashboardExpiringSoon: "Expiring in 90 days",
+    dashboardStaffCount: "Team members",
+    dashboardNeedsApproval: "Inventory and staff tools are available after the pharmacy is approved.",
+    inventoryTitle: "Medicine inventory",
+    inventoryIntro: "Track quantities, reorder points, batch details, and expiry dates.",
+    medicineName: "Medicine name",
+    medicineNamePlaceholder: "e.g. Paracetamol 500 mg",
+    medicineGenericName: "Generic name (optional)",
+    medicineGenericPlaceholder: "Active ingredient",
+    medicineBarcode: "Barcode (optional)",
+    medicineBatch: "Batch number (optional)",
+    medicineQuantity: "Quantity",
+    medicineMinimumStock: "Reorder point",
+    medicineUnit: "Unit",
+    medicineUnitPiece: "Piece",
+    medicineUnitBox: "Box",
+    medicineUnitBottle: "Bottle",
+    medicineUnitPack: "Pack",
+    medicineUnitStrip: "Strip",
+    medicineExpiry: "Expiry date (optional)",
+    medicinePurchasePrice: "Purchase price",
+    medicineSellingPrice: "Selling price",
+    medicineSupplier: "Supplier (optional)",
+    medicineAddButton: "Add medicine to inventory",
+    medicineLowStock: "Low stock",
+    medicineEmpty: "No medicines yet. Add your first product above.",
+    medicineAdded: "Medicine added to inventory.",
     staffSelectPharmacy: "Choose a pharmacy",
     staffName: "Staff member name",
     staffNamePlaceholder: "e.g. Sara Ahmed",
@@ -759,6 +791,38 @@ const translations = {
     qrRenderFailed: "تعذّر إنشاء صورة QR. انسخ رمز البادج من الحقل أدناه.",
     staffManagerTitle: "إدارة فريق الصيدلية",
     staffManagerIntro: "أنشئ حساب موظف واطبع له بادج QR خاص. صلاحية البادج ٩٠ يوم.",
+    dashboardTitle: "لوحة تحكم الصيدلية",
+    dashboardIntro: "تابع المخزون والتنبيهات وفريق الصيدلية من مكان واحد.",
+    dashboardMedicineCount: "الأدوية",
+    dashboardUnitsInStock: "الوحدات في المخزون",
+    dashboardLowStock: "أدوية قاربت على النفاد",
+    dashboardExpiringSoon: "تنتهي خلال ٩٠ يوماً",
+    dashboardStaffCount: "أعضاء الفريق",
+    dashboardNeedsApproval: "تتاح إدارة المخزون والموظفين بعد الموافقة على الصيدلية.",
+    inventoryTitle: "مخزون الأدوية",
+    inventoryIntro: "تابع الكميات وحد إعادة الطلب والتشغيلة وتواريخ الانتهاء.",
+    medicineName: "اسم الدواء",
+    medicineNamePlaceholder: "مثال: باراسيتامول ٥٠٠ مجم",
+    medicineGenericName: "الاسم العلمي (اختياري)",
+    medicineGenericPlaceholder: "المادة الفعالة",
+    medicineBarcode: "الباركود (اختياري)",
+    medicineBatch: "رقم التشغيلة (اختياري)",
+    medicineQuantity: "الكمية",
+    medicineMinimumStock: "حد إعادة الطلب",
+    medicineUnit: "الوحدة",
+    medicineUnitPiece: "قطعة",
+    medicineUnitBox: "علبة",
+    medicineUnitBottle: "زجاجة",
+    medicineUnitPack: "عبوة",
+    medicineUnitStrip: "شريط",
+    medicineExpiry: "تاريخ الانتهاء (اختياري)",
+    medicinePurchasePrice: "سعر الشراء",
+    medicineSellingPrice: "سعر البيع",
+    medicineSupplier: "المورّد (اختياري)",
+    medicineAddButton: "إضافة الدواء للمخزون",
+    medicineLowStock: "مخزون منخفض",
+    medicineEmpty: "لا توجد أدوية بعد. أضف أول منتج من النموذج أعلاه.",
+    medicineAdded: "تمت إضافة الدواء إلى المخزون.",
     staffSelectPharmacy: "اختار الصيدلية",
     staffName: "اسم الموظف",
     staffNamePlaceholder: "مثال: سارة أحمد",
@@ -1346,6 +1410,7 @@ const authCard = document.querySelector(".auth-card");
 const authForm = document.querySelector(".auth-form");
 const notice = document.querySelector(".form-notice");
 const staffManager = document.querySelector(".staff-manager");
+const medicineCreateForm = document.querySelector(".medicine-create-form");
 const staffSignedIn = document.querySelector(".staff-signed-in");
 const apiBaseUrl = window.HABBATY_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
 const invalidPharmacyBrandMessage = "ONLY IMAGE TYPE ARE ALLOWED TO BE BRAND ,  CHECK YOUR DATA THEN TRY AGAIN";
@@ -1366,6 +1431,7 @@ let qrScannerStarting = false;
 let qrScannerGeneration = 0;
 let managerPharmacies = [];
 let selectedPharmacyId = null;
+let pharmacyDashboardSummary = {};
 let phoneCountryCode = "EG";
 const regionLookupCache = new Map();
 const cityLookupCache = new Map();
@@ -1545,6 +1611,14 @@ function setLanguage(nextLanguage, updateUrl = true) {
     passwordToggle.setAttribute("aria-pressed", String(passwordInput.type !== "password"));
   }
   if (authForm) updateAuthView();
+  if (staffManager && !staffManager.hidden && selectedPharmacyId) {
+    updateDashboardMetrics(pharmacyDashboardSummary);
+    loadMedicineInventory().catch((error) => {
+      console.error("Pharmora medicine inventory refresh failed.", error);
+      document.querySelector(".medicine-notice").textContent =
+        error.message || translate("staffManagerFailed");
+    });
+  }
 }
 
 function updateArticlePublishedDates() {
@@ -1572,6 +1646,10 @@ function updateInputPlaceholders() {
     const ariaLabel = translations[language][element.dataset.i18nAriaLabel];
     if (ariaLabel) element.setAttribute("aria-label", ariaLabel);
   });
+}
+
+function translate(key) {
+  return translations[language]?.[key] || translations.en[key] || key;
 }
 
 function updateThemeToggle() {
@@ -1677,8 +1755,8 @@ function updatePageMetadata() {
 
 function normalizeBadgeCredential(value) {
   const badgeCode = value.trim();
-  const match = badgeCode.match(/^(?:HABBATY-STAFF:v1:)?([a-f0-9]{64})$/i);
-  return match ? `HABBATY-STAFF:v1:${match[1].toLowerCase()}` : null;
+  const match = badgeCode.match(/^(?:Pharmora-STAFF:v1:)?([a-f0-9]{64})$/i);
+  return match ? `Pharmora-STAFF:v1:${match[1].toLowerCase()}` : null;
 }
 
 function stopQrScanner() {
@@ -1783,6 +1861,92 @@ async function loadStaffRoster() {
   });
 }
 
+function updateDashboardMetrics(summary) {
+  pharmacyDashboardSummary = summary;
+  document.querySelectorAll("[data-dashboard-metric]").forEach((metric) => {
+    const value = Number(summary[metric.dataset.dashboardMetric] || 0);
+    metric.textContent = new Intl.NumberFormat(
+      window.habbatyPageController.getLanguageTag(language)
+    ).format(value);
+  });
+}
+
+async function loadPharmacyDashboard() {
+  const result = await requestApi(`/pharmacies/${selectedPharmacyId}/dashboard`);
+  updateDashboardMetrics(result.data);
+}
+
+async function loadMedicineInventory() {
+  const list = document.querySelector(".medicine-list");
+  list.replaceChildren();
+  if (!selectedPharmacyId) return;
+
+  const result = await requestApi(`/pharmacies/${selectedPharmacyId}/inventory`);
+  if (!result.data.length) {
+    const row = document.createElement("tr");
+    const empty = document.createElement("td");
+    empty.className = "inventory-empty";
+    empty.colSpan = 5;
+    empty.textContent = translate("medicineEmpty");
+    row.append(empty);
+    list.append(row);
+    return;
+  }
+
+  const numberFormatter = new Intl.NumberFormat(
+    window.habbatyPageController.getLanguageTag(language),
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+  );
+  result.data.forEach((medicine) => {
+    const row = document.createElement("tr");
+    const medicineCell = document.createElement("td");
+    const name = document.createElement("strong");
+    name.textContent = medicine.name;
+    medicineCell.append(name);
+    if (medicine.generic_name) {
+      const genericName = document.createElement("small");
+      genericName.textContent = medicine.generic_name;
+      medicineCell.append(genericName);
+    }
+
+    const batch = document.createElement("td");
+    batch.textContent = medicine.batch_number || "—";
+    const stock = document.createElement("td");
+    const quantity = document.createElement("strong");
+    quantity.textContent = `${new Intl.NumberFormat(
+      window.habbatyPageController.getLanguageTag(language)
+    ).format(medicine.quantity)} ${translate(`medicineUnit${medicine.unit[0].toUpperCase()}${medicine.unit.slice(1)}`)}`;
+    stock.append(quantity);
+    if (Number(medicine.quantity) <= Number(medicine.minimum_stock)) {
+      const lowStock = document.createElement("small");
+      lowStock.className = "inventory-low-stock";
+      lowStock.textContent = translate("medicineLowStock");
+      stock.append(lowStock);
+    }
+
+    const expiry = document.createElement("td");
+    if (medicine.expiration_date) {
+      const parsedExpiry = new Date(`${medicine.expiration_date}T00:00:00Z`);
+      expiry.textContent = Number.isNaN(parsedExpiry.getTime())
+        ? medicine.expiration_date
+        : new Intl.DateTimeFormat(
+            window.habbatyPageController.getLanguageTag(language),
+            { dateStyle: "medium", timeZone: "UTC" }
+          ).format(parsedExpiry);
+      if (medicine.expiration_date < new Date().toISOString().slice(0, 10)) {
+        expiry.className = "inventory-expired";
+      }
+    } else {
+      expiry.textContent = "—";
+    }
+
+    const price = document.createElement("td");
+    price.textContent = numberFormatter.format(Number(medicine.selling_price));
+    row.append(medicineCell, batch, stock, expiry, price);
+    list.append(row);
+  });
+}
+
 async function showIssuedBadge(badge, staffName, successKey) {
   const panel = document.querySelector(".issued-badge");
   const codeInput = document.querySelector(".issued-badge-code");
@@ -1823,6 +1987,8 @@ async function loadStaffManager() {
     if (!managerPharmacies.length) {
       noticeElement.textContent = translations[language].staffNoPharmacies;
       createForm.hidden = true;
+      medicineCreateForm.hidden = true;
+      updateDashboardMetrics({});
       return;
     }
 
@@ -1852,13 +2018,18 @@ async function refreshSelectedPharmacy() {
   const pharmacy = managerPharmacies.find((item) => String(item.id) === selectedPharmacyId);
   const createForm = document.querySelector(".staff-create-form");
   createForm.hidden = pharmacy?.status !== "active";
+  medicineCreateForm.hidden = pharmacy?.status !== "active";
   document.querySelector(".issued-badge").hidden = true;
   const noticeElement = document.querySelector(".staff-manager-notice");
   noticeElement.textContent = pharmacy?.status === "active"
     ? ""
-    : translations[language].staffNeedsApproval;
+    : translate("dashboardNeedsApproval");
   try {
-    await loadStaffRoster();
+    await Promise.all([
+      loadStaffRoster(),
+      loadMedicineInventory(),
+      loadPharmacyDashboard()
+    ]);
   } catch (error) {
     console.error("Pharmora staff roster request failed.", error);
     noticeElement.textContent = error instanceof TypeError
@@ -3555,7 +3726,7 @@ document.addEventListener("click", (event) => {
   if (event.target.closest(".badge-download")) {
     try {
       const link = document.createElement("a");
-      link.download = "habbaty-staff-badge.png";
+      link.download = "Pharmora-STAFF-badge.png";
       link.href = document.querySelector(".issued-badge-qr").toDataURL("image/png");
       link.click();
     } catch (error) {
@@ -3777,6 +3948,43 @@ if (authForm) authForm.addEventListener("submit", async (event) => {
 });
 
 const staffCreateForm = document.querySelector(".staff-create-form");
+if (medicineCreateForm) medicineCreateForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const noticeElement = document.querySelector(".medicine-notice");
+  if (!medicineCreateForm.reportValidity() || !selectedPharmacyId) return;
+
+  const formData = new FormData(medicineCreateForm);
+  const button = medicineCreateForm.querySelector("button[type='submit']");
+  button.disabled = true;
+  noticeElement.textContent = "";
+  try {
+    await requestApi(`/pharmacies/${selectedPharmacyId}/inventory`, {
+      method: "POST",
+      body: {
+        name: formData.get("name"),
+        generic_name: formData.get("generic_name") || null,
+        barcode: formData.get("barcode") || null,
+        batch_number: formData.get("batch_number") || null,
+        quantity: Number(formData.get("quantity")),
+        minimum_stock: Number(formData.get("minimum_stock")),
+        unit: formData.get("unit"),
+        expiration_date: formData.get("expiration_date") || null,
+        purchase_price: Number(formData.get("purchase_price") || 0),
+        selling_price: Number(formData.get("selling_price") || 0),
+        supplier: formData.get("supplier") || null
+      }
+    });
+    medicineCreateForm.reset();
+    noticeElement.textContent = translate("medicineAdded");
+    await Promise.all([loadMedicineInventory(), loadPharmacyDashboard()]);
+  } catch (error) {
+    console.error("Pharmora medicine creation failed.", error);
+    noticeElement.textContent = error.message || translations[language].staffManagerFailed;
+  } finally {
+    button.disabled = false;
+  }
+});
+
 if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!staffCreateForm.reportValidity() || !selectedPharmacyId) return;

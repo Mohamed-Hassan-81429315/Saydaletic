@@ -7,6 +7,7 @@ use App\Models\Pharmacy;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -96,7 +97,7 @@ class ApiController extends Controller
                 'mimes:jpg,jpeg,png,gif,webp,bmp',
                 'max:2048',
                 static function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (! $value instanceof \Illuminate\Http\UploadedFile) {
+                    if (! $value instanceof UploadedFile) {
                         return;
                     }
 
@@ -212,7 +213,7 @@ class ApiController extends Controller
     {
         $credential = $request->input('credential');
         if (! is_string($credential)
-            || ! preg_match('/^HABBATY-STAFF:v1:([a-f0-9]{64})$/i', $credential, $matches)) {
+            || ! preg_match('/^Pharmora-STAFF:v1:([a-f0-9]{64})$/i', $credential, $matches)) {
             return response()->json(['message' => 'This staff QR badge is invalid or expired.'], 401);
         }
 
@@ -909,7 +910,7 @@ class ApiController extends Controller
         );
 
         return [
-            'credential' => 'HABBATY-STAFF:v1:'.$token,
+            'credential' => 'Pharmora-STAFF:v1:'.$token,
             'expires_at' => $expiresAt->toISOString(),
         ];
     }

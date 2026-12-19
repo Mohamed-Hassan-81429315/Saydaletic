@@ -245,7 +245,7 @@ class ApiController extends AppController
         }
 
         $credential = trim((string)$this->request->getData('credential', ''));
-        if (!preg_match('/^HABBATY-STAFF:v1:([a-f0-9]{64})$/i', $credential, $matches)) {
+        if (!preg_match('/^Pharmora-STAFF:v1:([a-f0-9]{64})$/i', $credential, $matches)) {
             return $this->jsonResponse(['message' => 'This staff QR badge is invalid or expired.'], 401);
         }
 
@@ -1083,7 +1083,7 @@ class ApiController extends AppController
         }
 
         return [
-            'credential' => 'HABBATY-STAFF:v1:' . $token,
+            'credential' => 'Pharmora-STAFF:v1:' . $token,
             'expires_at' => gmdate('Y-m-d\TH:i:s\Z', strtotime($expiresAt)),
         ];
     }

@@ -105,7 +105,7 @@ class StaffQrAuthTest extends TestCase
 
         $staffId = $created->json('data.user.id');
         $oldCredential = $created->json('data.badge.credential');
-        $oldHash = hash('sha256', substr($oldCredential, strlen('HABBATY-STAFF:v1:')));
+        $oldHash = hash('sha256', substr($oldCredential, strlen('Pharmora-STAFF:v1:')));
         $this->assertDatabaseHas('staff_qr_badges', ['user_id' => $staffId, 'token_hash' => $oldHash]);
         $this->assertDatabaseMissing('staff_qr_badges', ['token_hash' => $oldCredential]);
         $this->assertGreaterThan(now()->addDays(89)->timestamp, strtotime($created->json('data.badge.expires_at')));

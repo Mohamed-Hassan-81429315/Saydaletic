@@ -1755,8 +1755,8 @@ function updatePageMetadata() {
 
 function normalizeBadgeCredential(value) {
   const badgeCode = value.trim();
-  const match = badgeCode.match(/^(?:HABBATY-STAFF:v1:)?([a-f0-9]{64})$/i);
-  return match ? `HABBATY-STAFF:v1:${match[1].toLowerCase()}` : null;
+  const match = badgeCode.match(/^(?:Pharmora-STAFF:v1:)?([a-f0-9]{64})$/i);
+  return match ? `Pharmora-STAFF:v1:${match[1].toLowerCase()}` : null;
 }
 
 function stopQrScanner() {
@@ -3726,7 +3726,7 @@ document.addEventListener("click", (event) => {
   if (event.target.closest(".badge-download")) {
     try {
       const link = document.createElement("a");
-      link.download = "habbaty-staff-badge.png";
+      link.download = "Pharmora-STAFF-badge.png";
       link.href = document.querySelector(".issued-badge-qr").toDataURL("image/png");
       link.click();
     } catch (error) {
