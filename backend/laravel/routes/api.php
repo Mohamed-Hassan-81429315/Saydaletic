@@ -22,6 +22,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/attendance/heartbeat', [ApiController::class, 'staffAttendanceHeartbeat']);
         Route::get('/attendance/me', [ApiController::class, 'ownStaffAttendance']);
         Route::get('/me', [ApiController::class, 'me']);
+        Route::get('/me/images', [\App\Http\Controllers\PharmoraImageController::class, 'show']);
+        Route::post('/me/avatar', [\App\Http\Controllers\PharmoraImageController::class, 'avatar']);
+        Route::post('/pharmacies/{pharmacyId}/brand-image', [\App\Http\Controllers\PharmoraImageController::class, 'brand']);
         Route::get('/notifications', [ApiController::class, 'accountNotifications']);
         Route::patch('/notifications/{notificationId}/read', [ApiController::class, 'markAccountNotificationRead'])
             ->whereNumber('notificationId');

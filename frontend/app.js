@@ -5683,7 +5683,7 @@ if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) =>
 
 window.habbatyPageController.onPopState((urlLanguage) => {
   if (urlLanguage !== language) setLanguage(urlLanguage, false);
-  if (authScreen) {
+  if (authScreen && !(staffManager && !staffManager.hidden && /^#\//.test(window.location.hash))) {
     const view = new URLSearchParams(window.location.search).get("view");
     showView(view === "login" || view === "register" ? view : "home", false);
   }
