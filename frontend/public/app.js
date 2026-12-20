@@ -2926,6 +2926,13 @@ async function loadAccountNotifications() {
   }
 }
 
+window.pharmoraNotifications = {
+  reload: () => loadAccountNotifications(),
+  markAllRead: async () => {
+    for (const n of [...accountNotificationsById.values()]) if (!n.read_at) await markAccountNotificationAsRead(n);
+  }
+};
+
 document.addEventListener("click", (event) => {
   const openButton = event.target instanceof Element
     ? event.target.closest("[data-account-notification-open]")
@@ -5683,7 +5690,7 @@ if (staffCreateForm) staffCreateForm.addEventListener("submit", async (event) =>
 
 window.habbatyPageController.onPopState((urlLanguage) => {
   if (urlLanguage !== language) setLanguage(urlLanguage, false);
-  if (authScreen && !(staffManager && !staffManager.hidden && /^#\//.test(window.location.hash))) {
+  if (authScreen && !((staffManager && !staffManager.hidden || staffSignedIn && !staffSignedIn.hidden) && /^#\//.test(window.location.hash))) {
     const view = new URLSearchParams(window.location.search).get("view");
     showView(view === "login" || view === "register" ? view : "home", false);
   }

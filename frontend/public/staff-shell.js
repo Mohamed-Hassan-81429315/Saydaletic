@@ -1,0 +1,368 @@
+(() => {
+  const root = document.querySelector(".staff-signed-in");
+  if (!root) return;
+
+  const API = (window.HABBATY_API_BASE_URL || "/api/v1").replace(/\/+$/, "");
+  const ORIGIN = new URL(API, location.href).origin;
+  const MAX = 8 * 1024 * 1024, TARGET = 8;
+  const svgUri = (b) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">${b}</svg>`);
+  const PH_USER = svgUri('<rect width="96" height="96" fill="#14407f"/><circle cx="48" cy="35" r="16" fill="#8fb4e8"/><path d="M15 90c2-19 15-29 33-29s31 10 33 29z" fill="#8fb4e8"/>');
+  const PH_PHARM = svgUri('<rect width="96" height="96" fill="#0f4a5c"/><path d="M48 12v74" stroke="#d6eef7" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M48 76c-16 0-16-12 0-14s16-12 0-14-16-12 0-14" stroke="#1cdbba" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="52" cy="22" r="5" fill="#1cdbba"/><path d="M38 14h20" stroke="#d6eef7" stroke-width="4" stroke-linecap="round"/>');
+
+  const T = {
+    menu: ["القائمة", "Menu"], grpMain: ["عملي", "My work"], grpActivity: ["النشاط", "Activity"], grpAccount: ["الحساب", "Account"],
+    overview: ["نظرة عامة", "Overview"], attendance: ["حضوري", "My attendance"], notifications: ["الإشعارات", "Notifications"], account: ["حسابي", "My account"],
+    signout: ["تسجيل الخروج", "Sign out"], role: ["موظف صيدلية", "Pharmacy staff"],
+    gm: ["صباح الخير", "Good morning"], ga: ["نهارك سعيد", "Good afternoon"], ge: ["مساء الخير", "Good evening"],
+    sub_overview: ["ملخص يومك وأدائك هذا الشهر", "Your day and your month at a glance"],
+    sub_attendance: ["ساعات العمل وأيام الحضور", "Work hours and attendance days"],
+    sub_notifications: ["رسائل وتنبيهات الصيدلية", "Messages and alerts from your pharmacy"],
+    sub_account: ["بياناتك وصورتك الشخصية", "Your details and profile photo"],
+    live: ["الجلسة نشطة", "Session active"], todayH: ["ساعات اليوم", "Hours today"], avgH: ["متوسط الساعات / يوم عمل", "Avg hours / work day"],
+    days: ["أيام العمل هذا الشهر", "Work days this month"], ofTarget: ["من هدف 8 ساعات", "of an 8-hour target"],
+    left: ["تبقّى %s لإكمال هدف اليوم", "%s left to reach today's target"], reached: ["أكملت هدف اليوم 🎉", "You've reached today's target 🎉"],
+    nodata: ["لا توجد بيانات بعد", "No data yet"], latest: ["آخر الإشعارات", "Latest notifications"], viewAll: ["عرض الكل", "View all"],
+    noNotifs: ["لا توجد إشعارات جديدة", "You're all caught up"], goNotifs: ["إشعاراتي", "My notifications"], goAtt: ["تفاصيل حضوري", "Attendance details"], goAcct: ["صورتي وبياناتي", "Photo and details"],
+    dayPart: ["اليوم", "Today"], monthPart: ["هذا الشهر", "This month"], daysSoFar: ["من %s يوم مضى في الشهر", "of %s days so far this month"],
+    policyT: ["كيف يُحتسب حضورك؟", "How is attendance counted?"],
+    policy: ["يبدأ الحضور من لحظة تسجيل الدخول، ويُفحص نشاطك كل دقيقة، وتنتهي الجلسة بعد 15 دقيقة دون نشاط. عدم وجود تسجيل دخول لا يعني الغياب.",
+             "Attendance starts when you sign in. Your activity is checked every minute and the session ends after 15 minutes of inactivity. “No sign-in recorded” does not mean absent."],
+    cProfile: ["الملف الشخصي", "Profile"], photo: ["الصورة الشخصية", "Profile photo"],
+    choose: ["اختيار صورة", "Choose image"], replace: ["تغيير الصورة", "Replace image"],
+    drop: ["اسحب الصورة هنا أو اضغط للاختيار", "Drag an image here or click to choose"],
+    hint: ["JPG / PNG / GIF / WEBP / BMP حتى 8 ميجا — تُحوَّل تلقائيًا إلى WebP", "JPG / PNG / GIF / WEBP / BMP up to 8 MB — converted to WebP automatically"],
+    fName: ["الاسم", "Name"], fEmail: ["البريد الإلكتروني", "Email"], fPhone: ["الهاتف", "Phone"], fPharmacy: ["الصيدلية", "Pharmacy"],
+    uploading: ["جارٍ الرفع…", "Uploading…"], done: ["تم الحفظ بصيغة WebP ✔", "Saved as WebP ✔"], fail: ["فشل رفع الصورة", "Upload failed"],
+    badType: ["الملف المختار ليس صورة", "That file isn't an image"], tooBig: ["حجم الصورة أكبر من 8 ميجا", "Image is larger than 8 MB"],
+    fAll: ["الكل", "All"], fUnread: ["غير المقروءة", "Unread"], fRead: ["المقروءة", "Read"],
+    markAll: ["تحديد الكل كمقروء", "Mark all as read"], refresh: ["تحديث", "Refresh"], markedAll: ["تم تحديد الكل كمقروء ✔", "All marked as read ✔"],
+    caught: ["لا توجد إشعارات", "You're all caught up"], caughtSub: ["سنُعلمك فور وصول أي تنبيه جديد", "We'll let you know as soon as something arrives"],
+    noUnread: ["لا توجد إشعارات غير مقروءة", "No unread notifications"], noRead: ["لا توجد إشعارات مقروءة", "No read notifications"],
+    newNotif: ["وصلك إشعار جديد", "You have a new notification"], h: ["س", "h"], m: ["د", "m"]
+  };
+  const ar = () => (document.documentElement.lang || "ar").startsWith("ar");
+  const t = (k) => (T[k] || [k, k])[ar() ? 0 : 1];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const abs = (u) => (!u ? "" : /^https?:/.test(u) ? u : ORIGIN + u);
+  const $ = (s, r = document) => r.querySelector(s);
+  const I = {
+    home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    logout: '<path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>', check: '<path d="M4 12l5 5L20 6"/>'
+  };
+  const ico = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+  const PAGES = { overview: "home", attendance: "clock", notifications: "bell", account: "user" };
+  const route = () => { const h = location.hash.replace(/^#\/?/, ""); return PAGES[h] ? h : null; };
+
+  /* ---------- styles (shell classes pp-* come from pharmacist-sidebar.js) ---------- */
+  const css = document.createElement("style");
+  css.textContent = `
+  body.staff-on{padding-left:264px;background:var(--page)}
+  body.staff-on.pp-rtl{padding-left:0;padding-right:264px}
+  body.staff-on .site-header,body.staff-on .site-footer,body.staff-on .auth-back,body.staff-on .auth-brand,body.staff-on .auth-kicker,
+  body.staff-on #auth-title,body.staff-on .auth-subtitle,body.staff-on .staff-signed-in > p[data-i18n="staffSignedIn"],
+  body.staff-on .staff-signed-in > .staff-attendance-summary,body.staff-on .staff-signed-in > .auth-logout,body.staff-on .auth-screen::before{display:none!important}
+  body.staff-on .auth-screen{display:block;min-height:100vh;padding:0 28px 40px}
+  body.staff-on .auth-card{width:100%!important;max-width:1240px;margin:0 auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+  body.staff-on .staff-signed-in{margin:0;padding:0;border:0}
+  .sp-ov,.sp-att,.sp-acct{display:none;gap:16px}
+  body[data-sp="overview"] .sp-ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  body[data-sp="attendance"] .sp-att{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  body[data-sp="account"] .sp-acct{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  body:not([data-sp="notifications"]) .staff-signed-in > .account-notifications{display:none!important}
+  .sp-full{grid-column:1/-1}
+  .sp-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:22px;border-radius:20px;color:#fff;
+    background:linear-gradient(135deg,#0e3a7d,#0f8f8a);box-shadow:var(--shadow)}
+  .sp-hero img{width:68px;height:68px;border-radius:50%;object-fit:cover;background:#ffffff26;border:2px solid #ffffff55}
+  .sp-hero h2{margin:0;font-size:22px}.sp-hero p{margin:4px 0 0;opacity:.85;font-size:14px}
+  .sp-live{margin-inline-start:auto;display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:999px;background:#ffffff22;font-size:13px;font-weight:600}
+  .sp-live i{width:9px;height:9px;border-radius:50%;background:#38e8a6;box-shadow:0 0 0 0 #38e8a688;animation:sppulse 1.8s infinite}
+  @keyframes sppulse{70%{box-shadow:0 0 0 9px #38e8a600}100%{box-shadow:0 0 0 0 #38e8a600}}
+  .sp-ring{display:flex;gap:18px;align-items:center}
+  .sp-ring svg{width:120px;height:120px;flex:none;transform:rotate(-90deg)}
+  .sp-ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+  .sp-ring .bg{stroke:var(--line)}.sp-ring .fg{stroke:var(--aqua);transition:stroke-dasharray .6s ease}
+  .sp-ring b{display:block;font-size:26px;color:var(--ink)}.sp-ring small{display:block;color:var(--muted);margin-top:4px}
+  .sp-ring .msg{margin-top:10px;font-size:13.5px;color:var(--ink)}
+  .sp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+  .sp-kpi{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+  .sp-kpi small{display:block;color:var(--muted);font-size:12.5px;min-height:32px}.sp-kpi b{display:block;font-size:24px;color:var(--ink);margin-top:6px}
+  .sp-nl{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+  .sp-n{all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;color:var(--ink);font-size:14px}
+  .sp-n:hover{border-color:var(--aqua)}.sp-n.u b{font-weight:800}.sp-n.u::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--aqua);flex:none}
+  .sp-n b{font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp-n small{color:var(--muted);flex:none}
+  .sp-empty{display:flex;gap:10px;align-items:center;color:var(--muted);padding:10px 0}.sp-empty svg{color:#19a469}
+  .sp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sp-head h2{margin:0}.sp-head a{color:var(--teal);text-decoration:none;font-size:14px;font-weight:600}
+  .sp-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 8px}.sp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--aqua),var(--teal));transition:width .6s ease}
+  .sp-big{font-size:32px;font-weight:800;color:var(--ink)}.sp-note{color:var(--muted);font-size:13.5px;margin:0}
+  .staff-signed-in > .account-notifications{padding:0;border:0;background:none;box-shadow:none}
+  .staff-signed-in > .account-notifications > h2,.staff-signed-in .notification-receipt{display:none!important}
+  .staff-signed-in .account-notification-list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+  .staff-signed-in .account-notification-card{position:relative;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  .staff-signed-in .account-notification-card.is-unread{border-inline-start:4px solid var(--aqua)}
+  .staff-signed-in .account-notification-card.is-unread .account-notification-open{font-weight:800}
+  .staff-signed-in .account-notification-card.is-read{opacity:.7}
+  .pp-badge.sp-b{background:#ff6b6b;color:#fff}`;
+  document.head.append(css);
+
+  /* ---------- DOM ---------- */
+  const side = document.createElement("aside"); side.className = "pp-side"; side.hidden = true;
+  const scrim = document.createElement("div"); scrim.className = "pp-scrim";
+  const toastEl = document.createElement("div"); toastEl.className = "pp-toast"; toastEl.setAttribute("role", "status");
+  document.body.append(side, scrim, toastEl);
+  const top = document.createElement("header"); top.className = "pp-top";
+  const ov = document.createElement("div"); ov.className = "sp-ov";
+  const att = document.createElement("div"); att.className = "sp-att";
+  const acct = document.createElement("div"); acct.className = "sp-acct";
+  root.prepend(acct); root.prepend(att); root.prepend(ov); root.prepend(top);
+
+  let S = { avatar: "", brand: "", name: "", email: "", phone: "", pharm: "", pid: "" };
+  let originalTitle = document.title, toastTimer, prevUnread = null, loginAt = 0, nFilter = "all";
+
+  const syncDir = () => document.body.classList.toggle("pp-rtl", ar());
+  const toast = (msg, err) => { toastEl.textContent = msg; toastEl.className = "pp-toast show" + (err ? " err" : ""); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3800); };
+  const call = async (path, body) => {
+    const token = sessionStorage.getItem("habbaty_api_token");
+    const r = await fetch(API + path, { method: body ? "POST" : "GET", body, cache: "no-store",
+      headers: { Accept: "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(Object.values(j.errors || {}).flat()[0] || j.message || t("fail"));
+    return j.data || j;
+  };
+
+  /* ---------- data helpers ---------- */
+  const latin = (s) => String(s || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,]/g, ".");
+  const num = (k) => { const v = parseFloat(latin($(`[data-staff-metric="${k}"]`, root)?.textContent)); return Number.isFinite(v) ? v : null; };
+  const fmtH = (h) => { if (h == null) return "—"; const m = Math.round(h * 60); return `${Math.floor(m / 60)}${t("h")} ${String(m % 60).padStart(2, "0")}${t("m")}`; };
+  const cards = () => [...root.querySelectorAll(":scope > .account-notifications .account-notification-card")];
+  const unread = () => cards().filter((c) => c.classList.contains("is-unread")).length;
+  const greeting = () => {
+    const h = new Date().getHours(), g = t(h < 12 ? "gm" : h < 18 ? "ga" : "ge"), first = (S.name || "").split(/[\s_]+/)[0];
+    return first ? `${g}${ar() ? "،" : ","} ${first}` : g;
+  };
+
+  /* ---------- builders ---------- */
+  function buildSide() {
+    side.dir = ar() ? "rtl" : "ltr";
+    const link = (p, badge) => `<a class="pp-link" href="#/${p}" data-p="${p}">${ico(PAGES[p])}<span>${t(p)}</span>${badge ? `<em class="pp-badge sp-b" data-b="${p}" hidden></em>` : ""}</a>`;
+    side.innerHTML = `
+      <div class="pp-brand"><img data-brand src="${abs(S.brand) || PH_PHARM}" alt=""><div><b>Pharmora</b><small data-pname>${esc(S.pharm)}</small></div></div>
+      <nav aria-label="${esc(t("menu"))}">
+        <p class="pp-grp">${t("grpMain")}</p>${link("overview")}${link("attendance")}
+        <p class="pp-grp">${t("grpActivity")}</p>${link("notifications", 1)}
+        <p class="pp-grp">${t("grpAccount")}</p>${link("account")}
+      </nav>
+      <div class="pp-foot">
+        <a class="pp-me" href="#/account"><img class="pp-av" data-av src="${abs(S.avatar) || PH_USER}" alt=""><span><b data-uname>${esc(S.name)}</b><small>${t("role")}</small></span></a>
+        <button type="button" class="pp-link pp-out auth-logout">${ico("logout")}<span>${t("signout")}</span></button>
+      </div>`;
+    markActive(); updateBadges(true);
+  }
+
+  function buildTop() {
+    const p = route() || "overview";
+    top.innerHTML = `
+      <div style="display:flex;gap:12px;align-items:center">
+        <button type="button" class="pp-burger" aria-label="${esc(t("menu"))}">${ico("menu")}</button>
+        <div><h1>${esc(p === "overview" ? greeting() : t(p))}</h1><p>${t("sub_" + p)}</p></div>
+      </div>
+      <div class="pp-top-r"><a class="pp-chip" href="#/account"><img class="pp-av" data-av src="${abs(S.avatar) || PH_USER}" alt=""><span>${esc(S.name) || "…"}</span></a></div>`;
+    $(".pp-burger", top).onclick = () => document.body.classList.toggle("pp-open");
+  }
+
+  function buildOverview() {
+    const today = num("today-hours"), avg = num("month-average"), days = num("month-work-days");
+    const pct = today == null ? 0 : Math.min(1, today / TARGET), C = 2 * Math.PI * 52;
+    const msg = today == null ? t("nodata") : today >= TARGET ? t("reached") : t("left").replace("%s", fmtH(TARGET - today));
+    const latest = cards().slice(0, 3).map((c) => {
+      const b = $(".account-notification-open", c);
+      return `<li><button type="button" class="sp-n${c.classList.contains("is-unread") ? " u" : ""}" data-account-notification-open="${esc(b?.dataset.accountNotificationOpen)}"><b>${esc(b?.textContent)}</b><small>${esc($("time", c)?.textContent)}</small></button></li>`;
+    }).join("");
+    ov.innerHTML = `
+      <section class="sp-hero sp-full" data-pp-page>
+        <img data-av src="${abs(S.avatar) || PH_USER}" alt="">
+        <div><h2>${esc(greeting())}</h2><p>${esc(S.pharm)}${S.pharm ? " · " : ""}${t("role")}</p></div>
+        <span class="sp-live"><i></i>${t("live")}</span>
+      </section>
+      <section class="pp-card" data-pp-page><h2>${t("todayH")}</h2>
+        <div class="sp-ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="${(pct * C).toFixed(1)} ${C.toFixed(1)}"/></svg>
+          <div><b>${fmtH(today)}</b><small>${t("ofTarget")}</small><div class="msg">${msg}</div></div></div></section>
+      <section class="pp-card" data-pp-page><div class="sp-kpis">
+        <div class="sp-kpi"><small>${t("avgH")}</small><b>${fmtH(avg)}</b></div>
+        <div class="sp-kpi"><small>${t("days")}</small><b>${days ?? "—"}</b></div>
+        <div class="sp-kpi"><small>${t("notifications")}</small><b>${unread()}</b></div></div></section>
+      <section class="pp-card" data-pp-page><div class="sp-head"><h2>${t("latest")}</h2><a href="#/notifications">${t("viewAll")}</a></div>
+        ${latest ? `<ul class="sp-nl">${latest}</ul>` : `<div class="sp-empty">${ico("check", 22)}<span>${t("noNotifs")}</span></div>`}</section>
+      <div class="pp-quick sp-full" style="display:grid" data-pp-page>
+        ${[["notifications", "goNotifs", "bell"], ["attendance", "goAtt", "clock"], ["account", "goAcct", "user"]].map(([p, k, i]) =>
+          `<a class="pp-qcard" href="#/${p}"><i>${ico(i, 22)}</i><span><b>${t(p)}</b><small>${t(k)}</small></span></a>`).join("")}</div>`;
+  }
+
+  function buildAttendance() {
+    const today = num("today-hours"), avg = num("month-average"), days = num("month-work-days"), d = new Date().getDate();
+    const bar = (title, big, p, sub) => `<section class="pp-card" data-pp-page><h2>${title}</h2><div class="sp-big">${big}</div>
+      <div class="sp-bar"><i style="width:${Math.round(Math.min(1, p) * 100)}%"></i></div><p class="sp-note">${sub}</p></section>`;
+    att.innerHTML =
+      bar(`${t("dayPart")} — ${t("todayH")}`, fmtH(today), (today || 0) / TARGET, t("ofTarget")) +
+      bar(`${t("monthPart")} — ${t("avgH")}`, fmtH(avg), (avg || 0) / TARGET, t("ofTarget")) +
+      bar(`${t("monthPart")} — ${t("days")}`, days ?? "—", (days || 0) / d, t("daysSoFar").replace("%s", d)) +
+      `<section class="pp-card sp-full" data-pp-page><h2>${t("policyT")}</h2><p class="sp-note">${t("policy")}</p></section>`;
+  }
+
+  function buildAccount() {
+    acct.innerHTML = `
+      <section class="pp-card" data-pp-page><h2>${t("cProfile")}</h2>
+        <div class="pp-media"><img class="pp-pic round" data-av src="${abs(S.avatar) || PH_USER}" alt="${esc(t("photo"))}">
+          <label class="pp-drop">${ico("upload", 22)}<strong>${S.avatar ? t("replace") : t("choose")}</strong><span>${t("drop")}</span>
+          <input type="file" accept="image/*" hidden aria-label="${esc(t("photo"))}"></label></div>
+        <p class="pp-hint">${t("hint")}</p>
+        <dl class="pp-dl">
+          <div><dt>${t("fName")}</dt><dd>${esc(S.name) || "—"}</dd></div>
+          <div><dt>${t("fEmail")}</dt><dd dir="ltr">${esc(S.email) || "—"}</dd></div>
+          <div><dt>${t("fPhone")}</dt><dd dir="ltr">${esc(S.phone) || "—"}</dd></div>
+          <div><dt>${t("fPharmacy")}</dt><dd>${esc(S.pharm) || "—"}</dd></div>
+        </dl></section>`;
+    const z = $(".pp-drop", acct), input = $("input", z);
+    input.onchange = () => { if (input.files[0]) upload(input.files[0], z); input.value = ""; };
+    ["dragenter", "dragover"].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.add("over"); }));
+    ["dragleave", "drop"].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.remove("over"); }));
+    z.addEventListener("drop", (e) => { const f = e.dataTransfer?.files?.[0]; if (f) upload(f, z); });
+  }
+
+  /* ---------- notifications page ---------- */
+  function relTimes(list) {
+    const rtf = new Intl.RelativeTimeFormat(document.documentElement.lang || "ar", { numeric: "auto" });
+    list.querySelectorAll("time[datetime]:not([data-rel])").forEach((tm) => {
+      const d = new Date(tm.dateTime); if (isNaN(d)) return;
+      tm.dataset.rel = "1"; tm.title = tm.textContent;
+      const s = (d - Date.now()) / 1000, a = Math.abs(s);
+      if (a < 60) tm.textContent = rtf.format(0, "second");
+      else if (a < 3600) tm.textContent = rtf.format(Math.round(s / 60), "minute");
+      else if (a < 86400) tm.textContent = rtf.format(Math.round(s / 3600), "hour");
+      else if (a < 604800) tm.textContent = rtf.format(Math.round(s / 86400), "day");
+    });
+  }
+
+  function enhanceNotifs() {
+    const sec = root.querySelector(":scope > .account-notifications"); if (!sec) return;
+    const list = $(".account-notification-list", sec); if (!list) return;
+    const n = list.querySelectorAll(".account-notification-card").length;
+    const un = list.querySelectorAll(".account-notification-card.is-unread").length, rd = n - un;
+    let bar = $(".pp-nbar", sec), empty = $(".pp-nempty", sec);
+    if (!bar) { bar = document.createElement("div"); bar.className = "pp-nbar"; sec.insertBefore(bar, sec.querySelector(".account-notifications-status")?.nextSibling || list); }
+    if (!empty) { empty = document.createElement("div"); empty.className = "pp-nempty"; list.after(empty); }
+    const tab = (k, c) => `<button type="button" class="pp-tab${nFilter === k ? " on" : ""}" data-nf="${k}">${t(k === "all" ? "fAll" : k === "unread" ? "fUnread" : "fRead")}<em>${c}</em></button>`;
+    bar.innerHTML = `<div class="pp-tabs">${tab("all", n)}${tab("unread", un)}${tab("read", rd)}</div>
+      <div class="pp-nact"><button type="button" class="pp-btn" data-nact="refresh">${t("refresh")}</button>
+      <button type="button" class="pp-btn" data-nact="markall"${un ? "" : " disabled"}>${t("markAll")}</button></div>`;
+    list.dataset.f = nFilter;
+    const none = !n ? ["caught", "caughtSub"] : nFilter === "unread" && !un ? ["noUnread", ""] : nFilter === "read" && !rd ? ["noRead", ""] : null;
+    empty.classList.toggle("show", !!none);
+    empty.innerHTML = none ? `<i>${ico(!n || nFilter === "unread" ? "check" : "bell", 30)}</i><b>${t(none[0])}</b>${none[1] ? `<span>${t(none[1])}</span>` : ""}` : "";
+    relTimes(list);
+  }
+
+  root.addEventListener("click", async (e) => {
+    const tb = e.target.closest?.(".pp-tab"); if (tb) { nFilter = tb.dataset.nf; enhanceNotifs(); return; }
+    const act = e.target.closest?.("[data-nact]");
+    if (act?.dataset.nact === "refresh") window.pharmoraNotifications?.reload?.();
+    if (act?.dataset.nact === "markall" && !act.disabled) {
+      act.disabled = true;
+      try { await window.pharmoraNotifications?.markAllRead?.(); toast(t("markedAll")); } catch (_) { toast(t("fail"), true); }
+      refreshAll();
+    }
+  });
+
+  /* ---------- state ---------- */
+  function markActive() {
+    const p = route() || "overview";
+    side.querySelectorAll(".pp-link[data-p]").forEach((a) => {
+      const on = a.dataset.p === p; a.classList.toggle("is-active", on);
+      on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+    });
+  }
+  function setTitle() { if (!root.hidden) { const n = unread(); document.title = `${n ? `(${n}) ` : ""}${t(route() || "overview")} · Pharmora`; } }
+
+  function updateBadges(silent) {
+    const n = unread(), b = $('[data-b="notifications"]', side);
+    if (b) { b.textContent = n > 99 ? "99+" : n; b.hidden = !n; }
+    if (!silent && prevUnread !== null && n > prevUnread && Date.now() - loginAt > 8000 && route() !== "notifications") toast(t("newNotif"));
+    prevUnread = n; setTitle();
+  }
+
+  function refreshAll() {
+    if (root.hidden) return;
+    updateBadges(); enhanceNotifs();
+    const p = route() || "overview";
+    if (p === "overview") buildOverview();
+    if (p === "attendance") buildAttendance();
+  }
+
+  function apply() {
+    if (root.hidden) return;
+    let p = route();
+    if (!p) { history.replaceState(history.state, "", location.pathname + location.search + "#/overview"); p = "overview"; }
+    document.body.dataset.sp = p; syncDir();
+    buildTop(); markActive(); setTitle();
+    document.body.classList.remove("pp-open");
+    if (p === "overview") buildOverview();
+    if (p === "attendance") buildAttendance();
+    if (p === "account") buildAccount();
+    if (p === "notifications") window.pharmoraNotifications?.reload?.();
+    enhanceNotifs();
+    window.scrollTo({ top: 0 });
+    root.querySelectorAll(":scope > .account-notifications").forEach((e) => e.setAttribute("data-pp-page", ""));
+  }
+
+  function sync() {
+    const on = !root.hidden;
+    side.hidden = !on;
+    document.body.classList.toggle("staff-on", on);
+    if (!on) { delete document.body.dataset.sp; document.body.classList.remove("pp-open", "pp-rtl"); document.title = originalTitle; prevUnread = null; return; }
+    if (!/· Pharmora$/.test(document.title)) originalTitle = document.title;
+    loginAt = Date.now(); syncDir(); buildSide(); apply(); load();
+  }
+
+  async function load() {
+    try {
+      const me = await call("/me"); const u = me.user || {}, ph = (me.pharmacies || [])[0] || {};
+      S = { ...S, name: u.name || "", email: u.email || "", phone: u.phone || "", pharm: ph.name || "", pid: ph.id || "" };
+      if (S.pid) { const im = await call("/me/images?pharmacy_id=" + S.pid).catch(() => ({})); S.avatar = im.avatar_url || ""; S.brand = im.brand_url || ""; }
+      else { const im = await call("/me/images").catch(() => ({})); S.avatar = im.avatar_url || ""; }
+    } catch (e) { console.warn("Staff shell:", e); }
+    buildSide(); buildTop(); refreshAll(); if (route() === "account") buildAccount();
+  }
+
+  async function upload(file, zone) {
+    if (!file.type.startsWith("image/")) return toast(t("badType"), true);
+    if (file.size > MAX) return toast(t("tooBig"), true);
+    const fd = new FormData(); fd.append("image", file);
+    zone.classList.add("busy"); toast(t("uploading"));
+    try {
+      const d = await call("/me/avatar", fd);
+      S.avatar = (d.avatar_url || "") + "?t=" + Date.now();
+      buildSide(); buildTop(); buildAccount(); toast(t("done"));
+    } catch (e) { zone.classList.remove("busy"); toast(e.message || t("fail"), true); }
+  }
+
+  /* ---------- wiring ---------- */
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if (!root.hidden) { syncDir(); buildSide(); apply(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  const watch = (el, o) => el && new MutationObserver(refreshAll).observe(el, o);
+  root.querySelectorAll("[data-staff-metric]").forEach((el) => watch(el, { childList: true, characterData: true, subtree: true }));
+  watch($(".account-notification-list", root), { childList: true });
+  window.addEventListener("hashchange", apply);
+  scrim.onclick = () => document.body.classList.remove("pp-open");
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove("pp-open"); });
+  const poll = () => {
+    if (root.hidden || document.visibilityState !== "visible") return;
+    window.pharmoraNotifications?.reload?.(); window.pharmoraStaff?.reloadSummary?.();
+  };
+  setInterval(poll, 60000);
+  document.addEventListener("visibilitychange", poll);
+  sync();
+})();
