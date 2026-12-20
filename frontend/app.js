@@ -362,9 +362,17 @@ const translations = {
     attendanceLoadFailed: "Attendance could not be loaded. Please try again.",
     attendanceExpired: "Your session ended after 15 minutes without activity. Please sign in again.",
     accountNotificationsTitle: "Account notifications",
+    accountNotificationReceipt: "Notification receipt",
+    accountNotificationOpenHint: "Select a notification title to read its message.",
+    accountNotificationClose: "Close",
+    accountNotificationReceived: "Received",
+    accountNotificationRead: "Read",
+    accountNotificationUnread: "Unread",
     accountNotificationsEmpty: "There are no notifications yet.",
     accountNotificationsFailed: "Could not load your notifications.",
     accountNotificationMarkRead: "Mark as read",
+    staffAttendanceSummaryTitle: "My attendance this month",
+    staffAttendanceLoadFailed: "Your attendance summary could not be loaded.",
     inventoryTitle: "Medicine inventory",
     inventoryIntro: "Track quantities, reorder points, batch details, and expiry dates.",
     medicineName: "Medicine name",
@@ -456,7 +464,7 @@ const translations = {
     staffAlertSending: "Sending...",
     staffAlertSent: "Alert sent to the staff member.",
     staffAlertFailed: "Could not send the alert.",
-    staffNotificationsCount: "Alerts received",
+    staffNotificationsCount: "Notifications received",
     staffHoursToday: "Hours today",
     staffAverageHoursMonth: "Monthly avg / work day",
     staffTotalHoursMonth: "Total hours this month",
@@ -931,9 +939,17 @@ const translations = {
     attendanceLoadFailed: "تعذّر تحميل الحضور. حاول مرة أخرى.",
     attendanceExpired: "انتهت جلستك بعد ١٥ دقيقة من عدم النشاط. سجّل الدخول مرة أخرى.",
     accountNotificationsTitle: "إشعارات الحساب",
+    accountNotificationReceipt: "إيصال الإشعارات",
+    accountNotificationOpenHint: "اختر عنوان إشعار لقراءة رسالته.",
+    accountNotificationClose: "إغلاق",
+    accountNotificationReceived: "مستلم",
+    accountNotificationRead: "مقروء",
+    accountNotificationUnread: "غير مقروء",
     accountNotificationsEmpty: "لا توجد إشعارات حتى الآن.",
     accountNotificationsFailed: "تعذر تحميل الإشعارات.",
     accountNotificationMarkRead: "تحديد كمقروء",
+    staffAttendanceSummaryTitle: "ملخص حضوري هذا الشهر",
+    staffAttendanceLoadFailed: "تعذر تحميل ملخص الحضور.",
     inventoryTitle: "مخزون الأدوية",
     inventoryIntro: "تابع الكميات وحد إعادة الطلب والتشغيلة وتواريخ الانتهاء.",
     medicineName: "اسم الدواء",
@@ -1025,7 +1041,7 @@ const translations = {
     staffAlertSending: "جارٍ الإرسال...",
     staffAlertSent: "تم إرسال التنبيه إلى الموظف.",
     staffAlertFailed: "تعذر إرسال التنبيه.",
-    staffNotificationsCount: "التنبيهات المستلمة",
+    staffNotificationsCount: "الإشعارات المستلمة",
     staffHoursToday: "ساعات اليوم",
     staffAverageHoursMonth: "متوسط ساعات الشهر / يوم عمل",
     staffTotalHoursMonth: "إجمالي ساعات الشهر",
@@ -2580,12 +2596,19 @@ function renderStaffRoster() {
     details.append(nameLine, contact);
     if (staff.email) details.append(email);
     details.append(status);
-    const notificationCount = document.createElement("span");
-    notificationCount.className = "staff-notification-count";
-    notificationCount.textContent = `${translations[language].staffNotificationsCount}: ${new Intl.NumberFormat(
-      locale
-    ).format(Number(staff.notification_count || 0))}`;
-    details.append(notificationCount);
+    const notificationCounts = document.createElement("div");
+    notificationCounts.className = "staff-notification-counts";
+    [
+      [translations[language].staffNotificationsCount, staff.notification_count, "is-received"],
+      [translations[language].accountNotificationRead, staff.read_notification_count, "is-read"],
+      [translations[language].accountNotificationUnread, staff.unread_notification_count, "is-unread"]
+    ].forEach(([label, count, state]) => {
+      const notificationCount = document.createElement("span");
+      notificationCount.className = `staff-notification-count ${state}`;
+      notificationCount.textContent = `${label}: ${new Intl.NumberFormat(locale).format(Number(count || 0))}`;
+      notificationCounts.append(notificationCount);
+    });
+    details.append(notificationCounts);
 
     const attendanceMetrics = document.createElement("div");
     attendanceMetrics.className = "staff-attendance-metrics";
@@ -2646,8 +2669,26 @@ async function loadPharmacyDashboard() {
   updateDashboardMetrics(result.data);
 }
 
-function renderAccountNotifications(notifications) {
+const accountNotificationsById = new Map();
+const accountNotificationsMarkingRead = new Set();
+let accountNotificationTotalCount = 0;
+const accountNotificationDialog = document.querySelector(".account-notification-dialog");
+const accountNotificationDialogTitle = document.querySelector("#account-notification-dialog-title");
+const accountNotificationDialogTime = document.querySelector(".account-notification-dialog-time");
+const accountNotificationDialogBody = document.querySelector(".account-notification-dialog-body");
+const accountNotificationDialogMarkRead = document.querySelector(".account-notification-dialog-mark-read");
+
+function renderAccountNotifications(notifications, totalCount = notifications.length) {
   const locale = window.habbatyPageController.getLanguageTag(language);
+  accountNotificationTotalCount = totalCount;
+  accountNotificationsById.clear();
+  notifications.forEach((notification) => {
+    accountNotificationsById.set(String(notification.id), notification);
+  });
+  document.querySelectorAll("[data-account-notification-count]").forEach((counter) => {
+    counter.textContent = new Intl.NumberFormat(locale).format(totalCount);
+  });
+
   document.querySelectorAll(".account-notification-list").forEach((list) => {
     list.replaceChildren();
     if (!notifications.length) {
@@ -2660,10 +2701,15 @@ function renderAccountNotifications(notifications) {
 
     notifications.forEach((notification) => {
       const item = document.createElement("li");
-      item.className = `account-notification-card${notification.read_at ? "" : " is-unread"}`;
+      item.className = `account-notification-card ${
+        notification.read_at ? "is-read" : "is-unread"
+      }`;
       const heading = document.createElement("div");
       heading.className = "account-notification-heading";
-      const title = document.createElement("strong");
+      const title = document.createElement("button");
+      title.type = "button";
+      title.className = "account-notification-open";
+      title.dataset.accountNotificationOpen = String(notification.id);
       title.textContent = notification.title;
       const time = document.createElement("time");
       time.dateTime = notification.created_at;
@@ -2672,20 +2718,98 @@ function renderAccountNotifications(notifications) {
         ? notification.created_at
         : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
       heading.append(title, time);
-
-      const body = document.createElement("p");
-      body.textContent = notification.body;
-      item.append(heading, body);
-      if (!notification.read_at) {
-        const markRead = document.createElement("button");
-        markRead.type = "button";
-        markRead.dataset.accountNotificationRead = String(notification.id);
-        markRead.textContent = translate("accountNotificationMarkRead");
-        item.append(markRead);
-      }
+      const statuses = document.createElement("div");
+      statuses.className = "account-notification-statuses";
+      const received = document.createElement("span");
+      received.className = "account-notification-state is-received";
+      received.textContent = translate("accountNotificationReceived");
+      const readStatus = document.createElement("span");
+      readStatus.className = `account-notification-state ${
+        notification.read_at ? "is-read" : "is-unread"
+      }`;
+      readStatus.textContent = translate(
+        notification.read_at ? "accountNotificationRead" : "accountNotificationUnread"
+      );
+      statuses.append(received, readStatus);
+      item.append(heading, statuses);
       list.append(item);
     });
   });
+}
+
+function openAccountNotification(notification) {
+  if (!accountNotificationDialog || !notification) return;
+
+  accountNotificationDialogTitle.textContent = notification.title;
+  accountNotificationDialogBody.textContent = notification.body;
+  const date = new Date(notification.created_at);
+  accountNotificationDialogTime.dateTime = notification.created_at;
+  accountNotificationDialogTime.textContent = Number.isNaN(date.getTime())
+    ? notification.created_at
+    : new Intl.DateTimeFormat(window.habbatyPageController.getLanguageTag(language), {
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(date);
+  accountNotificationDialogMarkRead.dataset.accountNotificationRead = String(notification.id);
+  accountNotificationDialogMarkRead.hidden = Boolean(notification.read_at);
+  accountNotificationDialog.showModal();
+}
+
+async function markAccountNotificationAsRead(notification) {
+  if (!notification || notification.read_at) return;
+
+  const notificationId = String(notification.id);
+  if (accountNotificationsMarkingRead.has(notificationId)) return;
+  accountNotificationsMarkingRead.add(notificationId);
+  notification.read_at = new Date().toISOString();
+  accountNotificationDialogMarkRead.hidden = true;
+  renderAccountNotifications([...accountNotificationsById.values()], accountNotificationTotalCount);
+
+  try {
+    await requestApi(`/notifications/${encodeURIComponent(notificationId)}/read`, { method: "PATCH" });
+    document.querySelectorAll(".account-notifications-status").forEach((status) => {
+      status.textContent = "";
+    });
+  } catch (error) {
+    console.error("Could not mark account notification as read.", error);
+    notification.read_at = null;
+    renderAccountNotifications([...accountNotificationsById.values()], accountNotificationTotalCount);
+    accountNotificationDialogMarkRead.hidden = false;
+    document.querySelectorAll(".account-notifications-status").forEach((status) => {
+      status.textContent = error.message || translate("accountNotificationsFailed");
+    });
+  } finally {
+    accountNotificationsMarkingRead.delete(notificationId);
+  }
+}
+
+async function loadStaffAttendanceSummary() {
+  const status = document.querySelector(".staff-attendance-status");
+  try {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const result = await requestApi(`/attendance/me?timezone=${encodeURIComponent(timezone)}`);
+    const summary = result.data;
+    const values = {
+      "today-hours": summary.today?.total_hours,
+      "month-average": summary.month?.average_hours_per_work_day,
+      "month-work-days": summary.month?.work_days
+    };
+    Object.entries(values).forEach(([metric, value]) => {
+      const output = document.querySelector(`[data-staff-metric="${metric}"]`);
+      if (output) output.textContent = formatStaffMetric(value);
+    });
+    status.textContent = "";
+  } catch (error) {
+    console.error("Could not load staff attendance summary.", error);
+    if (error.status === 401) {
+      stopStaffAttendanceHeartbeat();
+      clearLocalSessionState();
+      showView("login", false);
+      notice.textContent = translate("attendanceExpired");
+      return;
+    }
+    status.textContent = error.message || translate("staffAttendanceLoadFailed");
+  }
 }
 
 async function loadAccountNotifications() {
@@ -2694,7 +2818,12 @@ async function loadAccountNotifications() {
     document.querySelectorAll(".account-notifications-status").forEach((status) => {
       status.textContent = "";
     });
-    renderAccountNotifications(result.data || []);
+    const notifications = Array.isArray(result.data) ? result.data : [];
+    const totalCount = Number(result.meta?.total_count);
+    renderAccountNotifications(
+      notifications,
+      Number.isFinite(totalCount) ? totalCount : notifications.length
+    );
   } catch (error) {
     console.error("Could not load account notifications.", error);
     document.querySelectorAll(".account-notifications-status").forEach((status) => {
@@ -2704,24 +2833,32 @@ async function loadAccountNotifications() {
 }
 
 document.addEventListener("click", (event) => {
-  const target = event.target instanceof Element
+  const openButton = event.target instanceof Element
+    ? event.target.closest("[data-account-notification-open]")
+    : null;
+  if (openButton) {
+    const notification = accountNotificationsById.get(openButton.dataset.accountNotificationOpen);
+    openAccountNotification(notification);
+    if (notification && !notification.read_at) {
+      void markAccountNotificationAsRead(notification);
+    }
+    return;
+  }
+
+  const markReadButton = event.target instanceof Element
     ? event.target.closest("[data-account-notification-read]")
     : null;
-  if (!target) return;
+  if (!markReadButton) return;
 
-  const notificationId = target.dataset.accountNotificationRead;
-  target.disabled = true;
-  void requestApi(`/notifications/${encodeURIComponent(notificationId)}/read`, { method: "PATCH" })
-    .then(() => loadAccountNotifications())
-    .catch((error) => {
-      console.error("Could not mark account notification as read.", error);
-      document.querySelectorAll(".account-notifications-status").forEach((status) => {
-        status.textContent = error.message || translate("accountNotificationsFailed");
-      });
-    })
-    .finally(() => {
-      target.disabled = false;
-    });
+  const notification = accountNotificationsById.get(markReadButton.dataset.accountNotificationRead);
+  void markAccountNotificationAsRead(notification);
+});
+
+document.querySelector(".account-notification-close")?.addEventListener("click", () => {
+  accountNotificationDialog.close();
+});
+document.querySelector(".account-notification-dialog-done")?.addEventListener("click", () => {
+  accountNotificationDialog.close();
 });
 
 async function loadMedicineInventory() {
@@ -3189,6 +3326,7 @@ function startStaffAttendanceHeartbeat() {
     }
     try {
       await requestApi("/attendance/heartbeat", { method: "POST" });
+      await loadStaffAttendanceSummary();
     } catch (error) {
       if (generation !== staffAttendanceHeartbeatGeneration || error.status !== 401) {
         console.error("Pharmora attendance heartbeat failed.", error);
@@ -3326,6 +3464,15 @@ function clearLocalSessionState() {
   selectedPharmacyId = null;
   staffAttendanceReport = null;
   clearIssuedBadge();
+  accountNotificationsById.clear();
+  if (accountNotificationDialog?.open) accountNotificationDialog.close();
+  document.querySelectorAll("[data-account-notification-count]").forEach((counter) => {
+    counter.textContent = "0";
+  });
+  document.querySelectorAll("[data-staff-metric]").forEach((metric) => {
+    metric.textContent = "—";
+  });
+  document.querySelector(".staff-attendance-status").textContent = "";
   document.querySelectorAll(".account-notification-list").forEach((list) => list.replaceChildren());
   document.querySelectorAll(".account-notifications-status").forEach((status) => {
     status.textContent = "";
@@ -5232,6 +5379,7 @@ if (authForm) authForm.addEventListener("submit", async (event) => {
       staffSignedIn.hidden = false;
       document.querySelector(".auth-subtitle").textContent = translations[language].staffSignedIn;
       void loadAccountNotifications();
+      void loadStaffAttendanceSummary();
       startStaffAttendanceHeartbeat();
       return;
     }

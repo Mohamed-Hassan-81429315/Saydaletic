@@ -380,6 +380,7 @@ class OwnerConsoleApiTest extends TestCase
         $this->withToken('pharmacist-test-token')
             ->getJson('/api/v1/notifications')
             ->assertOk()
+            ->assertJsonPath('meta.total_count', 1)
             ->assertJsonPath('data.0.title', 'Pharmacy update')
             ->assertJsonPath('data.0.body', 'Your account has an important update.')
             ->assertJsonPath('data.0.email_sent_at', fn ($value): bool => is_string($value));
@@ -391,6 +392,7 @@ class OwnerConsoleApiTest extends TestCase
         $this->withToken('pharmacist-test-token')
             ->getJson('/api/v1/notifications')
             ->assertOk()
+            ->assertJsonPath('meta.total_count', 1)
             ->assertJsonPath('data.0.read_at', fn ($value): bool => is_string($value));
     }
 

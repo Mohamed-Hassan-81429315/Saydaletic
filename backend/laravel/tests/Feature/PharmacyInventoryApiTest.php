@@ -208,9 +208,11 @@ class PharmacyInventoryApiTest extends TestCase
         $this->withToken($this->pharmacistToken)
             ->getJson("/api/v1/pharmacies/{$this->pharmacyId}/staff")
             ->assertOk()
-            ->assertJsonPath('data.0.notification_count', 0);
+            ->assertJsonPath('data.0.notification_count', 0)
+            ->assertJsonPath('data.0.read_notification_count', 0)
+            ->assertJsonPath('data.0.unread_notification_count', 0);
 
-        $this->withToken($this->pharmacistToken)
+        $sentNotification = $this->withToken($this->pharmacistToken)
             ->postJson("/api/v1/pharmacies/{$this->pharmacyId}/staff/{$staff->id}/notifications", [
                 'title' => 'Shift update',
                 'body' => 'Please review the updated shift schedule.',
@@ -227,7 +229,9 @@ class PharmacyInventoryApiTest extends TestCase
         $this->withToken($this->pharmacistToken)
             ->getJson("/api/v1/pharmacies/{$this->pharmacyId}/staff")
             ->assertOk()
-            ->assertJsonPath('data.0.notification_count', 1);
+            ->assertJsonPath('data.0.notification_count', 1)
+            ->assertJsonPath('data.0.read_notification_count', 0)
+            ->assertJsonPath('data.0.unread_notification_count', 1);
         $this->assertDatabaseHas('activity_logs', [
             'actor_id' => $pharmacist->id,
             'pharmacy_id' => $this->pharmacyId,
@@ -246,6 +250,15 @@ class PharmacyInventoryApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.0.title', 'Shift update')
             ->assertJsonPath('data.0.body', 'Please review the updated shift schedule.');
+        $notificationId = $sentNotification->json('data.notification_id');
+        $this->withToken('inventory-staff-token')
+            ->patchJson("/api/v1/notifications/{$notificationId}/read")
+            ->assertOk();
+        $this->withToken($this->pharmacistToken)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacyId}/staff")
+            ->assertOk()
+            ->assertJsonPath('data.0.read_notification_count', 1)
+            ->assertJsonPath('data.0.unread_notification_count', 0);
         $this->withToken($this->pharmacistToken)
             ->postJson("/api/v1/accounts/{$staff->id}/notifications", [
                 'title' => 'Global alert',

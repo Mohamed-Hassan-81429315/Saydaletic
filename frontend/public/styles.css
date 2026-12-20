@@ -733,15 +733,42 @@ body.dark-mode .password-toggle:hover { background: #214f49; }
 .account-notifications h3, .staff-signed-in .account-notifications h2 { margin: 0; color: var(--deep-teal); font-size: 14px; }
 .account-notifications-status { min-height: 0; margin: 0; color: #b26148; font-size: 10px; }
 .account-notifications-status:not(:empty) { margin-top: 7px; }
+.notification-receipt { margin-top: 13px; padding: 14px 15px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); }
+.notification-receipt-heading, .notification-receipt-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notification-receipt-heading { color: var(--muted); font-size: 10px; font-weight: 700; }
+.notification-receipt-mark { color: var(--teal); font: 800 17px/1 "Manrope", sans-serif; }
+.notification-receipt-total { justify-content: flex-start; margin-top: 5px; }
+.notification-receipt-total strong { min-width: 34px; min-height: 34px; display: inline-grid; place-items: center; padding: 0 10px; border-radius: 999px; background: #efe7ff; color: #7042ad; font: 800 16px/1 "Manrope", "Tajawal", sans-serif; }
+.notification-receipt-total span { color: var(--ink); font-size: 10px; font-weight: 700; }
+.notification-receipt-divider { margin: 11px 0 8px; border-top: 1px dashed var(--line); }
+.notification-receipt > p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
 .account-notification-list { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
 .account-notification-card { padding: 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--page); }
-.account-notification-card.is-unread { border-inline-start: 3px solid var(--teal); }
+.account-notification-card.is-unread { border-inline-start: 3px solid #d64545; }
 .account-notification-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.account-notification-heading strong { color: var(--deep-teal); font-size: 11px; }
+.account-notification-open { min-width: 0; padding: 0; border: 0; background: transparent; color: var(--deep-teal); font-size: 11px; font-weight: 700; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.account-notification-open:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+.account-notification-open:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
 .account-notification-heading time { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
-.account-notification-card > p { margin: 7px 0 0; color: var(--ink); font-size: 10px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-.account-notification-card button { margin-top: 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--teal); font-size: 9px; font-weight: 700; cursor: pointer; }
+.account-notification-statuses { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.account-notification-state { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; font-size: 9px; font-weight: 700; line-height: 1.4; }
+.account-notification-state.is-received { background: #efe7ff; color: #7042ad; }
+.account-notification-state.is-read { background: #e5f5ec; color: #197544; }
+.account-notification-state.is-unread { background: #fff0ef; color: #b63a33; }
+.account-notification-dialog { width: min(440px, calc(100vw - 32px)); }
+.account-notification-dialog h2 { margin: 0 30px 7px 0; color: var(--deep-teal); font-size: 18px; overflow-wrap: anywhere; }
+.account-notification-dialog time { display: block; color: var(--muted); font-size: 10px; }
+.account-notification-dialog-body { max-height: min(44vh, 300px); margin: 16px 0 20px; overflow: auto; color: var(--ink); font-size: 12px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.account-notification-dialog .contact-actions { justify-content: flex-end; }
 .account-notification-empty { padding: 12px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 10px; text-align: center; }
+.staff-attendance-summary { margin: 19px 0 0; text-align: start; }
+.staff-signed-in .staff-attendance-summary h2 { margin: 0; color: var(--deep-teal); font-size: 14px; }
+.staff-attendance-status { min-height: 0; margin: 0; color: #b26148; font-size: 10px; }
+.staff-attendance-status:not(:empty) { margin-top: 7px; }
+.staff-attendance-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
+.staff-attendance-summary-metric { min-width: 0; display: grid; gap: 7px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+.staff-attendance-summary-metric span { color: var(--muted); font-size: 9px; line-height: 1.5; }
+.staff-attendance-summary-metric strong { color: var(--deep-teal); font: 800 20px/1.1 "Manrope", "Tajawal", sans-serif; }
 .dashboard-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 17px 0 25px; }
 .dashboard-metric { min-width: 0; display: grid; gap: 8px; padding: 15px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--page); }
 .dashboard-metric > span { color: var(--muted); font-size: 10px; line-height: 1.4; }
@@ -819,8 +846,14 @@ body.dark-mode .password-toggle:hover { background: #214f49; }
 .staff-row-email, .issued-badge-email { overflow-wrap: anywhere; }
 .staff-badge-status { color: #b26148; font-size: 9px; font-weight: 700; }
 .staff-badge-status.is-active { color: var(--teal); }
-.staff-notification-count { width: max-content; padding: 3px 8px; border-radius: 999px; background: #e8f5f4; color: #087f83 !important; font-size: 9px; font-weight: 700; }
-body.dark-mode .staff-notification-count { background: #153e52; color: #8ce0d4 !important; }
+.staff-notification-counts { display: flex; flex-wrap: wrap; gap: 5px; }
+.staff-notification-count { width: max-content; padding: 3px 8px; border-radius: 999px; font-size: 9px; font-weight: 700; }
+.staff-notification-count.is-received { background: #efe7ff; color: #7042ad !important; }
+.staff-notification-count.is-read { background: #e5f5ec; color: #197544 !important; }
+.staff-notification-count.is-unread { background: #fff0ef; color: #b63a33 !important; }
+body.dark-mode .staff-notification-count.is-received { background: #392650; color: #d3b3ff !important; }
+body.dark-mode .staff-notification-count.is-read { background: #173e32; color: #9de0bb !important; }
+body.dark-mode .staff-notification-count.is-unread { background: #47272b; color: #ffaaa5 !important; }
 .staff-attendance-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 3px; }
 .staff-attendance-metric { display: grid; gap: 2px; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 9px; background: color-mix(in srgb, var(--page) 75%, var(--surface)); }
 .staff-attendance-metric span { color: var(--muted); font-size: 8px; line-height: 1.4; }
@@ -940,6 +973,13 @@ body.dark-mode .form-notice, body.dark-mode .staff-badge-status { color: #ffb4a2
 body.dark-mode .staff-create-form, body.dark-mode .medicine-create-form, body.dark-mode .dashboard-metric, body.dark-mode .inventory-table th, body.dark-mode .attendance-table th, body.dark-mode .qr-camera-panel, body.dark-mode .staff-signed-in { background: #0e2b56; }
 body.dark-mode .account-notifications { background: #102f60; }
 body.dark-mode .account-notification-card { background: #0e2b56; }
+body.dark-mode .notification-receipt, body.dark-mode .staff-attendance-summary-metric { background: #0e2b56; }
+body.dark-mode .notification-receipt-total span { color: #e7eef8; }
+body.dark-mode .notification-receipt-total strong, body.dark-mode .account-notification-state.is-received { background: #392650; color: #d3b3ff; }
+body.dark-mode .account-notification-state.is-read { background: #173e32; color: #9de0bb; }
+body.dark-mode .account-notification-state.is-unread { background: #47272b; color: #ffaaa5; }
+body.dark-mode .account-notification-open { color: #9de5dd; }
+body.dark-mode .account-notification-dialog h2, body.dark-mode .staff-signed-in .staff-attendance-summary h2 { color: #9de5dd; }
 body.dark-mode .medicine-barcode-entry > input { border-color: #36577c; }
 body.dark-mode .medicine-barcode-camera { background: #0e2b56; }
 body.dark-mode .button-outline { background: #102f60; }
@@ -1040,6 +1080,7 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
 }
 
 @media (max-width: 640px) {
+  .staff-attendance-summary-grid { grid-template-columns: 1fr; }
   .section-wrap, .site-header { width: calc(100% - 36px); }
   .attendance-heading { flex-direction: column; }
   .attendance-period-form { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }

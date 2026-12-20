@@ -44,12 +44,12 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=36" />
+    <link rel="stylesheet" href="./styles.css?v=39" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=3" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=2" defer></script><script src="./locales-east.js?v=2" defer></script><script src="./locales-south.js?v=2" defer></script><script src="./locales-other.js?v=2" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=54" defer></script>
+    <script src="./app.js?v=57" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -523,6 +523,19 @@
         </form>
       </dialog>
 
+      <dialog class="contact-dialog account-notification-dialog" aria-labelledby="account-notification-dialog-title">
+        <section class="contact-card">
+          <button type="button" class="contact-close account-notification-close" data-i18n-aria-label="accountNotificationClose" aria-label="Close notification">×</button>
+          <h2 id="account-notification-dialog-title"></h2>
+          <time class="account-notification-dialog-time"></time>
+          <p class="account-notification-dialog-body"></p>
+          <div class="contact-actions">
+            <button type="button" class="button button-outline account-notification-dialog-mark-read" data-i18n="accountNotificationMarkRead">Mark as read</button>
+            <button type="button" class="button button-primary account-notification-dialog-done" data-i18n="accountNotificationClose">Close</button>
+          </div>
+        </section>
+      </dialog>
+
       <section class="auth-screen" aria-labelledby="auth-title" hidden>
         <div class="auth-card">
           <button class="auth-back" type="button" data-view="home"><span class="auth-back-arrow" aria-hidden="true">←</span> <span data-i18n="backHome">Back to home</span></button>
@@ -786,9 +799,39 @@
           </section>
           <section class="staff-signed-in" aria-live="polite" hidden>
             <p data-i18n="staffSignedIn">You are signed in with your pharmacy staff badge.</p>
+            <section class="staff-attendance-summary" aria-labelledby="staff-attendance-summary-title">
+              <h2 id="staff-attendance-summary-title" data-i18n="staffAttendanceSummaryTitle">My attendance this month</h2>
+              <p class="staff-attendance-status" role="status" aria-live="polite"></p>
+              <div class="staff-attendance-summary-grid">
+                <article class="staff-attendance-summary-metric">
+                  <span data-i18n="staffHoursToday">Hours today</span>
+                  <strong data-staff-metric="today-hours">—</strong>
+                </article>
+                <article class="staff-attendance-summary-metric">
+                  <span data-i18n="staffAverageHoursMonth">Average hours this month / work day</span>
+                  <strong data-staff-metric="month-average">—</strong>
+                </article>
+                <article class="staff-attendance-summary-metric">
+                  <span data-i18n="staffWorkDaysMonth">Work days this month</span>
+                  <strong data-staff-metric="month-work-days">—</strong>
+                </article>
+              </div>
+            </section>
             <section class="account-notifications" aria-labelledby="staff-account-notifications-title">
               <h2 id="staff-account-notifications-title" data-i18n="accountNotificationsTitle">Account notifications</h2>
               <p class="account-notifications-status" role="status" aria-live="polite"></p>
+              <div class="notification-receipt" aria-live="polite">
+                <div class="notification-receipt-heading">
+                  <span data-i18n="accountNotificationReceipt">Notification receipt</span>
+                  <span class="notification-receipt-mark" aria-hidden="true">№</span>
+                </div>
+                <div class="notification-receipt-total">
+                  <strong data-account-notification-count>0</strong>
+                  <span data-i18n="staffNotificationsCount">Alerts received</span>
+                </div>
+                <div class="notification-receipt-divider" aria-hidden="true"></div>
+                <p data-i18n="accountNotificationOpenHint">Select a notification title to read its message.</p>
+              </div>
               <ul class="account-notification-list"></ul>
             </section>
             <button type="button" class="auth-logout" data-i18n="authLogout">Sign out</button>

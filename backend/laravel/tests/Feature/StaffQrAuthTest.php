@@ -318,6 +318,58 @@ class StaffQrAuthTest extends TestCase
             ->assertJsonPath('data.today.staff.0.is_clocked_in', false);
     }
 
+    public function test_staff_can_view_only_their_own_today_and_month_attendance_summary(): void
+    {
+        $created = $this->withToken($this->ownerToken)
+            ->postJson("/api/v1/pharmacies/{$this->pharmacy->id}/staff", [
+                'name' => 'Summary Staff',
+                'phone' => '+15550000043',
+                'email' => 'summary-staff-123@gmail.com',
+            ])
+            ->assertCreated();
+        $staffId = $created->json('data.user.id');
+        $token = $this->postJson('/api/v1/auth/staff/qr', [
+            'credential' => $created->json('data.badge.credential'),
+        ])->assertOk()->json('data.token');
+        $now = CarbonImmutable::now('UTC');
+        $previousWorkDay = $now->startOfDay()->subDay()->addHours(8);
+        DB::table('staff_attendance_sessions')->insert([
+            'user_id' => $staffId,
+            'pharmacy_id' => $this->pharmacy->id,
+            'api_token_id' => 999998,
+            'started_at' => $previousWorkDay,
+            'last_seen_at' => $previousWorkDay->addHours(4),
+            'ended_at' => $previousWorkDay->addHours(4),
+            'created_at' => $previousWorkDay,
+            'updated_at' => $previousWorkDay->addHours(4),
+        ]);
+
+        $summary = $this->withToken($token)
+            ->getJson('/api/v1/attendance/me?timezone=UTC')
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->json('data');
+
+        $this->assertSame($staffId, $summary['today']['user_id']);
+        $this->assertSame(1, $summary['today']['work_days']);
+        $this->assertEquals(2, $summary['month']['work_days']);
+        $this->assertEquals(
+            round(($summary['today']['total_hours'] + 4) / 2, 2),
+            $summary['month']['average_hours_per_work_day']
+        );
+
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/attendance/me?timezone=UTC')
+            ->assertForbidden();
+        $this->withToken($token)
+            ->getJson("/api/v1/pharmacies/{$this->pharmacy->id}/attendance?timezone=UTC")
+            ->assertNotFound();
+        $this->withToken($token)
+            ->getJson('/api/v1/attendance/me')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['timezone']);
+    }
+
     public function test_inactive_staff_session_is_automatically_closed_and_token_revoked(): void
     {
         $created = $this->withToken($this->ownerToken)

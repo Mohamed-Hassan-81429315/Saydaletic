@@ -19,6 +19,7 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('api.token')->group(function (): void {
         Route::post('/auth/logout', [ApiController::class, 'logout']);
         Route::post('/attendance/heartbeat', [ApiController::class, 'staffAttendanceHeartbeat']);
+        Route::get('/attendance/me', [ApiController::class, 'ownStaffAttendance']);
         Route::get('/me', [ApiController::class, 'me']);
         Route::get('/notifications', [ApiController::class, 'accountNotifications']);
         Route::patch('/notifications/{notificationId}/read', [ApiController::class, 'markAccountNotificationRead'])

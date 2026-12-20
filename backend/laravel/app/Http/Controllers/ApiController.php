@@ -275,6 +275,8 @@ class ApiController extends Controller
         $notificationCounts = DB::table('account_notifications')
             ->select('recipient_id')
             ->selectRaw('COUNT(*) as notification_count')
+            ->selectRaw('SUM(CASE WHEN read_at IS NOT NULL THEN 1 ELSE 0 END) as read_notification_count')
+            ->selectRaw('SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END) as unread_notification_count')
             ->groupBy('recipient_id');
         $staff = DB::table('pharmacy_staff')
             ->join('users', 'users.id', '=', 'pharmacy_staff.user_id')
@@ -289,6 +291,8 @@ class ApiController extends Controller
                 'users.phone',
                 'users.created_at',
                 DB::raw('COALESCE(notification_counts.notification_count, 0) as notification_count'),
+                DB::raw('COALESCE(notification_counts.read_notification_count, 0) as read_notification_count'),
+                DB::raw('COALESCE(notification_counts.unread_notification_count, 0) as unread_notification_count'),
                 'staff_qr_badges.expires_at as badge_expires_at',
                 'staff_qr_badges.revoked_at as badge_revoked_at',
             )
@@ -672,6 +676,82 @@ class ApiController extends Controller
         }
 
         return response()->json(['data' => ['last_seen_at' => CarbonImmutable::now('UTC')->toIso8601String()]]);
+    }
+
+    public function ownStaffAttendance(Request $request): JsonResponse
+    {
+        $user = $request->attributes->get('apiUser');
+        if ($user->role !== 'staff') {
+            return response()->json(['message' => 'Only pharmacy staff can view this attendance summary.'], 403);
+        }
+
+        $validator = Validator::make($request->query(), [
+            'timezone' => ['required', 'timezone'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'The given data was invalid.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $pharmacyId = DB::table('pharmacy_staff')
+            ->where('user_id', $user->id)
+            ->value('pharmacy_id');
+        if ($pharmacyId === null) {
+            return response()->json(['message' => 'Staff pharmacy not found.'], 404);
+        }
+
+        $timezone = $validator->validated()['timezone'];
+        $localNow = CarbonImmutable::now($timezone);
+        $now = $localNow->utc();
+        $todayStart = $localNow->startOfDay()->utc();
+        $monthStart = $localNow->startOfMonth()->startOfDay()->utc();
+
+        $this->staffAttendance->closeStaleForPharmacy((int) $pharmacyId, $now);
+        $staffMember = (object) ['id' => $user->id, 'name' => $user->name];
+        $sessions = DB::table('staff_attendance_sessions')
+            ->leftJoin('api_tokens', 'api_tokens.id', '=', 'staff_attendance_sessions.api_token_id')
+            ->where('staff_attendance_sessions.pharmacy_id', $pharmacyId)
+            ->where('staff_attendance_sessions.user_id', $user->id)
+            ->where('staff_attendance_sessions.started_at', '<', $now)
+            ->where(function ($query) use ($monthStart): void {
+                $query->whereNull('staff_attendance_sessions.ended_at')
+                    ->orWhere('staff_attendance_sessions.ended_at', '>', $monthStart);
+            })
+            ->get([
+                'staff_attendance_sessions.user_id',
+                'staff_attendance_sessions.started_at',
+                'staff_attendance_sessions.last_seen_at',
+                'staff_attendance_sessions.ended_at',
+                'api_tokens.id as active_api_token_id',
+                'api_tokens.expires_at as api_token_expires_at',
+            ]);
+
+        $today = $this->staffAttendance->summarize(
+            collect([$staffMember]),
+            $sessions,
+            $todayStart,
+            $now,
+            $now,
+            $timezone,
+        )[0];
+        $month = $this->staffAttendance->summarize(
+            collect([$staffMember]),
+            $sessions,
+            $monthStart,
+            $now,
+            $now,
+            $timezone,
+        )[0];
+
+        return response()->json([
+            'data' => [
+                'timezone' => $timezone,
+                'today' => $today,
+                'month' => $month,
+            ],
+        ])->header('Cache-Control', 'no-store, private');
     }
 
     private function isGeneratedStaffAlias(?User $user): bool
@@ -1461,6 +1541,9 @@ class ApiController extends Controller
     public function accountNotifications(Request $request): JsonResponse
     {
         $user = $request->attributes->get('apiUser');
+        $totalCount = DB::table('account_notifications')
+            ->where('recipient_id', $user->id)
+            ->count();
         $notifications = DB::table('account_notifications')
             ->where('recipient_id', $user->id)
             ->orderByDesc('created_at')
@@ -1468,7 +1551,10 @@ class ApiController extends Controller
             ->limit(50)
             ->get(['id', 'title', 'body', 'email_sent_at', 'read_at', 'created_at']);
 
-        return response()->json(['data' => $notifications]);
+        return response()->json([
+            'data' => $notifications,
+            'meta' => ['total_count' => $totalCount],
+        ]);
     }
 
     public function markAccountNotificationRead(Request $request, int $notificationId): JsonResponse
