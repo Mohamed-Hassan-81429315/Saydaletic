@@ -410,6 +410,53 @@ const translations = {
     medicineLowStock: "Low stock",
     medicineEmpty: "No medicines yet. Add your first product above.",
     medicineAdded: "Medicine added to inventory.",
+    medicineActions: "Actions",
+    medicineActionBarcode: "Barcode",
+    medicineActionEdit: "Edit",
+    medicineActionDelete: "Delete",
+    medicineSearchLabel: "Search",
+    medicineSearchPlaceholder: "Name, generic name, batch or barcode",
+    medicineFilterLabel: "Show",
+    medicineFilterAll: "All medicines",
+    medicineFilterLow: "Low stock",
+    medicineFilterExpiring: "Expiring in 90 days",
+    medicineFilterExpired: "Expired",
+    medicineScanLabel: "Scan a barcode",
+    medicineScanPlaceholder: "Scan, then press Enter",
+    medicineScanNotFound: "No medicine in this pharmacy has the barcode {code}.",
+    medicineNoResults: "No medicines match your search.",
+    medicinePagination: "Inventory pages",
+    medicinePagePrev: "Previous",
+    medicinePageNext: "Next",
+    medicinePageOf: "Page {page} of {total}",
+    medicineTotalCount: "{count} medicines",
+    medicineEditTitle: "Edit medicine",
+    medicineSave: "Save changes",
+    medicineCancel: "Cancel",
+    medicineClose: "Close",
+    medicineUpdated: "Medicine updated.",
+    medicineDeleteTitle: "Delete medicine?",
+    medicineDeleteQuestion: "Delete {name} from your inventory? This cannot be undone.",
+    medicineDeleteConfirm: "Delete",
+    medicineDeleted: "Medicine deleted.",
+    medicinePrintLabel: "Print label",
+    medicineExpiredTag: "Expired",
+    medicineBarcodeUnsupported: "This barcode contains characters that cannot be drawn. Use letters, digits and common symbols.",
+    medicineDetailGeneric: "Generic name",
+    medicineDetailBarcode: "Barcode",
+    medicineDetailBatch: "Batch",
+    medicineDetailStock: "In stock",
+    medicineDetailReorder: "Reorder point",
+    medicineDetailExpiry: "Expiry date",
+    medicineDetailPurchase: "Purchase price",
+    medicineDetailSelling: "Selling price",
+    medicineDetailSupplier: "Supplier",
+    profilePhone: "Phone number",
+    profileEmail: "Email",
+    profilePharmacy: "Pharmacy",
+    profileRolePharmacist: "Pharmacist",
+    profileRoleOwner: "Platform owner",
+    profileRoleStaff: "Staff member",
     staffSelectPharmacy: "Choose a pharmacy",
     staffName: "Staff member name",
     staffNamePlaceholder: "e.g. Sara Ahmed",
@@ -987,6 +1034,53 @@ const translations = {
     medicineLowStock: "مخزون منخفض",
     medicineEmpty: "لا توجد أدوية بعد. أضف أول منتج من النموذج أعلاه.",
     medicineAdded: "تمت إضافة الدواء إلى المخزون.",
+    medicineActions: "الإجراءات",
+    medicineActionBarcode: "الباركود",
+    medicineActionEdit: "تعديل",
+    medicineActionDelete: "حذف",
+    medicineSearchLabel: "بحث",
+    medicineSearchPlaceholder: "الاسم أو الاسم العلمي أو التشغيلة أو الباركود",
+    medicineFilterLabel: "عرض",
+    medicineFilterAll: "كل الأدوية",
+    medicineFilterLow: "مخزون منخفض",
+    medicineFilterExpiring: "ينتهي خلال 90 يومًا",
+    medicineFilterExpired: "منتهي الصلاحية",
+    medicineScanLabel: "امسح باركود",
+    medicineScanPlaceholder: "امسح ثم اضغط Enter",
+    medicineScanNotFound: "لا يوجد دواء في هذه الصيدلية بالباركود {code}.",
+    medicineNoResults: "لا توجد أدوية مطابقة لبحثك.",
+    medicinePagination: "صفحات المخزون",
+    medicinePagePrev: "السابق",
+    medicinePageNext: "التالي",
+    medicinePageOf: "صفحة {page} من {total}",
+    medicineTotalCount: "{count} دواء",
+    medicineEditTitle: "تعديل الدواء",
+    medicineSave: "حفظ التغييرات",
+    medicineCancel: "إلغاء",
+    medicineClose: "إغلاق",
+    medicineUpdated: "تم تحديث الدواء.",
+    medicineDeleteTitle: "حذف الدواء؟",
+    medicineDeleteQuestion: "هل تريد حذف {name} من المخزون؟ لا يمكن التراجع عن هذا الإجراء.",
+    medicineDeleteConfirm: "حذف",
+    medicineDeleted: "تم حذف الدواء.",
+    medicinePrintLabel: "طباعة الملصق",
+    medicineExpiredTag: "منتهي الصلاحية",
+    medicineBarcodeUnsupported: "يحتوي هذا الباركود على رموز لا يمكن رسمها. استخدم الحروف الإنجليزية والأرقام والرموز الشائعة.",
+    medicineDetailGeneric: "الاسم العلمي",
+    medicineDetailBarcode: "الباركود",
+    medicineDetailBatch: "التشغيلة",
+    medicineDetailStock: "الكمية المتوفرة",
+    medicineDetailReorder: "حد إعادة الطلب",
+    medicineDetailExpiry: "تاريخ الانتهاء",
+    medicineDetailPurchase: "سعر الشراء",
+    medicineDetailSelling: "سعر البيع",
+    medicineDetailSupplier: "المورد",
+    profilePhone: "رقم الهاتف",
+    profileEmail: "البريد الإلكتروني",
+    profilePharmacy: "الصيدلية",
+    profileRolePharmacist: "صيدلي",
+    profileRoleOwner: "مالك المنصة",
+    profileRoleStaff: "موظف",
     staffSelectPharmacy: "اختار الصيدلية",
     staffName: "اسم الموظف",
     staffNamePlaceholder: "مثال: سارة أحمد",
@@ -2862,74 +2956,7 @@ document.querySelector(".account-notification-dialog-done")?.addEventListener("c
 });
 
 async function loadMedicineInventory() {
-  const list = document.querySelector(".medicine-list");
-  list.replaceChildren();
-  if (!selectedPharmacyId) return;
-
-  const result = await requestApi(`/pharmacies/${selectedPharmacyId}/inventory`);
-  if (!result.data.length) {
-    const row = document.createElement("tr");
-    const empty = document.createElement("td");
-    empty.className = "inventory-empty";
-    empty.colSpan = 5;
-    empty.textContent = translate("medicineEmpty");
-    row.append(empty);
-    list.append(row);
-    return;
-  }
-
-  const numberFormatter = new Intl.NumberFormat(
-    window.habbatyPageController.getLanguageTag(language),
-    { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-  );
-  result.data.forEach((medicine) => {
-    const row = document.createElement("tr");
-    const medicineCell = document.createElement("td");
-    const name = document.createElement("strong");
-    name.textContent = medicine.name;
-    medicineCell.append(name);
-    if (medicine.generic_name) {
-      const genericName = document.createElement("small");
-      genericName.textContent = medicine.generic_name;
-      medicineCell.append(genericName);
-    }
-
-    const batch = document.createElement("td");
-    batch.textContent = medicine.batch_number || "—";
-    const stock = document.createElement("td");
-    const quantity = document.createElement("strong");
-    quantity.textContent = `${new Intl.NumberFormat(
-      window.habbatyPageController.getLanguageTag(language)
-    ).format(medicine.quantity)} ${translate(`medicineUnit${medicine.unit[0].toUpperCase()}${medicine.unit.slice(1)}`)}`;
-    stock.append(quantity);
-    if (Number(medicine.quantity) <= Number(medicine.minimum_stock)) {
-      const lowStock = document.createElement("small");
-      lowStock.className = "inventory-low-stock";
-      lowStock.textContent = translate("medicineLowStock");
-      stock.append(lowStock);
-    }
-
-    const expiry = document.createElement("td");
-    if (medicine.expiration_date) {
-      const parsedExpiry = new Date(`${medicine.expiration_date}T00:00:00Z`);
-      expiry.textContent = Number.isNaN(parsedExpiry.getTime())
-        ? medicine.expiration_date
-        : new Intl.DateTimeFormat(
-            window.habbatyPageController.getLanguageTag(language),
-            { dateStyle: "medium", timeZone: "UTC" }
-          ).format(parsedExpiry);
-      if (medicine.expiration_date < new Date().toISOString().slice(0, 10)) {
-        expiry.className = "inventory-expired";
-      }
-    } else {
-      expiry.textContent = "—";
-    }
-
-    const price = document.createElement("td");
-    price.textContent = numberFormatter.format(Number(medicine.selling_price));
-    row.append(medicineCell, batch, stock, expiry, price);
-    list.append(row);
-  });
+  await window.PharmoraInventory?.load();
 }
 
 function clearIssuedBadge() {
@@ -3102,6 +3129,7 @@ async function loadStaffManager() {
   staffManager.hidden = false;
   staffSignedIn.hidden = true;
   void loadAccountNotifications();
+  void window.PharmoraInventory?.loadProfile();
   authForm.hidden = true;
   document.querySelector(".auth-tabs").hidden = true;
   document.querySelector(".auth-switch").hidden = true;
@@ -3186,6 +3214,7 @@ async function refreshSelectedPharmacy() {
   createForm.hidden = pharmacy?.status !== "active";
   medicineCreateForm.hidden = pharmacy?.status !== "active";
   clearIssuedBadge();
+  window.PharmoraInventory?.reset();
   const noticeElement = document.querySelector(".staff-manager-notice");
   noticeElement.textContent = pharmacy?.status === "active"
     ? ""
@@ -5468,6 +5497,15 @@ document.querySelector(".medicine-barcode-stop")?.addEventListener("click", () =
   medicinePurchasePriceInput,
   medicineSellingPriceInput
 ].forEach((input) => input?.addEventListener("input", updateMedicineFormConstraints));
+
+window.PharmoraInventory?.init({
+  requestApi,
+  translate,
+  getPharmacyId: () => selectedPharmacyId,
+  getPharmacyName: () => managerPharmacies.find((item) => String(item.id) === selectedPharmacyId)?.name || "",
+  getLanguageTag: () => window.habbatyPageController.getLanguageTag(language),
+  onChanged: () => loadPharmacyDashboard().catch((error) => console.error("Pharmora dashboard refresh failed.", error))
+});
 
 if (medicineCreateForm) medicineCreateForm.addEventListener("submit", async (event) => {
   event.preventDefault();

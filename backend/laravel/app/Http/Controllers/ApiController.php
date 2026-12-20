@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ResolvesManagedPharmacy;
 use App\Mail\AccountNotificationMail;
 use App\Mail\PasswordResetCodeMail;
 use App\Models\Pharmacy;
@@ -24,6 +25,8 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ApiController extends Controller
 {
+    use ResolvesManagedPharmacy;
+
     public function __construct(private StaffAttendanceService $staffAttendance)
     {
     }
@@ -1047,21 +1050,6 @@ class ApiController extends Controller
         ]);
     }
 
-    public function inventory(Request $request, int $pharmacyId): JsonResponse
-    {
-        $actor = $request->attributes->get('apiUser');
-        if ($this->managedPharmacy($actor, $pharmacyId) === null) {
-            return response()->json(['message' => 'Pharmacy not found.'], 404);
-        }
-
-        $medicines = DB::table('pharmacy_medicines')
-            ->where('pharmacy_id', $pharmacyId)
-            ->orderBy('name')
-            ->get();
-
-        return response()->json(['data' => $medicines]);
-    }
-
     public function createMedicine(Request $request, int $pharmacyId): JsonResponse
     {
         $actor = $request->attributes->get('apiUser');
@@ -1603,19 +1591,6 @@ class ApiController extends Controller
             ->whereColumn('pharmacy_staff.pharmacy_id', 'pharmacies.id')
             ->where('users.role', 'staff')
             ->selectRaw('COUNT(*)');
-    }
-
-    private function managedPharmacy(User $actor, int $pharmacyId): ?Pharmacy
-    {
-        $query = Pharmacy::query()->whereKey($pharmacyId);
-        if ($actor->role !== 'owner') {
-            if ($actor->role !== 'pharmacist') {
-                return null;
-            }
-            $query->where('owner_id', $actor->id);
-        }
-
-        return $query->first();
     }
 
     private function newStaffBadge(int $staffId, int $pharmacyId, int $issuedBy): array

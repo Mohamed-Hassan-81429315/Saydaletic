@@ -12,9 +12,9 @@ use Tests\TestCase;
 
 class PharmacyInventoryApiTest extends TestCase
 {
-    private string $pharmacistToken = 'inventory-pharmacist-token';
+    protected string $pharmacistToken = 'inventory-pharmacist-token';
 
-    private int $pharmacyId;
+    protected int $pharmacyId;
 
     protected function setUp(): void
     {

@@ -49,7 +49,9 @@
     <script src="./qr-auth-bundle.js?v=3" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=2" defer></script><script src="./locales-east.js?v=2" defer></script><script src="./locales-south.js?v=2" defer></script><script src="./locales-other.js?v=2" defer></script><script src="./page-controller.js?v=3" defer></script>
-    <script src="./app.js?v=57" defer></script>
+    <script src="./code128.js?v=1" defer></script>
+    <script src="./medicine-inventory.js?v=1" defer></script>
+    <script src="./app.js?v=58" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -607,6 +609,19 @@
             </label>
             <p class="staff-manager-notice" role="status" aria-live="polite"></p>
 
+            <section class="pharmacist-profile" aria-labelledby="pharmacist-profile-title" hidden>
+              <div class="pharmacist-avatar" aria-hidden="true"></div>
+              <div class="pharmacist-identity">
+                <h3 class="pharmacist-name" id="pharmacist-profile-title" dir="auto"></h3>
+                <p class="pharmacist-role"></p>
+              </div>
+              <dl class="pharmacist-details">
+                <div><dt data-i18n="profilePhone">Phone number</dt><dd class="pharmacist-phone" dir="ltr"></dd></div>
+                <div><dt data-i18n="profileEmail">Email</dt><dd class="pharmacist-email" dir="ltr"></dd></div>
+                <div><dt data-i18n="profilePharmacy">Pharmacy</dt><dd class="pharmacist-pharmacy" dir="auto"></dd></div>
+              </dl>
+            </section>
+
             <section class="account-notifications" aria-labelledby="account-notifications-title">
               <h3 id="account-notifications-title" data-i18n="accountNotificationsTitle">Account notifications</h3>
               <p class="account-notifications-status" role="status" aria-live="polite"></p>
@@ -749,6 +764,25 @@
                 <button class="button button-primary medicine-create-button" type="submit" data-i18n="medicineAddButton">Add medicine to inventory</button>
               </form>
               <p class="medicine-notice" role="status" aria-live="polite"></p>
+              <div class="inventory-toolbar">
+                <label class="form-field inventory-search-field">
+                  <span data-i18n="medicineSearchLabel">Search</span>
+                  <input class="inventory-search" type="search" maxlength="100" autocomplete="off" placeholder="Name, generic name, batch or barcode" data-i18n-placeholder="medicineSearchPlaceholder" />
+                </label>
+                <label class="form-field inventory-status-field">
+                  <span data-i18n="medicineFilterLabel">Show</span>
+                  <select class="inventory-status">
+                    <option value="all" data-i18n="medicineFilterAll">All medicines</option>
+                    <option value="low_stock" data-i18n="medicineFilterLow">Low stock</option>
+                    <option value="expiring" data-i18n="medicineFilterExpiring">Expiring in 90 days</option>
+                    <option value="expired" data-i18n="medicineFilterExpired">Expired</option>
+                  </select>
+                </label>
+                <label class="form-field inventory-scan-field">
+                  <span data-i18n="medicineScanLabel">Scan a barcode</span>
+                  <input class="inventory-scan" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="Scan, then press Enter" data-i18n-placeholder="medicineScanPlaceholder" />
+                </label>
+              </div>
               <div class="inventory-table-wrap">
                 <table class="inventory-table">
                   <thead>
@@ -758,11 +792,78 @@
                       <th scope="col" data-i18n="medicineQuantity">In stock</th>
                       <th scope="col" data-i18n="medicineExpiry">Expiry date</th>
                       <th scope="col" data-i18n="medicineSellingPrice">Selling price</th>
+                      <th scope="col" data-i18n="medicineActions">Actions</th>
                     </tr>
                   </thead>
                   <tbody class="medicine-list"></tbody>
                 </table>
               </div>
+              <nav class="inventory-pagination" aria-label="Inventory pages" data-i18n-aria-label="medicinePagination">
+                <span class="inventory-total" role="status" aria-live="polite"></span>
+                <div class="inventory-pagination-controls">
+                  <button type="button" class="button button-outline inventory-page-prev" data-i18n="medicinePagePrev">Previous</button>
+                  <span class="inventory-page-label"></span>
+                  <button type="button" class="button button-outline inventory-page-next" data-i18n="medicinePageNext">Next</button>
+                </div>
+              </nav>
+
+              <dialog class="medicine-dialog" id="medicine-edit-dialog" aria-labelledby="medicine-edit-title">
+                <form class="medicine-edit-form" novalidate>
+                  <h3 id="medicine-edit-title" data-i18n="medicineEditTitle">Edit medicine</h3>
+                  <div class="medicine-dialog-grid">
+                    <label class="form-field"><span data-i18n="medicineName">Medicine name</span><input name="name" maxlength="160" required /></label>
+                    <label class="form-field"><span data-i18n="medicineGenericName">Generic name (optional)</span><input name="generic_name" maxlength="160" /></label>
+                    <label class="form-field"><span data-i18n="medicineBarcode">Barcode *</span><input name="barcode" maxlength="64" dir="ltr" autocomplete="off" required /></label>
+                    <label class="form-field"><span data-i18n="medicineBatch">Batch number (optional)</span><input name="batch_number" maxlength="80" /></label>
+                    <label class="form-field"><span data-i18n="medicineQuantity">Quantity</span><input name="quantity" type="number" min="0" max="10000000" step="1" required /></label>
+                    <label class="form-field"><span data-i18n="medicineMinimumStock">Reorder point *</span><input name="minimum_stock" type="number" min="1" max="10000000" step="1" required /></label>
+                    <label class="form-field">
+                      <span data-i18n="medicineUnit">Unit</span>
+                      <select name="unit" required>
+                        <option value="piece" data-i18n="medicineUnitPiece">Piece</option>
+                        <option value="box" data-i18n="medicineUnitBox">Box</option>
+                        <option value="bottle" data-i18n="medicineUnitBottle">Bottle</option>
+                        <option value="pack" data-i18n="medicineUnitPack">Pack</option>
+                        <option value="strip" data-i18n="medicineUnitStrip">Strip</option>
+                      </select>
+                    </label>
+                    <label class="form-field"><span data-i18n="medicineExpiry">Expiry date *</span><input name="expiration_date" type="date" required /></label>
+                    <label class="form-field"><span data-i18n="medicinePurchasePrice">Purchase price</span><input name="purchase_price" type="number" min="0.01" max="99999999.99" step="0.01" required /></label>
+                    <label class="form-field"><span data-i18n="medicineSellingPrice">Selling price</span><input name="selling_price" type="number" min="0.01" max="99999999.99" step="0.01" required /></label>
+                    <label class="form-field"><span data-i18n="medicineSupplier">Supplier (optional)</span><input name="supplier" maxlength="160" /></label>
+                  </div>
+                  <p class="medicine-dialog-error" role="alert"></p>
+                  <div class="medicine-dialog-actions">
+                    <button type="button" class="button button-outline" data-dialog-close data-i18n="medicineCancel">Cancel</button>
+                    <button type="submit" class="button button-primary" data-i18n="medicineSave">Save changes</button>
+                  </div>
+                </form>
+              </dialog>
+
+              <dialog class="medicine-dialog" id="medicine-delete-dialog" aria-labelledby="medicine-delete-title">
+                <h3 id="medicine-delete-title" data-i18n="medicineDeleteTitle">Delete medicine?</h3>
+                <p class="medicine-delete-question" dir="auto"></p>
+                <p class="medicine-dialog-error" role="alert"></p>
+                <div class="medicine-dialog-actions">
+                  <button type="button" class="button button-outline" data-dialog-close data-i18n="medicineCancel">Cancel</button>
+                  <button type="button" class="button button-primary is-danger medicine-delete-confirm" data-i18n="medicineDeleteConfirm">Delete</button>
+                </div>
+              </dialog>
+
+              <dialog class="medicine-dialog" id="medicine-barcode-dialog" aria-labelledby="medicine-barcode-title">
+                <div class="barcode-label">
+                  <h3 class="barcode-title" id="medicine-barcode-title" dir="auto"></h3>
+                  <div class="barcode-graphic"></div>
+                  <p class="barcode-code" dir="ltr"></p>
+                  <div class="barcode-flags"></div>
+                  <dl class="barcode-details"></dl>
+                </div>
+                <div class="medicine-dialog-actions">
+                  <button type="button" class="button button-outline" data-dialog-close data-i18n="medicineClose">Close</button>
+                  <button type="button" class="button button-primary barcode-print" data-i18n="medicinePrintLabel">Print label</button>
+                </div>
+              </dialog>
+
             </section>
 
             <section class="team-section" aria-labelledby="team-title">

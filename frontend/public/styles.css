@@ -1277,3 +1277,66 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
   .reveal-on-scroll { opacity: 1; translate: 0 0; }
 }
+
+/* ---- Pharmacist dashboard: profile, inventory toolbar, actions, dialogs ---- */
+.pharmacist-profile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 15px; align-items: center; margin: 4px 0 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 8px 24px rgb(16 76 82 / 6%); }
+.pharmacist-profile[hidden] { display: none; }
+.pharmacist-avatar { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--deep-teal)); color: #fff; font-size: 17px; font-weight: 800; letter-spacing: .02em; }
+.pharmacist-identity { min-width: 0; }
+.pharmacist-name { margin: 0; overflow: hidden; color: var(--deep-teal); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.pharmacist-role { margin: 3px 0 0; color: var(--muted); font-size: 11px; font-weight: 700; }
+.pharmacist-details { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 0; padding-top: 13px; border-top: 1px solid var(--line); }
+.pharmacist-details dt { color: var(--muted); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.pharmacist-details dd { margin: 3px 0 0; overflow-wrap: anywhere; color: var(--ink); font-size: 12px; font-weight: 600; }
+.pharmacist-details dd[dir="ltr"] { text-align: start; unicode-bidi: plaintext; }
+
+.inventory-toolbar { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 12px; margin-bottom: 12px; }
+.inventory-toolbar .form-field { min-width: 0; margin-bottom: 0; }
+.inventory-toolbar input, .inventory-toolbar select { width: 100%; min-width: 0; }
+.inventory-actions { white-space: nowrap; }
+.inventory-action { min-height: 30px; margin-inline-end: 5px; padding: 0 10px; font-size: 9px; }
+.inventory-action:last-child { margin-inline-end: 0; }
+.inventory-action.is-danger { border-color: #c9573f; color: #b23a22; }
+.button-primary.is-danger { background: #c9573f; color: #fff; }
+.inventory-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 11px; }
+.inventory-pagination-controls { display: flex; align-items: center; gap: 10px; }
+.inventory-pagination .button { min-height: 32px; padding: 0 14px; font-size: 10px; }
+.inventory-pagination .button:disabled { opacity: .45; cursor: not-allowed; }
+
+.medicine-dialog { width: min(640px, calc(100vw - 28px)); max-height: calc(100vh - 28px); padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 64px rgb(8 40 44 / 28%); overflow: auto; }
+.medicine-dialog::backdrop { background: rgb(8 30 34 / 55%); }
+.medicine-dialog h3 { margin: 0 0 14px; color: var(--deep-teal); font-size: 16px; }
+.medicine-dialog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.medicine-dialog-grid .form-field { min-width: 0; margin-bottom: 12px; }
+.medicine-dialog-error { min-height: 16px; margin: 4px 0 0; color: #b23a22; font-size: 11px; line-height: 1.5; }
+.medicine-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.medicine-delete-question { margin: 0; color: var(--ink); font-size: 12px; line-height: 1.7; }
+
+.barcode-label { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.barcode-label .barcode-title { margin: 0; }
+.barcode-graphic { width: min(100%, 360px); }
+.barcode-graphic .barcode-svg { display: block; width: 100%; height: 86px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.barcode-code { margin: 0; color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .14em; }
+.barcode-flags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.barcode-flags:empty { display: none; }
+.barcode-flag { padding: 3px 9px; border-radius: 999px; background: #fbe9e4; color: #b23a22; font-size: 9px; font-weight: 800; }
+.barcode-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; width: 100%; margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); text-align: start; }
+.barcode-details dt { color: var(--muted); font-size: 9px; font-weight: 700; }
+.barcode-details dd { margin: 2px 0 0; overflow-wrap: anywhere; color: var(--ink); font-size: 12px; font-weight: 600; }
+
+body.dark-mode .pharmacist-profile, body.dark-mode .medicine-dialog { background: #0e2b56; border-color: #36577c; }
+body.dark-mode .pharmacist-name, body.dark-mode .medicine-dialog h3 { color: #d9f4f1; }
+body.dark-mode .barcode-flag { background: #4a2a24; color: #ffb4a3; }
+
+@media (max-width: 760px) {
+  .inventory-toolbar { grid-template-columns: 1fr; gap: 10px; }
+  .medicine-dialog-grid, .barcode-details { grid-template-columns: 1fr; }
+  .inventory-pagination { justify-content: center; }
+}
+
+@media print {
+  body.printing-barcode * { visibility: hidden !important; }
+  body.printing-barcode #medicine-barcode-dialog .barcode-label,
+  body.printing-barcode #medicine-barcode-dialog .barcode-label * { visibility: visible !important; }
+  body.printing-barcode #medicine-barcode-dialog .barcode-label { position: fixed; inset: 0 auto auto 0; width: 100%; padding: 12mm; color: #000; }
+}

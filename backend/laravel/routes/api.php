@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\HomeDemoNarrationController;
+use App\Http\Controllers\MedicineController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -29,8 +30,19 @@ Route::prefix('v1')->group(function (): void {
             ->whereNumber('pharmacyId');
         Route::get('/pharmacies/{pharmacyId}/dashboard', [ApiController::class, 'pharmacyDashboard'])
             ->whereNumber('pharmacyId');
-        Route::get('/pharmacies/{pharmacyId}/inventory', [ApiController::class, 'inventory'])
+        Route::get('/pharmacies/{pharmacyId}/inventory', [MedicineController::class, 'index'])
             ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/inventory/lookup', [MedicineController::class, 'lookup'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:120,1');
+        Route::patch('/pharmacies/{pharmacyId}/inventory/{medicineId}', [MedicineController::class, 'update'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('medicineId')
+            ->middleware('throttle:60,1');
+        Route::delete('/pharmacies/{pharmacyId}/inventory/{medicineId}', [MedicineController::class, 'destroy'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('medicineId')
+            ->middleware('throttle:60,1');
         Route::post('/pharmacies/{pharmacyId}/inventory', [ApiController::class, 'createMedicine'])
             ->whereNumber('pharmacyId');
         Route::get('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'staff'])
