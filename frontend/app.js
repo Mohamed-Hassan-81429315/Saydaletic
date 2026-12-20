@@ -5190,7 +5190,19 @@ document.addEventListener("click", (event) => {
       }
       if (!copied) copied = copyTextWithExecCommand(value);
       if (copied) {
+        const copyButton = event.target.closest(".badge-copy");
+        const copiedText = translate("staffBadgeCopied").replace(/[.。।۔\s]+$/u, "");
         managerNotice.textContent = translations[language].staffBadgeCopied;
+        if (copyButton) {
+          clearTimeout(copyButton.copiedTimer);
+          copyButton.textContent = `${copiedText} ✔`;
+          copyButton.classList.add("is-copied");
+          copyButton.setAttribute("aria-live", "polite");
+          copyButton.copiedTimer = setTimeout(() => {
+            copyButton.textContent = translate("staffBadgeCopy");
+            copyButton.classList.remove("is-copied");
+          }, 5000);
+        }
         return;
       }
       code.focus();

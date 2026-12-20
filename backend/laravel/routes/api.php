@@ -25,6 +25,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/me/images', [\App\Http\Controllers\PharmoraImageController::class, 'show']);
         Route::post('/me/avatar', [\App\Http\Controllers\PharmoraImageController::class, 'avatar']);
         Route::post('/pharmacies/{pharmacyId}/brand-image', [\App\Http\Controllers\PharmoraImageController::class, 'brand']);
+        Route::delete('/me/avatar', [\App\Http\Controllers\PharmoraImageController::class, 'removeAvatar']);
+        Route::delete('/pharmacies/{pharmacyId}/brand-image', [\App\Http\Controllers\PharmoraImageController::class, 'removeBrand']);
         Route::get('/notifications', [ApiController::class, 'accountNotifications']);
         Route::patch('/notifications/{notificationId}/read', [ApiController::class, 'markAccountNotificationRead'])
             ->whereNumber('notificationId');

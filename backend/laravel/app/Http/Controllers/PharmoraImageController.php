@@ -129,4 +129,28 @@ class PharmoraImageController extends Controller
         Storage::disk('public')->put($path, $data);
         return $path;
     }
+
+    private function forget(string $type, int $id): void
+    {
+        $this->ensureTable();
+        $row = DB::table(self::T)->where('owner_type', $type)->where('owner_id', $id)->first();
+        if (!$row) return;
+        if ($row->path) Storage::disk('public')->delete($row->path);
+        DB::table(self::T)->where('id', $row->id)->delete();
+    }
+
+    public function removeAvatar(Request $r)
+    {
+        $user = $this->authUser($r);
+        $this->forget('user', $user->id);
+        return ['data' => ['avatar_url' => null]];
+    }
+
+    public function removeBrand(Request $r, $pharmacyId)
+    {
+        $user = $this->authUser($r);
+        abort_unless($this->owns($user, (int) $pharmacyId), 403, 'Not your pharmacy');
+        $this->forget('pharmacy', (int) $pharmacyId);
+        return ['data' => ['brand_url' => null]];
+    }
 }

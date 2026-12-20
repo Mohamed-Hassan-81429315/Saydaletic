@@ -7,7 +7,7 @@
   const MAX = 8 * 1024 * 1024;
   const svgUri = (b) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">${b}</svg>`);
   const PH_USER = svgUri('<rect width="96" height="96" fill="#14407f"/><circle cx="48" cy="35" r="16" fill="#8fb4e8"/><path d="M15 90c2-19 15-29 33-29s31 10 33 29z" fill="#8fb4e8"/>');
-  const PH_PHARM = svgUri('<rect width="96" height="96" fill="#0f4a5c"/><path d="M48 12v74" stroke="#d6eef7" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M48 76c-16 0-16-12 0-14s16-12 0-14-16-12 0-14" stroke="#1cdbba" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="52" cy="22" r="5" fill="#1cdbba"/><path d="M38 14h20" stroke="#d6eef7" stroke-width="4" stroke-linecap="round"/>');
+  const PH_PHARM = svgUri('<rect width="96" height="96" fill="#0f4a55"/><g transform="scale(.1875)"><path d="M318 200C350 130 292 76 236 104" fill="none" stroke="#2de2c0" stroke-width="16" stroke-linecap="round"/><ellipse cx="228" cy="106" rx="17" ry="12" transform="rotate(-25 228 106)" fill="#2de2c0"/><circle cx="224" cy="102" r="3.5" fill="#0f4a55"/><path d="M142 192H370C370 252 322 286 256 286C190 286 142 252 142 192Z" fill="#fff"/><rect x="249" y="282" width="14" height="148" rx="5" fill="#fff"/><path d="M190 436C190 412 322 412 322 436Z" fill="#fff"/><path d="M200 306C326 294 322 350 256 354C190 358 190 404 312 396" fill="none" stroke="#2de2c0" stroke-width="15" stroke-linecap="round"/></g>');
 
   /* ---------- i18n ---------- */
   const T = {
@@ -34,6 +34,10 @@
     fName: ["الاسم", "Name"], fEmail: ["البريد الإلكتروني", "Email"], fPhone: ["الهاتف", "Phone"], fPharmacy: ["الصيدلية", "Pharmacy"],
     uploading: ["جارٍ الرفع…", "Uploading…"], done: ["تم الحفظ بصيغة WebP ✔", "Saved as WebP ✔"], fail: ["فشل رفع الصورة", "Upload failed"],
     badType: ["الملف المختار ليس صورة", "That file isn't an image"], tooBig: ["حجم الصورة أكبر من 8 ميجا", "Image is larger than 8 MB"],
+    themeDark: ["الوضع الداكن", "Dark mode"], themeLight: ["الوضع الفاتح", "Light mode"],
+    remove: ["حذف الصورة", "Remove image"], removed: ["تم حذف الصورة ✔", "Image removed ✔"], confirmRm: ["هل تريد حذف هذه الصورة؟", "Remove this image?"],
+    confirmTitle: ["حذف الصورة", "Remove image"], confirmMsg: ["سيتم حذف الصورة والعودة إلى الصورة الافتراضية. لا يمكن التراجع عن هذا الإجراء.", "The image will be deleted and the default will be shown instead. This can't be undone."],
+    cancel: ["إلغاء", "Cancel"], yesRemove: ["نعم، احذف", "Yes, remove"],
     pick: ["اختر صيدلية أولًا", "Choose a pharmacy first"],
     fAll: ["الكل", "All"], fUnread: ["غير المقروءة", "Unread"], fRead: ["المقروءة", "Read"],
     markAll: ["تحديد الكل كمقروء", "Mark all as read"], refresh: ["تحديث", "Refresh"], markedAll: ["تم تحديد الكل كمقروء ✔", "All marked as read ✔"],
@@ -59,7 +63,11 @@
     logout: '<path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>',
-    check: '<path d="M4 12l5 5L20 6"/>'
+    check: '<path d="M4 12l5 5L20 6"/>',
+    warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+    moon: '<path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/>'
   };
   const ico = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
@@ -82,7 +90,7 @@
   const css = document.createElement("style");
   css.textContent = `${hideRules}
   body.pharm-on{padding-left:264px;background:var(--page)}
-  body.pharm-on.pp-rtl{padding-left:0;padding-right:264px}
+  html[lang^="ar"] body.pharm-on{padding-left:0;padding-right:264px}
   body.pharm-on .site-header,body.pharm-on .site-footer,body.pharm-on .auth-back,body.pharm-on .auth-brand,body.pharm-on .auth-kicker,
   body.pharm-on #auth-title,body.pharm-on .auth-subtitle,body.pharm-on .staff-manager > h2,body.pharm-on .staff-manager-intro,
   body.pharm-on .staff-manager > .auth-logout,body.pharm-on .auth-screen::before{display:none!important}
@@ -91,7 +99,8 @@
   body.pharm-on .staff-manager{margin:0;padding:0;border:0}
   .pp-side{position:fixed;top:0;bottom:0;left:0;width:264px;z-index:60;display:flex;flex-direction:column;padding:18px 14px;color:#fff;
     background:linear-gradient(180deg,#0e3a7d 0%,#08265a 55%,#061b43 100%);box-shadow:4px 0 40px rgb(0 0 0/22%);overflow-y:auto;transition:transform .25s}
-  body.pp-rtl .pp-side{left:auto;right:0;box-shadow:-4px 0 40px rgb(0 0 0/22%)}
+  html[lang^="ar"] .pp-side{left:auto;right:0;box-shadow:-4px 0 40px rgb(0 0 0/22%)}
+  html[lang^="ar"] body:not(.dark-mode) .pp-side{box-shadow:-4px 0 30px rgb(15 40 90/10%)}
   .pp-side[hidden]{display:none}
   .pp-brand{display:flex;gap:12px;align-items:center;padding:6px 8px 18px;border-bottom:1px solid #ffffff1f;margin-bottom:6px}
   .pp-brand img{width:42px;height:42px;border-radius:12px;object-fit:cover;background:#ffffff26;flex:none}
@@ -111,12 +120,23 @@
   .pp-me b{display:block;font-size:14px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pp-av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#ffffff26;flex:none}
   .pp-out{margin-top:6px;color:#ffb4b4}.pp-out:hover{background:#ff6b6b26;color:#fff}
+  .pp-theme{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;padding:11px 12px;margin-top:6px;border-radius:12px;cursor:pointer;color:#dce8fb;font-size:14.5px}
+  .pp-theme:hover{background:#ffffff17;color:#fff}.pp-theme:focus-visible{outline:2px solid #1cdbba;outline-offset:2px}
+  .pp-theme .pp-sun{display:none}body.dark-mode .pp-theme .pp-sun{display:block}body.dark-mode .pp-theme .pp-moon{display:none}
+  body:not(.dark-mode) .pp-side{background:#fff;color:#12305f;box-shadow:4px 0 30px rgb(15 40 90/10%);border-inline-end:1px solid #dbe6f3}
+  body:not(.dark-mode) .pp-brand,body:not(.dark-mode) .pp-foot{border-color:#dbe6f3}
+  body:not(.dark-mode) .pp-brand small,body:not(.dark-mode) .pp-me small{color:#5d7499}
+  body:not(.dark-mode) .pp-grp{color:#6b82a8}
+  body:not(.dark-mode) .pp-link,body:not(.dark-mode) .pp-theme,body:not(.dark-mode) .pp-me{color:#27456f}
+  body:not(.dark-mode) .pp-link:hover,body:not(.dark-mode) .pp-theme:hover,body:not(.dark-mode) .pp-me:hover{background:#eaf2fb;color:#0b2f6b}
+  body:not(.dark-mode) .pp-link.is-active{background:#13c9a8;color:#05264f}
+  body:not(.dark-mode) .pp-out{color:#c0392b}body:not(.dark-mode) .pp-out:hover{background:#fdeaea;color:#a12a1f}
   .pp-scrim{position:fixed;inset:0;background:rgb(0 0 0/45%);z-index:55;display:none}
   .pp-top{position:sticky;top:0;z-index:40;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;
     padding:18px 0 16px;margin-bottom:20px;background:var(--page);border-bottom:1px solid var(--line)}
   .pp-top h1{margin:0;font-size:24px;color:var(--ink)}.pp-top p{margin:2px 0 0;color:var(--muted);font-size:14px}
   .pp-top-r{display:flex;gap:14px;align-items:center}
-  .pp-burger{display:none;all:unset;cursor:pointer;padding:8px;border-radius:10px;border:1px solid var(--line);color:var(--ink)}
+  .pp-burger{all:unset;display:none;cursor:pointer;padding:8px;border-radius:10px;border:1px solid var(--line);color:var(--ink)}
   .pp-top .staff-pharmacy-field{margin:0;min-width:200px}
   .pp-chip{display:flex;gap:10px;align-items:center;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
     color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
@@ -146,6 +166,21 @@
     border:2px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13.5px;transition:border-color .15s,background .15s}
   .pp-drop:hover,.pp-drop.over{border-color:var(--aqua);background:var(--mint)}
   .pp-drop.busy{opacity:.6;pointer-events:none}.pp-drop svg{color:var(--teal)}.pp-drop strong{color:var(--ink)}
+  .pp-rm{all:unset;box-sizing:border-box;display:inline-flex;gap:8px;align-items:center;cursor:pointer;margin:0 0 6px;padding:7px 12px;border:1px solid rgb(192 57 43/45%);border-radius:10px;color:#e0584a;font-size:13.5px}
+  .pp-rm:hover{background:rgb(224 88 74/12%)}.pp-rm:focus-visible{outline:2px solid #e0584a;outline-offset:2px}.pp-rm[disabled]{opacity:.5;pointer-events:none}.pp-rm[hidden]{display:none}
+  .pp-cf{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgb(5 20 45/58%);backdrop-filter:blur(5px);animation:ppcf .18s ease-out}
+  .pp-cf-box{width:min(420px,100%);padding:26px 24px 20px;border-radius:20px;background:#fff;color:#12305f;border:1px solid #dbe6f3;box-shadow:0 24px 60px rgb(0 0 0/35%);text-align:center;animation:ppcfb .22s cubic-bezier(.2,.9,.3,1.2)}
+  body.dark-mode .pp-cf-box{background:#10305e;color:#eaf2ff;border-color:#2a4d86}
+  .pp-cf-ico{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:rgb(224 88 74/14%);color:#e0584a}
+  .pp-cf-box h3{margin:0 0 8px;font-size:18px}.pp-cf-box p{margin:0 0 22px;font-size:14px;line-height:1.7;color:#5d7499}
+  body.dark-mode .pp-cf-box p{color:#a9c0e0}
+  .pp-cf-act{display:flex;gap:10px}
+  .pp-cf-act button{all:unset;box-sizing:border-box;flex:1;padding:11px 14px;border-radius:12px;cursor:pointer;font-size:14.5px;font-weight:700;text-align:center;transition:background .15s,transform .1s}
+  .pp-cf-act button:active{transform:scale(.97)}.pp-cf-act button:focus-visible{outline:2px solid #1cdbba;outline-offset:2px}
+  .pp-cf-no{border:1px solid #cfdcee!important;color:#27456f}.pp-cf-no:hover{background:#eaf2fb}
+  body.dark-mode .pp-cf-no{border-color:#3a5f9a!important;color:#dce8fb}body.dark-mode .pp-cf-no:hover{background:#ffffff14}
+  .pp-cf-yes{background:#d9483b;color:#fff}.pp-cf-yes:hover{background:#bf3a2e}
+  @keyframes ppcf{from{opacity:0}to{opacity:1}}@keyframes ppcfb{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
   .pp-hint{margin:0;color:var(--muted);font-size:12.5px}
   .pp-dl{display:grid;gap:10px;margin:16px 0 0}.pp-dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
   .pp-dl dt{color:var(--muted)}.pp-dl dd{margin:0;color:var(--ink);font-weight:600;word-break:break-all}
@@ -176,10 +211,10 @@
   @keyframes ppfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .pharmacist-avatar.has-photo{color:transparent;background-size:cover;background-position:center}
   @media(max-width:900px){
-    body.pharm-on,body.pharm-on.pp-rtl{padding-left:0;padding-right:0}
+    body.pharm-on,html[lang^="ar"] body.pharm-on{padding-left:0;padding-right:0}
     body.pharm-on .auth-screen{padding:0 16px 32px}
-    .pp-side{transform:translateX(-100%)}body.pp-rtl .pp-side{transform:translateX(100%)}
-    body.pp-open .pp-side,body.pp-rtl.pp-open .pp-side{transform:none}body.pp-open .pp-scrim{display:block}
+    .pp-side{transform:translateX(-100%)}html[lang^="ar"] .pp-side{transform:translateX(100%)}
+    body.pp-open .pp-side,html[lang^="ar"] body.pp-open .pp-side{transform:none}body.pp-open .pp-scrim{display:block}
     .pp-burger{display:inline-flex}
     .pp-top .staff-pharmacy-field{min-width:0;flex:1}
     .pp-chip span{display:none}.pp-chip{padding:4px}
@@ -206,6 +241,21 @@
   const pharmacyName = () => $(".staff-pharmacy-select")?.selectedOptions?.[0]?.textContent || "";
   const metric = (k) => parseInt($(`[data-dashboard-metric="${k}"]`)?.textContent, 10) || 0;
   const unread = () => manager.querySelectorAll(":scope > .account-notifications .account-notification-card.is-unread").length;
+  const BN = { ar: "فارمورا", en: "Pharmora" };
+  const brandName = () => {
+    const l = (document.documentElement.lang || "ar").toLowerCase();
+    const base = l.split("-")[0];
+    try { const tr = typeof translations !== "undefined" ? translations : null; const v = tr && (tr[l]?.brandName || tr[base]?.brandName); if (v) return v; } catch (e) {}
+    return BN[base] || BN.en;
+  };
+  const isDark = () => document.body.classList.contains("dark-mode");
+  const paintTheme = () => document.querySelectorAll("[data-pp-theme-label]").forEach((e) => (e.textContent = t(isDark() ? "themeLight" : "themeDark")));
+  const toggleTheme = () => {
+    const b = document.querySelector(".theme-toggle");
+    if (b) b.click();
+    else { const d = !isDark(); document.body.classList.toggle("dark-mode", d); try { localStorage.setItem("habbaty-theme", d ? "dark" : "light"); } catch (e) {} }
+    paintTheme();
+  };
   const syncDir = () => document.body.classList.toggle("pp-rtl", ar());
 
   const toast = (msg, err) => {
@@ -213,10 +263,10 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3800);
   };
 
-  const call = async (path, body) => {
+  const call = async (path, body, method) => {
     const token = sessionStorage.getItem("habbaty_api_token");
     const r = await fetch(API + path, {
-      method: body ? "POST" : "GET", body, cache: "no-store",
+      method: method || (body ? "POST" : "GET"), body, cache: "no-store",
       headers: { Accept: "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }
     });
     const j = await r.json().catch(() => ({}));
@@ -229,7 +279,7 @@
     side.dir = ar() ? "rtl" : "ltr";
     const link = (p, badge) => `<a class="pp-link" href="#/${p}" data-p="${p}">${ico(PAGES[p].icon)}<span>${t(p)}</span>${badge ? `<em class="pp-badge" data-b="${p}" hidden></em>` : ""}</a>`;
     side.innerHTML = `
-      <div class="pp-brand"><img data-brand src="${abs(S.brand) || PH_PHARM}" alt=""><div><b>Pharmora</b><small data-pname></small></div></div>
+      <div class="pp-brand"><img data-brand src="${abs(S.brand) || PH_PHARM}" alt=""><div><b data-bname>${esc(brandName())}</b><small data-pname></small></div></div>
       <nav aria-label="${esc(t("menu"))}">
         <p class="pp-grp">${t("grpMain")}</p>${link("overview")}${link("inventory", 1)}${link("team")}${link("attendance")}
         <p class="pp-grp">${t("grpActivity")}</p>${link("notifications", 1)}
@@ -237,6 +287,7 @@
       </nav>
       <div class="pp-foot">
         <a class="pp-me" href="#/account"><img class="pp-av" data-av src="${abs(S.avatar) || PH_USER}" alt=""><span><b data-uname></b><small>${t("role")}</small></span></a>
+        <button type="button" class="pp-theme" data-pp-theme>${ico("sun").replace("<svg ","<svg class=\"pp-sun\" ")}${ico("moon").replace("<svg ","<svg class=\"pp-moon\" ")}<span data-pp-theme-label></span></button>
         <button type="button" class="pp-link pp-out auth-logout">${ico("logout")}<span>${t("signout")}</span></button>
       </div>`;
     paintDynamic(); markActive(); updateBadges();
@@ -281,10 +332,11 @@
       <label class="pp-drop" data-kind="${kind}">${ico("upload", 22)}
         <strong>${S[kind] ? t("replace") : t("choose")}</strong><span>${t("drop")}</span>
         <input type="file" accept="image/*" hidden aria-label="${esc(label)}"></label>`;
+    const rm = (kind) => S[kind] ? `<button type="button" class="pp-rm" data-rm="${kind}">${ico("trash", 16)}<span>${t("remove")}</span></button>` : "";
     acct.innerHTML = `
       <section class="pp-card" data-pp-page><h2>${t("cProfile")}</h2>
         <div class="pp-media"><img class="pp-pic round" data-av src="${abs(S.avatar) || PH_USER}" alt="${esc(t("photo"))}">${dz("avatar", t("photo"))}</div>
-        <p class="pp-hint">${t("hint")}</p>
+        <p class="pp-hint">${t("hint")}</p>${rm("avatar")}
         <dl class="pp-dl">
           <div><dt>${t("fName")}</dt><dd>${esc(S.name) || "—"}</dd></div>
           <div><dt>${t("fEmail")}</dt><dd dir="ltr">${esc(S.email) || "—"}</dd></div>
@@ -292,8 +344,9 @@
         </dl></section>
       <section class="pp-card" data-pp-page><h2>${t("cBrand")}</h2>
         <div class="pp-media"><img class="pp-pic" data-brand src="${abs(S.brand) || PH_PHARM}" alt="${esc(t("logo"))}">${dz("brand", t("logo"))}</div>
-        <p class="pp-hint">${t("hint")}</p>
+        <p class="pp-hint">${t("hint")}</p>${rm("brand")}
         <dl class="pp-dl"><div><dt>${t("fPharmacy")}</dt><dd>${esc(pharmacyName()) || "—"}</dd></div></dl></section>`;
+    acct.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => removeImage(b.dataset.rm, b)));
     acct.querySelectorAll(".pp-drop").forEach((z) => {
       const input = $("input", z);
       input.onchange = () => { if (input.files[0]) upload(z.dataset.kind, input.files[0], z); input.value = ""; };
@@ -301,6 +354,36 @@
       ["dragleave", "drop"].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.remove("over"); }));
       z.addEventListener("drop", (e) => { const f = e.dataTransfer?.files?.[0]; if (f) upload(z.dataset.kind, f, z); });
     });
+  }
+
+  function ppConfirm(title, msg, yes, no) {
+    return new Promise((res) => {
+      const prev = document.activeElement;
+      const o = document.createElement("div"); o.className = "pp-cf"; o.dir = ar() ? "rtl" : "ltr";
+      o.innerHTML = `<div class="pp-cf-box" role="alertdialog" aria-modal="true" aria-labelledby="pp-cf-t" aria-describedby="pp-cf-m">
+        <div class="pp-cf-ico">${ico("trash", 26)}</div><h3 id="pp-cf-t">${esc(title)}</h3><p id="pp-cf-m">${esc(msg)}</p>
+        <div class="pp-cf-act"><button type="button" class="pp-cf-no">${esc(no)}</button><button type="button" class="pp-cf-yes">${esc(yes)}</button></div></div>`;
+      const done = (v) => { document.removeEventListener("keydown", key, true); o.remove(); prev?.focus?.(); res(v); };
+      const key = (e) => { if (e.key === "Escape") { e.preventDefault(); done(false); } };
+      o.addEventListener("click", (e) => { if (e.target === o) done(false); });
+      o.querySelector(".pp-cf-no").onclick = () => done(false);
+      o.querySelector(".pp-cf-yes").onclick = () => done(true);
+      document.addEventListener("keydown", key, true);
+      document.body.append(o); o.querySelector(".pp-cf-no").focus();
+    });
+  }
+
+  async function removeImage(kind, btn) {
+    if (kind === "brand" && !pid()) return toast(t("pick"), true);
+    if (!(await ppConfirm(t("confirmTitle"), t("confirmMsg"), t("yesRemove"), t("cancel")))) return;
+    btn.disabled = true;
+    try {
+      await call(kind === "avatar" ? "/me/avatar" : `/pharmacies/${pid()}/brand-image`, null, "DELETE");
+      S[kind] = "";
+      const av = $(".pharmacist-avatar");
+      if (kind === "avatar" && av) { av.classList.remove("has-photo"); av.style.backgroundImage = ""; }
+      buildSide(); buildTop(); buildAccount(); paintDynamic(); toast(t("removed"));
+    } catch (e) { btn.disabled = false; toast(e.message || t("fail"), true); }
   }
 
   /* ---------- smart notifications page ---------- */
@@ -355,6 +438,8 @@
     document.querySelectorAll("[data-uname]").forEach((e) => (e.textContent = S.name || "…"));
     document.querySelectorAll("img[data-av]").forEach((e) => (e.src = abs(S.avatar) || PH_USER));
     document.querySelectorAll("img[data-brand]").forEach((e) => (e.src = abs(S.brand) || PH_PHARM));
+    document.querySelectorAll("[data-bname]").forEach((e) => (e.textContent = brandName()));
+    paintTheme();
     document.querySelectorAll("[data-pname]").forEach((e) => (e.textContent = pharmacyName()));
     const av = $(".pharmacist-avatar");
     if (av && S.avatar) { av.classList.add("has-photo"); av.style.backgroundImage = `url("${abs(S.avatar)}")`; }
@@ -437,6 +522,8 @@
   }
 
   /* ---------- wiring ---------- */
+  side.addEventListener("click", (e) => { if (e.target.closest("[data-pp-theme]")) toggleTheme(); });
+  new MutationObserver(paintTheme).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(sync).observe(manager, { attributes: true, attributeFilter: ["hidden"] });
   new MutationObserver(() => { if (!manager.hidden) { syncDir(); buildSide(); buildQuick(); apply(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   const watch = (el, o) => el && new MutationObserver(updateBadges).observe(el, o);

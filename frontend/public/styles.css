@@ -1340,3 +1340,5 @@ body.dark-mode .barcode-flag { background: #4a2a24; color: #ffb4a3; }
   body.printing-barcode #medicine-barcode-dialog .barcode-label * { visibility: visible !important; }
   body.printing-barcode #medicine-barcode-dialog .barcode-label { position: fixed; inset: 0 auto auto 0; width: 100%; padding: 12mm; color: #000; }
 }
+.badge-copy.is-copied { border-color: #19a469; background: rgb(25 164 105 / 14%); color: #19a469; }
+body.dark-mode .badge-copy.is-copied { border-color: #3fd197; background: rgb(63 209 151 / 14%); color: #5fe3ae; }
