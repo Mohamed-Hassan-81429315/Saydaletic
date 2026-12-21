@@ -90,6 +90,11 @@ const copy = {
     notificationInAppOnly: "In-app notification saved; Pharmora does not email generated staff addresses.",
     notificationEmailFailed: "The in-app notification was saved, but email delivery failed.",
     notificationNeedEmail: "This account does not have an email address.",
+    notificationOwnerDisabled: "Notifications can't be sent to the platform owner account.",
+    notifiedSuccessfully: "{name} notified successfully",
+    notifOk: "OK", notifSentLabel: "Sent", notifReadLabel: "Read",
+    notificationDefaultSubject: "A message from the Pharmora team",
+    notificationDefaultBody: "Hello {name},\n\n\n\nKind regards,\nPharmora team",
     ownerNotificationsEmpty: "No account notifications yet.",
     ownerNotificationsFailed: "Could not load your account notifications.",
     ownerNotificationMarkRead: "Mark as read",
@@ -187,6 +192,11 @@ const copy = {
     notificationInAppOnly: "تم حفظ الإشعار داخل الحساب؛ فارمورا لا ترسل بريداً للعناوين المُنشأة للموظفين.",
     notificationEmailFailed: "تم حفظ الإشعار داخل الحساب لكن تعذر إرسال البريد.",
     notificationNeedEmail: "لا يوجد بريد إلكتروني لهذا الحساب.",
+    notificationOwnerDisabled: "لا يمكن إرسال إشعارات إلى حساب مالك المنصة.",
+    notifiedSuccessfully: "تم إرسال الإشعار إلى {name} بنجاح",
+    notifOk: "حسناً", notifSentLabel: "المُرسلة", notifReadLabel: "المقروءة",
+    notificationDefaultSubject: "رسالة من فريق فارمورا",
+    notificationDefaultBody: "مرحباً {name}،\n\n\n\nمع خالص التحية،\nفريق فارمورا",
     ownerNotificationsEmpty: "لا توجد إشعارات للحساب حتى الآن.",
     ownerNotificationsFailed: "تعذر تحميل إشعارات الحساب.",
     ownerNotificationMarkRead: "تحديد كمقروء",
@@ -223,6 +233,7 @@ const state = {
   accounts: [],
   ownerNotifications: [],
   notificationAccountId: null,
+  notifLocal: {},
   detailActivities: [],
   detailStaff: [],
   monthlyRegistrations: [],
@@ -828,6 +839,53 @@ function renderContactMessages() {
   });
 }
 
+function notificationCounts(account) {
+  const local = state.notifLocal[account.id] || {};
+  const pick = (serverValue, localValue) => Number(serverValue ?? localValue ?? 0) || 0;
+  return {
+    sent: pick(account.notifications_sent, local.sent),
+    read: pick(account.notifications_read, local.read)
+  };
+}
+
+function notificationCountsMarkup(account) {
+  const { sent, read } = notificationCounts(account);
+  return `<span class="notif-counts"><span class="notif-pill" title="${escapeHtml(text("notifSentLabel"))}">${escapeHtml(text("notifSentLabel"))} <b>${sent}</b></span><span class="notif-pill is-read" title="${escapeHtml(text("notifReadLabel"))}">${escapeHtml(text("notifReadLabel"))} <b>${read}</b></span></span>`;
+}
+
+function showNotifiedPopup(account, note) {
+  const { sent, read } = notificationCounts(account);
+  const previous = document.activeElement;
+  const overlay = document.createElement("div");
+  overlay.className = "notified-overlay";
+  overlay.innerHTML = `<div class="notified-box" role="alertdialog" aria-modal="true" aria-labelledby="notified-title">
+    <div class="notified-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+    <h3 id="notified-title">${escapeHtml(text("notifiedSuccessfully", { name: account.name }))}</h3>
+    <p class="notified-note">${escapeHtml(note)}</p>
+    <div class="notified-stats">
+      <div><b>${sent}</b><span>${escapeHtml(text("notifSentLabel"))}</span></div>
+      <div class="is-read"><b>${read}</b><span>${escapeHtml(text("notifReadLabel"))}</span></div>
+    </div>
+    <button type="button" class="button button-primary notified-ok">${escapeHtml(text("notifOk"))}</button>
+  </div>`;
+  const close = () => {
+    document.removeEventListener("keydown", onKey, true);
+    overlay.remove();
+    previous?.focus?.();
+  };
+  const onKey = (event) => {
+    if (event.key === "Escape" || event.key === "Enter") {
+      event.preventDefault();
+      close();
+    }
+  };
+  overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
+  overlay.querySelector(".notified-ok").addEventListener("click", close);
+  document.addEventListener("keydown", onKey, true);
+  document.body.append(overlay);
+  overlay.querySelector(".notified-ok").focus();
+}
+
 function renderAccounts() {
   const rows = document.querySelector("#account-rows");
   if (!rows) return;
@@ -866,9 +924,10 @@ function renderAccounts() {
       account.phone || "—",
       text(roleLabels[account.role] || "accountRole")
     ];
-    values.forEach((value) => {
+    values.forEach((value, index) => {
       const cell = document.createElement("td");
       cell.textContent = value;
+      if (index === 0 && account.role !== "owner") cell.insertAdjacentHTML("beforeend", notificationCountsMarkup(account));
       row.append(cell);
     });
 
@@ -888,8 +947,10 @@ function renderAccounts() {
     notify.dataset.action = "account-notify";
     notify.dataset.id = String(account.id);
     notify.textContent = text("sendNotification");
-    notify.disabled = !account.email;
-    if (!account.email) notify.title = text("notificationNeedEmail");
+    const isOwnerAccount = account.role === "owner";
+    notify.disabled = !account.email || isOwnerAccount;
+    if (isOwnerAccount) notify.title = text("notificationOwnerDisabled");
+    else if (!account.email) notify.title = text("notificationNeedEmail");
 
     const toggle = document.createElement("button");
     toggle.type = "button";
@@ -1121,6 +1182,10 @@ function showSection(section, { load = true } = {}) {
 
 function openAccountNotification(accountId) {
   const account = state.accounts.find((item) => Number(item.id) === accountId);
+  if (account && account.role === "owner") {
+    toast(text("notificationOwnerDisabled"));
+    return;
+  }
   if (!account || !account.email) {
     toast(text("notificationNeedEmail"));
     return;
@@ -1132,8 +1197,15 @@ function openAccountNotification(accountId) {
     email: account.email
   });
   document.querySelector("#notification-dialog-status").textContent = "";
-  document.querySelector("#account-notification-form").reset();
+  const notificationForm = document.querySelector("#account-notification-form");
+  notificationForm.reset();
+  notificationForm.elements.title.value = text("notificationDefaultSubject");
+  const defaultBody = text("notificationDefaultBody", { name: account.name });
+  notificationForm.elements.body.value = defaultBody;
   document.querySelector("#account-notification-dialog").showModal();
+  const blankLine = defaultBody.indexOf("\n\n") + 2;
+  notificationForm.elements.body.focus();
+  notificationForm.elements.body.setSelectionRange(blankLine, blankLine);
 }
 
 async function updateAccountStatus(accountId, isActive) {
@@ -1179,10 +1251,25 @@ async function sendAccountNotification(event) {
         body: form.elements.body.value.trim()
       })
     });
+    const notifiedAccount = state.accounts.find((item) => Number(item.id) === Number(state.notificationAccountId));
     document.querySelector("#account-notification-dialog").close();
     form.reset();
     state.notificationAccountId = null;
-    toast(result.data.email_sent ? text("notificationSent") : text("notificationInAppOnly"));
+    const note = result.data.email_sent ? text("notificationSent") : text("notificationInAppOnly");
+    if (notifiedAccount) {
+      const before = notificationCounts(notifiedAccount);
+      const data = result.data || {};
+      state.notifLocal[notifiedAccount.id] = {
+        sent: Number(data.notifications_sent ?? before.sent + 1),
+        read: Number(data.notifications_read ?? before.read)
+      };
+      notifiedAccount.notifications_sent = state.notifLocal[notifiedAccount.id].sent;
+      notifiedAccount.notifications_read = state.notifLocal[notifiedAccount.id].read;
+      renderAccounts();
+      showNotifiedPopup(notifiedAccount, note);
+    } else {
+      toast(note);
+    }
     setStatus(text("demoBanner"));
   } catch (error) {
     console.error("Could not send account notification.", error);

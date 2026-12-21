@@ -32,12 +32,17 @@
     drop: ["اسحب الصورة هنا أو اضغط للاختيار", "Drag an image here or click to choose"],
     hint: ["JPG / PNG / GIF / WEBP / BMP حتى 8 ميجا — تُحوَّل تلقائيًا إلى WebP لسرعة التحميل", "JPG / PNG / GIF / WEBP / BMP up to 8 MB — converted to WebP automatically for fast loading"],
     fName: ["الاسم", "Name"], fEmail: ["البريد الإلكتروني", "Email"], fPhone: ["الهاتف", "Phone"], fPharmacy: ["الصيدلية", "Pharmacy"],
-    uploading: ["جارٍ الرفع…", "Uploading…"], done: ["تم الحفظ بنجاح ✔", "Saved successfully ✔"], fail: ["فشل رفع الصورة", "Upload failed"],
+    uploading: ["جارٍ الرفع…", "Uploading…"], done: ["تم الحفظ بصيغة WebP ✔", "Saved as WebP ✔"], fail: ["فشل رفع الصورة", "Upload failed"],
     badType: ["الملف المختار ليس صورة", "That file isn't an image"], tooBig: ["حجم الصورة أكبر من 8 ميجا", "Image is larger than 8 MB"],
     themeDark: ["الوضع الداكن", "Dark mode"], themeLight: ["الوضع الفاتح", "Light mode"],
     remove: ["حذف الصورة", "Remove image"], removed: ["تم حذف الصورة ✔", "Image removed ✔"], confirmRm: ["هل تريد حذف هذه الصورة؟", "Remove this image?"],
     confirmTitle: ["حذف الصورة", "Remove image"], confirmMsg: ["سيتم حذف الصورة والعودة إلى الصورة الافتراضية. لا يمكن التراجع عن هذا الإجراء.", "The image will be deleted and the default will be shown instead. This can't be undone."],
     cancel: ["إلغاء", "Cancel"], yesRemove: ["نعم، احذف", "Yes, remove"],
+    pharmacy: ["الصيدلية", "Pharmacy"], pPlace: ["المكان", "Location"], pCreated: ["تاريخ الإنشاء", "Created on"], pSwitch: ["تبديل الصيدلية", "Switch pharmacy"],
+    pClose: ["إغلاق", "Close"], pLoading: ["جارٍ التحميل…", "Loading…"],
+    delAll: ["حذف الكل", "Delete all"], delAllTitle: ["حذف جميع الإشعارات", "Delete all notifications"],
+    delAllMsg: ["سيتم حذف جميع الإشعارات ({n}) نهائيًا. لا يمكن التراجع عن هذا الإجراء.", "All {n} notifications will be permanently deleted. This can't be undone."],
+    delAllYes: ["نعم، احذف الكل", "Yes, delete all"], delAllDone: ["تم حذف جميع الإشعارات ✔", "All notifications deleted ✔"],
     pick: ["اختر صيدلية أولًا", "Choose a pharmacy first"],
     fAll: ["الكل", "All"], fUnread: ["غير المقروءة", "Unread"], fRead: ["المقروءة", "Read"],
     markAll: ["تحديد الكل كمقروء", "Mark all as read"], refresh: ["تحديث", "Refresh"], markedAll: ["تم تحديد الكل كمقروء ✔", "All marked as read ✔"],
@@ -65,6 +70,9 @@
     upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>',
     check: '<path d="M4 12l5 5L20 6"/>',
     warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
     moon: '<path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/>'
@@ -181,6 +189,25 @@
   body.dark-mode .pp-cf-no{border-color:#3a5f9a!important;color:#dce8fb}body.dark-mode .pp-cf-no:hover{background:#ffffff14}
   .pp-cf-yes{background:#d9483b;color:#fff}.pp-cf-yes:hover{background:#bf3a2e}
   @keyframes ppcf{from{opacity:0}to{opacity:1}}@keyframes ppcfb{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+  .pp-sel .staff-pharmacy-field{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none;margin:0}
+  .pp-pchip{all:unset;box-sizing:border-box;display:inline-flex;gap:9px;align-items:center;max-width:240px;padding:4px 12px 4px 4px;border-radius:999px;cursor:pointer;
+    background:rgb(19 201 168/14%);border:1px solid rgb(19 201 168/55%);color:#0c8f78;font-size:14px;font-weight:700;transition:background .15s,transform .1s}
+  body.dark-mode .pp-pchip{color:#4fe6c6}
+  .pp-pchip:hover{background:rgb(19 201 168/24%)}.pp-pchip:active{transform:scale(.97)}.pp-pchip:focus-visible{outline:2px solid #1cdbba;outline-offset:2px}
+  .pp-pchip img{width:30px;height:30px;border-radius:9px;object-fit:cover;flex:none;background:#0f4a55}
+  .pp-pchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+  .pp-pchip svg{flex:none;opacity:.8}
+  .pp-pd-pic{width:96px;height:96px;border-radius:22px;object-fit:cover;margin:0 auto 12px;display:block;background:#0f4a55;border:1px solid #dbe6f3}
+  body.dark-mode .pp-pd-pic{border-color:#2a4d86}
+  .pp-pd-rows{display:grid;gap:10px;margin:0 0 20px;text-align:start}
+  .pp-pd-row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:#f1f6fc;font-size:14px}
+  body.dark-mode .pp-pd-row{background:#ffffff12}
+  .pp-pd-row svg{color:#13c9a8;flex:none}.pp-pd-row small{display:block;color:#6b82a8;font-size:12px}.pp-pd-row b{display:block;word-break:break-word}
+  .pp-pd-sw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 18px}
+  .pp-pd-sw button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;font-size:13px;border:1px solid #cfdcee;color:#27456f}
+  body.dark-mode .pp-pd-sw button{border-color:#3a5f9a;color:#dce8fb}
+  .pp-pd-sw button.on{background:#13c9a8;border-color:#13c9a8;color:#05264f;font-weight:700}
+  .pp-pd-ok{background:#13c9a8;color:#05264f}.pp-pd-ok:hover{background:#0fb597}
   .pp-hint{margin:0;color:var(--muted);font-size:12.5px}
   .pp-dl{display:grid;gap:10px;margin:16px 0 0}.pp-dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
   .pp-dl dt{color:var(--muted)}.pp-dl dd{margin:0;color:var(--ink);font-weight:600;word-break:break-all}
@@ -193,6 +220,7 @@
   .pp-tab.on{background:var(--aqua);color:#05264f;font-weight:700}.pp-tab em{font-style:normal;opacity:.75;margin-inline-start:6px;font-size:12px}
   .pp-nact{display:flex;gap:8px}
   .pp-btn{all:unset;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:14px}
+  .pp-btn.pp-danger{border-color:rgb(192 57 43/45%);color:#e0584a}.pp-btn.pp-danger:hover:not([disabled]){border-color:#e0584a;background:rgb(224 88 74/12%)}
   .pp-btn:hover:not([disabled]){border-color:var(--aqua)}.pp-btn[disabled]{opacity:.4;cursor:default}
   .staff-manager .account-notification-list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
   .staff-manager .account-notification-card{position:relative;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
@@ -309,8 +337,12 @@
         <div><h1>${esc(p === "overview" ? greeting() : t(p))}</h1><p>${t("sub_" + p)}</p></div>
       </div>
       <div class="pp-top-r"><div class="pp-sel"></div>
+        <button type="button" class="pp-pchip" data-pchip aria-haspopup="dialog" title="${esc(t("pharmacy"))}"><img data-brand src="${abs(S.brand) || PH_PHARM}" alt=""><span data-pchip-name></span>${ico("chev", 16)}</button>
         <a class="pp-chip" href="#/account"><img class="pp-av" data-av src="${abs(S.avatar) || PH_USER}" alt=""><span data-uname></span></a></div>`;
     if (sel) $(".pp-sel", top).append(sel);
+    $("[data-pchip]", top).onclick = openPharmacy;
+    const ps = $(".staff-pharmacy-select", top);
+    if (ps && !ps.dataset.ppw) { ps.dataset.ppw = "1"; new MutationObserver(paintDynamic).observe(ps, { childList: true }); }
     $(".pp-burger", top).onclick = () => document.body.classList.toggle("pp-open");
     paintDynamic();
   }
@@ -354,6 +386,55 @@
       ["dragleave", "drop"].forEach((ev) => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.remove("over"); }));
       z.addEventListener("drop", (e) => { const f = e.dataTransfer?.files?.[0]; if (f) upload(z.dataset.kind, f, z); });
     });
+  }
+
+  const fmtDate = (v) => {
+    if (!v) return "—";
+    const d = new Date(String(v).replace(" ", "T"));
+    if (isNaN(d)) return String(v);
+    try { return new Intl.DateTimeFormat(document.documentElement.lang || "ar", { year: "numeric", month: "long", day: "numeric" }).format(d); } catch (e) { return d.toLocaleDateString(); }
+  };
+  const placeOf = (p) => {
+    const parts = [p.address, p.street, p.city, p.state, p.governorate, p.region, p.country, p.location].filter((x) => x && typeof x === "string");
+    return [...new Set(parts)].join("، ").replace(/،/g, ar() ? "،" : ",") || "—";
+  };
+
+  async function openPharmacy() {
+    const sel = $(".staff-pharmacy-select");
+    if (!sel || !sel.value) return toast(t("pick"), true);
+    const prev = document.activeElement;
+    const o = document.createElement("div"); o.className = "pp-cf"; o.dir = ar() ? "rtl" : "ltr";
+    let list = [];
+    const close = () => { document.removeEventListener("keydown", key, true); o.remove(); prev?.focus?.(); };
+    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } };
+    const render = async () => {
+      const id = sel.value;
+      o.innerHTML = `<div class="pp-cf-box" role="dialog" aria-modal="true" aria-label="${esc(t("pharmacy"))}"><p>${t("pLoading")}</p></div>`;
+      const [pr, im] = await Promise.allSettled([list.length ? Promise.resolve(list) : call("/pharmacies?limit=100"), call("/me/images?pharmacy_id=" + id)]);
+      if (pr.status === "fulfilled") list = Array.isArray(pr.value) ? pr.value : pr.value.data || [];
+      const ph = list.find((x) => String(x.id) === String(id)) || {};
+      const brand = im.status === "fulfilled" && im.value.brand_url ? abs(im.value.brand_url) : "";
+      const name = ph.name || pharmacyName();
+      const others = [...sel.options];
+      o.innerHTML = `<div class="pp-cf-box" role="dialog" aria-modal="true" aria-labelledby="pp-pd-t">
+        <img class="pp-pd-pic" src="${brand || PH_PHARM}" alt="">
+        <h3 id="pp-pd-t">${esc(name)}</h3>
+        <div class="pp-pd-rows" style="margin-top:16px">
+          <div class="pp-pd-row">${ico("pin", 20)}<span><small>${t("pPlace")}</small><b>${esc(placeOf(ph))}</b></span></div>
+          <div class="pp-pd-row">${ico("cal", 20)}<span><small>${t("pCreated")}</small><b>${esc(fmtDate(ph.created_at))}</b></span></div>
+        </div>
+        ${others.length > 1 ? `<div class="pp-pd-sw" aria-label="${esc(t("pSwitch"))}">${others.map((op) => `<button type="button" data-v="${esc(op.value)}" class="${op.value === id ? "on" : ""}">${esc(op.textContent)}</button>`).join("")}</div>` : ""}
+        <div class="pp-cf-act"><button type="button" class="pp-pd-ok">${t("pClose")}</button></div></div>`;
+      $(".pp-pd-ok", o).onclick = close; $(".pp-pd-ok", o).focus();
+      o.querySelectorAll(".pp-pd-sw button").forEach((b) => (b.onclick = () => {
+        if (b.dataset.v === sel.value) return;
+        sel.value = b.dataset.v; sel.dispatchEvent(new Event("change", { bubbles: true })); render();
+      }));
+    };
+    o.addEventListener("click", (e) => { if (e.target === o) close(); });
+    document.addEventListener("keydown", key, true);
+    document.body.append(o);
+    render();
   }
 
   function ppConfirm(title, msg, yes, no) {
@@ -411,7 +492,8 @@
     const tab = (k, n) => `<button type="button" class="pp-tab${nFilter === k ? " on" : ""}" data-nf="${k}">${t(k === "all" ? "fAll" : k === "unread" ? "fUnread" : "fRead")}<em>${n}</em></button>`;
     bar.innerHTML = `<div class="pp-tabs" role="tablist">${tab("all", cards)}${tab("unread", un)}${tab("read", rd)}</div>
       <div class="pp-nact"><button type="button" class="pp-btn" data-nact="refresh">${t("refresh")}</button>
-      <button type="button" class="pp-btn" data-nact="markall"${un ? "" : " disabled"}>${t("markAll")}</button></div>`;
+      <button type="button" class="pp-btn" data-nact="markall"${un ? "" : " disabled"}>${t("markAll")}</button>
+       <button type="button" class="pp-btn pp-danger" data-nact="delall"${cards ? "" : " disabled"}>${t("delAll")}</button></div>`;
     list.dataset.f = nFilter;
     const none = !cards ? ["caught", "caughtSub"] : nFilter === "unread" && !un ? ["noUnread", ""] : nFilter === "read" && !rd ? ["noRead", ""] : null;
     empty.classList.toggle("show", !!none);
@@ -429,6 +511,18 @@
       try { await window.pharmoraNotifications?.markAllRead?.(); toast(t("markedAll")); } catch (_) { toast(t("fail"), true); }
       enhanceNotifs(); updateBadges();
     }
+    if (act?.dataset.nact === "delall" && !act.disabled) {
+      const n = manager.querySelectorAll(":scope > .account-notifications .account-notification-card").length;
+      if (!n) return;
+      if (!(await ppConfirm(t("delAllTitle"), t("delAllMsg").replace("{n}", n), t("delAllYes"), t("cancel")))) return;
+      act.disabled = true;
+      try {
+        await call("/notifications", null, "DELETE");
+        await window.pharmoraNotifications?.reload?.();
+        toast(t("delAllDone"));
+      } catch (err) { act.disabled = false; toast(err.message || t("fail"), true); }
+      enhanceNotifs(); updateBadges();
+    }
     const al = e.target.closest?.(".pp-alert[data-f]");
     if (al) pendingFilter = al.dataset.f;
   });
@@ -440,6 +534,7 @@
     document.querySelectorAll("img[data-brand]").forEach((e) => (e.src = abs(S.brand) || PH_PHARM));
     document.querySelectorAll("[data-bname]").forEach((e) => (e.textContent = brandName()));
     paintTheme();
+    document.querySelectorAll("[data-pchip-name]").forEach((e) => (e.textContent = pharmacyName() || "…"));
     document.querySelectorAll("[data-pname]").forEach((e) => (e.textContent = pharmacyName()));
     const av = $(".pharmacist-avatar");
     if (av && S.avatar) { av.classList.add("has-photo"); av.style.backgroundImage = `url("${abs(S.avatar)}")`; }
