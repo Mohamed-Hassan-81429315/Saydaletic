@@ -141,6 +141,7 @@ CREATE TABLE IF NOT EXISTS account_notifications (
     sender_id BIGINT UNSIGNED NULL,
     title VARCHAR(160) NOT NULL,
     body TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'active',
     email_sent_at TIMESTAMP NULL DEFAULT NULL,
     read_at TIMESTAMP NULL DEFAULT NULL,
     created_at TIMESTAMP NULL DEFAULT NULL,

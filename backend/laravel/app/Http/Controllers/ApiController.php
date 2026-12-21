@@ -1491,9 +1491,11 @@ class ApiController extends Controller
         $user = $request->attributes->get('apiUser');
         $totalCount = DB::table('account_notifications')
             ->where('recipient_id', $user->id)
+            ->where('status', '!=', 'deleted')
             ->count();
         $notifications = DB::table('account_notifications')
             ->where('recipient_id', $user->id)
+            ->where('status', '!=', 'deleted')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->limit(50)
@@ -1511,6 +1513,7 @@ class ApiController extends Controller
         $notification = DB::table('account_notifications')
             ->where('id', $notificationId)
             ->where('recipient_id', $user->id)
+            ->where('status', '!=', 'deleted')
             ->first(['id', 'read_at']);
         if ($notification === null) {
             return response()->json(['message' => 'Notification not found.'], 404);
@@ -1530,7 +1533,8 @@ class ApiController extends Controller
         $user = $request->attributes->get('apiUser');
         $deleted = DB::table('account_notifications')
             ->where('recipient_id', $user->id)
-            ->delete();
+            ->where('status', '!=', 'deleted')
+            ->update(['status' => 'deleted', 'updated_at' => now()]);
 
         return response()->json(['message' => 'Notifications deleted.', 'data' => ['deleted' => $deleted]]);
     }

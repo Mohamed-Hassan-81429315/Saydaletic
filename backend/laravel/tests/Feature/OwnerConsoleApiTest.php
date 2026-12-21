@@ -93,6 +93,7 @@ class OwnerConsoleApiTest extends TestCase
             $table->unsignedBigInteger('sender_id')->nullable();
             $table->string('title', 160);
             $table->text('body');
+            $table->string('status', 20)->default('active');
             $table->timestamp('email_sent_at')->nullable();
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
@@ -450,5 +451,29 @@ class OwnerConsoleApiTest extends TestCase
             ->getJson('/api/v1/notifications')
             ->assertOk()
             ->assertJsonPath('data.0.title', 'Staff update');
+    }
+
+    public function test_deleted_notifications_are_hidden_from_recipient_but_still_counted_for_owner(): void
+    {
+        $this->withToken($this->ownerToken)
+            ->postJson('/api/v1/accounts/2/notifications', ['title' => 'Hello', 'body' => 'Test'])
+            ->assertCreated();
+
+        $this->withToken('pharmacist-test-token')
+            ->deleteJson('/api/v1/notifications')
+            ->assertOk()
+            ->assertJsonPath('data.deleted', 1);
+
+        $this->withToken('pharmacist-test-token')
+            ->getJson('/api/v1/notifications')
+            ->assertOk()
+            ->assertJsonPath('meta.total_count', 0);
+
+        $this->assertDatabaseHas('account_notifications', ['recipient_id' => 2, 'status' => 'deleted']);
+
+        $this->withToken($this->ownerToken)
+            ->getJson('/api/v1/accounts/notification-stats')
+            ->assertOk()
+            ->assertJsonPath('data.2.sent', 1);
     }
 }

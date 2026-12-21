@@ -93,6 +93,7 @@ class PharmacyInventoryApiTest extends TestCase
             $table->unsignedBigInteger('sender_id')->nullable();
             $table->string('title', 160);
             $table->text('body');
+            $table->string('status', 20)->default('active');
             $table->timestamp('email_sent_at')->nullable();
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
