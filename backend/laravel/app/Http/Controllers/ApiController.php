@@ -716,7 +716,7 @@ class ApiController extends Controller
             ->leftJoin('api_tokens', 'api_tokens.id', '=', 'staff_attendance_sessions.api_token_id')
             ->where('staff_attendance_sessions.pharmacy_id', $pharmacyId)
             ->where('staff_attendance_sessions.user_id', $user->id)
-            ->where('staff_attendance_sessions.started_at', '<', $now)
+            ->where('staff_attendance_sessions.started_at', '<=', $now)
             ->where(function ($query) use ($monthStart): void {
                 $query->whereNull('staff_attendance_sessions.ended_at')
                     ->orWhere('staff_attendance_sessions.ended_at', '>', $monthStart);
