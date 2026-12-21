@@ -42,13 +42,19 @@
     .sperm input[type=checkbox]{width:18px;height:18px}.sperm .check{display:flex;align-items:center;gap:8px}
     .sperm button,.sperm-fab{padding:8px 14px;margin:4px;border-radius:8px;border:1px solid #5b7db1;background:#0f4a5c;color:#fff;cursor:pointer}
     .sperm .row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #3b5b8c;padding:6px 0}
+    .sperm .actions{display:flex;justify-content:center;gap:12px;margin-top:18px}
+    .sperm .actions button{min-width:110px;margin:0;border:0;font-weight:700}
+    .sperm .actions .save{background:#1f9d6a}.sperm .actions .close{background:#d94a3d}
     .sperm-fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:50}.sperm-fab[hidden]{display:none}` }));
 
   function openDialog(heading) {
     const status = el("p", { role: "status" });
     const content = el("div");
     const dialog = el("dialog", { className: "sperm", dir: ar() ? "rtl" : "ltr" });
-    dialog.append(el("h2", { textContent: heading }), content, status, button(t("close"), () => dialog.close()));
+    const close = button(t("close"), () => dialog.close());
+    close.className = "close";
+    const actions = el("div", { className: "actions" }, close);
+    dialog.append(el("h2", { textContent: heading }), content, status, actions);
     dialog.addEventListener("close", () => dialog.remove());
     document.body.append(dialog);
     dialog.showModal();
@@ -56,22 +62,24 @@
       status.textContent = "";
       try { await task(); } catch (error) { status.textContent = error.message; }
     };
-    return { dialog, content, status, run };
+    return { dialog, content, status, actions, run };
   }
 
   /* Pharmacist side */
   function editPermissions(staffId, staffName) {
-    const { content, status, run } = openDialog(`${t("perms")}: ${staffName}`);
+    const { content, status, actions, run } = openDialog(`${t("perms")}: ${staffName}`);
     const path = `/pharmacies/${selectedPharmacyId}/staff/${staffId}/permissions`; // selectedPharmacyId comes from app.js
     run(async () => {
       const { data } = await api(path);
       const boxes = data.available.map((key) => el("input", { type: "checkbox", value: key, checked: data.permissions.includes(key) }));
       boxes.forEach((box) => content.append(el("label", { className: "check" }, box, t(box.value))));
-      content.append(button(t("save"), () => run(async () => {
+      const save = button(t("save"), () => run(async () => {
         const saved = await api(path, "PUT", { permissions: boxes.filter((b) => b.checked).map((b) => b.value) });
         boxes.forEach((b) => { b.checked = saved.data.permissions.includes(b.value); });
         status.textContent = t("saved");
-      })));
+      }));
+      save.className = "save";
+      actions.prepend(save);
     });
   }
 
