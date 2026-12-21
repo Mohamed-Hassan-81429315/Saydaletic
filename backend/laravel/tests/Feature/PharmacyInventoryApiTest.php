@@ -98,6 +98,12 @@ class PharmacyInventoryApiTest extends TestCase
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
         });
+        Schema::create('staff_permissions', function (Blueprint $table): void {
+            $table->unsignedBigInteger('user_id');
+            $table->string('permission', 40);
+            $table->unsignedBigInteger('granted_by')->nullable();
+            $table->timestamp('created_at')->nullable();
+        });
         Schema::create('staff_attendance_sessions', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('user_id');
@@ -418,5 +424,27 @@ class PharmacyInventoryApiTest extends TestCase
             ->assertJsonPath('message', 'Inventory is available after the pharmacy is approved.');
 
         $this->assertDatabaseCount('pharmacy_medicines', 0);
+    }
+
+    public function test_staff_can_use_the_inventory_only_after_being_granted_permission(): void
+    {
+        $staffId = DB::table('users')->insertGetId([
+            'name' => 'Permission Staff', 'email' => 'perm@example.test', 'phone' => '+15550000499', 'password' => 'x', 'role' => 'staff',
+        ]);
+        DB::table('pharmacy_staff')->insert(['user_id' => $staffId, 'pharmacy_id' => $this->pharmacyId, 'created_at' => now()]);
+        DB::table('api_tokens')->insert([
+            'user_id' => $staffId, 'token_hash' => hash('sha256', 'perm-token'), 'name' => 'test',
+            'expires_at' => now()->addDay(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $inventory = "/api/v1/pharmacies/{$this->pharmacyId}/inventory";
+
+        $this->withToken('perm-token')->getJson($inventory)->assertNotFound();
+
+        $this->withToken($this->pharmacistToken)
+            ->putJson("/api/v1/pharmacies/{$this->pharmacyId}/staff/{$staffId}/permissions", ['permissions' => ['medicines.add']])
+            ->assertOk()
+            ->assertJsonPath('data.permissions', ['medicines.add', 'medicines.view']);
+
+        $this->withToken('perm-token')->getJson($inventory)->assertOk();
     }
 }

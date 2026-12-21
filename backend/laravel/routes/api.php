@@ -3,6 +3,7 @@
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\HomeDemoNarrationController;
 use App\Http\Controllers\MedicineController;
+use App\Http\Controllers\StaffPermissionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -58,6 +59,16 @@ Route::prefix('v1')->group(function (): void {
             ->whereNumber('pharmacyId');
         Route::post('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'createStaff'])
             ->whereNumber('pharmacyId');
+        Route::get('/me/permissions', [StaffPermissionController::class, 'mine']);
+        Route::get('/pharmacies/{pharmacyId}/staff/{staffId}/permissions', [StaffPermissionController::class, 'show'])
+            ->whereNumber(['pharmacyId', 'staffId']);
+        Route::put('/pharmacies/{pharmacyId}/staff/{staffId}/permissions', [StaffPermissionController::class, 'update'])
+            ->whereNumber(['pharmacyId', 'staffId']);
+        Route::get('/pharmacies/{pharmacyId}/messages/recipients', [ApiController::class, 'messageRecipients'])
+            ->whereNumber('pharmacyId');
+        Route::post('/pharmacies/{pharmacyId}/messages', [ApiController::class, 'sendDirectMessage'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:30,1');
         Route::post('/pharmacies/{pharmacyId}/staff/{staffId}/notifications', [ApiController::class, 'sendStaffNotification'])
             ->whereNumber('pharmacyId')
             ->whereNumber('staffId');

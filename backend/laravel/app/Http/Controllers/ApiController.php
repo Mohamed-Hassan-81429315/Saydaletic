@@ -1052,7 +1052,7 @@ class ApiController extends Controller
     public function createMedicine(Request $request, int $pharmacyId): JsonResponse
     {
         $actor = $request->attributes->get('apiUser');
-        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        $pharmacy = $this->permittedPharmacy($actor, $pharmacyId, 'medicines.add');
         if ($pharmacy === null) {
             return response()->json(['message' => 'Pharmacy not found.'], 404);
         }
@@ -1446,6 +1446,49 @@ class ApiController extends Controller
         }
 
         return $this->persistAccountNotification($actor, $staff, $title, $body, $pharmacyId);
+    }
+
+    public function messageRecipients(Request $request, int $pharmacyId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        $pharmacy = $this->permittedPharmacy($actor, $pharmacyId, 'messages.send');
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'You are not allowed to send messages.'], 403);
+        }
+
+        return response()->json(['data' => $this->pharmacyMembers($pharmacy, $actor)->get(['id', 'name', 'role'])]);
+    }
+
+    public function sendDirectMessage(Request $request, int $pharmacyId): JsonResponse
+    {
+        $actor = $request->attributes->get('apiUser');
+        $pharmacy = $this->permittedPharmacy($actor, $pharmacyId, 'messages.send');
+        if ($pharmacy === null) {
+            return response()->json(['message' => 'You are not allowed to send messages.'], 403);
+        }
+
+        $data = $request->validate([
+            'recipient_id' => ['required', 'integer'],
+            'title' => ['required', 'string', 'max:160', 'not_regex:/[\r\n]/'],
+            'body' => ['required', 'string', 'max:5000'],
+        ]);
+        $recipient = $this->pharmacyMembers($pharmacy, $actor)->find($data['recipient_id']);
+        if ($recipient === null) {
+            return response()->json(['message' => 'Recipient not found in this pharmacy.'], 404);
+        }
+
+        return $this->persistAccountNotification($actor, $recipient, $data['title'], $data['body'], $pharmacyId);
+    }
+
+    /** The pharmacist and staff of a pharmacy, except the sender. */
+    private function pharmacyMembers(Pharmacy $pharmacy, User $except): \Illuminate\Database\Eloquent\Builder
+    {
+        return User::query()
+            ->whereKeyNot($except->id)
+            ->where('is_active', true)
+            ->where(fn ($query) => $query
+                ->where('id', $pharmacy->owner_id)
+                ->orWhereIn('id', DB::table('pharmacy_staff')->select('user_id')->where('pharmacy_id', $pharmacy->id)));
     }
 
     private function persistAccountNotification(

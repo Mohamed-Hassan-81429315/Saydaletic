@@ -37,7 +37,7 @@ class MedicineController extends Controller
     public function index(Request $request, int $pharmacyId): JsonResponse
     {
         $actor = $request->attributes->get('apiUser');
-        if ($this->managedPharmacy($actor, $pharmacyId) === null) {
+        if ($this->permittedPharmacy($actor, $pharmacyId, 'medicines.view') === null) {
             return response()->json(['message' => 'Pharmacy not found.'], 404);
         }
 
@@ -94,7 +94,7 @@ class MedicineController extends Controller
     public function lookup(Request $request, int $pharmacyId): JsonResponse
     {
         $actor = $request->attributes->get('apiUser');
-        if ($this->managedPharmacy($actor, $pharmacyId) === null) {
+        if ($this->permittedPharmacy($actor, $pharmacyId, 'medicines.view') === null) {
             return response()->json(['message' => 'Pharmacy not found.'], 404);
         }
 
@@ -116,7 +116,7 @@ class MedicineController extends Controller
     public function update(Request $request, int $pharmacyId, int $medicineId): JsonResponse
     {
         $actor = $request->attributes->get('apiUser');
-        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        $pharmacy = $this->permittedPharmacy($actor, $pharmacyId, 'medicines.edit');
         if ($pharmacy === null) {
             return response()->json(['message' => 'Pharmacy not found.'], 404);
         }
@@ -211,7 +211,7 @@ class MedicineController extends Controller
     public function destroy(Request $request, int $pharmacyId, int $medicineId): JsonResponse
     {
         $actor = $request->attributes->get('apiUser');
-        $pharmacy = $this->managedPharmacy($actor, $pharmacyId);
+        $pharmacy = $this->permittedPharmacy($actor, $pharmacyId, 'medicines.delete');
         if ($pharmacy === null) {
             return response()->json(['message' => 'Pharmacy not found.'], 404);
         }
