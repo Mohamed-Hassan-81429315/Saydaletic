@@ -30,6 +30,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/notifications', [ApiController::class, 'accountNotifications']);
         Route::patch('/notifications/{notificationId}/read', [ApiController::class, 'markAccountNotificationRead'])
             ->whereNumber('notificationId');
+        Route::delete('/notifications', [ApiController::class, 'deleteAccountNotifications']);
+        Route::get('/notifications/stats', [ApiController::class, 'accountNotificationStats']);
         Route::get('/pharmacies', [ApiController::class, 'pharmacies']);
         Route::get('/pharmacies/{pharmacyId}', [ApiController::class, 'pharmacy'])
             ->whereNumber('pharmacyId');
@@ -74,6 +76,7 @@ Route::prefix('v1')->group(function (): void {
 
         Route::middleware('api.owner')->group(function (): void {
             Route::get('/accounts', [ApiController::class, 'accounts']);
+            Route::get('/accounts/notification-stats', [ApiController::class, 'accountNotificationStats']);
             Route::patch('/accounts/{accountId}', [ApiController::class, 'updateAccountStatus'])
                 ->whereNumber('accountId');
             Route::post('/accounts/{accountId}/notifications', [ApiController::class, 'sendAccountNotification'])

@@ -86,7 +86,7 @@ const copy = {
     notificationSubject: "Subject", notificationMessage: "Message", notificationCancel: "Cancel",
     notificationSend: "Send notification",
     notificationRecipientTemplate: "To: {name} ({email})",
-    notificationSent: "Email and in-app notification sent.",
+    notificationSent: "In-app notification sent.",
     notificationInAppOnly: "In-app notification saved; Pharmora does not email generated staff addresses.",
     notificationEmailFailed: "The in-app notification was saved, but email delivery failed.",
     notificationNeedEmail: "This account does not have an email address.",
@@ -188,7 +188,7 @@ const copy = {
     notificationSubject: "العنوان", notificationMessage: "الرسالة", notificationCancel: "إلغاء",
     notificationSend: "إرسال الإشعار",
     notificationRecipientTemplate: "إلى: {name} ({email})",
-    notificationSent: "تم إرسال الإشعار بالبريد وداخل الحساب.",
+    notificationSent: "تم إرسال الإشعار داخل الحساب.",
     notificationInAppOnly: "تم حفظ الإشعار داخل الحساب؛ فارمورا لا ترسل بريداً للعناوين المُنشأة للموظفين.",
     notificationEmailFailed: "تم حفظ الإشعار داخل الحساب لكن تعذر إرسال البريد.",
     notificationNeedEmail: "لا يوجد بريد إلكتروني لهذا الحساب.",
@@ -839,6 +839,21 @@ function renderContactMessages() {
   });
 }
 
+async function applyNotificationStats() {
+  try {
+    const result = await request("/accounts/notification-stats");
+    const stats = result.data || {};
+    state.accounts.forEach((account) => {
+      const entry = stats[account.id];
+      account.notifications_sent = entry ? Number(entry.sent) : 0;
+      account.notifications_read = entry ? Number(entry.read) : 0;
+    });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
 function notificationCounts(account) {
   const local = state.notifLocal[account.id] || {};
   const pick = (serverValue, localValue) => Number(serverValue ?? localValue ?? 0) || 0;
@@ -1034,6 +1049,7 @@ async function loadAccounts() {
   if (state.accountRole !== "all") params.set("role", state.accountRole);
   const result = await request(`/accounts?${params}`);
   state.accounts = result.data || [];
+  await applyNotificationStats();
   state.metas.accounts = result.meta || { page: 1, limit: pageSize, total: state.accounts.length, pages: 1 };
   renderAccounts();
   updatePagination("accounts", state.metas.accounts);
@@ -1255,16 +1271,13 @@ async function sendAccountNotification(event) {
     document.querySelector("#account-notification-dialog").close();
     form.reset();
     state.notificationAccountId = null;
-    const note = result.data.email_sent ? text("notificationSent") : text("notificationInAppOnly");
+    const note = text("notificationSent");
     if (notifiedAccount) {
       const before = notificationCounts(notifiedAccount);
-      const data = result.data || {};
-      state.notifLocal[notifiedAccount.id] = {
-        sent: Number(data.notifications_sent ?? before.sent + 1),
-        read: Number(data.notifications_read ?? before.read)
-      };
-      notifiedAccount.notifications_sent = state.notifLocal[notifiedAccount.id].sent;
-      notifiedAccount.notifications_read = state.notifLocal[notifiedAccount.id].read;
+      if (!(await applyNotificationStats())) {
+        notifiedAccount.notifications_sent = before.sent + 1;
+        notifiedAccount.notifications_read = before.read;
+      }
       renderAccounts();
       showNotifiedPopup(notifiedAccount, note);
     } else {

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Mail\AccountNotificationMail;
 use App\Models\Pharmacy;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
@@ -359,7 +358,7 @@ class OwnerConsoleApiTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['action' => 'account.reactivated']);
     }
 
-    public function test_owner_sends_email_and_in_app_notification_to_selected_account(): void
+    public function test_owner_sends_in_app_only_notification_to_selected_account(): void
     {
         Mail::fake();
 
@@ -369,13 +368,9 @@ class OwnerConsoleApiTest extends TestCase
                 'body' => 'Your account has an important update.',
             ])
             ->assertCreated()
-            ->assertJsonPath('data.email_sent', true);
+            ->assertJsonPath('data.email_sent', false);
 
-        Mail::assertSent(AccountNotificationMail::class, function (AccountNotificationMail $mail): bool {
-            return $mail->hasTo('pharmacist@example.test')
-                && $mail->title === 'Pharmacy update'
-                && $mail->body === 'Your account has an important update.';
-        });
+        Mail::assertNothingSent();
 
         $this->withToken('pharmacist-test-token')
             ->getJson('/api/v1/notifications')
@@ -383,7 +378,7 @@ class OwnerConsoleApiTest extends TestCase
             ->assertJsonPath('meta.total_count', 1)
             ->assertJsonPath('data.0.title', 'Pharmacy update')
             ->assertJsonPath('data.0.body', 'Your account has an important update.')
-            ->assertJsonPath('data.0.email_sent_at', fn ($value): bool => is_string($value));
+            ->assertJsonPath('data.0.email_sent_at', null);
 
         $this->withToken('pharmacist-test-token')
             ->patchJson('/api/v1/notifications/1/read')
@@ -396,7 +391,7 @@ class OwnerConsoleApiTest extends TestCase
             ->assertJsonPath('data.0.read_at', fn ($value): bool => is_string($value));
     }
 
-    public function test_accounts_without_email_cannot_receive_email_and_in_app_notifications(): void
+    public function test_accounts_without_email_receive_in_app_notifications(): void
     {
         $recipient = User::query()->create([
             'name' => 'Staff without email',
@@ -411,10 +406,10 @@ class OwnerConsoleApiTest extends TestCase
                 'title' => 'Update',
                 'body' => 'Account update.',
             ])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'This account does not have an email address.');
+            ->assertCreated()
+            ->assertJsonPath('data.in_app_sent', true);
 
-        $this->assertDatabaseCount('account_notifications', 0);
+        $this->assertDatabaseCount('account_notifications', 1);
     }
 
     public function test_generated_staff_alias_notifications_are_in_app_only(): void

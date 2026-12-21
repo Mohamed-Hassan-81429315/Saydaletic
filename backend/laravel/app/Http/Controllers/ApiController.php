@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ResolvesManagedPharmacy;
-use App\Mail\AccountNotificationMail;
 use App\Mail\PasswordResetCodeMail;
 use App\Models\Pharmacy;
 use App\Models\User;
@@ -1398,10 +1397,6 @@ class ApiController extends Controller
         if ($recipient === null) {
             return response()->json(['message' => 'Account not found.'], 404);
         }
-        if (! is_string($recipient->email) || $recipient->email === '') {
-            return response()->json(['message' => 'This account does not have an email address.'], 422);
-        }
-
         $data = $validator->validated();
         $title = trim($data['title']);
         $body = trim($data['body']);
@@ -1411,7 +1406,7 @@ class ApiController extends Controller
 
         $actor = $request->attributes->get('apiUser');
 
-        return $this->persistAccountNotification($actor, $recipient, $title, $body, null, true);
+        return $this->persistAccountNotification($actor, $recipient, $title, $body, null);
     }
 
     public function sendStaffNotification(Request $request, int $pharmacyId, int $staffId): JsonResponse
@@ -1450,7 +1445,7 @@ class ApiController extends Controller
             return response()->json(['message' => 'Enter a notification title and message.'], 422);
         }
 
-        return $this->persistAccountNotification($actor, $staff, $title, $body, $pharmacyId, false);
+        return $this->persistAccountNotification($actor, $staff, $title, $body, $pharmacyId);
     }
 
     private function persistAccountNotification(
@@ -1459,12 +1454,7 @@ class ApiController extends Controller
         string $title,
         string $body,
         ?int $pharmacyId,
-        bool $requireEmail,
     ): JsonResponse {
-        if ($requireEmail && (! is_string($recipient->email) || $recipient->email === '')) {
-            return response()->json(['message' => 'This account does not have an email address.'], 422);
-        }
-
         $notificationId = DB::transaction(function () use ($actor, $body, $pharmacyId, $recipient, $title): int {
             $now = now();
             $id = DB::table('account_notifications')->insertGetId([
@@ -1491,38 +1481,8 @@ class ApiController extends Controller
             return $id;
         });
 
-        if (! is_string($recipient->email) || $recipient->email === '' || $this->isGeneratedStaffAlias($recipient)) {
-            $message = is_string($recipient->email) && $recipient->email !== ''
-                ? 'The in-app notification was saved; generated staff aliases are not sent email.'
-                : 'The in-app notification was saved; this account has no email address.';
-
-            return response()->json([
-                'message' => $message,
-                'data' => ['notification_id' => $notificationId, 'email_sent' => false, 'in_app_sent' => true],
-            ], 201);
-        }
-
-        try {
-            Mail::to($recipient->email)->send(new AccountNotificationMail($title, $body));
-        } catch (TransportExceptionInterface $exception) {
-            Log::error('Account notification email delivery failed.', [
-                'account_id' => $recipient->id,
-                'exception' => $exception::class,
-            ]);
-
-            return response()->json([
-                'message' => 'The in-app notification was saved, but email delivery failed.',
-                'data' => ['notification_id' => $notificationId, 'email_sent' => false, 'in_app_sent' => true],
-            ], 503);
-        }
-
-        DB::table('account_notifications')->where('id', $notificationId)->update([
-            'email_sent_at' => now(),
-            'updated_at' => now(),
-        ]);
-
         return response()->json([
-            'data' => ['notification_id' => $notificationId, 'email_sent' => true, 'in_app_sent' => true],
+            'data' => ['notification_id' => $notificationId, 'email_sent' => false, 'in_app_sent' => true],
         ], 201);
     }
 
@@ -1563,6 +1523,31 @@ class ApiController extends Controller
         }
 
         return response()->json(['message' => 'Notification marked as read.']);
+    }
+
+    public function deleteAccountNotifications(Request $request): JsonResponse
+    {
+        $user = $request->attributes->get('apiUser');
+        $deleted = DB::table('account_notifications')
+            ->where('recipient_id', $user->id)
+            ->delete();
+
+        return response()->json(['message' => 'Notifications deleted.', 'data' => ['deleted' => $deleted]]);
+    }
+
+    public function accountNotificationStats(Request $request): JsonResponse
+    {
+        $rows = DB::table('account_notifications')
+            ->selectRaw('recipient_id, COUNT(*) AS sent_count, SUM(CASE WHEN read_at IS NOT NULL THEN 1 ELSE 0 END) AS read_count')
+            ->groupBy('recipient_id')
+            ->get();
+
+        $stats = [];
+        foreach ($rows as $row) {
+            $stats[$row->recipient_id] = ['sent' => (int) $row->sent_count, 'read' => (int) $row->read_count];
+        }
+
+        return response()->json(['data' => (object) $stats]);
     }
 
     private function issueToken(User $user): string

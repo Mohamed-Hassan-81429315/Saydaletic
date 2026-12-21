@@ -184,7 +184,7 @@ owner console at `frontend/admin.html` uses owner login, verifies the account
 role, and reads pharmacy, license, summary, and activity data from these
 protected endpoints. Review actions are persisted and recorded in the activity
 log. The Laravel Accounts section can deactivate or reactivate users, revoke
-access tokens and staff badges, and send an email plus an in-app notification.
+access tokens and staff badges, and send an in-app notification (no email).
 Account records are preserved when deactivated, and the last active platform
 owner cannot be deactivated. Recipients can read in-app notifications from
 their pharmacy workspace; platform owners can read theirs from the admin
