@@ -77,8 +77,10 @@ class ChatController extends Controller
             // Private disk and a random stored name; the original name is only a label.
             $path = $file->store("chat/{$pharmacy->id}", 'local');
             abort_if($path === false, 500, 'The file could not be saved.');
-            $body = mb_substr($file->getClientOriginalName(), -200);
-            $attachment = ['attachment_path' => $path, 'attachment_name' => $body,
+            $name = mb_substr($file->getClientOriginalName(), -200);
+            // The typed message is the body; without one, the file name is used.
+            $body = $body !== '' ? $body : $name;
+            $attachment = ['attachment_path' => $path, 'attachment_name' => $name,
                 'attachment_type' => $file->getMimeType()];
         }
         $id = DB::table('messages')->insertGetId([
