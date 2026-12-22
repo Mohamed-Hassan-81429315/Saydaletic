@@ -36,7 +36,7 @@
     cfYes: ["نعم، احذف", "Yes, remove"], cancel: ["إلغاء", "Cancel"], save: ["حفظ", "Save"], pickAnother: ["اختر صورة", "Choose image"],
     adjHint: ["اسحب لتحريك الصورة، واستخدم الشريط للتكبير", "Drag to move the photo, use the slider to zoom"],
     fName: ["الاسم", "Name"], fEmail: ["البريد الإلكتروني", "Email"], fPhone: ["الهاتف", "Phone"], fPharmacy: ["الصيدلية", "Pharmacy"],
-    uploading: ["جارٍ الرفع…", "Uploading…"], done: ["تم الحفظ بصيغة WebP ✔", "Saved as WebP ✔"], fail: ["فشل رفع الصورة", "Upload failed"],
+    uploading: ["جارٍ الرفع…", "Uploading…"], done: ["تم الحفظ بنجاح ✔", "Saved successfully ✔"], fail: ["فشل رفع الصورة", "Upload failed"],
     badType: ["الملف المختار ليس صورة", "That file isn't an image"], tooBig: ["حجم الصورة أكبر من 8 ميجا", "Image is larger than 8 MB"],
     fAll: ["الكل", "All"], fUnread: ["غير المقروءة", "Unread"], fRead: ["المقروءة", "Read"],
     markAll: ["تحديد الكل كمقروء", "Mark all as read"], refresh: ["تحديث", "Refresh"], markedAll: ["تم تحديد الكل كمقروء ✔", "All marked as read ✔"],
