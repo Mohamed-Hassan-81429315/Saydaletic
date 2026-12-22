@@ -16,6 +16,8 @@
     gm: ["صباح الخير", "Good morning"], ga: ["نهارك سعيد", "Good afternoon"], ge: ["مساء الخير", "Good evening"],
     sub_overview: ["ملخص يومك وأدائك هذا الشهر", "Your day and your month at a glance"],
     sub_attendance: ["ساعات العمل وأيام الحضور", "Work hours and attendance days"],
+    inventory: ["المخزون", "Inventory"], sub_inventory: ["المنتجات المتاحة لك حسب صلاحياتك", "Products, according to your permissions"],
+    messages: ["رسالة مباشرة", "Direct message"], sub_messages: ["راسل الصيدلي أو زملاءك", "Message your pharmacist or colleagues"],
     sub_notifications: ["رسائل وتنبيهات الصيدلية", "Messages and alerts from your pharmacy"],
     sub_account: ["بياناتك وصورتك الشخصية", "Your details and profile photo"],
     live: ["الجلسة نشطة", "Session active"], todayH: ["ساعات اليوم", "Hours today"], avgH: ["متوسط الساعات / يوم عمل", "Avg hours / work day"],
@@ -45,7 +47,11 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const abs = (u) => (!u ? "" : /^https?:/.test(u) ? u : ORIGIN + u);
   const $ = (s, r = document) => r.querySelector(s);
+  const NEEDS = { inventory: "medicines.view", messages: "messages.send" };
+  let perms = null; // null until loaded
+  const can = (p) => !NEEDS[p] || !!perms?.includes(NEEDS[p]);
   const I = {
+    box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>', send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
@@ -55,7 +61,7 @@
   };
   const ico = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
-  const PAGES = { overview: "home", attendance: "clock", notifications: "bell", account: "user" };
+  const PAGES = { overview: "home", attendance: "clock", notifications: "bell", account: "user", inventory: "box", messages: "send" };
   const route = () => { const h = location.hash.replace(/^#\/?/, ""); return PAGES[h] ? h : null; };
 
   /* ---------- styles (shell classes pp-* come from pharmacist-sidebar.js) ---------- */
@@ -69,7 +75,8 @@
   body.staff-on .auth-screen{display:block;min-height:100vh;padding:0 28px 40px}
   body.staff-on .auth-card{width:100%!important;max-width:1240px;margin:0 auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0}
   body.staff-on .staff-signed-in{margin:0;padding:0;border:0}
-  .sp-ov,.sp-att,.sp-acct{display:none;gap:16px}
+  .sp-ov,.sp-att,.sp-acct,.sp-tools{display:none;gap:16px}
+  body[data-sp="inventory"] .sp-tools,body[data-sp="messages"] .sp-tools{display:grid}
   body[data-sp="overview"] .sp-ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
   body[data-sp="attendance"] .sp-att{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
   body[data-sp="account"] .sp-acct{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
@@ -118,7 +125,8 @@
   const ov = document.createElement("div"); ov.className = "sp-ov";
   const att = document.createElement("div"); att.className = "sp-att";
   const acct = document.createElement("div"); acct.className = "sp-acct";
-  root.prepend(acct); root.prepend(att); root.prepend(ov); root.prepend(top);
+  const tools = document.createElement("div"); tools.className = "sp-tools";
+  root.prepend(tools); root.prepend(acct); root.prepend(att); root.prepend(ov); root.prepend(top);
 
   let S = { avatar: "", brand: "", name: "", email: "", phone: "", pharm: "", pid: "" };
   let originalTitle = document.title, toastTimer, prevUnread = null, loginAt = 0, nFilter = "all";
@@ -152,8 +160,8 @@
     side.innerHTML = `
       <div class="pp-brand"><img data-brand src="${abs(S.brand) || PH_PHARM}" alt=""><div><b>Pharmora</b><small data-pname>${esc(S.pharm)}</small></div></div>
       <nav aria-label="${esc(t("menu"))}">
-        <p class="pp-grp">${t("grpMain")}</p>${link("overview")}${link("attendance")}
-        <p class="pp-grp">${t("grpActivity")}</p>${link("notifications", 1)}
+        <p class="pp-grp">${t("grpMain")}</p>${link("overview")}${link("attendance")}${can("inventory") ? link("inventory") : ""}
+        <p class="pp-grp">${t("grpActivity")}</p>${link("notifications", 1)}${can("messages") ? link("messages") : ""}
         <p class="pp-grp">${t("grpAccount")}</p>${link("account")}
       </nav>
       <div class="pp-foot">
@@ -306,7 +314,9 @@
     if (root.hidden) return;
     let p = route();
     if (!p) { history.replaceState(history.state, "", location.pathname + location.search + "#/overview"); p = "overview"; }
+    if (perms && !can(p)) { history.replaceState(history.state, "", "#/overview"); p = "overview"; }
     document.body.dataset.sp = p; syncDir();
+    tools.replaceChildren();
     buildTop(); markActive(); setTitle();
     document.body.classList.remove("pp-open");
     if (p === "overview") buildOverview();
@@ -314,6 +324,7 @@
     if (p === "account") buildAccount();
     if (p === "notifications") window.pharmoraNotifications?.reload?.();
     enhanceNotifs();
+    if (NEEDS[p] && perms) window.pharmoraStaffTools?.render(p, tools, S.pid, perms);
     window.scrollTo({ top: 0 });
     root.querySelectorAll(":scope > .account-notifications").forEach((e) => e.setAttribute("data-pp-page", ""));
   }
@@ -324,7 +335,15 @@
     document.body.classList.toggle("staff-on", on);
     if (!on) { delete document.body.dataset.sp; document.body.classList.remove("pp-open", "pp-rtl"); document.title = originalTitle; prevUnread = null; return; }
     if (!/· Pharmora$/.test(document.title)) originalTitle = document.title;
-    loginAt = Date.now(); syncDir(); buildSide(); apply(); load();
+    perms = null; loginAt = Date.now(); syncDir(); buildSide(); apply(); load();
+  }
+
+  // Re-read on every visit so that granted or revoked permissions show up without signing in again.
+  async function loadPerms() {
+    if (root.hidden) return;
+    const next = (await call("/me/permissions").catch(() => null))?.permissions;
+    if (!next || String(next) === String(perms)) return;
+    perms = next; buildSide(); apply();
   }
 
   async function load() {
@@ -335,6 +354,7 @@
       else { const im = await call("/me/images").catch(() => ({})); S.avatar = im.avatar_url || ""; }
     } catch (e) { console.warn("Staff shell:", e); }
     buildSide(); buildTop(); refreshAll(); if (route() === "account") buildAccount();
+    await loadPerms();
   }
 
   async function upload(file, zone) {
@@ -355,7 +375,8 @@
   const watch = (el, o) => el && new MutationObserver(refreshAll).observe(el, o);
   root.querySelectorAll("[data-staff-metric]").forEach((el) => watch(el, { childList: true, characterData: true, subtree: true }));
   watch($(".account-notification-list", root), { childList: true });
-  window.addEventListener("hashchange", apply);
+  window.addEventListener("hashchange", () => { apply(); loadPerms(); });
+  window.addEventListener("focus", loadPerms);
   scrim.onclick = () => document.body.classList.remove("pp-open");
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove("pp-open"); });
   const poll = () => {

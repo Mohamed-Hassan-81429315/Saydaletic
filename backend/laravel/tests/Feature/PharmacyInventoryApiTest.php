@@ -98,6 +98,15 @@ class PharmacyInventoryApiTest extends TestCase
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
         });
+        Schema::create('messages', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('pharmacy_id')->nullable();
+            $table->unsignedBigInteger('sender_id')->nullable();
+            $table->unsignedBigInteger('recipient_id')->nullable();
+            $table->string('title', 160);
+            $table->text('body');
+            $table->timestamps();
+        });
         Schema::create('staff_permissions', function (Blueprint $table): void {
             $table->unsignedBigInteger('user_id');
             $table->string('permission', 40);
@@ -233,6 +242,13 @@ class PharmacyInventoryApiTest extends TestCase
             'sender_id' => $pharmacist->id,
             'title' => 'Shift update',
         ]);
+        $this->assertDatabaseHas('messages', [
+            'pharmacy_id' => $this->pharmacyId,
+            'sender_id' => $pharmacist->id,
+            'recipient_id' => $staff->id,
+            'title' => 'Shift update',
+            'body' => 'Please review the updated shift schedule.',
+        ]);
         $this->withToken($this->pharmacistToken)
             ->getJson("/api/v1/pharmacies/{$this->pharmacyId}/staff")
             ->assertOk()
@@ -261,6 +277,26 @@ class PharmacyInventoryApiTest extends TestCase
         $this->withToken('inventory-staff-token')
             ->patchJson("/api/v1/notifications/{$notificationId}/read")
             ->assertOk();
+        DB::table('staff_permissions')->insert([
+            'user_id' => $staff->id,
+            'permission' => 'messages.send',
+            'granted_by' => $pharmacist->id,
+            'created_at' => now(),
+        ]);
+        $this->withToken('inventory-staff-token')
+            ->postJson("/api/v1/pharmacies/{$this->pharmacyId}/messages", [
+                'recipient_id' => $pharmacist->id,
+                'title' => 'Stock check',
+                'body' => 'Please review the incoming delivery.',
+            ])
+            ->assertCreated();
+        $this->assertDatabaseHas('messages', [
+            'pharmacy_id' => $this->pharmacyId,
+            'sender_id' => $staff->id,
+            'recipient_id' => $pharmacist->id,
+            'title' => 'Stock check',
+            'body' => 'Please review the incoming delivery.',
+        ]);
         $this->withToken($this->pharmacistToken)
             ->getJson("/api/v1/pharmacies/{$this->pharmacyId}/staff")
             ->assertOk()
@@ -327,7 +363,8 @@ class PharmacyInventoryApiTest extends TestCase
             ->assertForbidden();
 
         Mail::assertNothingSent();
-        $this->assertDatabaseCount('account_notifications', 1);
+        $this->assertDatabaseCount('account_notifications', 2);
+        $this->assertDatabaseCount('messages', 2);
         $this->assertDatabaseCount('staff_attendance_sessions', 1);
     }
 

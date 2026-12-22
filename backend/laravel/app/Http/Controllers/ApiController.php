@@ -1500,6 +1500,18 @@ class ApiController extends Controller
     ): JsonResponse {
         $notificationId = DB::transaction(function () use ($actor, $body, $pharmacyId, $recipient, $title): int {
             $now = now();
+            if ($pharmacyId !== null) {
+                DB::table('messages')->insert([
+                    'pharmacy_id' => $pharmacyId,
+                    'sender_id' => $actor->id,
+                    'recipient_id' => $recipient->id,
+                    'title' => $title,
+                    'body' => $body,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+
             $id = DB::table('account_notifications')->insertGetId([
                 'recipient_id' => $recipient->id,
                 'sender_id' => $actor->id,

@@ -509,7 +509,7 @@ const translations = {
     staffAlertCancel: "Cancel",
     staffAlertSubmit: "Send alert",
     staffAlertSending: "Sending...",
-    staffAlertSent: "Alert sent to the staff member.",
+    staffAlertSent: "Message sent to the staff member.",
     staffAlertFailed: "Could not send the alert.",
     staffNotificationsCount: "Notifications received",
     staffHoursToday: "Hours today",
@@ -1133,7 +1133,7 @@ const translations = {
     staffAlertCancel: "إلغاء",
     staffAlertSubmit: "إرسال التنبيه",
     staffAlertSending: "جارٍ الإرسال...",
-    staffAlertSent: "تم إرسال التنبيه إلى الموظف.",
+    staffAlertSent: "تم إرسال الرسالة إلى الموظف.",
     staffAlertFailed: "تعذر إرسال التنبيه.",
     staffNotificationsCount: "الإشعارات المستلمة",
     staffHoursToday: "ساعات اليوم",
@@ -5565,6 +5565,26 @@ if (medicineCreateForm) medicineCreateForm.addEventListener("submit", async (eve
   }
 });
 
+function showMessageSentPopup(message) {
+  let popup = document.querySelector(".message-sent-popup");
+  if (!popup) {
+    const style = document.createElement("style");
+    style.textContent = `
+      .message-sent-popup{position:fixed;z-index:10000;inset-inline-end:24px;bottom:24px;padding:12px 18px;border-radius:10px;background:#16845d;color:#fff;font-weight:700;box-shadow:0 8px 28px #0004;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
+      .message-sent-popup.is-visible{opacity:1;transform:translateY(0)}`;
+    document.head.append(style);
+    popup = document.createElement("div");
+    popup.className = "message-sent-popup";
+    popup.setAttribute("role", "status");
+    popup.setAttribute("aria-live", "polite");
+    document.body.append(popup);
+  }
+  popup.textContent = message;
+  popup.classList.add("is-visible");
+  window.clearTimeout(window.messageSentPopupTimer);
+  window.messageSentPopupTimer = window.setTimeout(() => popup.classList.remove("is-visible"), 3600);
+}
+
 if (staffAlertForm) staffAlertForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -5611,7 +5631,7 @@ if (staffAlertForm) staffAlertForm.addEventListener("submit", async (event) => {
     });
     staffAlertDialog.close();
     staffAlertForm.reset();
-    document.querySelector(".staff-manager-notice").textContent = translations[language].staffAlertSent;
+    showMessageSentPopup(translations[language].staffAlertSent);
   } catch (error) {
     console.error("Could not send a pharmacy staff alert.", error);
     notice.classList.add("is-error");

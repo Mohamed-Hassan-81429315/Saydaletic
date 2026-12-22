@@ -3,7 +3,7 @@
   const API = (window.HABBATY_API_BASE_URL || "http://127.0.0.1:8000/api/v1").replace(/\/+$/, "");
   const T = {
     perms: ["الصلاحيات", "Permissions"], tools: ["أدواتي", "My tools"], save: ["حفظ", "Save"], close: ["إغلاق", "Close"],
-    saved: ["تم الحفظ", "Saved"], sent: ["تم الإرسال", "Sent"], none: ["لم تُمنح أي صلاحيات بعد", "No permissions granted yet"],
+    saved: ["تم الحفظ", "Saved"], sent: ["تم إرسال الرسالة", "Message sent"], none: ["لم تُمنح أي صلاحيات بعد", "No permissions granted yet"],
     "medicines.view": ["عرض المخزون", "View inventory"], "medicines.add": ["إضافة أدوية ومنتجات", "Add products"],
     "medicines.edit": ["تعديل المنتجات", "Edit products"], "medicines.delete": ["حذف المنتجات", "Delete products"],
     "messages.send": ["إرسال رسائل مباشرة", "Send direct messages"],
@@ -34,19 +34,32 @@
   };
   const button = (label, onclick, type = "button") => el("button", { type, textContent: label, onclick });
   const field = (label, control) => el("label", {}, label, control);
+  let sentPopupTimer;
+  function showSentPopup(message) {
+    let popup = document.querySelector(".sperm-toast");
+    if (!popup) {
+      popup = el("div", { className: "sperm-toast" });
+      popup.setAttribute("role", "status");
+      popup.setAttribute("aria-live", "polite");
+      document.body.append(popup);
+    }
+    popup.textContent = message;
+    popup.classList.add("show");
+    clearTimeout(sentPopupTimer);
+    sentPopupTimer = setTimeout(() => popup.classList.remove("show"), 3600);
+  }
 
   document.head.append(el("style", { textContent: `
     .sperm{width:min(560px,94vw);max-height:88vh;border:1px solid #3b5b8c;border-radius:14px;background:#17335f;color:#fff;padding:20px}
-    .sperm::backdrop{background:#0008}.sperm label{display:grid;gap:4px;margin:8px 0}
-    .sperm input,.sperm select,.sperm textarea{padding:9px;border-radius:8px;border:1px solid #3b5b8c;background:#0f2447;color:#fff}
-    .sperm input[type=checkbox]{width:18px;height:18px}.sperm .check{display:flex;align-items:center;gap:8px}
-    .sperm button,.sperm-fab{padding:8px 14px;margin:4px;border-radius:8px;border:1px solid #5b7db1;background:#0f4a5c;color:#fff;cursor:pointer}
-    .sperm .row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #3b5b8c;padding:6px 0}
+    .sperm::backdrop{background:#0008}:is(.sperm,.sperm-page) label{display:grid;gap:4px;margin:8px 0}
+    :is(.sperm,.sperm-page) :is(input,select,textarea){padding:9px;border-radius:8px;border:1px solid #3b5b8c;background:#0f2447;color:#fff}
+    :is(.sperm,.sperm-page) input[type=checkbox]{width:18px;height:18px}.sperm .check{display:flex;align-items:center;gap:8px}
+    :is(.sperm,.sperm-page) button {padding:8px 14px;margin:4px;border-radius:8px;border:1px solid #5b7db1;background:#0f4a5c;color:#fff;cursor:pointer}
+    :is(.sperm,.sperm-page) .row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #3b5b8c;padding:6px 0}
     .sperm .actions{display:flex;justify-content:center;gap:12px;margin-top:18px}
     .sperm .actions button{min-width:110px;margin:0;border:0;font-weight:700}
-    .sperm .actions .save{background:#1f9d6a}.sperm .actions .close{background:#d94a3d}
-    .sperm-fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:50}.sperm-fab[hidden]{display:none}` }));
-
+    .sperm .actions .save{background:#1f9d6a}.sperm .actions .close{background:#d94a3d}` }));
+    
   function openDialog(heading) {
     const status = el("p", { role: "status" });
     const content = el("div");
@@ -161,31 +174,27 @@
       view.run(async () => {
         await api(`/pharmacies/${pharmacyId}/messages`, "POST", { recipient_id: Number(to.value), title: title.value, body: body.value });
         form.reset();
-        view.status.textContent = t("sent");
+        showSentPopup(t("sent"));
       });
     };
     view.content.append(el("h3", { textContent: t("message") }), form);
   }
 
-  function openTools() {
-    const view = openDialog(t("tools"));
-    view.run(async () => {
-      const [mine, me] = await Promise.all([api("/me/permissions"), api("/me")]); // fresh, so revoked rights disappear
-      const can = (key) => mine.data.permissions.includes(key);
-      const pharmacyId = (me.data || me).pharmacies[0].id;
-      if (!mine.data.permissions.length) view.content.append(el("p", { textContent: t("none") }));
-      if (can("medicines.view")) await inventorySection(view, pharmacyId, can);
-      if (can("messages.send")) await messageSection(view, pharmacyId);
-    });
-  }
-
-  const signedIn = document.querySelector(".staff-signed-in");
-  if (signedIn) {
-    const fab = button("", openTools);
-    fab.className = "sperm-fab";
-    document.body.append(fab);
-    const sync = () => { fab.hidden = signedIn.hidden; fab.textContent = t("tools"); };
-    new MutationObserver(sync).observe(signedIn, { attributes: true, attributeFilter: ["hidden"] });
-    sync();
-  }
+  // Called by staff-shell.js to draw the "inventory" and "messages" sidebar pages.
+  window.pharmoraStaffTools = {
+    render(page, host, pharmacyId, permissions) {
+      const content = el("div"), status = el("p", { role: "status" });
+      const section = el("section", { className: "pp-card sperm-page" }, content, status);
+      section.setAttribute("data-pp-page", "");
+      host.replaceChildren(section);
+      const run = async (task) => {
+        status.textContent = "";
+        try { await task(); } catch (error) { status.textContent = error.message; }
+      };
+      const view = { content, status, run };
+      run(() => page === "inventory"
+        ? inventorySection(view, pharmacyId, (key) => permissions.includes(key))
+        : messageSection(view, pharmacyId));
+    },
+  };
 })();
