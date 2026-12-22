@@ -32,7 +32,7 @@
     drop: ["اسحب الصورة هنا أو اضغط للاختيار", "Drag an image here or click to choose"],
     hint: ["JPG / PNG / GIF / WEBP / BMP حتى 8 ميجا — تُحوَّل تلقائيًا إلى WebP لسرعة التحميل", "JPG / PNG / GIF / WEBP / BMP up to 8 MB — converted to WebP automatically for fast loading"],
     fName: ["الاسم", "Name"], fEmail: ["البريد الإلكتروني", "Email"], fPhone: ["الهاتف", "Phone"], fPharmacy: ["الصيدلية", "Pharmacy"],
-    uploading: ["جارٍ الرفع…", "Uploading…"], done: ["تم الحفظ بصيغة WebP ✔", "Saved as WebP ✔"], fail: ["فشل رفع الصورة", "Upload failed"],
+    uploading: ["جارٍ الرفع…", "Uploading…"], done: ["تم الحفظ بنجاح ✔", "Saved successfully ✔"], fail: ["فشل رفع الصورة", "Upload failed"],
     badType: ["الملف المختار ليس صورة", "That file isn't an image"], tooBig: ["حجم الصورة أكبر من 8 ميجا", "Image is larger than 8 MB"],
     themeDark: ["الوضع الداكن", "Dark mode"], themeLight: ["الوضع الفاتح", "Light mode"],
     remove: ["حذف الصورة", "Remove image"], removed: ["تم حذف الصورة ✔", "Image removed ✔"], confirmRm: ["هل تريد حذف هذه الصورة؟", "Remove this image?"],
