@@ -12,8 +12,8 @@
   async function api(path, body, method) {
     const url = API + path + (path.includes("?") ? "&" : "?") + "pharmacy_id=" + pharmacy();
     const res = await fetch(url, {
-      method: method || (body ? "POST" : "GET"), cache: "no-store", body: body && JSON.stringify(body),
-      headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${token()}` },
+      method: method || (body ? "POST" : "GET"), cache: "no-store", body: body instanceof FormData ? body : body && JSON.stringify(body),
+      headers: { Accept: "application/json", ...(body instanceof FormData ? {} : { "Content-Type": "application/json" }), Authorization: `Bearer ${token()}` },
     });
     if (!res.ok) throw Object.assign(new Error(res.status), { status: res.status });
     return res.json();
@@ -45,13 +45,20 @@
   .dm-day{align-self:center;background:#182229;border-radius:8px;padding:3px 10px;font-size:12px;color:#8696a0}
   .dm footer{display:flex;gap:8px;padding:10px;background:#202c33}.dm textarea{flex:1;resize:none;max-height:120px}
   .dm-empty{margin:auto;color:#8696a0;text-align:center;padding:20px}.dm .dm-back{display:none}
-  @media(max-width:700px){.dm{inset:0;grid-template-columns:100%;border-radius:0}.dm main,.dm.chatting aside{display:none}.dm.chatting main{display:flex}.dm .dm-back{display:block}}` }));
+  .dm.inline{position:relative}.dm .dm-x{position:absolute;top:14px;inset-inline-end:12px;z-index:2;font-size:18px;padding:4px 8px}
+  .dm main header{padding-inline-end:52px}.dm footer{align-items:center}.dm footer button{padding:6px}.dm .dm-rec{color:#f15c6d}.dm footer [hidden]{display:none}
+  .dm-msg audio,.dm-msg img{display:block;max-width:260px;width:100%}.dm-msg a{color:#53bdeb}
+  @media(max-width:700px){.dm aside header{padding-inline-end:52px}.dm{inset:0;grid-template-columns:100%;border-radius:0}.dm main,.dm.chatting aside{display:none}.dm.chatting main{display:flex}.dm .dm-back{display:block}}` }));
 
   const fab = el("button", "dm-fab"), title = el("h3"), search = el("input"), list = el("div", "dm-list");
   const closeBtn = el("button", "", "✕"), back = el("button", "dm-back", "←"), head = el("div", "dm-info");
-  const body = el("div", "dm-body"), input = el("textarea"), sendBtn = el("button", "", "➤"), foot = el("footer", "", input, sendBtn);
-  const root = el("div", "dm", el("aside", "", el("header", "", title, closeBtn), search, list),
-    el("main", "", el("header", "", back, head), body, foot));
+  const body = el("div", "dm-body"), input = el("textarea"), sendBtn = el("button", "", "➤"), attachBtn = el("button", "", "📎"), micBtn = el("button", "", "🎤"), cancelBtn = el("button", "", "🗑"), picker = el("input");
+  const foot = el("footer", "", attachBtn, micBtn, cancelBtn, input, sendBtn, picker);
+  attachBtn.type = micBtn.type = cancelBtn.type = "button"; picker.type = "file"; picker.hidden = cancelBtn.hidden = true;
+  picker.accept = "image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt";
+  const root = el("div", "dm", el("aside", "", el("header", "", title), search, list),
+    el("main", "", el("header", "", back, head), body, foot), closeBtn);
+  closeBtn.className = "dm-x";
   fab.type = closeBtn.type = back.type = sendBtn.type = "button";
   search.type = "search"; input.rows = 1; input.maxLength = 5000;
   fab.hidden = root.hidden = true;
@@ -70,6 +77,10 @@
     title.textContent = t("الرسائل المباشرة", "DIRECT MESSAGES");
     search.placeholder = t("بحث", "Search");
     input.placeholder = t("اكتب رسالة", "Type a message");
+    const name = (b, text) => { b.title = text; b.setAttribute("aria-label", text); };
+    name(attachBtn, t("إرفاق ملف", "Attach file")); name(cancelBtn, t("إلغاء التسجيل", "Cancel recording"));
+    name(micBtn, recorder ? t("إيقاف وإرسال", "Stop and send") : t("تسجيل رسالة صوتية", "Record voice message"));
+    name(closeBtn, t("إغلاق", "Close"));
     root.dir = ar() ? "rtl" : "ltr";
     fab.hidden = !allowed || !loggedIn() || isOpen();
     const count = total > 99 ? "99+" : String(total);
@@ -117,7 +128,7 @@
       if (day(m.at) !== last) nodes.push(el("div", "dm-day", (last = day(m.at))));
       const read = m.id && m.id <= meta.read_up_to;
       const tick = !m.mine ? "" : m.failed ? t("⚠ اضغط لإعادة الإرسال", "⚠ tap to retry") : !m.id ? "🕓" : read || m.id <= meta.delivered_up_to ? "✓✓" : "✓";
-      const bubble = el("div", "dm-msg" + (m.mine ? " mine" : ""), m.body,
+      const bubble = el("div", "dm-msg" + (m.mine ? " mine" : ""), content(m),
         el("small", "", time(m.at) + " ", el("span", read ? "dm-read" : "", tick)));
       if (m.failed) bubble.onclick = () => deliver(m);
       nodes.push(bubble);
@@ -127,6 +138,7 @@
   }
 
   function openChat(id) {
+    abort();
     if (peer) drafts[peer] = input.value;
     peer = id; msgs = new Map(); pending = []; cursor = 0; meta = {}; sig = ""; older = false; threadBusy = false;
     input.value = drafts[id] || "";
@@ -162,11 +174,79 @@
     const id = peer;
     m.failed = false; sig = ""; drawThread();
     try {
-      const { data } = await api(`/chat/${id}/messages`, { body: m.body });
+      const { data } = await api(`/chat/${id}/messages`, m.file ? form(m.file) : { body: m.body });
       if (id !== peer) return;
       pending = pending.filter((p) => p !== m); msgs.set(data.id, data); sig = ""; drawThread(); pollList();
     } catch { m.failed = true; sig = ""; if (id === peer) drawThread(); }
   }
+
+  const media = new Map();
+  let recorder = null, asking = false;
+  const form = (file) => { const f = new FormData(); f.append("file", file); return f; };
+
+  // Attachments need the Bearer token, so they are fetched and shown through a blob URL.
+  function content(m) {
+    if (m.file) return "📎 " + m.file.name;
+    const a = m.attachment;
+    if (!a) return m.body;
+    if (media.has(m.id)) return media.get(m.id);
+    const box = el("div", "", "⏳ " + a.name);
+    media.set(m.id, box);
+    const load = () => fetch(`${API}/chat/attachments/${m.id}?pharmacy_id=${pharmacy()}`, { headers: { Authorization: `Bearer ${token()}` } })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then((blob) => {
+        if (media.get(m.id) !== box) return;
+        const url = (box.dataset.url = URL.createObjectURL(blob));
+        const audio = a.type.startsWith("audio/") || a.name.startsWith("voice-");
+        const node = el(audio ? "audio" : a.type.startsWith("image/") ? "img" : "a");
+        if (node.tagName === "A") { node.href = url; node.download = a.name; node.append("📄 " + a.name); }
+        else { node.src = url; node.controls = audio; node.alt = a.name; }
+        box.replaceChildren(node); box.onclick = null;
+      })
+      .catch(() => { box.textContent = "⚠ " + a.name; box.onclick = load; });
+    load();
+    return box;
+  }
+
+  function sendFile(file) {
+    if (file.size > 10 * 1024 * 1024) return alert(t("الحد الأقصى ١٠ ميجابايت", "Files must be 10 MB or smaller"));
+    const m = { mine: true, body: file.name, file, at: new Date().toISOString() };
+    pending.push(m); drawThread(true); deliver(m);
+  }
+
+  let pickedFor = null;
+  attachBtn.onclick = () => { pickedFor = peer; picker.click(); };
+  picker.onchange = () => { if (picker.files[0] && peer && peer === pickedFor) sendFile(picker.files[0]); picker.value = ""; };
+
+  function resetMic() { recorder = null; micBtn.textContent = "🎤"; micBtn.classList.remove("dm-rec"); cancelBtn.hidden = true; labels(); }
+  function abort() { if (recorder) { recorder.discard = true; recorder.stop(); resetMic(); } }
+  cancelBtn.onclick = abort;
+  micBtn.onclick = async () => {
+    if (recorder) return recorder.stop();
+    if (asking || !peer) return;
+    const target = peer;
+    asking = true;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (peer !== target || !isOpen()) return stream.getTracks().forEach((x) => x.stop());
+      const chunks = [], rec = new MediaRecorder(stream);
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = () => {
+        stream.getTracks().forEach((x) => x.stop());
+        if (rec.discard) return;
+        resetMic();
+        const type = rec.mimeType.split(";")[0];
+        const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+        sendFile(new File(chunks, `voice-${Date.now()}.${ext}`, { type }));
+      };
+      rec.start(); recorder = rec;
+      micBtn.textContent = "⏹"; micBtn.classList.add("dm-rec"); cancelBtn.hidden = false; labels();
+    } catch {
+      stream?.getTracks().forEach((x) => x.stop());
+      alert(t("تعذر استخدام الميكروفون", "Could not use the microphone"));
+    } finally { asking = false; }
+  };
 
   function submit() {
     const text = input.value.trim();
@@ -176,7 +256,7 @@
     drawThread(true); deliver(m);
   }
 
-  function deny() { seen = null; toast.hidden = true; allowed = false; peer = null; root.classList.remove("chatting"); contacts = []; root.hidden = true; fab.hidden = true; }
+  function deny() { abort(); media.forEach((n) => n.dataset.url && URL.revokeObjectURL(n.dataset.url)); media.clear(); seen = null; toast.hidden = true; allowed = false; peer = null; root.classList.remove("chatting"); contacts = []; root.hidden = true; fab.hidden = true; }
 
   async function pollList() {
     const now = loggedIn() ? token() + "|" + pharmacy() : "";
@@ -219,8 +299,8 @@
   }
 
   fab.onclick = () => show(null);
-  closeBtn.onclick = () => { root.hidden = true; labels(); };
-  back.onclick = () => { drafts[peer] = input.value; peer = null; root.classList.remove("chatting"); drawList(); drawThread(); };
+  closeBtn.onclick = () => { abort(); root.hidden = true; labels(); };
+  back.onclick = () => { abort(); drafts[peer] = input.value; peer = null; root.classList.remove("chatting"); drawList(); drawThread(); };
   search.oninput = drawList;
   sendBtn.onclick = submit;
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } };

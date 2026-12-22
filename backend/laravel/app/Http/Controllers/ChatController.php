@@ -9,6 +9,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ChatController extends Controller
 {
@@ -64,14 +66,40 @@ class ChatController extends Controller
     public function send(Request $request, int $peerId): JsonResponse
     {
         [$me, $pharmacy] = $this->context($request, $peerId);
-        $body = $request->validate(['body' => ['required', 'string', 'max:5000']])['body'];
+        $data = $request->validate([
+            'body' => ['required_without:file', 'nullable', 'string', 'max:5000'],
+            'file' => ['nullable', 'file', 'max:10240',
+                'mimes:jpg,jpeg,png,gif,webp,mp3,m4a,mp4,ogg,oga,webm,weba,wav,pdf,doc,docx,xls,xlsx,txt'],
+        ]);
+        $body = $data['body'] ?? '';
+        $attachment = [];
+        if ($file = $request->file('file')) {
+            // Private disk and a random stored name; the original name is only a label.
+            $path = $file->store("chat/{$pharmacy->id}", 'local');
+            abort_if($path === false, 500, 'The file could not be saved.');
+            $body = mb_substr($file->getClientOriginalName(), -200);
+            $attachment = ['attachment_path' => $path, 'attachment_name' => $body,
+                'attachment_type' => $file->getMimeType()];
+        }
         $id = DB::table('messages')->insertGetId([
             'pharmacy_id' => $pharmacy->id, 'sender_id' => $me->id, 'recipient_id' => $peerId,
             'title' => '', 'body' => $body, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + $attachment);
         DB::table('chat_presence')->where('user_id', $me->id)->update(['typing_to' => null]);
 
         return response()->json(['data' => $this->format(DB::table('messages')->find($id), $me->id)], 201);
+    }
+
+    public function attachment(Request $request, int $messageId): StreamedResponse
+    {
+        [$me, $pharmacy] = $this->context($request);
+        $m = DB::table('messages')->where('id', $messageId)->where('pharmacy_id', $pharmacy->id)
+            ->where(fn ($q) => $q->where('sender_id', $me->id)->orWhere('recipient_id', $me->id))->first();
+        abort_if($m === null || ! $m->attachment_path || ! Storage::disk('local')->exists($m->attachment_path),
+            404, 'File not found.');
+
+        return Storage::disk('local')->download($m->attachment_path, $m->attachment_name,
+            ['X-Content-Type-Options' => 'nosniff']);
     }
 
     public function typing(Request $request, int $peerId): JsonResponse
@@ -118,7 +146,9 @@ class ChatController extends Controller
     private function format(object $m, int $me): array
     {
         return ['id' => (int) $m->id, 'mine' => (int) $m->sender_id === $me, 'body' => $m->body,
-            'read' => $m->read_at !== null, 'at' => Carbon::parse($m->created_at)->toIso8601String()];
+            'read' => $m->read_at !== null, 'at' => Carbon::parse($m->created_at)->toIso8601String()]
+            + ($m->attachment_path ?? null
+                ? ['attachment' => ['name' => $m->attachment_name, 'type' => $m->attachment_type]] : []);
     }
 
     private function status(?object $p, int $me): array

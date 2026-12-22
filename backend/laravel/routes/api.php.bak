@@ -1,0 +1,108 @@
+<?php
+
+use App\Http\Controllers\ApiController;
+use App\Http\Controllers\HomeDemoNarrationController;
+use App\Http\Controllers\MedicineController;
+use App\Http\Controllers\StaffPermissionController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function (): void {
+    Route::get('/health', [ApiController::class, 'health']);
+    Route::get('/home-demo/narration/{scene}', HomeDemoNarrationController::class)
+        ->where('scene', '[0-5]')
+        ->middleware('throttle:30,1');
+    Route::post('/contact', [ApiController::class, 'submitContact'])->middleware('throttle:5,1');
+    Route::post('/auth/register', [ApiController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/auth/login', [ApiController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/auth/staff/qr', [ApiController::class, 'staffQrLogin'])->middleware('throttle:10,1');
+    Route::post('/auth/forgot-password', [ApiController::class, 'sendPasswordResetCode'])->middleware('throttle:5,1');
+    Route::post('/auth/reset-password', [ApiController::class, 'resetPassword'])->middleware('throttle:10,1');
+
+    Route::middleware('api.token')->group(function (): void {
+        Route::post('/auth/logout', [ApiController::class, 'logout']);
+        Route::middleware('throttle:600,1,chat')->group(function (): void {
+            Route::get('/chat/contacts', [\App\Http\Controllers\ChatController::class, 'contacts']);
+            Route::get('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'messages'])->whereNumber('peerId');
+            Route::post('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'send'])->whereNumber('peerId');
+            Route::post('/chat/{peerId}/typing', [\App\Http\Controllers\ChatController::class, 'typing'])->whereNumber('peerId');
+        });
+        Route::post('/attendance/heartbeat', [ApiController::class, 'staffAttendanceHeartbeat']);
+        Route::get('/attendance/me', [ApiController::class, 'ownStaffAttendance']);
+        Route::get('/me', [ApiController::class, 'me']);
+        Route::get('/me/images', [\App\Http\Controllers\PharmoraImageController::class, 'show']);
+        Route::post('/me/avatar', [\App\Http\Controllers\PharmoraImageController::class, 'avatar']);
+        Route::post('/pharmacies/{pharmacyId}/brand-image', [\App\Http\Controllers\PharmoraImageController::class, 'brand']);
+        Route::delete('/me/avatar', [\App\Http\Controllers\PharmoraImageController::class, 'removeAvatar']);
+        Route::delete('/pharmacies/{pharmacyId}/brand-image', [\App\Http\Controllers\PharmoraImageController::class, 'removeBrand']);
+        Route::get('/notifications', [ApiController::class, 'accountNotifications']);
+        Route::patch('/notifications/{notificationId}/read', [ApiController::class, 'markAccountNotificationRead'])
+            ->whereNumber('notificationId');
+        Route::delete('/notifications', [ApiController::class, 'deleteAccountNotifications']);
+        Route::get('/notifications/stats', [ApiController::class, 'accountNotificationStats']);
+        Route::get('/pharmacies', [ApiController::class, 'pharmacies']);
+        Route::get('/pharmacies/{pharmacyId}', [ApiController::class, 'pharmacy'])
+            ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/dashboard', [ApiController::class, 'pharmacyDashboard'])
+            ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/inventory', [MedicineController::class, 'index'])
+            ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/inventory/lookup', [MedicineController::class, 'lookup'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:120,1');
+        Route::patch('/pharmacies/{pharmacyId}/inventory/{medicineId}', [MedicineController::class, 'update'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('medicineId')
+            ->middleware('throttle:60,1');
+        Route::delete('/pharmacies/{pharmacyId}/inventory/{medicineId}', [MedicineController::class, 'destroy'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('medicineId')
+            ->middleware('throttle:60,1');
+        Route::post('/pharmacies/{pharmacyId}/inventory', [ApiController::class, 'createMedicine'])
+            ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'staff'])
+            ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/attendance', [ApiController::class, 'staffAttendance'])
+            ->whereNumber('pharmacyId');
+        Route::post('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'createStaff'])
+            ->whereNumber('pharmacyId');
+        Route::get('/me/permissions', [StaffPermissionController::class, 'mine']);
+        Route::get('/pharmacies/{pharmacyId}/staff/{staffId}/permissions', [StaffPermissionController::class, 'show'])
+            ->whereNumber(['pharmacyId', 'staffId']);
+        Route::put('/pharmacies/{pharmacyId}/staff/{staffId}/permissions', [StaffPermissionController::class, 'update'])
+            ->whereNumber(['pharmacyId', 'staffId']);
+        Route::get('/pharmacies/{pharmacyId}/messages/recipients', [ApiController::class, 'messageRecipients'])
+            ->whereNumber('pharmacyId');
+        Route::post('/pharmacies/{pharmacyId}/messages', [ApiController::class, 'sendDirectMessage'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:30,1');
+        Route::post('/pharmacies/{pharmacyId}/staff/{staffId}/notifications', [ApiController::class, 'sendStaffNotification'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
+        Route::get('/pharmacies/{pharmacyId}/staff/{staffId}/qr-badge', [ApiController::class, 'showStaffBadge'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
+        Route::post('/pharmacies/{pharmacyId}/staff/{staffId}/qr-badge', [ApiController::class, 'issueStaffBadge'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
+        Route::delete('/pharmacies/{pharmacyId}/staff/{staffId}/qr-badge', [ApiController::class, 'revokeStaffBadge'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
+        Route::delete('/pharmacies/{pharmacyId}/staff/{staffId}', [ApiController::class, 'deleteStaff'])
+            ->whereNumber('pharmacyId')
+            ->whereNumber('staffId');
+
+        Route::middleware('api.owner')->group(function (): void {
+            Route::get('/accounts', [ApiController::class, 'accounts']);
+            Route::get('/accounts/notification-stats', [ApiController::class, 'accountNotificationStats']);
+            Route::patch('/accounts/{accountId}', [ApiController::class, 'updateAccountStatus'])
+                ->whereNumber('accountId');
+            Route::post('/accounts/{accountId}/notifications', [ApiController::class, 'sendAccountNotification'])
+                ->whereNumber('accountId');
+            Route::get('/contact-messages', [ApiController::class, 'contactMessages']);
+            Route::patch('/pharmacies/{pharmacyId}/review', [ApiController::class, 'reviewPharmacy'])
+                ->whereNumber('pharmacyId');
+            Route::get('/dashboard/summary', [ApiController::class, 'summary']);
+            Route::get('/activities', [ApiController::class, 'activities']);
+        });
+    });
+});
