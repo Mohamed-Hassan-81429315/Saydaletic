@@ -20,6 +20,12 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware('api.token')->group(function (): void {
         Route::post('/auth/logout', [ApiController::class, 'logout']);
+        Route::middleware('throttle:600,1,chat')->group(function (): void {
+            Route::get('/chat/contacts', [\App\Http\Controllers\ChatController::class, 'contacts']);
+            Route::get('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'messages'])->whereNumber('peerId');
+            Route::post('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'send'])->whereNumber('peerId');
+            Route::post('/chat/{peerId}/typing', [\App\Http\Controllers\ChatController::class, 'typing'])->whereNumber('peerId');
+        });
         Route::post('/attendance/heartbeat', [ApiController::class, 'staffAttendanceHeartbeat']);
         Route::get('/attendance/me', [ApiController::class, 'ownStaffAttendance']);
         Route::get('/me', [ApiController::class, 'me']);
