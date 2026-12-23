@@ -21,6 +21,9 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('api.token')->group(function (): void {
         Route::post('/auth/logout', [ApiController::class, 'logout']);
         Route::middleware('throttle:600,1,chat')->group(function (): void {
+            Route::post('/chat/groups', [\App\Http\Controllers\ChatController::class, 'createGroup']);
+            Route::get('/chat/groups/{groupId}/messages', [\App\Http\Controllers\ChatController::class, 'groupMessages'])->whereNumber('groupId');
+            Route::post('/chat/groups/{groupId}/messages', [\App\Http\Controllers\ChatController::class, 'groupSend'])->whereNumber('groupId');
             Route::get('/chat/contacts', [\App\Http\Controllers\ChatController::class, 'contacts']);
             Route::get('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'messages'])->whereNumber('peerId');
             Route::post('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'send'])->whereNumber('peerId');

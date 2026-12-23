@@ -8,6 +8,9 @@
   let contacts = [], peer = null, msgs = new Map(), pending = [], cursor = 0, meta = {}, allowed = false,
     session = "", sig = "", listBusy = false, threadBusy = false, typedAt = 0, older = false;
   const drafts = {};
+  let canCreate = false, creating = false;
+  // Groups have negative ids.
+  const chatPath = (id) => (id < 0 ? `/chat/groups/${-id}` : `/chat/${id}`);
   let reactVersion = 0, replyTo = null, editing = null, stash = "";
 
   async function api(path, body, method) {
@@ -105,7 +108,7 @@
     .some((n) => n.getClientRects().length > 0);
   const time = (d) => new Date(d).toLocaleTimeString(ar() ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   const day = (d) => new Date(d).toLocaleDateString(ar() ? "ar-EG" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
-  const role = (r) => (r === "pharmacist" ? t("الصيدلي", "Pharmacist") : t("موظف", "Staff"));
+  const role = (r) => (r === "group" ? t("مجموعة", "Group") : r === "pharmacist" ? t("الصيدلي", "Pharmacist") : t("موظف", "Staff"));
   const letter = (c) => (c.name.trim()[0] || "?").toUpperCase();
   // Personal photo when the person has one; the first letter otherwise (also if the image fails to load).
   const avatar = (c) => {
@@ -143,9 +146,12 @@
 
   function drawList() {
     labels();
+    newGroup.hidden = !canCreate;
+    newGroup.textContent = t("＋ مجموعة", "＋ Group");
+    if (creating) return;
     const q = search.value.trim().toLowerCase();
     list.replaceChildren(...contacts.filter((c) => c.name.toLowerCase().includes(q)).map((c) => {
-      const preview = c.typing ? t("يكتب…", "typing…") : c.reaction ? reacted(c.reaction) : c.last ? (c.last.mine ? "✓ " : "") + summary(c.last) : role(c.role);
+      const preview = c.typing ? t("يكتب…", "typing…") : c.reaction ? reacted(c.reaction) : c.last ? (c.last.mine ? "✓ " : c.last.sender ? `${c.last.sender}: ` : "") + summary(c.last) : role(c.role);
       const side = el("span", "", el("small", "", c.reaction ? time(c.reaction.at) : c.last ? time(c.last.at) : ""));
       if (c.unread) side.append(el("span", "dm-badge", String(c.unread)));
       const row = el("button", "dm-row" + (c.id === peer ? " on" : ""), avatar(c),
@@ -155,6 +161,32 @@
     }));
     if (!contacts.length) list.append(el("p", "dm-empty", t("لا توجد جهات اتصال", "No contacts yet")));
   }
+
+  const newGroup = el("button");
+  newGroup.type = "button"; newGroup.hidden = true;
+  title.after(newGroup);
+  newGroup.onclick = () => {
+    creating = true;
+    const name = el("input");
+    name.maxLength = 80; name.placeholder = t("اسم المجموعة", "Group name");
+    const boxes = contacts.filter((c) => c.id > 0).map((c) => {
+      const box = Object.assign(el("input"), { type: "checkbox", value: c.id });
+      return el("label", "dm-row", box, c.name);
+    });
+    const close = () => { creating = false; drawList(); };
+    const create = el("button", "dm-row", t("إنشاء", "Create")), cancel = el("button", "dm-row", t("إلغاء", "Cancel"));
+    create.type = cancel.type = "button"; cancel.onclick = close;
+    create.onclick = async () => {
+      const ids = boxes.map((b) => b.firstChild).filter((b) => b.checked).map((b) => Number(b.value));
+      if (!name.value.trim() || !ids.length) return alert(t("أدخل الاسم واختر عضواً", "Enter a name and pick a member"));
+      create.disabled = true;
+      try {
+        const { data } = await api("/chat/groups", { name: name.value.trim(), member_ids: ids });
+        close(); await pollList(); openChat(data.id);
+      } catch { create.disabled = false; alert(t("تعذر إنشاء المجموعة", "Could not create the group")); }
+    };
+    list.replaceChildren(name, ...boxes, create, cancel);
+  };
 
   // Reactions: one per person per message, as in WhatsApp.
   const QUICK = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
@@ -246,10 +278,10 @@
   // The bar above the text box while replying or editing.
   const bar = el("div", "dm-bar");
   bar.hidden = true;
-  const who = (mine) => (mine ? t("أنت", "You") : contacts.find((c) => c.id === peer)?.name || "");
-  const quote = (q) => el("span", "dm-quote", el("b", "", who(q.mine)),
+  const who = (mine, sender) => (mine ? t("أنت", "You") : sender || contacts.find((c) => c.id === peer)?.name || "");
+  const quote = (q) => el("span", "dm-quote", el("b", "", who(q.mine, q.sender)),
     el("span", "", ...(q.deleted ? [goneText()] : q.file && isVoice(q.file) ? withMic(t("🎤 رسالة صوتية", "🎤 Voice message")) : [(q.file ? "📎 " : "") + q.body])));
-  const asQuote = (m) => ({ id: m.id, mine: m.mine, body: m.body, deleted: m.deleted, file: m.attachment?.name });
+  const asQuote = (m) => ({ id: m.id, mine: m.mine, body: m.body, deleted: m.deleted, sender: m.sender, file: m.attachment?.name });
 
   function showBar(head, q) {
     const card = quote(q);
@@ -304,7 +336,7 @@
     if (list.length) {
       const pill = el("button", "dm-pill", ...new Set(list.map((r) => r.emoji)), ...(list.length > 1 ? [el("small", "", String(list.length))] : []));
       pill.type = "button";
-      pill.title = list.map((r) => `${r.mine ? t("أنت", "You") : contacts.find((c) => c.id === peer)?.name} ${r.emoji}`).join("، ");
+      pill.title = list.map((r) => `${r.mine ? t("أنت", "You") : r.name} ${r.emoji}`).join("، ");
       pill.setAttribute("aria-label", pill.title);
       pill.onclick = () => openPicker(m, bubble);
       bubble.classList.add("reacted");
@@ -340,7 +372,7 @@
     foot.hidden = !c;
     if (!c) { sig = ""; head.replaceChildren(); body.replaceChildren(el("p", "dm-empty", t("اختر محادثة", "Select a chat"))); return; }
     const status = meta.typing ? t("يكتب…", "typing…") : meta.online ? t("متصل الآن", "online")
-      : meta.last_seen ? `${t("آخر ظهور", "last seen")} ${day(meta.last_seen)} ${time(meta.last_seen)}` : role(c.role);
+      : meta.last_seen ? `${t("آخر ظهور", "last seen")} ${day(meta.last_seen)} ${time(meta.last_seen)}` : c.members ? c.members.join("، ") : role(c.role);
     head.replaceChildren(el("b", "", ...nameLine(c)), el("small", "", status));
     const next = [peer, msgs.size, pending.length, pending.filter((p) => p.failed).length, meta.read_up_to, meta.delivered_up_to, older, ar(), JSON.stringify(meta.reactions), JSON.stringify([...msgs.values()].map((m) => [m.body, m.deleted, m.edited]))].join();
     if (next === sig && !force) return;
@@ -369,6 +401,7 @@
         };
         bubble.append(q);
       }
+      if (!m.mine && m.sender) bubble.prepend(el("b", "dm-role", m.sender), "\n");
       bubble.append(m.deleted ? el("span", "dm-gone", goneText()) : content(m),
         el("small", "", (m.edited && !m.deleted ? t("معدلة ", "Edited ") : "") + time(m.at) + " ", el("span", read ? "dm-read" : "", m.deleted ? "" : tick)));
       if (m.id) bubble.dataset.id = m.id;
@@ -395,7 +428,7 @@
     const id = peer, first = !cursor, version = reactVersion;
     threadBusy = true;
     try {
-      const r = await api(`/chat/${id}/messages?after=${cursor}&from=${msgs.size ? Math.min(...msgs.keys()) : 0}`);
+      const r = await api(`${chatPath(id)}/messages?after=${cursor}&from=${msgs.size ? Math.min(...msgs.keys()) : 0}`);
       // A response requested before my latest change is stale; the next poll repeats it.
       if (id !== peer || version !== reactVersion) return;
       r.changed?.forEach((m) => { if (msgs.has(m.id)) update(m); });
@@ -409,7 +442,7 @@
 
   async function loadOlder(before) {
     const id = peer;
-    const r = await api(`/chat/${id}/messages?before=${before}`).catch(() => null);
+    const r = await api(`${chatPath(id)}/messages?before=${before}`).catch(() => null);
     if (!r || id !== peer) return;
     r.data.forEach((m) => msgs.set(m.id, m));
     older = r.data.length === 50;
@@ -420,7 +453,7 @@
     const id = peer;
     m.failed = false; sig = ""; drawThread();
     try {
-      const { data } = await api(`/chat/${id}/messages`, m.file ? form(m.file, m.caption, m.reply?.id) : { body: m.body, reply_to: m.reply?.id });
+      const { data } = await api(`${chatPath(id)}/messages`, m.file ? form(m.file, m.caption, m.reply?.id) : { body: m.body, reply_to: m.reply?.id });
       if (id !== peer) return;
       pending = pending.filter((p) => p !== m); msgs.set(data.id, data); sig = ""; drawThread(); pollList();
     } catch { m.failed = true; sig = ""; if (id === peer) drawThread(); }
@@ -580,15 +613,16 @@
   async function pollList() {
     const now = loggedIn() ? token() + "|" + pharmacy() : "";
     if (now !== session) {
-      session = now; deny(); msgs = new Map(); pending = [];
+      session = now; creating = canCreate = false; deny(); msgs = new Map(); pending = [];
       Object.keys(drafts).forEach((k) => delete drafts[k]);
       body.replaceChildren();
     }
     if (!now || listBusy) return;
     listBusy = true;
     try {
-      const { data } = await api("/chat/contacts");
+      const { data, can_create_group } = await api("/chat/contacts");
       if (now !== session) return;
+      canCreate = !!can_create_group;
       contacts = data; allowed = true; announce();
       if (root.classList.contains("inline")) root.hidden = false;
       drawList(); if (isOpen()) drawThread();
@@ -629,7 +663,7 @@
   sendBtn.onclick = submit;
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } };
   input.oninput = () => {
-    if (peer && !editing && input.value && Date.now() - typedAt > 3000) { typedAt = Date.now(); api(`/chat/${peer}/typing`, null, "POST").catch(() => {}); }
+    if (peer > 0 && !editing && input.value && Date.now() - typedAt > 3000) { typedAt = Date.now(); api(`/chat/${peer}/typing`, null, "POST").catch(() => {}); }
   };
 
   root.append(picks);

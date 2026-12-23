@@ -52,9 +52,12 @@ class ChatController extends Controller
                 'reaction' => $reaction ? ['message_id' => (int) $reaction->id, 'emoji' => $reaction->emoji,
                     'body' => $reaction->body, 'at' => Carbon::parse($reaction->updated_at)->toIso8601String()] : null,
             ] + $this->status($presence->get($u->id), $me->id);
-        })->sortByDesc(fn ($c) => $c['reaction']['at'] ?? $c['last']['at'] ?? '')->values();
+        });
 
-        return response()->json(['data' => $contacts]);
+        $contacts = $contacts->concat($this->groups($pharmacy, $me))
+            ->sortByDesc(fn ($c) => $c['reaction']['at'] ?? $c['last']['at'] ?? $c['created_at'] ?? '')->values();
+
+        return response()->json(['data' => $contacts, 'can_create_group' => (int) $pharmacy->owner_id === (int) $me->id]);
     }
 
     public function messages(Request $request, int $peerId): JsonResponse
@@ -92,9 +95,86 @@ class ChatController extends Controller
         ] + $this->status($presence, $me->id));
     }
 
+    public function createGroup(Request $request): JsonResponse
+    {
+        [$me, $pharmacy] = $this->context($request);
+        abort_if((int) $pharmacy->owner_id !== (int) $me->id, 403, 'Only the pharmacist can create groups.');
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'member_ids' => ['required', 'array', 'min:1'],
+            'member_ids.*' => ['integer', 'distinct'],
+        ]);
+        abort_if($this->members($pharmacy, $me)->whereIn('id', $data['member_ids'])->count() !== count($data['member_ids']),
+            422, 'Every member must belong to this pharmacy.');
+
+        $id = DB::transaction(function () use ($data, $me, $pharmacy): int {
+            $id = DB::table('chat_groups')->insertGetId(['pharmacy_id' => $pharmacy->id, 'created_by' => $me->id,
+                'name' => $data['name'], 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('chat_group_members')->insert(array_map(
+                fn ($user) => ['group_id' => $id, 'user_id' => $user], [$me->id, ...$data['member_ids']]));
+
+            return $id;
+        });
+
+        // Groups use negative ids in the contact list, so they never clash with user ids.
+        return response()->json(['data' => ['id' => -$id]], 201);
+    }
+
+    public function groupMessages(Request $request, int $groupId): JsonResponse
+    {
+        [$me, $pharmacy] = $this->context($request);
+        $this->membership($pharmacy->id, $me->id, $groupId);
+        $after = (int) $request->query('after', 0);
+        $before = (int) $request->query('before', 0);
+        $from = (int) $request->query('from', 0);
+        $thread = fn () => DB::table('messages')->where('pharmacy_id', $pharmacy->id)->where('group_id', $groupId);
+
+        $query = $thread()->whereNotIn('id', $this->hidden($me->id));
+        $rows = $after > 0
+            ? $query->where('id', '>', $after)->orderBy('id')->limit(100)->get()
+            : $query->when($before > 0, fn ($q) => $q->where('id', '<', $before))
+                ->orderByDesc('id')->limit(50)->get()->reverse()->values();
+        $changed = $from > 0 ? $thread()->where('id', '>=', $from)
+            ->where(fn ($q) => $q->whereNotNull('edited_at')->orWhereNotNull('deleted_at'))->get() : collect();
+
+        if ($rows->isNotEmpty()) {
+            DB::table('chat_group_members')->where('group_id', $groupId)->where('user_id', $me->id)
+                ->where('last_read_id', '<', $rows->max('id'))->update(['last_read_id' => $rows->max('id')]);
+        }
+        $others = DB::table('chat_group_members')->where('group_id', $groupId)->where('user_id', '!=', $me->id);
+        $seen = DB::table('chat_presence')->whereIn('user_id', (clone $others)->pluck('user_id'))->pluck('last_seen_at');
+        // Ticks turn delivered or read only once every other member has the message.
+        $delivered = $seen->count() === (clone $others)->count() && $seen->isNotEmpty()
+            ? (int) $thread()->where('sender_id', $me->id)->where('created_at', '<=', $seen->min())->max('id') : 0;
+
+        return response()->json(['data' => $rows->map(fn ($m) => $this->format($m, $me->id)),
+            'changed' => $changed->map(fn ($m) => $this->format($m, $me->id))->values(),
+            'hidden' => $from > 0 ? $this->hidden($me->id)->where('message_id', '>=', $from)->pluck('message_id') : [],
+            'reactions' => $this->reactions($thread()->select('id'), $me->id),
+            'read_up_to' => (int) $others->min('last_read_id'),
+            'delivered_up_to' => $delivered,
+        ]);
+    }
+
     public function send(Request $request, int $peerId): JsonResponse
     {
         [$me, $pharmacy] = $this->context($request, $peerId);
+
+        return $this->store($request, $me, $pharmacy, ['recipient_id' => $peerId],
+            $this->thread($pharmacy->id, $me->id, $peerId));
+    }
+
+    public function groupSend(Request $request, int $groupId): JsonResponse
+    {
+        [$me, $pharmacy] = $this->context($request);
+        $this->membership($pharmacy->id, $me->id, $groupId);
+
+        return $this->store($request, $me, $pharmacy, ['group_id' => $groupId],
+            DB::table('messages')->where('pharmacy_id', $pharmacy->id)->where('group_id', $groupId));
+    }
+
+    private function store(Request $request, User $me, Pharmacy $pharmacy, array $target, $thread): JsonResponse
+    {
         $data = $request->validate([
             'body' => ['required_without:file', 'nullable', 'string', 'max:5000'],
             'reply_to' => ['nullable', 'integer'],
@@ -103,7 +183,7 @@ class ChatController extends Controller
         ]);
         $body = $data['body'] ?? '';
         $replyTo = isset($data['reply_to']) ? (int) $data['reply_to'] : null;
-        abort_if($replyTo !== null && ! $this->thread($pharmacy->id, $me->id, $peerId)->where('id', $replyTo)
+        abort_if($replyTo !== null && ! $thread->where('id', $replyTo)
             ->whereNull('deleted_at')->exists(), 422, 'The message you are replying to is not available.');
         $attachment = [];
         if ($file = $request->file('file')) {
@@ -117,9 +197,9 @@ class ChatController extends Controller
                 'attachment_type' => $file->getMimeType()];
         }
         $id = DB::table('messages')->insertGetId([
-            'pharmacy_id' => $pharmacy->id, 'sender_id' => $me->id, 'recipient_id' => $peerId,
+            'pharmacy_id' => $pharmacy->id, 'sender_id' => $me->id,
             'title' => '', 'body' => $body, 'reply_to_id' => $replyTo, 'created_at' => now(), 'updated_at' => now(),
-        ] + $attachment);
+        ] + $target + $attachment);
         DB::table('chat_presence')->where('user_id', $me->id)->update(['typing_to' => null]);
 
         return response()->json(['data' => $this->format(DB::table('messages')->find($id), $me->id)], 201);
@@ -128,9 +208,8 @@ class ChatController extends Controller
     public function attachment(Request $request, int $messageId): StreamedResponse
     {
         [$me, $pharmacy] = $this->context($request);
-        $m = DB::table('messages')->where('id', $messageId)->where('pharmacy_id', $pharmacy->id)
-            ->where(fn ($q) => $q->where('sender_id', $me->id)->orWhere('recipient_id', $me->id))->first();
-        abort_if($m === null || ! $m->attachment_path || ! Storage::disk('local')->exists($m->attachment_path),
+        $m = $this->own($pharmacy->id, $me->id, $messageId);
+        abort_if(! $m->attachment_path || ! Storage::disk('local')->exists($m->attachment_path),
             404, 'File not found.');
 
         return Storage::disk('local')->download($m->attachment_path, $m->attachment_name,
@@ -199,11 +278,40 @@ class ChatController extends Controller
         return response()->json(['data' => $this->format(DB::table('messages')->find($messageId), $me->id)]);
     }
 
+    /** My groups in this pharmacy, shaped like contacts. */
+    private function groups(Pharmacy $pharmacy, User $me)
+    {
+        return DB::table('chat_groups as g')->join('chat_group_members as gm', 'gm.group_id', '=', 'g.id')
+            ->where('g.pharmacy_id', $pharmacy->id)->where('gm.user_id', $me->id)
+            ->get(['g.id', 'g.name', 'g.created_at', 'gm.last_read_id'])
+            ->map(function (object $g) use ($me): array {
+                $thread = fn () => DB::table('messages')->where('group_id', $g->id)->whereNotIn('id', $this->hidden($me->id));
+                $last = $thread()->orderByDesc('id')->first();
+
+                return ['id' => -$g->id, 'name' => $g->name, 'role' => 'group', 'avatar_url' => null,
+                    'members' => User::query()->whereIn('id', DB::table('chat_group_members')->select('user_id')
+                        ->where('group_id', $g->id))->pluck('name'),
+                    'unread' => $thread()->where('id', '>', $g->last_read_id)->where('sender_id', '!=', $me->id)
+                        ->whereNull('deleted_at')->count(),
+                    'last' => $last ? $this->format($last, $me->id) : null,
+                    'created_at' => Carbon::parse($g->created_at)->toIso8601String(),
+                    'online' => false, 'typing' => false, 'last_seen' => null];
+            });
+    }
+
+    private function membership(int $pharmacyId, int $me, int $groupId): void
+    {
+        abort_unless(DB::table('chat_groups as g')->join('chat_group_members as gm', 'gm.group_id', '=', 'g.id')
+            ->where('g.id', $groupId)->where('g.pharmacy_id', $pharmacyId)->where('gm.user_id', $me)->exists(),
+            404, 'Group not found.');
+    }
+
     /** A message that I sent or received in this pharmacy. */
     private function own(int $pharmacyId, int $me, int $id): object
     {
         $m = DB::table('messages')->where('id', $id)->where('pharmacy_id', $pharmacyId)
-            ->where(fn ($q) => $q->where('sender_id', $me)->orWhere('recipient_id', $me))->first();
+            ->where(fn ($q) => $q->where('sender_id', $me)->orWhere('recipient_id', $me)
+                ->orWhereIn('group_id', DB::table('chat_group_members')->select('group_id')->where('user_id', $me)))->first();
         abort_if($m === null, 404, 'Message not found.');
 
         return $m;
@@ -229,7 +337,8 @@ class ChatController extends Controller
     {
         return (object) DB::table('message_reactions')->whereIn('message_id', $messageIds)->orderBy('updated_at')->get()
             ->groupBy('message_id')
-            ->map(fn ($rows) => $rows->map(fn ($r) => ['emoji' => $r->emoji, 'mine' => (int) $r->user_id === $me])->values())
+            ->map(fn ($rows) => $rows->map(fn ($r) => ['emoji' => $r->emoji, 'mine' => (int) $r->user_id === $me,
+                'name' => User::query()->whereKey($r->user_id)->value('name')])->values())
             ->all();
     }
 
@@ -279,11 +388,13 @@ class ChatController extends Controller
         $quoted = ($m->reply_to_id ?? null) && $m->deleted_at === null
             ? DB::table('messages')->find($m->reply_to_id) : null;
 
-        return ['id' => (int) $m->id, 'mine' => (int) $m->sender_id === $me, 'body' => $m->body,
+        $sender = fn ($row) => ($row->group_id ?? null) ? User::query()->whereKey($row->sender_id)->value('name') : null;
+
+        return ['id' => (int) $m->id, 'sender' => $sender($m), 'mine' => (int) $m->sender_id === $me, 'body' => $m->body,
             'deleted' => ($m->deleted_at ?? null) !== null, 'edited' => ($m->edited_at ?? null) !== null,
             'reply' => $quoted ? ['id' => (int) $quoted->id, 'mine' => (int) $quoted->sender_id === $me,
                 'body' => $quoted->body, 'deleted' => $quoted->deleted_at !== null,
-                'file' => $quoted->attachment_name] : null,
+                'file' => $quoted->attachment_name, 'sender' => $sender($quoted)] : null,
             'read' => $m->read_at !== null, 'at' => Carbon::parse($m->created_at)->toIso8601String()]
             + ($m->attachment_path ?? null
                 ? ['attachment' => ['name' => $m->attachment_name, 'type' => $m->attachment_type]] : []);
