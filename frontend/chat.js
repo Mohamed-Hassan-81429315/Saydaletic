@@ -43,6 +43,8 @@
   .dm aside input{margin:8px}.dm-list,.dm-body{overflow-y:auto;flex:1}
   .dm .dm-row{display:flex;gap:12px;width:100%;padding:10px 14px;text-align:start;border-bottom:1px solid #222d34}.dm .dm-row:hover,.dm .dm-row.on{background:#2a3942}
   .dm-av{width:42px;height:42px;border-radius:50%;background:#6a7f8c;display:grid;place-items:center;font-weight:700;flex:none;position:relative}
+  .dm-av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .dm-role{color:#00d95f;font-size:11px;font-weight:700;letter-spacing:.03em}
   .dm-av.online::after{content:"";position:absolute;bottom:0;inset-inline-end:0;width:11px;height:11px;border-radius:50%;background:#00d95f;border:2px solid #111b21}
   .dm-info{flex:1;min-width:0}.dm-info small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dm-badge{background:#00a884;color:#111;border-radius:12px;padding:0 7px;font-size:12px;font-weight:700}
@@ -84,7 +86,20 @@
   const time = (d) => new Date(d).toLocaleTimeString(ar() ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   const day = (d) => new Date(d).toLocaleDateString(ar() ? "ar-EG" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
   const role = (r) => (r === "pharmacist" ? t("الصيدلي", "Pharmacist") : t("موظف", "Staff"));
-  const avatar = (c) => el("span", "dm-av" + (c.online ? " online" : ""), (c.name.trim()[0] || "?").toUpperCase());
+  const letter = (c) => (c.name.trim()[0] || "?").toUpperCase();
+  // Personal photo when the person has one; the first letter otherwise (also if the image fails to load).
+  const avatar = (c) => {
+    const node = el("span", "dm-av" + (c.online ? " online" : ""), letter(c));
+    if (c.avatar_url) {
+      const img = Object.assign(el("img"), { src: c.avatar_url, alt: "", loading: "lazy" });
+      img.onerror = () => img.remove();
+      img.onload = () => { node.firstChild?.nodeType === 3 && node.firstChild.remove(); };
+      node.append(img);
+    }
+    return node;
+  };
+  // "Name (PHARMACIST)" for pharmacists.
+  const nameLine = (c) => [c.name, ...(c.role === "pharmacist" ? [" ", el("span", "dm-role", "(PHARMACIST)")] : [])];
 
   function labels() {
     const total = contacts.reduce((n, c) => n + c.unread, 0);
@@ -114,7 +129,7 @@
       const side = el("span", "", el("small", "", c.last ? time(c.last.at) : ""));
       if (c.unread) side.append(el("span", "dm-badge", String(c.unread)));
       const row = el("button", "dm-row" + (c.id === peer ? " on" : ""), avatar(c),
-        el("span", "dm-info", el("b", "", c.name), el("small", "", ...(c.last && !c.typing && c.last.attachment && isVoice(c.last.attachment.name) ? withMic(preview) : [preview]))), side);
+        el("span", "dm-info", el("b", "", ...nameLine(c)), el("small", "", ...(c.last && !c.typing && c.last.attachment && isVoice(c.last.attachment.name) ? withMic(preview) : [preview]))), side);
       row.type = "button"; row.onclick = () => openChat(c.id);
       return row;
     }));
@@ -127,7 +142,7 @@
     if (!c) { sig = ""; head.replaceChildren(); body.replaceChildren(el("p", "dm-empty", t("اختر محادثة", "Select a chat"))); return; }
     const status = meta.typing ? t("يكتب…", "typing…") : meta.online ? t("متصل الآن", "online")
       : meta.last_seen ? `${t("آخر ظهور", "last seen")} ${day(meta.last_seen)} ${time(meta.last_seen)}` : role(c.role);
-    head.replaceChildren(el("b", "", c.name), el("small", "", status));
+    head.replaceChildren(el("b", "", ...nameLine(c)), el("small", "", status));
     const next = [peer, msgs.size, pending.length, pending.filter((p) => p.failed).length, meta.read_up_to, meta.delivered_up_to, older, ar()].join();
     if (next === sig && !force) return;
     sig = next;

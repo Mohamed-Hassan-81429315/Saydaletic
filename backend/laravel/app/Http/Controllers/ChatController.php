@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -25,10 +26,16 @@ class ChatController extends Controller
             ->whereNull('read_at')->groupBy('sender_id')->selectRaw('sender_id, COUNT(*) AS total')
             ->pluck('total', 'sender_id');
 
-        $contacts = $users->map(function (User $u) use ($me, $pharmacy, $presence, $unread) {
+        // Personal photos live in pharmora_images (created on first upload, so it may not exist yet).
+        $avatars = Schema::hasTable('pharmora_images')
+            ? DB::table('pharmora_images')->where('owner_type', 'user')->whereIn('owner_id', $users->pluck('id'))->pluck('path', 'owner_id')
+            : collect();
+
+        $contacts = $users->map(function (User $u) use ($me, $pharmacy, $presence, $unread, $avatars) {
             $last = $this->thread($pharmacy->id, $me->id, $u->id)->orderByDesc('id')->first();
 
             return ['id' => $u->id, 'name' => $u->name, 'role' => $u->role,
+                'avatar_url' => isset($avatars[$u->id]) ? '/storage/'.$avatars[$u->id] : null,
                 'unread' => (int) ($unread[$u->id] ?? 0),
                 'last' => $last ? $this->format($last, $me->id) : null,
             ] + $this->status($presence->get($u->id), $me->id);
