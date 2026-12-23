@@ -156,7 +156,7 @@
     if (creating) return;
     const q = search.value.trim().toLowerCase();
     list.replaceChildren(...contacts.filter((c) => c.name.toLowerCase().includes(q)).map((c) => {
-      const preview = c.typing ? t("يكتب…", "typing…") : c.reaction ? reacted(c.reaction) : c.last ? (c.last.mine ? "✓ " : c.last.sender ? `${c.last.sender}: ` : "") + summary(c.last) : role(c.role);
+      const preview = c.typing ? t("يكتب…", "typing…") : c.reaction ? reacted(c.reaction) : c.last ? (c.last.mine && !c.last.event ? "✓ " : c.last.sender && !c.last.event ? `${c.last.sender}: ` : "") + summary(c.last) : role(c.role);
       const side = el("span", "", el("small", "", c.reaction ? time(c.reaction.at) : c.last ? time(c.last.at) : ""));
       if (c.unread) side.append(el("span", "dm-badge", String(c.unread)));
       const row = el("button", "dm-row" + (c.id === peer ? " on" : ""), avatar(c),
@@ -198,6 +198,59 @@
     };
     list.replaceChildren(name, ...boxes, create, cancel);
   };
+
+  // Group info, members and admin controls.
+  document.head.append(el("style", "", ".dm-event{align-self:center;text-align:center;font-size:.8em;opacity:.7;margin:4px 0}"));
+  const eventText = (m) => {
+    const by = m.mine ? t("أنت", "You") : m.sender || "";
+    return m.event === "added" ? `${by} ${t("أضاف", "added")} ${m.body}`
+      : m.event === "removed" ? `${by} ${t("أزال", "removed")} ${m.body}`
+      : m.event === "left" ? `${by} ${t("غادر المجموعة", "left")}`
+      : `${by} ${t("حدّث بيانات المجموعة", "updated the group info")}`;
+  };
+  const closePanel = () => { creating = false; root.classList.toggle("chatting", !!peer); drawList(); };
+  async function groupInfo(id) {
+    const path = `/chat/groups/${-id}`;
+    let g;
+    try { g = (await api(path)).data; } catch { return; }
+    if (id !== peer) return;
+    creating = true; root.classList.remove("chatting");
+    const run = async (sub, data, method) => {
+      try { await api(path + sub, data, method); await pollList(); pollThread(); groupInfo(id); }
+      catch { alert(t("تعذر تنفيذ الطلب", "That did not work")); }
+    };
+    const row = (label, onclick) => tap("dm-row", label, onclick);
+    const canEdit = g.am_admin || !g.only_admins_edit;
+    const nodes = [row(t("→ رجوع", "← Back"), closePanel), el("p", "dm-empty", el("b", "", g.name), "\n", g.description)];
+    if (canEdit) nodes.push(row(t("تعديل الاسم", "Edit name"), () => {
+      const name = prompt(t("اسم المجموعة", "Group name"), g.name)?.trim();
+      if (name) run("", { name }, "PATCH");
+    }), row(t("تعديل الوصف", "Edit description"), () => {
+      const description = prompt(t("الوصف", "Description"), g.description);
+      if (description !== null) run("", { description }, "PATCH");
+    }));
+    if (g.am_admin) [["only_admins_send", t("المشرفون فقط يرسلون", "Only admins send")],
+      ["only_admins_edit", t("المشرفون فقط يعدّلون البيانات", "Only admins edit info")],
+      ["only_admins_add", t("المشرفون فقط يضيفون أعضاء", "Only admins add members")]].forEach(([key, label]) =>
+      nodes.push(row(`${g[key] ? "☑" : "☐"} ${label}`, () => run("", { [key]: !g[key] }, "PATCH"))));
+    g.members.forEach((u) => {
+      const line = el("div", "dm-row", el("span", "dm-info", el("b", "", u.me ? t("أنت", "You") : u.name), el("small", "", u.admin ? t("مشرف", "Admin") : "")));
+      if (g.am_admin && !u.me) line.append(
+        tap("", u.admin ? t("إلغاء الإشراف", "Dismiss") : t("تعيين مشرفًا", "Make admin"), () => run(`/members/${u.id}/admin`, { admin: !u.admin })),
+        tap("", t("إزالة", "Remove"), () => confirm(`${t("إزالة", "Remove")} ${u.name}?`) && run(`/members/${u.id}`, null, "DELETE")));
+      nodes.push(line);
+    });
+    if (g.am_admin || !g.only_admins_add) contacts.filter((c) => c.id > 0 && !g.members.some((u) => u.id === c.id)).forEach((c) =>
+      nodes.push(row(`＋ ${c.name}`, () => run("/members", { member_ids: [c.id],
+        share_history: confirm(t("مشاركة آخر 100 رسالة معه؟ (إلغاء = لا)", "Share the last 100 messages? (Cancel = no)")) }))));
+    const me = g.members.find((u) => u.me);
+    nodes.push(row(t("مغادرة المجموعة", "Leave group"), async () => {
+      if (!confirm(t("مغادرة المجموعة؟", "Leave this group?"))) return;
+      try { await api(`${path}/members/${me.id}`, null, "DELETE"); } catch { return alert(t("تعذر تنفيذ الطلب", "That did not work")); }
+      abort(); peer = null; closePanel(); drawThread(); pollList();
+    }));
+    list.replaceChildren(...nodes);
+  }
 
   // Reactions: one per person per message, as in WhatsApp.
   const QUICK = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
@@ -242,7 +295,7 @@
       // Same limits as the server, which has the final say.
       if (m.mine && !m.attachment && age < 15 * 60e3) menu.append(item(t("تعديل", "Edit"), () => startEdit(m)));
     }
-    if (m.mine) menu.append(tap("", t("حذف", "Delete"), () => askDelete(m, bubble)));
+    if (m.id) menu.append(tap("", t("حذف", "Delete"), () => askDelete(m, bubble)));
     if (!rows.length && !menu.childElementCount) return closePicker();
     picks.replaceChildren(...rows, menu);
     place(bubble);
@@ -251,7 +304,7 @@
   function askDelete(m, bubble) {
     const option = (label, scope) => tap("", label, () => { closePicker(); remove(m, scope); });
     const menu = el("div", "dm-menu", el("b", "", t("حذف الرسالة؟", "Delete message?")));
-    if (m.mine && !m.deleted && Date.now() - new Date(m.at) < 48 * 3600e3) menu.append(option(t("الحذف لدى الجميع", "Delete for everyone"), "everyone"));
+    if ((m.mine || (peer < 0 && meta.am_admin)) && !m.deleted && Date.now() - new Date(m.at) < 48 * 3600e3) menu.append(option(t("الحذف لدى الجميع", "Delete for everyone"), "everyone"));
     menu.append(option(t("الحذف لدي", "Delete for me"), "me"), tap("", t("إلغاء", "Cancel"), closePicker));
     picks.replaceChildren(menu);
     place(bubble);
@@ -380,7 +433,9 @@
 
   function drawThread(force) {
     const c = contacts.find((x) => x.id === peer);
-    foot.hidden = !c;
+    foot.hidden = !c || (peer < 0 && meta.can_send === false);
+    head.onclick = c && peer < 0 ? () => groupInfo(peer) : null;
+    head.style.cursor = head.onclick ? "pointer" : "";
     if (!c) { sig = ""; head.replaceChildren(); body.replaceChildren(el("p", "dm-empty", t("اختر محادثة", "Select a chat"))); return; }
     const status = meta.typing ? t("يكتب…", "typing…") : meta.online ? t("متصل الآن", "online")
       : meta.last_seen ? `${t("آخر ظهور", "last seen")} ${day(meta.last_seen)} ${time(meta.last_seen)}` : c.members ? c.members.join("، ") : role(c.role);
@@ -398,6 +453,7 @@
     [...all, ...pending].forEach((m) => {
       if (day(m.at) !== last) nodes.push(el("div", "dm-day", (last = day(m.at))));
       const read = m.id && m.id <= meta.read_up_to;
+      if (m.event) return nodes.push(el("div", "dm-event", eventText(m)));
       const tick = !m.mine ? "" : m.failed ? t("⚠ اضغط لإعادة الإرسال", "⚠ tap to retry") : !m.id ? "🕓" : read || m.id <= meta.delivered_up_to ? "✓✓" : "✓";
       const bubble = el("div", "dm-msg" + (m.mine ? " mine" : ""));
       // Prefer the loaded original, so the quote follows later edits and deletions.
@@ -427,6 +483,7 @@
   function openChat(id) {
     abort();
     if (peer) drafts[peer] = input.value;
+    if (creating) creating = false;
     peer = id; msgs = new Map(); pending = []; cursor = 0; meta = {}; sig = ""; older = false; threadBusy = false;
     input.value = drafts[id] || "";
     root.classList.add("chatting");
@@ -475,7 +532,7 @@
   const form = (file, caption, replyId) => { const f = new FormData(); f.append("file", file); if (caption) f.append("body", caption); if (replyId) f.append("reply_to", replyId); return f; };
   const isVoice = (name) => /^voice-\d+\./.test(name);
   const goneText = () => t("🚫 تم حذف هذه الرسالة", "🚫 This message was deleted");
-  const summary = (m) => (m.deleted ? goneText() : m.attachment && isVoice(m.attachment.name) ? t("🎤 رسالة صوتية", "🎤 Voice message") : (m.attachment ? "📎 " : "") + m.body);
+  const summary = (m) => (m.event ? eventText(m) : m.deleted ? goneText() : m.attachment && isVoice(m.attachment.name) ? t("🎤 رسالة صوتية", "🎤 Voice message") : (m.attachment ? "📎 " : "") + m.body);
   const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   let playing = null;
 

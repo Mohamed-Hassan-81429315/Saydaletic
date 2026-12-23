@@ -111,7 +111,7 @@ class ChatController extends Controller
             $id = DB::table('chat_groups')->insertGetId(['pharmacy_id' => $pharmacy->id, 'created_by' => $me->id,
                 'name' => $data['name'], 'created_at' => now(), 'updated_at' => now()]);
             DB::table('chat_group_members')->insert(array_map(
-                fn ($user) => ['group_id' => $id, 'user_id' => $user], [$me->id, ...$data['member_ids']]));
+                fn ($user) => ['group_id' => $id, 'user_id' => $user, 'is_admin' => $user === $me->id], [$me->id, ...$data['member_ids']]));
 
             return $id;
         });
@@ -123,11 +123,13 @@ class ChatController extends Controller
     public function groupMessages(Request $request, int $groupId): JsonResponse
     {
         [$me, $pharmacy] = $this->context($request);
-        $this->membership($pharmacy->id, $me->id, $groupId);
+        $mine = $this->membership($pharmacy->id, $me->id, $groupId);
+        $since = (int) $mine->joined_after_id;
         $after = (int) $request->query('after', 0);
         $before = (int) $request->query('before', 0);
         $from = (int) $request->query('from', 0);
-        $thread = fn () => DB::table('messages')->where('pharmacy_id', $pharmacy->id)->where('group_id', $groupId);
+        $thread = fn () => DB::table('messages')->where('pharmacy_id', $pharmacy->id)->where('group_id', $groupId)
+            ->where('id', '>', $since);
 
         $query = $thread()->whereNotIn('id', $this->hidden($me->id));
         $rows = $after > 0
@@ -151,6 +153,8 @@ class ChatController extends Controller
             'changed' => $changed->map(fn ($m) => $this->format($m, $me->id))->values(),
             'hidden' => $from > 0 ? $this->hidden($me->id)->where('message_id', '>=', $from)->pluck('message_id') : [],
             'reactions' => $this->reactions($thread()->select('id'), $me->id),
+            'am_admin' => (bool) $mine->is_admin,
+            'can_send' => $mine->is_admin || ! $mine->only_admins_send,
             'read_up_to' => (int) $others->min('last_read_id'),
             'delivered_up_to' => $delivered,
         ]);
@@ -167,10 +171,12 @@ class ChatController extends Controller
     public function groupSend(Request $request, int $groupId): JsonResponse
     {
         [$me, $pharmacy] = $this->context($request);
-        $this->membership($pharmacy->id, $me->id, $groupId);
+        $mine = $this->membership($pharmacy->id, $me->id, $groupId);
+        abort_if($mine->only_admins_send && ! $mine->is_admin, 403, 'Only group admins can send messages.');
 
         return $this->store($request, $me, $pharmacy, ['group_id' => $groupId],
-            DB::table('messages')->where('pharmacy_id', $pharmacy->id)->where('group_id', $groupId));
+            DB::table('messages')->where('pharmacy_id', $pharmacy->id)->where('group_id', $groupId)
+                ->where('id', '>', $mine->joined_after_id)->whereNull('event'));
     }
 
     private function store(Request $request, User $me, Pharmacy $pharmacy, array $target, $thread): JsonResponse
@@ -258,7 +264,6 @@ class ChatController extends Controller
         [$me, $pharmacy] = $this->context($request);
         $data = $request->validate(['for' => ['required', 'in:me,everyone']]);
         $m = $this->own($pharmacy->id, $me->id, $messageId);
-        abort_if((int) $m->sender_id !== $me->id, 403, 'You can only delete your own messages.');
 
         if ($data['for'] === 'me') {
             DB::table('message_hidden')->insertOrIgnore(['message_id' => $messageId, 'user_id' => $me->id]);
@@ -266,6 +271,8 @@ class ChatController extends Controller
             return response()->json(['data' => null]);
         }
 
+        $admin = $m->group_id && $this->membership($pharmacy->id, $me->id, (int) $m->group_id)->is_admin;
+        abort_if((int) $m->sender_id !== $me->id && ! $admin, 403, 'You can only delete your own messages.');
         abort_if(Carbon::parse($m->created_at)->lt(now()->subHours(self::DELETE_FOR_EVERYONE_HOURS)), 422,
             'It is too late to delete this message for everyone.');
         DB::table('messages')->where('id', $messageId)->update(['body' => '', 'deleted_at' => now(),
@@ -283,27 +290,31 @@ class ChatController extends Controller
     {
         return DB::table('chat_groups as g')->join('chat_group_members as gm', 'gm.group_id', '=', 'g.id')
             ->where('g.pharmacy_id', $pharmacy->id)->where('gm.user_id', $me->id)
-            ->get(['g.id', 'g.name', 'g.created_at', 'gm.last_read_id'])
+            ->get(['g.id', 'g.name', 'g.created_at', 'gm.last_read_id', 'gm.joined_after_id'])
             ->map(function (object $g) use ($me): array {
-                $thread = fn () => DB::table('messages')->where('group_id', $g->id)->whereNotIn('id', $this->hidden($me->id));
+                $thread = fn () => DB::table('messages')->where('group_id', $g->id)
+                    ->where('id', '>', $g->joined_after_id)->whereNotIn('id', $this->hidden($me->id));
                 $last = $thread()->orderByDesc('id')->first();
 
                 return ['id' => -$g->id, 'name' => $g->name, 'role' => 'group', 'avatar_url' => null,
                     'members' => User::query()->whereIn('id', DB::table('chat_group_members')->select('user_id')
                         ->where('group_id', $g->id))->pluck('name'),
                     'unread' => $thread()->where('id', '>', $g->last_read_id)->where('sender_id', '!=', $me->id)
-                        ->whereNull('deleted_at')->count(),
+                        ->whereNull('deleted_at')->whereNull('event')->count(),
                     'last' => $last ? $this->format($last, $me->id) : null,
                     'created_at' => Carbon::parse($g->created_at)->toIso8601String(),
                     'online' => false, 'typing' => false, 'last_seen' => null];
             });
     }
 
-    private function membership(int $pharmacyId, int $me, int $groupId): void
+    protected function membership(int $pharmacyId, int $me, int $groupId): object
     {
-        abort_unless(DB::table('chat_groups as g')->join('chat_group_members as gm', 'gm.group_id', '=', 'g.id')
-            ->where('g.id', $groupId)->where('g.pharmacy_id', $pharmacyId)->where('gm.user_id', $me)->exists(),
-            404, 'Group not found.');
+        $row = DB::table('chat_groups as g')->join('chat_group_members as gm', 'gm.group_id', '=', 'g.id')
+            ->where('g.id', $groupId)->where('g.pharmacy_id', $pharmacyId)->where('gm.user_id', $me)
+            ->first(['gm.is_admin', 'gm.joined_after_id', 'g.only_admins_send', 'g.only_admins_edit', 'g.only_admins_add']);
+        abort_if($row === null, 404, 'Group not found.');
+
+        return $row;
     }
 
     /** A message that I sent or received in this pharmacy. */
@@ -311,7 +322,9 @@ class ChatController extends Controller
     {
         $m = DB::table('messages')->where('id', $id)->where('pharmacy_id', $pharmacyId)
             ->where(fn ($q) => $q->where('sender_id', $me)->orWhere('recipient_id', $me)
-                ->orWhereIn('group_id', DB::table('chat_group_members')->select('group_id')->where('user_id', $me)))->first();
+                ->orWhereExists(fn ($g) => $g->from('chat_group_members as gm')->whereColumn('gm.group_id', 'messages.group_id')
+                    ->whereColumn('messages.id', '>', 'gm.joined_after_id')->where('gm.user_id', $me)))
+            ->whereNull('event')->first();
         abort_if($m === null, 404, 'Message not found.');
 
         return $m;
@@ -351,7 +364,7 @@ class ChatController extends Controller
     }
 
     /** Resolves the pharmacy, enforces the permission, records presence. */
-    private function context(Request $request, ?int $peerId = null): array
+    protected function context(Request $request, ?int $peerId = null): array
     {
         $me = $request->attributes->get('apiUser');
         $id = (int) $request->query('pharmacy_id', 0);
@@ -368,7 +381,7 @@ class ChatController extends Controller
         return [$me, $pharmacy];
     }
 
-    private function members(Pharmacy $pharmacy, User $except)
+    protected function members(Pharmacy $pharmacy, User $except)
     {
         return User::query()->whereKeyNot($except->id)->where('is_active', true)
             ->where(fn ($q) => $q->where('id', $pharmacy->owner_id)
@@ -390,7 +403,7 @@ class ChatController extends Controller
 
         $sender = fn ($row) => ($row->group_id ?? null) ? User::query()->whereKey($row->sender_id)->value('name') : null;
 
-        return ['id' => (int) $m->id, 'sender' => $sender($m), 'mine' => (int) $m->sender_id === $me, 'body' => $m->body,
+        return ['id' => (int) $m->id, 'sender' => $sender($m), 'event' => $m->event ?? null, 'mine' => (int) $m->sender_id === $me, 'body' => $m->body,
             'deleted' => ($m->deleted_at ?? null) !== null, 'edited' => ($m->edited_at ?? null) !== null,
             'reply' => $quoted ? ['id' => (int) $quoted->id, 'mine' => (int) $quoted->sender_id === $me,
                 'body' => $quoted->body, 'deleted' => $quoted->deleted_at !== null,

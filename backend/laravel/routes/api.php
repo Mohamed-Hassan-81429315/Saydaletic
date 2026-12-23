@@ -24,6 +24,11 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/chat/groups', [\App\Http\Controllers\ChatController::class, 'createGroup']);
             Route::get('/chat/groups/{groupId}/messages', [\App\Http\Controllers\ChatController::class, 'groupMessages'])->whereNumber('groupId');
             Route::post('/chat/groups/{groupId}/messages', [\App\Http\Controllers\ChatController::class, 'groupSend'])->whereNumber('groupId');
+            Route::get('/chat/groups/{groupId}', [\App\Http\Controllers\GroupController::class, 'show'])->whereNumber(['groupId', 'userId']);
+            Route::patch('/chat/groups/{groupId}', [\App\Http\Controllers\GroupController::class, 'update'])->whereNumber(['groupId', 'userId']);
+            Route::post('/chat/groups/{groupId}/members', [\App\Http\Controllers\GroupController::class, 'addMembers'])->whereNumber(['groupId', 'userId']);
+            Route::delete('/chat/groups/{groupId}/members/{userId}', [\App\Http\Controllers\GroupController::class, 'removeMember'])->whereNumber(['groupId', 'userId']);
+            Route::post('/chat/groups/{groupId}/members/{userId}/admin', [\App\Http\Controllers\GroupController::class, 'setAdmin'])->whereNumber(['groupId', 'userId']);
             Route::get('/chat/contacts', [\App\Http\Controllers\ChatController::class, 'contacts']);
             Route::get('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'messages'])->whereNumber('peerId');
             Route::post('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'send'])->whereNumber('peerId');
