@@ -898,8 +898,16 @@ class ApiController extends Controller
     public function logout(Request $request): JsonResponse
     {
         $apiTokenId = (int) $request->attributes->get('apiTokenId');
-        DB::transaction(function () use ($apiTokenId): void {
-            $this->staffAttendance->closeForToken($apiTokenId, CarbonImmutable::now('UTC'));
+        $user = $request->attributes->get('apiUser');
+        DB::transaction(function () use ($apiTokenId, $user): void {
+            if ($user->role === 'staff') {
+                // Signing out marks the staff member as out, including sessions left open on other devices.
+                $this->staffAttendance->closeForUser($user->id, CarbonImmutable::now('UTC'));
+                DB::table('api_tokens')->where('user_id', $user->id)->delete();
+
+                return;
+            }
+
             DB::table('api_tokens')->where('id', $apiTokenId)->delete();
         });
 

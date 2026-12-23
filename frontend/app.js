@@ -2926,6 +2926,17 @@ async function loadAccountNotifications() {
   }
 }
 
+// Reloads everything the pharmacist pages show from the database. Resolves to false if any part failed.
+window.pharmoraRefreshData = async () => {
+  const tasks = [loadAccountNotifications()];
+  if (selectedPharmacyId) {
+    tasks.push(loadStaffRoster(), loadMedicineInventory(), loadPharmacyDashboard(), loadStaffAttendance());
+  }
+  const results = await Promise.allSettled(tasks);
+  results.filter((r) => r.status === "rejected").forEach((r) => console.error("Pharmora update failed.", r.reason));
+  return results.every((r) => r.status === "fulfilled") && (!selectedPharmacyId || staffAttendanceReport !== null);
+};
+
 window.pharmoraNotifications = {
   reload: () => loadAccountNotifications(),
   markAllRead: async () => {

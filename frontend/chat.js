@@ -19,6 +19,13 @@
     return res.json();
   }
   const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
+  // Line-drawn microphone used in place of the 🎤 emoji. It follows the surrounding text color.
+  const micIcon = () => {
+    const t = document.createElement("template");
+    t.innerHTML = '<svg viewBox="0 0 512 512" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.25em"><rect x="164" y="16" width="184" height="291" rx="92"/><path d="M98 233c8 80 76 141 158 141s150-61 158-141M256 374v122M208 496h96"/></svg>';
+    return t.content.firstChild;
+  };
+  const withMic = (text) => text.split("🎤").flatMap((part, i) => (i ? [micIcon(), part] : [part]));
 
   document.head.append(Object.assign(document.createElement("style"), { textContent: `
   .dm-fab{position:fixed;bottom:20px;inset-inline-end:20px;z-index:9000;background:#00a884;color:#fff;border:0;border-radius:30px;padding:13px 18px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #0006}
@@ -59,7 +66,7 @@
 
   const fab = el("button", "dm-fab"), title = el("h3"), search = el("input"), list = el("div", "dm-list");
   const closeBtn = el("button", "", "✕"), back = el("button", "dm-back", "←"), head = el("div", "dm-info");
-  const body = el("div", "dm-body"), input = el("textarea"), sendBtn = el("button", "", "➤"), attachBtn = el("button", "", "📎"), micBtn = el("button", "", "🎤"), cancelBtn = el("button", "", "🗑"), picker = el("input");
+  const body = el("div", "dm-body"), input = el("textarea"), sendBtn = el("button", "", "➤"), attachBtn = el("button", "", "📎"), micBtn = el("button", "", micIcon()), cancelBtn = el("button", "", "🗑"), picker = el("input");
   const foot = el("footer", "", attachBtn, micBtn, cancelBtn, input, sendBtn, picker);
   attachBtn.type = micBtn.type = cancelBtn.type = "button"; picker.type = "file"; picker.hidden = cancelBtn.hidden = true;
   picker.accept = "image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt";
@@ -107,7 +114,7 @@
       const side = el("span", "", el("small", "", c.last ? time(c.last.at) : ""));
       if (c.unread) side.append(el("span", "dm-badge", String(c.unread)));
       const row = el("button", "dm-row" + (c.id === peer ? " on" : ""), avatar(c),
-        el("span", "dm-info", el("b", "", c.name), el("small", "", preview)), side);
+        el("span", "dm-info", el("b", "", c.name), el("small", "", ...(c.last && !c.typing && c.last.attachment && isVoice(c.last.attachment.name) ? withMic(preview) : [preview]))), side);
       row.type = "button"; row.onclick = () => openChat(c.id);
       return row;
     }));
@@ -256,7 +263,10 @@
 
   // Attachments need the Bearer token, so they are fetched and shown through a blob URL.
   function content(m) {
-    if (m.file) return (isVoice(m.file.name) ? t("🎤 رسالة صوتية", "🎤 Voice message") : "📎 " + m.file.name) + (m.caption ? "\n" + m.caption : "");
+    if (m.file) {
+      const caption = m.caption ? "\n" + m.caption : "";
+      return isVoice(m.file.name) ? el("span", "", ...withMic(t("🎤 رسالة صوتية", "🎤 Voice message")), caption) : "📎 " + m.file.name + caption;
+    }
     const a = m.attachment;
     if (!a) return m.body;
     const wrap = (box) => el("div", "", box, ...(m.body && m.body !== a.name ? [el("div", "", m.body)] : []));
@@ -290,7 +300,7 @@
   attachBtn.onclick = () => { pickedFor = peer; picker.click(); };
   picker.onchange = () => { if (picker.files[0] && peer && peer === pickedFor) openCompose(picker.files[0]); picker.value = ""; };
 
-  function resetMic() { recorder = null; micBtn.textContent = "🎤"; micBtn.classList.remove("dm-rec"); cancelBtn.hidden = true; labels(); }
+  function resetMic() { recorder = null; micBtn.replaceChildren(micIcon()); micBtn.classList.remove("dm-rec"); cancelBtn.hidden = true; labels(); }
   function abort() { closeCompose(); playing?.pause(); if (recorder) { recorder.discard = true; recorder.stop(); resetMic(); } }
   cancelBtn.onclick = abort;
   micBtn.onclick = async () => {
@@ -356,7 +366,7 @@
     const fresh = seen && contacts.find((c) => c.unread && c.last && !c.last.mine && c.last.id > (seen[c.id] || 0));
     seen = Object.fromEntries(contacts.map((c) => [c.id, c.last?.id || 0]));
     if (!fresh || (isOpen() && fresh.id === peer)) return;
-    toast.replaceChildren(el("b", "", fresh.name), el("span", "", summary(fresh.last).slice(0, 80)));
+    toast.replaceChildren(el("b", "", fresh.name), el("span", "", ...(fresh.last.attachment && isVoice(fresh.last.attachment.name) ? withMic(summary(fresh.last)) : [summary(fresh.last).slice(0, 80)])));
     toast.dir = ar() ? "rtl" : "ltr"; toast.hidden = false;
     toast.onclick = () => { toast.hidden = true; if (!isOpen()) show(null); openChat(fresh.id); };
     fab.classList.remove("ping"); void fab.offsetWidth; fab.classList.add("ping");

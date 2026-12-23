@@ -14,6 +14,7 @@
     menu: ["القائمة الرئيسية", "Main menu"], grpMain: ["الرئيسية", "Main"], grpActivity: ["النشاط", "Activity"], grpAccount: ["الحساب", "Account"],
     overview: ["نظرة عامة", "Overview"], inventory: ["مخزون الأدوية", "Inventory"], team: ["فريق العمل", "Team"],
     attendance: ["حضور الموظفين", "Attendance"], notifications: ["الإشعارات", "Notifications"], account: ["حسابي", "My account"],
+    update: ["تحديث", "Update"], updating: ["جارٍ التحديث…", "Updating…"], updated: ["تم تحديث البيانات", "Data updated"], updateFail: ["تعذّر تحديث بعض البيانات", "Some data could not be updated"],
     signout: ["تسجيل الخروج", "Sign out"], role: ["صيدلي", "Pharmacist"],
     gm: ["صباح الخير", "Good morning"], ga: ["نهارك سعيد", "Good afternoon"], ge: ["مساء الخير", "Good evening"],
     sub_overview: ["ملخص سريع لحالة صيدليتك", "A quick look at how your pharmacy is doing"],
@@ -337,14 +338,30 @@
         <div><h1>${esc(p === "overview" ? greeting() : t(p))}</h1><p>${t("sub_" + p)}</p></div>
       </div>
       <div class="pp-top-r"><div class="pp-sel"></div>
+        <button type="button" class="pp-btn pp-update"${updating ? " disabled" : ""}>${t(updating ? "updating" : "update")}</button>
         <button type="button" class="pp-pchip" data-pchip aria-haspopup="dialog" title="${esc(t("pharmacy"))}"><img data-brand src="${abs(S.brand) || PH_PHARM}" alt=""><span data-pchip-name></span>${ico("chev", 16)}</button>
         <a class="pp-chip" href="#/account"><img class="pp-av" data-av src="${abs(S.avatar) || PH_USER}" alt=""><span data-uname></span></a></div>`;
     if (sel) $(".pp-sel", top).append(sel);
     $("[data-pchip]", top).onclick = openPharmacy;
+    $(".pp-update", top).onclick = updateData;
     const ps = $(".staff-pharmacy-select", top);
     if (ps && !ps.dataset.ppw) { ps.dataset.ppw = "1"; new MutationObserver(paintDynamic).observe(ps, { childList: true }); }
     $(".pp-burger", top).onclick = () => document.body.classList.toggle("pp-open");
     paintDynamic();
+  }
+
+  let updating = false;
+  async function updateData() {
+    if (updating) return;
+    updating = true; buildTop();
+    let ok = false;
+    try {
+      ok = await window.pharmoraRefreshData();
+      await load();
+      updateBadges();
+    } catch (e) { ok = false; console.error("Pharmora update failed.", e); }
+    updating = false; buildTop();
+    toast(t(ok ? "updated" : "updateFail"), !ok);
   }
 
   function buildQuick() {
