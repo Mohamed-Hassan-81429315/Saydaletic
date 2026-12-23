@@ -46,6 +46,11 @@
   .dm input,.dm textarea{background:#2a3942;color:#e9edef;border:0;border-radius:8px;padding:10px 12px;font:inherit;outline:none}
   .dm aside input{margin:8px}.dm-list,.dm-body{overflow-y:auto;flex:1}
   .dm .dm-row{display:flex;gap:12px;width:100%;padding:10px 14px;text-align:start;border-bottom:1px solid #222d34}.dm .dm-row:hover,.dm .dm-row.on{background:#2a3942}
+  .dm .dm-row.dm-create,.dm .dm-row.dm-cancel{justify-content:center;width:calc(100% - 16px);margin:8px 8px 0;border:1px solid transparent;border-radius:8px;font-weight:700}
+  .dm .dm-row.dm-create{background:#00a884;color:#111b21}.dm .dm-row.dm-create:hover{background:#06cf9c}
+  .dm .dm-row.dm-create:disabled{background:#2a3942;color:#8696a0;cursor:not-allowed}
+  .dm .dm-row.dm-cancel{border-color:#f15c6d;color:#f15c6d}.dm .dm-row.dm-cancel:hover{background:#f15c6d22}
+  .dm .dm-member{align-items:center;box-sizing:border-box;cursor:pointer}.dm .dm-member input{margin:0;flex:none}
   .dm-av{width:42px;height:42px;border-radius:50%;background:#6a7f8c;display:grid;place-items:center;font-weight:700;flex:none;position:relative}
   .dm-av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
   .dm-role{color:#00d95f;font-size:11px;font-weight:700;letter-spacing:.03em}
@@ -171,19 +176,25 @@
     name.maxLength = 80; name.placeholder = t("اسم المجموعة", "Group name");
     const boxes = contacts.filter((c) => c.id > 0).map((c) => {
       const box = Object.assign(el("input"), { type: "checkbox", value: c.id });
-      return el("label", "dm-row", box, c.name);
+      return el("label", "dm-row dm-member", box, avatar(c), el("span", "dm-info", el("b", "", ...nameLine(c))));
     });
     const close = () => { creating = false; drawList(); };
-    const create = el("button", "dm-row", t("إنشاء", "Create")), cancel = el("button", "dm-row", t("إلغاء", "Cancel"));
+    const create = el("button", "dm-row dm-create", t("إنشاء", "Create")), cancel = el("button", "dm-row dm-cancel", t("إلغاء", "Cancel"));
     create.type = cancel.type = "button"; cancel.onclick = close;
+    const picked = () => boxes.map((b) => b.firstChild).filter((b) => b.checked).map((b) => Number(b.value));
+    // "Create" stays disabled until there is a name and at least one member, and while the request is running.
+    let sending = false;
+    const validate = () => { create.disabled = sending || !name.value.trim() || !picked().length; };
+    name.oninput = validate;
+    boxes.forEach((b) => { b.firstChild.onchange = validate; });
+    validate();
     create.onclick = async () => {
-      const ids = boxes.map((b) => b.firstChild).filter((b) => b.checked).map((b) => Number(b.value));
-      if (!name.value.trim() || !ids.length) return alert(t("أدخل الاسم واختر عضواً", "Enter a name and pick a member"));
-      create.disabled = true;
+      const ids = picked();
+      sending = true; validate();
       try {
         const { data } = await api("/chat/groups", { name: name.value.trim(), member_ids: ids });
         close(); await pollList(); openChat(data.id);
-      } catch { create.disabled = false; alert(t("تعذر إنشاء المجموعة", "Could not create the group")); }
+      } catch { sending = false; validate(); alert(t("تعذر إنشاء المجموعة", "Could not create the group")); }
     };
     list.replaceChildren(name, ...boxes, create, cancel);
   };
