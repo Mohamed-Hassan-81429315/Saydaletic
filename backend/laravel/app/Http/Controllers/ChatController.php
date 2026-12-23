@@ -39,13 +39,20 @@ class ChatController extends Controller
         $contacts = $users->map(function (User $u) use ($me, $pharmacy, $presence, $unread, $avatars) {
             $last = $this->thread($pharmacy->id, $me->id, $u->id)->whereNotIn('id', $this->hidden($me->id))
                 ->orderByDesc('id')->first();
+            $reaction = $this->latestReaction($pharmacy->id, $me->id, $u->id);
+            // Shown only while it is newer than the last message, as in WhatsApp.
+            if ($reaction && $last && Carbon::parse($reaction->updated_at)->lt(Carbon::parse($last->created_at))) {
+                $reaction = null;
+            }
 
             return ['id' => $u->id, 'name' => $u->name, 'role' => $u->role,
                 'avatar_url' => isset($avatars[$u->id]) ? '/storage/'.$avatars[$u->id] : null,
                 'unread' => (int) ($unread[$u->id] ?? 0),
                 'last' => $last ? $this->format($last, $me->id) : null,
+                'reaction' => $reaction ? ['message_id' => (int) $reaction->id, 'emoji' => $reaction->emoji,
+                    'body' => $reaction->body, 'at' => Carbon::parse($reaction->updated_at)->toIso8601String()] : null,
             ] + $this->status($presence->get($u->id), $me->id);
-        })->sortByDesc(fn ($c) => $c['last']['id'] ?? 0)->values();
+        })->sortByDesc(fn ($c) => $c['reaction']['at'] ?? $c['last']['at'] ?? '')->values();
 
         return response()->json(['data' => $contacts]);
     }
@@ -206,6 +213,15 @@ class ChatController extends Controller
     private function hidden(int $me)
     {
         return DB::table('message_hidden')->select('message_id')->where('user_id', $me);
+    }
+
+    /** The contact's newest reaction to one of my messages. */
+    private function latestReaction(int $pharmacyId, int $me, int $peer): ?object
+    {
+        return DB::table('message_reactions as r')->join('messages as m', 'm.id', '=', 'r.message_id')
+            ->where('m.pharmacy_id', $pharmacyId)->where('m.sender_id', $me)->where('m.recipient_id', $peer)
+            ->where('r.user_id', $peer)->whereNull('m.deleted_at')->whereNotIn('m.id', $this->hidden($me))
+            ->orderByDesc('r.updated_at')->first(['m.id', 'm.body', 'r.emoji', 'r.updated_at']);
     }
 
     /** Reactions grouped by message id. */

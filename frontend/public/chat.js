@@ -145,11 +145,11 @@
     labels();
     const q = search.value.trim().toLowerCase();
     list.replaceChildren(...contacts.filter((c) => c.name.toLowerCase().includes(q)).map((c) => {
-      const preview = c.typing ? t("يكتب…", "typing…") : c.last ? (c.last.mine ? "✓ " : "") + summary(c.last) : role(c.role);
-      const side = el("span", "", el("small", "", c.last ? time(c.last.at) : ""));
+      const preview = c.typing ? t("يكتب…", "typing…") : c.reaction ? reacted(c.reaction) : c.last ? (c.last.mine ? "✓ " : "") + summary(c.last) : role(c.role);
+      const side = el("span", "", el("small", "", c.reaction ? time(c.reaction.at) : c.last ? time(c.last.at) : ""));
       if (c.unread) side.append(el("span", "dm-badge", String(c.unread)));
       const row = el("button", "dm-row" + (c.id === peer ? " on" : ""), avatar(c),
-        el("span", "dm-info", el("b", "", ...nameLine(c)), el("small", "", ...(c.last && !c.typing && c.last.attachment && isVoice(c.last.attachment.name) ? withMic(preview) : [preview]))), side);
+        el("span", "dm-info", el("b", "", ...nameLine(c)), el("small", "", ...(c.last && !c.typing && !c.reaction && c.last.attachment && isVoice(c.last.attachment.name) ? withMic(preview) : [preview]))), side);
       row.type = "button"; row.onclick = () => openChat(c.id);
       return row;
     }));
@@ -598,14 +598,19 @@
   const toast = el("button", "dm-toast");
   toast.type = "button"; toast.hidden = true; toast.setAttribute("aria-live", "polite");
   document.body.append(toast);
-  let seen = null, toastTimer;
+  const reacted = (r) => `${t("تفاعل بـ", "Reacted")} ${r.emoji} ${t("على:", "to:")} "${r.body.slice(0, 40)}"`;
+  let seen = null, seenReactions = null, toastTimer;
   function announce() {
     const fresh = seen && contacts.find((c) => c.unread && c.last && !c.last.mine && c.last.id > (seen[c.id] || 0));
     seen = Object.fromEntries(contacts.map((c) => [c.id, c.last?.id || 0]));
-    if (!fresh || (isOpen() && fresh.id === peer)) return;
-    toast.replaceChildren(el("b", "", fresh.name), el("span", "", ...(fresh.last.attachment && isVoice(fresh.last.attachment.name) ? withMic(summary(fresh.last)) : [summary(fresh.last).slice(0, 80)])));
+    const key = (c) => (c.reaction ? `${c.reaction.message_id} ${c.reaction.emoji} ${c.reaction.at}` : "");
+    const liked = seenReactions && contacts.find((c) => c.reaction && key(c) !== seenReactions[c.id]);
+    seenReactions = Object.fromEntries(contacts.map((c) => [c.id, key(c)]));
+    const who = fresh || liked;
+    if (!who || (isOpen() && who.id === peer)) return;
+    toast.replaceChildren(el("b", "", who.name), el("span", "", ...(!fresh ? [reacted(who.reaction)] : who.last.attachment && isVoice(who.last.attachment.name) ? withMic(summary(who.last)) : [summary(who.last).slice(0, 80)])));
     toast.dir = ar() ? "rtl" : "ltr"; toast.hidden = false;
-    toast.onclick = () => { toast.hidden = true; if (!isOpen()) show(null); openChat(fresh.id); };
+    toast.onclick = () => { toast.hidden = true; if (!isOpen()) show(null); openChat(who.id); };
     fab.classList.remove("ping"); void fab.offsetWidth; fab.classList.add("ping");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => (toast.hidden = true), 5000);
   }
