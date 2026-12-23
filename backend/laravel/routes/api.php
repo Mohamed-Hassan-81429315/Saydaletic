@@ -25,6 +25,9 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'messages'])->whereNumber('peerId');
             Route::post('/chat/{peerId}/messages', [\App\Http\Controllers\ChatController::class, 'send'])->whereNumber('peerId');
             Route::get('/chat/attachments/{messageId}', [\App\Http\Controllers\ChatController::class, 'attachment'])->whereNumber('messageId');
+            Route::post('/chat/messages/{messageId}/reaction', [\App\Http\Controllers\ChatController::class, 'react'])->whereNumber('messageId');
+            Route::post('/chat/messages/{messageId}/edit', [\App\Http\Controllers\ChatController::class, 'edit'])->whereNumber('messageId');
+            Route::post('/chat/messages/{messageId}/delete', [\App\Http\Controllers\ChatController::class, 'destroy'])->whereNumber('messageId');
             Route::post('/chat/{peerId}/typing', [\App\Http\Controllers\ChatController::class, 'typing'])->whereNumber('peerId');
         });
         Route::post('/attendance/heartbeat', [ApiController::class, 'staffAttendanceHeartbeat']);

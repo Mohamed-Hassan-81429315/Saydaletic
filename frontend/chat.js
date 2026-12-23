@@ -8,6 +8,7 @@
   let contacts = [], peer = null, msgs = new Map(), pending = [], cursor = 0, meta = {}, allowed = false,
     session = "", sig = "", listBusy = false, threadBusy = false, typedAt = 0, older = false;
   const drafts = {};
+  let reactVersion = 0, replyTo = null, editing = null, stash = "";
 
   async function api(path, body, method) {
     const url = API + path + (path.includes("?") ? "&" : "?") + "pharmacy_id=" + pharmacy();
@@ -64,6 +65,25 @@
   .dm-preview{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;overflow-wrap:anywhere}
   .dm-preview img{max-width:100%;max-height:100%;min-height:0;object-fit:contain}.dm-caption{display:flex;gap:8px}.dm-caption input{flex:1;min-width:0}
   .dm-msg audio,.dm-msg img{display:block;max-width:260px;width:100%}.dm-msg a{color:#53bdeb}
+  .dm-msg{position:relative}.dm-msg.reacted{margin-bottom:18px}
+  .dm .dm-add{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:calc(100% + 6px);width:28px;height:28px;border-radius:50%;background:#202c33;opacity:0;padding:0;line-height:28px;white-space:normal}
+  .dm .dm-msg.mine .dm-add{inset-inline-start:auto;inset-inline-end:calc(100% + 6px)}
+  .dm-msg:hover .dm-add,.dm .dm-add:focus-visible{opacity:1}
+  .dm .dm-pill{position:absolute;bottom:-17px;inset-inline-start:8px;display:flex;align-items:center;gap:2px;padding:1px 7px;border-radius:12px;background:#202c33;border:2px solid #0b141a;font-size:13px;line-height:18px;white-space:nowrap}
+  .dm-pill small{font-size:11px;margin-inline-start:2px}
+  .dm-picker[hidden]{display:none!important}
+  .dm-picker{position:fixed;z-index:9003;display:grid;justify-items:center;gap:6px;max-height:92vh;overflow-y:auto}
+  .dm-emojis{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:max-content;max-width:min(300px,94vw);padding:5px;border-radius:24px;background:#233138;box-shadow:0 6px 20px #0009}
+  .dm-menu{display:grid;min-width:200px;padding:6px 0;border-radius:12px;background:#233138;box-shadow:0 6px 20px #0009}
+  .dm .dm-picker .dm-menu button{width:auto;height:auto;border-radius:0;font-size:14px;padding:9px 16px;text-align:start}
+  .dm-menu b{padding:6px 16px;font-size:13px}
+  .dm-quote{display:block;margin-bottom:4px;padding:4px 8px;border-radius:6px;border-inline-start:4px solid #00d95f;background:#0003;text-align:start;cursor:pointer;white-space:normal}
+  .dm-quote b{display:block;font-size:12px;color:#00d95f}.dm-quote span{display:block;font-size:13px;color:#aebac1;max-height:2.8em;overflow:hidden}
+  .dm-gone{color:#8696a0;font-style:italic}.dm-msg.flash{filter:brightness(1.6)}.dm-msg{touch-action:pan-y}
+  .dm-bar{display:flex;align-items:center;gap:8px;padding:8px 10px 0;background:#202c33}.dm-bar[hidden]{display:none}.dm-bar .dm-quote{flex:1;min-width:0;margin:0}
+  .dm .dm-picker button{width:38px;height:38px;border-radius:50%;font-size:22px;padding:0}
+  .dm .dm-picker button:hover,.dm .dm-picker button.on{background:#3b4a54}
+  @media(hover:none){.dm-msg{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.dm .dm-add{pointer-events:none}}
   @media(max-width:700px){.dm aside header{padding-inline-end:52px}.dm{inset:0;grid-template-columns:100%;border-radius:0}.dm main,.dm.chatting aside{display:none}.dm.chatting main{display:flex}.dm .dm-back{display:block}}` }));
 
   const fab = el("button", "dm-fab"), title = el("h3"), search = el("input"), list = el("div", "dm-list");
@@ -136,6 +156,184 @@
     if (!contacts.length) list.append(el("p", "dm-empty", t("لا توجد جهات اتصال", "No contacts yet")));
   }
 
+  // Reactions: one per person per message, as in WhatsApp.
+  const QUICK = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
+  const MORE = ["🔥", "👏", "🎉", "✅", "👌", "💯", "😍", "🥰", "😊", "😅", "🤔", "😎", "😭", "😡", "🤝", "💪", "👀", "👎"];
+  const picks = el("div", "dm-picker");
+  picks.hidden = true;
+  const closePicker = () => (picks.hidden = true);
+  const mineOn = (id) => (meta.reactions?.[id] || []).find((r) => r.mine)?.emoji;
+
+  const tap = (cls, label, run) => { const b = el("button", cls, label); b.type = "button"; b.onclick = run; return b; };
+  function place(bubble) {
+    picks.hidden = false;
+    // Above the message when there is room, otherwise below; always inside the screen.
+    const r = bubble.getBoundingClientRect(), w = picks.offsetWidth, h = picks.offsetHeight;
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8));
+    const y = r.top - h - 6 > 8 ? r.top - h - 6 : Math.max(8, Math.min(r.bottom + 6, innerHeight - h - 8));
+    picks.style.left = `${x}px`; picks.style.top = `${y}px`;
+    picks.querySelector("button")?.focus({ preventScroll: true });
+  }
+
+  function openPicker(m, bubble, emojis = QUICK) {
+    const current = mineOn(m.id), age = Date.now() - new Date(m.at);
+    const item = (label, run) => tap("", label, () => { closePicker(); run(); });
+    const rows = [];
+    if (!m.deleted) {
+      const row = el("div", "dm-emojis", ...emojis.map((e) => {
+        const b = tap(e === current ? "on" : "", e, () => { closePicker(); react(m.id, e === current ? null : e); });
+        b.setAttribute("aria-label", e);
+        return b;
+      }));
+      if (emojis === QUICK) {
+        const more = tap("", "＋", () => openPicker(m, bubble, [...QUICK, ...MORE]));
+        more.setAttribute("aria-label", t("المزيد", "More reactions"));
+        row.append(more);
+      }
+      rows.push(row);
+    }
+    const menu = el("div", "dm-menu");
+    if (!m.deleted) {
+      menu.append(item(t("رد", "Reply"), () => startReply(m)));
+      if (!m.attachment) menu.append(item(t("نسخ", "Copy"), () => navigator.clipboard?.writeText(m.body).catch(() => {})));
+      // Same limits as the server, which has the final say.
+      if (m.mine && !m.attachment && age < 15 * 60e3) menu.append(item(t("تعديل", "Edit"), () => startEdit(m)));
+    }
+    menu.append(tap("", t("حذف", "Delete"), () => askDelete(m, bubble)));
+    picks.replaceChildren(...rows, menu);
+    place(bubble);
+  }
+
+  function askDelete(m, bubble) {
+    const option = (label, scope) => tap("", label, () => { closePicker(); remove(m, scope); });
+    const menu = el("div", "dm-menu", el("b", "", t("حذف الرسالة؟", "Delete message?")));
+    if (m.mine && !m.deleted && Date.now() - new Date(m.at) < 48 * 3600e3) menu.append(option(t("الحذف لدى الجميع", "Delete for everyone"), "everyone"));
+    menu.append(option(t("الحذف لدي", "Delete for me"), "me"), tap("", t("إلغاء", "Cancel"), closePicker));
+    picks.replaceChildren(menu);
+    place(bubble);
+  }
+
+  // Drop a downloaded attachment that should no longer be shown.
+  function forget(id) {
+    const box = media.get(id);
+    if (!box) return;
+    playing?.pause();
+    if (box.dataset.url) URL.revokeObjectURL(box.dataset.url);
+    media.delete(id);
+  }
+  function update(m) {
+    if (m.deleted) forget(m.id);
+    if ((m.deleted && (replyTo?.id === m.id || editing?.id === m.id))) endMode();
+    msgs.set(m.id, m);
+  }
+  function drop(id) {
+    if (replyTo?.id === id || editing?.id === id) endMode();
+    forget(id); msgs.delete(id);
+  }
+
+  async function remove(m, scope) {
+    const chat = peer;
+    try {
+      const { data } = await api(`/chat/messages/${m.id}/delete`, { for: scope });
+      if (chat !== peer) return;
+      reactVersion++;
+      if (scope === "me") drop(m.id); else update(data);
+      sig = ""; drawThread(); pollList();
+    } catch { alert(t("تعذر حذف الرسالة", "Could not delete the message")); }
+  }
+
+  // The bar above the text box while replying or editing.
+  const bar = el("div", "dm-bar");
+  bar.hidden = true;
+  const who = (mine) => (mine ? t("أنت", "You") : contacts.find((c) => c.id === peer)?.name || "");
+  const quote = (q) => el("span", "dm-quote", el("b", "", who(q.mine)),
+    el("span", "", ...(q.deleted ? [goneText()] : q.file && isVoice(q.file) ? withMic(t("🎤 رسالة صوتية", "🎤 Voice message")) : [(q.file ? "📎 " : "") + q.body])));
+  const asQuote = (m) => ({ id: m.id, mine: m.mine, body: m.body, deleted: m.deleted, file: m.attachment?.name });
+
+  function showBar(head, q) {
+    const card = quote(q);
+    if (head) card.firstChild.textContent = head;
+    const x = tap("", "✕", () => { endMode(); input.focus(); });
+    x.setAttribute("aria-label", t("إلغاء", "Cancel"));
+    bar.replaceChildren(card, x); bar.dir = ar() ? "rtl" : "ltr"; bar.hidden = false;
+  }
+  function endMode() {
+    if (editing) input.value = stash;
+    replyTo = editing = null; bar.hidden = true;
+    attachBtn.hidden = micBtn.hidden = false;
+  }
+  function startReply(m) { endMode(); replyTo = asQuote(m); showBar("", replyTo); input.focus(); }
+  function startEdit(m) {
+    abort(); stash = input.value; editing = m; input.value = m.body;
+    attachBtn.hidden = micBtn.hidden = true;
+    showBar(t("تعديل الرسالة", "Edit message"), asQuote(m)); input.focus();
+  }
+  async function saveEdit(text) {
+    const m = editing, chat = peer;
+    if (text === m.body) return endMode();
+    try {
+      const { data } = await api(`/chat/messages/${m.id}/edit`, { body: text });
+      if (chat !== peer) return;
+      reactVersion++; update(data);
+      if (editing === m) endMode();
+      sig = ""; drawThread(); pollList();
+    } catch { alert(t("تعذر تعديل الرسالة", "Could not edit the message")); }
+  }
+
+  async function react(id, emoji) {
+    const chat = peer, before = meta.reactions?.[id] || [];
+    const show = (list) => { meta.reactions = { ...meta.reactions, [id]: list }; reactVersion++; drawThread(); };
+    show([...before.filter((r) => !r.mine), ...(emoji ? [{ emoji, mine: true }] : [])]);
+    try {
+      const { data } = await api(`/chat/messages/${id}/reaction`, { emoji });
+      if (chat === peer) show(data);
+    } catch {
+      if (chat === peer) show(before);
+      alert(t("تعذر حفظ التفاعل", "Could not save the reaction"));
+    }
+  }
+
+  function reactable(bubble, m) {
+    const id = m.id;
+    const add = el("button", "dm-add", "🙂");
+    add.type = "button"; add.setAttribute("aria-label", t("خيارات الرسالة", "Message options"));
+    add.onclick = () => openPicker(m, bubble);
+    bubble.append(add);
+    const list = m.deleted ? [] : meta.reactions?.[id] || [];
+    if (list.length) {
+      const pill = el("button", "dm-pill", ...new Set(list.map((r) => r.emoji)), ...(list.length > 1 ? [el("small", "", String(list.length))] : []));
+      pill.type = "button";
+      pill.title = list.map((r) => `${r.mine ? t("أنت", "You") : contacts.find((c) => c.id === peer)?.name} ${r.emoji}`).join("، ");
+      pill.setAttribute("aria-label", pill.title);
+      pill.onclick = () => openPicker(m, bubble);
+      bubble.classList.add("reacted");
+      bubble.append(pill);
+    }
+    // Long press on touch screens; right click or double click with a mouse.
+    let timer, start, held = false, swipe = 0;
+    const cancel = () => clearTimeout(timer);
+    bubble.onpointerdown = (e) => {
+      held = false; swipe = 0; start = null; cancel();
+      if (e.pointerType === "mouse" || e.target.closest("button,.dm-wave")) return;
+      start = [e.clientX, e.clientY];
+      timer = setTimeout(() => { held = true; openPicker(m, bubble); }, 450);
+    };
+    const settle = () => { cancel(); start = null; swipe = 0; bubble.style.transform = ""; };
+    bubble.onpointermove = (e) => {
+      if (!start || held) return;
+      const dx = e.clientX - start[0], dy = e.clientY - start[1];
+      if (Math.hypot(dx, dy) > 10) cancel();
+      // Swipe towards the reading direction to reply.
+      swipe = !m.deleted && Math.abs(dx) > Math.abs(dy) ? Math.max(0, Math.min(80, ar() ? -dx : dx)) : 0;
+      bubble.style.transform = swipe ? `translateX(${ar() ? -swipe : swipe}px)` : "";
+    };
+    bubble.onpointerup = () => { const reply = swipe > 55; settle(); if (reply) startReply(m); };
+    bubble.onpointercancel = bubble.onpointerleave = settle;
+    bubble.addEventListener("click", (e) => { if (held) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);
+    bubble.oncontextmenu = (e) => { e.preventDefault(); cancel(); openPicker(m, bubble); };
+    bubble.ondblclick = (e) => { if (!e.target.closest("button,a,.dm-wave")) openPicker(m, bubble); };
+  }
+
   function drawThread(force) {
     const c = contacts.find((x) => x.id === peer);
     foot.hidden = !c;
@@ -143,7 +341,7 @@
     const status = meta.typing ? t("يكتب…", "typing…") : meta.online ? t("متصل الآن", "online")
       : meta.last_seen ? `${t("آخر ظهور", "last seen")} ${day(meta.last_seen)} ${time(meta.last_seen)}` : role(c.role);
     head.replaceChildren(el("b", "", ...nameLine(c)), el("small", "", status));
-    const next = [peer, msgs.size, pending.length, pending.filter((p) => p.failed).length, meta.read_up_to, meta.delivered_up_to, older, ar()].join();
+    const next = [peer, msgs.size, pending.length, pending.filter((p) => p.failed).length, meta.read_up_to, meta.delivered_up_to, older, ar(), JSON.stringify(meta.reactions), JSON.stringify([...msgs.values()].map((m) => [m.body, m.deleted, m.edited]))].join();
     if (next === sig && !force) return;
     sig = next;
     const bottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
@@ -157,9 +355,24 @@
       if (day(m.at) !== last) nodes.push(el("div", "dm-day", (last = day(m.at))));
       const read = m.id && m.id <= meta.read_up_to;
       const tick = !m.mine ? "" : m.failed ? t("⚠ اضغط لإعادة الإرسال", "⚠ tap to retry") : !m.id ? "🕓" : read || m.id <= meta.delivered_up_to ? "✓✓" : "✓";
-      const bubble = el("div", "dm-msg" + (m.mine ? " mine" : ""), content(m),
-        el("small", "", time(m.at) + " ", el("span", read ? "dm-read" : "", tick)));
+      const bubble = el("div", "dm-msg" + (m.mine ? " mine" : ""));
+      // Prefer the loaded original, so the quote follows later edits and deletions.
+      const original = m.reply && msgs.get(m.reply.id);
+      if (m.reply && !m.deleted) {
+        const q = quote(original ? asQuote(original) : m.reply);
+        q.onclick = () => {
+          const target = body.querySelector(`[data-id="${m.reply.id}"]`);
+          if (!target) return;
+          target.scrollIntoView({ block: "center", behavior: "smooth" });
+          target.classList.add("flash"); setTimeout(() => target.classList.remove("flash"), 900);
+        };
+        bubble.append(q);
+      }
+      bubble.append(m.deleted ? el("span", "dm-gone", goneText()) : content(m),
+        el("small", "", (m.edited && !m.deleted ? t("معدلة ", "Edited ") : "") + time(m.at) + " ", el("span", read ? "dm-read" : "", m.deleted ? "" : tick)));
+      if (m.id) bubble.dataset.id = m.id;
       if (m.failed) bubble.onclick = () => deliver(m);
+      if (m.id) reactable(bubble, m);
       nodes.push(bubble);
     });
     body.replaceChildren(...(nodes.length ? nodes : [el("p", "dm-empty", t("ابدأ المحادثة 👋", "Say hello 👋"))]));
@@ -178,11 +391,14 @@
 
   async function pollThread() {
     if (!peer || !isOpen() || threadBusy) return;
-    const id = peer, first = !cursor;
+    const id = peer, first = !cursor, version = reactVersion;
     threadBusy = true;
     try {
-      const r = await api(`/chat/${id}/messages?after=${cursor}`);
-      if (id !== peer) return;
+      const r = await api(`/chat/${id}/messages?after=${cursor}&from=${msgs.size ? Math.min(...msgs.keys()) : 0}`);
+      // A response requested before my latest change is stale; the next poll repeats it.
+      if (id !== peer || version !== reactVersion) return;
+      r.changed?.forEach((m) => { if (msgs.has(m.id)) update(m); });
+      r.hidden?.forEach((h) => { if (msgs.has(h)) drop(h); });
       r.data.forEach((m) => { msgs.set(m.id, m); cursor = Math.max(cursor, m.id); });
       if (first) older = r.data.length === 50;
       meta = r;
@@ -203,7 +419,7 @@
     const id = peer;
     m.failed = false; sig = ""; drawThread();
     try {
-      const { data } = await api(`/chat/${id}/messages`, m.file ? form(m.file, m.caption) : { body: m.body });
+      const { data } = await api(`/chat/${id}/messages`, m.file ? form(m.file, m.caption, m.reply?.id) : { body: m.body, reply_to: m.reply?.id });
       if (id !== peer) return;
       pending = pending.filter((p) => p !== m); msgs.set(data.id, data); sig = ""; drawThread(); pollList();
     } catch { m.failed = true; sig = ""; if (id === peer) drawThread(); }
@@ -211,9 +427,10 @@
 
   const media = new Map();
   let recorder = null, asking = false;
-  const form = (file, caption) => { const f = new FormData(); f.append("file", file); if (caption) f.append("body", caption); return f; };
+  const form = (file, caption, replyId) => { const f = new FormData(); f.append("file", file); if (caption) f.append("body", caption); if (replyId) f.append("reply_to", replyId); return f; };
   const isVoice = (name) => /^voice-\d+\./.test(name);
-  const summary = (m) => (m.attachment && isVoice(m.attachment.name) ? t("🎤 رسالة صوتية", "🎤 Voice message") : (m.attachment ? "📎 " : "") + m.body);
+  const goneText = () => t("🚫 تم حذف هذه الرسالة", "🚫 This message was deleted");
+  const summary = (m) => (m.deleted ? goneText() : m.attachment && isVoice(m.attachment.name) ? t("🎤 رسالة صوتية", "🎤 Voice message") : (m.attachment ? "📎 " : "") + m.body);
   const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   let playing = null;
 
@@ -307,7 +524,8 @@
 
   function sendFile(file, text = "") {
     if (file.size > 10 * 1024 * 1024) return alert(t("الحد الأقصى ١٠ ميجابايت", "Files must be 10 MB or smaller"));
-    const m = { mine: true, body: text || file.name, caption: text, file, at: new Date().toISOString() };
+    const m = { mine: true, body: text || file.name, caption: text, file, reply: replyTo, at: new Date().toISOString() };
+    endMode();
     pending.push(m); drawThread(true); deliver(m);
   }
 
@@ -316,8 +534,9 @@
   picker.onchange = () => { if (picker.files[0] && peer && peer === pickedFor) openCompose(picker.files[0]); picker.value = ""; };
 
   function resetMic() { recorder = null; micBtn.replaceChildren(micIcon()); micBtn.classList.remove("dm-rec"); cancelBtn.hidden = true; labels(); }
-  function abort() { closeCompose(); playing?.pause(); if (recorder) { recorder.discard = true; recorder.stop(); resetMic(); } }
-  cancelBtn.onclick = abort;
+  function abort() { closePicker(); endMode(); closeCompose(); stopRecording(); }
+  function stopRecording() { playing?.pause(); if (recorder) { recorder.discard = true; recorder.stop(); resetMic(); } }
+  cancelBtn.onclick = stopRecording;
   micBtn.onclick = async () => {
     if (recorder) return recorder.stop();
     if (asking || !peer) return;
@@ -348,7 +567,9 @@
   function submit() {
     const text = input.value.trim();
     if (!text || !peer) return;
-    const m = { mine: true, body: text, at: new Date().toISOString() };
+    if (editing) return saveEdit(text);
+    const m = { mine: true, body: text, reply: replyTo, at: new Date().toISOString() };
+    endMode();
     pending.push(m); input.value = ""; drafts[peer] = ""; typedAt = 0;
     drawThread(true); deliver(m);
   }
@@ -402,8 +623,14 @@
   sendBtn.onclick = submit;
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } };
   input.oninput = () => {
-    if (peer && input.value && Date.now() - typedAt > 3000) { typedAt = Date.now(); api(`/chat/${peer}/typing`, null, "POST").catch(() => {}); }
+    if (peer && !editing && input.value && Date.now() - typedAt > 3000) { typedAt = Date.now(); api(`/chat/${peer}/typing`, null, "POST").catch(() => {}); }
   };
+
+  root.append(picks);
+  body.parentNode.insertBefore(bar, foot);
+  document.addEventListener("pointerdown", (e) => { if (!picks.contains(e.target)) closePicker(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePicker(); endMode(); } });
+  body.addEventListener("scroll", closePicker);
 
   // The staff sidebar "messages" page now shows the chat.
   const tools = window.pharmoraStaffTools;
