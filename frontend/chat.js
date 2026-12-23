@@ -199,7 +199,8 @@
       // Same limits as the server, which has the final say.
       if (m.mine && !m.attachment && age < 15 * 60e3) menu.append(item(t("تعديل", "Edit"), () => startEdit(m)));
     }
-    menu.append(tap("", t("حذف", "Delete"), () => askDelete(m, bubble)));
+    if (m.mine) menu.append(tap("", t("حذف", "Delete"), () => askDelete(m, bubble)));
+    if (!rows.length && !menu.childElementCount) return closePicker();
     picks.replaceChildren(...rows, menu);
     place(bubble);
   }

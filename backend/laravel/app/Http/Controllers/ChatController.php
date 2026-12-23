@@ -172,6 +172,7 @@ class ChatController extends Controller
         [$me, $pharmacy] = $this->context($request);
         $data = $request->validate(['for' => ['required', 'in:me,everyone']]);
         $m = $this->own($pharmacy->id, $me->id, $messageId);
+        abort_if((int) $m->sender_id !== $me->id, 403, 'You can only delete your own messages.');
 
         if ($data['for'] === 'me') {
             DB::table('message_hidden')->insertOrIgnore(['message_id' => $messageId, 'user_id' => $me->id]);
@@ -179,7 +180,6 @@ class ChatController extends Controller
             return response()->json(['data' => null]);
         }
 
-        abort_if((int) $m->sender_id !== $me->id, 403, 'You can only delete your own messages for everyone.');
         abort_if(Carbon::parse($m->created_at)->lt(now()->subHours(self::DELETE_FOR_EVERYONE_HOURS)), 422,
             'It is too late to delete this message for everyone.');
         DB::table('messages')->where('id', $messageId)->update(['body' => '', 'deleted_at' => now(),
