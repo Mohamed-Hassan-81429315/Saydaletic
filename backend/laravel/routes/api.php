@@ -49,6 +49,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/notifications', [ApiController::class, 'accountNotifications']);
         Route::patch('/notifications/{notificationId}/read', [ApiController::class, 'markAccountNotificationRead'])
             ->whereNumber('notificationId');
+        Route::post('/notifications/read-all', [ApiController::class, 'markAllAccountNotificationsRead'])
+            ->middleware('throttle:30,1,notifications');
         Route::delete('/notifications', [ApiController::class, 'deleteAccountNotifications']);
         Route::get('/notifications/stats', [ApiController::class, 'accountNotificationStats']);
         Route::get('/pharmacies', [ApiController::class, 'pharmacies']);

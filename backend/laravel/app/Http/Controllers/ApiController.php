@@ -1591,6 +1591,16 @@ class ApiController extends Controller
         return response()->json(['message' => 'Notification marked as read.']);
     }
 
+    /** One statement, so it covers every notification and not only the 50 that are listed. */
+    public function markAllAccountNotificationsRead(Request $request): JsonResponse
+    {
+        $updated = DB::table('account_notifications')
+            ->where('recipient_id', $request->attributes->get('apiUser')->id)
+            ->where('status', '!=', 'deleted')->whereNull('read_at')
+            ->update(['read_at' => now(), 'updated_at' => now()]);
+
+        return response()->json(['data' => ['updated' => $updated]]);
+    }
     public function deleteAccountNotifications(Request $request): JsonResponse
     {
         $user = $request->attributes->get('apiUser');

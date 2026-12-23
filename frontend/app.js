@@ -2940,7 +2940,12 @@ window.pharmoraRefreshData = async () => {
 window.pharmoraNotifications = {
   reload: () => loadAccountNotifications(),
   markAllRead: async () => {
-    for (const n of [...accountNotificationsById.values()]) if (!n.read_at) await markAccountNotificationAsRead(n);
+    await requestApi("/notifications/read-all", { method: "POST" });
+    await loadAccountNotifications();
+  },
+  deleteAll: async () => {
+    await requestApi("/notifications", { method: "DELETE" });
+    await loadAccountNotifications();
   }
 };
 

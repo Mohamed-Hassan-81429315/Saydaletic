@@ -264,6 +264,7 @@ class ChatController extends Controller
         [$me, $pharmacy] = $this->context($request);
         $data = $request->validate(['for' => ['required', 'in:me,everyone']]);
         $m = $this->own($pharmacy->id, $me->id, $messageId);
+        abort_if((int) $m->sender_id !== $me->id, 403, 'You can only delete your own messages.');
 
         if ($data['for'] === 'me') {
             DB::table('message_hidden')->insertOrIgnore(['message_id' => $messageId, 'user_id' => $me->id]);
@@ -271,8 +272,6 @@ class ChatController extends Controller
             return response()->json(['data' => null]);
         }
 
-        $admin = $m->group_id && $this->membership($pharmacy->id, $me->id, (int) $m->group_id)->is_admin;
-        abort_if((int) $m->sender_id !== $me->id && ! $admin, 403, 'You can only delete your own messages.');
         abort_if(Carbon::parse($m->created_at)->lt(now()->subHours(self::DELETE_FOR_EVERYONE_HOURS)), 422,
             'It is too late to delete this message for everyone.');
         DB::table('messages')->where('id', $messageId)->update(['body' => '', 'deleted_at' => now(),
@@ -288,23 +287,47 @@ class ChatController extends Controller
     /** My groups in this pharmacy, shaped like contacts. */
     private function groups(Pharmacy $pharmacy, User $me)
     {
-        return DB::table('chat_groups as g')->join('chat_group_members as gm', 'gm.group_id', '=', 'g.id')
+        // Messages in the group that this member is allowed to see.
+        $visible = fn ($q) => $q->from('messages as m')->whereColumn('m.group_id', 'g.id')
+            ->whereColumn('m.id', '>', 'gm.joined_after_id')->whereNotIn('m.id', $this->hidden($me->id));
+        $rows = DB::table('chat_groups as g')->join('chat_group_members as gm', 'gm.group_id', '=', 'g.id')
             ->where('g.pharmacy_id', $pharmacy->id)->where('gm.user_id', $me->id)
-            ->get(['g.id', 'g.name', 'g.created_at', 'gm.last_read_id', 'gm.joined_after_id'])
-            ->map(function (object $g) use ($me): array {
-                $thread = fn () => DB::table('messages')->where('group_id', $g->id)
-                    ->where('id', '>', $g->joined_after_id)->whereNotIn('id', $this->hidden($me->id));
-                $last = $thread()->orderByDesc('id')->first();
+            ->select(['g.id', 'g.name', 'g.created_at'])
+            ->selectSub(fn ($q) => $visible($q)->selectRaw('MAX(m.id)'), 'last_id')
+            ->selectSub(fn ($q) => $visible($q)->selectRaw('COUNT(*)')->whereColumn('m.id', '>', 'gm.last_read_id')
+                ->where('m.sender_id', '!=', $me->id)->whereNull('m.deleted_at')->whereNull('m.event'), 'unread')
+            ->get();
+        // One query for all last messages and one for all member names, however many groups there are.
+        $last = DB::table('messages')->whereIn('id', $rows->pluck('last_id')->filter())->get()->keyBy('id');
+        $names = DB::table('chat_group_members as gm')->join('users as u', 'u.id', '=', 'gm.user_id')
+            ->whereIn('gm.group_id', $rows->pluck('id'))->get(['gm.group_id', 'u.name'])->groupBy('group_id');
 
-                return ['id' => -$g->id, 'name' => $g->name, 'role' => 'group', 'avatar_url' => null,
-                    'members' => User::query()->whereIn('id', DB::table('chat_group_members')->select('user_id')
-                        ->where('group_id', $g->id))->pluck('name'),
-                    'unread' => $thread()->where('id', '>', $g->last_read_id)->where('sender_id', '!=', $me->id)
-                        ->whereNull('deleted_at')->whereNull('event')->count(),
-                    'last' => $last ? $this->format($last, $me->id) : null,
-                    'created_at' => Carbon::parse($g->created_at)->toIso8601String(),
-                    'online' => false, 'typing' => false, 'last_seen' => null];
-            });
+        // The newest reaction from another member to one of my messages, for each group.
+        $onMine = fn () => DB::table('message_reactions as r')->join('messages as m', 'm.id', '=', 'r.message_id')
+            ->whereIn('m.group_id', $rows->pluck('id'))->where('m.sender_id', $me->id)->where('r.user_id', '!=', $me->id)
+            ->whereNull('m.deleted_at')->whereNotIn('m.id', $this->hidden($me->id));
+        $newest = $onMine()->groupBy('m.group_id')->selectRaw('m.group_id, MAX(r.updated_at) as newest')
+            ->pluck('newest', 'group_id');
+        $reactions = $onMine()->leftJoin('users as u', 'u.id', '=', 'r.user_id')->whereIn('r.updated_at', $newest->values())
+            ->get(['m.group_id', 'm.id', 'm.body', 'r.emoji', 'r.updated_at', 'r.user_id', 'u.name'])
+            ->filter(fn ($r) => $r->updated_at === $newest[$r->group_id])->keyBy('group_id');
+        // Like direct chats: shown only while it is newer than the last message.
+        $reaction = function (object $g) use ($reactions, $last): ?array {
+            $r = $reactions->get($g->id);
+            if (! $r || (isset($last[$g->last_id]) && Carbon::parse($r->updated_at)->lt(Carbon::parse($last[$g->last_id]->created_at)))) {
+                return null;
+            }
+
+            return ['message_id' => (int) $r->id, 'emoji' => $r->emoji, 'body' => $r->body, 'name' => $r->name,
+                'user_id' => (int) $r->user_id, 'at' => Carbon::parse($r->updated_at)->toIso8601String()];
+        };
+
+        return $rows->map(fn (object $g): array => ['id' => -$g->id, 'reaction' => $reaction($g), 'name' => $g->name, 'role' => 'group',
+            'avatar_url' => null, 'members' => collect($names->get($g->id))->pluck('name'),
+            'unread' => (int) $g->unread,
+            'last' => isset($last[$g->last_id]) ? $this->format($last[$g->last_id], $me->id) : null,
+            'created_at' => Carbon::parse($g->created_at)->toIso8601String(),
+            'online' => false, 'typing' => false, 'last_seen' => null]);
     }
 
     protected function membership(int $pharmacyId, int $me, int $groupId): object
@@ -348,10 +371,13 @@ class ChatController extends Controller
     /** Reactions grouped by message id. */
     private function reactions($messageIds, int $me): object
     {
-        return (object) DB::table('message_reactions')->whereIn('message_id', $messageIds)->orderBy('updated_at')->get()
+        // One joined query, instead of one extra query for every reaction.
+        return (object) DB::table('message_reactions as r')->leftJoin('users as u', 'u.id', '=', 'r.user_id')
+            ->whereIn('r.message_id', $messageIds)->orderBy('r.updated_at')
+            ->get(['r.message_id', 'r.user_id', 'r.emoji', 'u.name'])
             ->groupBy('message_id')
             ->map(fn ($rows) => $rows->map(fn ($r) => ['emoji' => $r->emoji, 'mine' => (int) $r->user_id === $me,
-                'name' => User::query()->whereKey($r->user_id)->value('name')])->values())
+                'name' => $r->name, 'user_id' => (int) $r->user_id])->values())
             ->all();
     }
 
@@ -403,7 +429,7 @@ class ChatController extends Controller
 
         $sender = fn ($row) => ($row->group_id ?? null) ? User::query()->whereKey($row->sender_id)->value('name') : null;
 
-        return ['id' => (int) $m->id, 'sender' => $sender($m), 'event' => $m->event ?? null, 'mine' => (int) $m->sender_id === $me, 'body' => $m->body,
+        return ['id' => (int) $m->id, 'sender' => $sender($m), 'sender_id' => (int) $m->sender_id, 'event' => $m->event ?? null, 'mine' => (int) $m->sender_id === $me, 'body' => $m->body,
             'deleted' => ($m->deleted_at ?? null) !== null, 'edited' => ($m->edited_at ?? null) !== null,
             'reply' => $quoted ? ['id' => (int) $quoted->id, 'mine' => (int) $quoted->sender_id === $me,
                 'body' => $quoted->body, 'deleted' => $quoted->deleted_at !== null,

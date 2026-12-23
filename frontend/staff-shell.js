@@ -175,8 +175,22 @@
       <div style="display:flex;gap:12px;align-items:center">
         <div><h1>${esc(p === "overview" ? greeting() : t(p))}</h1><p>${t("sub_" + p)}</p></div>
       </div>
-      <div class="pp-top-r"><a class="pp-chip" href="#/account"><img class="pp-av" data-av src="${abs(S.avatar) || PH_USER}" alt=""><span>${esc(S.name) || "…"}</span></a></div>`;
+      <div class="pp-top-r"><button type="button" class="pp-btn" data-sync${syncing ? " disabled" : ""}>⟳ ${ar() ? "تحديث" : "Update"}</button><a class="pp-chip" href="#/account"><img class="pp-av" data-av src="${abs(S.avatar) || PH_USER}" alt=""><span>${esc(S.name) || "…"}</span></a></div>`;
+    const update = $("[data-sync]", top); if (update) update.onclick = updateAll;
     const burger = $(".pp-burger", top); if (burger) burger.onclick = () => document.body.classList.toggle("pp-open");
+  }
+
+  // Reloads everything on the staff pages from the database.
+  let syncing = false;
+  async function updateAll() {
+    if (syncing) return;
+    syncing = true; buildTop();
+    try {
+      await call("/me"); // Fails here when the server cannot be reached.
+      await Promise.all([load(), window.pharmoraNotifications?.reload?.(), window.pharmoraStaff?.reloadSummary?.()]);
+      toast(ar() ? "تم تحديث البيانات ✔" : "Data updated ✔");
+    } catch (_) { toast(ar() ? "تعذر التحديث" : "Could not update", true); }
+    finally { syncing = false; buildTop(); refreshAll(); }
   }
 
   function buildOverview() {
@@ -265,7 +279,8 @@
     const tab = (k, c) => `<button type="button" class="pp-tab${nFilter === k ? " on" : ""}" data-nf="${k}">${t(k === "all" ? "fAll" : k === "unread" ? "fUnread" : "fRead")}<em>${c}</em></button>`;
     bar.innerHTML = `<div class="pp-tabs">${tab("all", n)}${tab("unread", un)}${tab("read", rd)}</div>
       <div class="pp-nact"><button type="button" class="pp-btn" data-nact="refresh">${t("refresh")}</button>
-      <button type="button" class="pp-btn" data-nact="markall"${un ? "" : " disabled"}>${t("markAll")}</button></div>`;
+      <button type="button" class="pp-btn" data-nact="markall"${un ? "" : " disabled"}>${t("markAll")}</button>
+      <button type="button" class="pp-btn" data-nact="deleteall"${n ? "" : " disabled"}>${ar() ? "حذف الكل" : "Delete all"}</button></div>`;
     list.dataset.f = nFilter;
     const none = !n ? ["caught", "caughtSub"] : nFilter === "unread" && !un ? ["noUnread", ""] : nFilter === "read" && !rd ? ["noRead", ""] : null;
     empty.classList.toggle("show", !!none);
@@ -277,6 +292,13 @@
     const tb = e.target.closest?.(".pp-tab"); if (tb) { nFilter = tb.dataset.nf; enhanceNotifs(); return; }
     const act = e.target.closest?.("[data-nact]");
     if (act?.dataset.nact === "refresh") window.pharmoraNotifications?.reload?.();
+    if (act?.dataset.nact === "deleteall" && !act.disabled) {
+      const yes = await ask(ar() ? "حذف كل الإشعارات؟" : "Delete all notifications?", ar() ? "ستختفي من حسابك." : "They will disappear from your account.",
+        ar() ? "حذف" : "Delete", ar() ? "إلغاء" : "Cancel");
+      if (!yes) return;
+      try { await window.pharmoraNotifications.deleteAll(); } catch (_) { toast(ar() ? "تعذر الحذف" : "Could not delete", true); }
+      refreshAll();
+    }
     if (act?.dataset.nact === "markall" && !act.disabled) {
       act.disabled = true;
       try { await window.pharmoraNotifications?.markAllRead?.(); toast(t("markedAll")); } catch (_) { toast(t("fail"), true); }
@@ -471,7 +493,9 @@
     if (root.hidden || document.visibilityState !== "visible") return;
     window.pharmoraNotifications?.reload?.(); window.pharmoraStaff?.reloadSummary?.();
   };
-  setInterval(poll, 60000);
+  // The random delay stops every open browser from asking the server at the same moment.
+  setInterval(poll, 60000 + Math.random() * 15000);
   document.addEventListener("visibilitychange", poll);
+  window.addEventListener("online", poll);
   sync();
 })();

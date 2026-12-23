@@ -155,13 +155,14 @@
     newGroup.textContent = t("＋ مجموعة", "＋ Group");
     if (creating) return;
     const q = search.value.trim().toLowerCase();
-    list.replaceChildren(...contacts.filter((c) => c.name.toLowerCase().includes(q)).map((c) => {
+    list.replaceChildren(...contacts.filter((c) => c.name.toLowerCase().includes(q)).map((c, index) => {
       const preview = c.typing ? t("يكتب…", "typing…") : c.reaction ? reacted(c.reaction) : c.last ? (c.last.mine && !c.last.event ? "✓ " : c.last.sender && !c.last.event ? `${c.last.sender}: ` : "") + summary(c.last) : role(c.role);
       const side = el("span", "", el("small", "", c.reaction ? time(c.reaction.at) : c.last ? time(c.last.at) : ""));
       if (c.unread) side.append(el("span", "dm-badge", String(c.unread)));
       const row = el("button", "dm-row" + (c.id === peer ? " on" : ""), avatar(c),
         el("span", "dm-info", el("b", "", ...nameLine(c)), el("small", "", ...(c.last && !c.typing && !c.reaction && c.last.attachment && isVoice(c.last.attachment.name) ? withMic(preview) : [preview]))), side);
       row.type = "button"; row.onclick = () => openChat(c.id);
+      animateRow(row, c, index);
       return row;
     }));
     if (!contacts.length) list.append(el("p", "dm-empty", t("لا توجد جهات اتصال", "No contacts yet")));
@@ -208,48 +209,112 @@
       : m.event === "left" ? `${by} ${t("غادر المجموعة", "left")}`
       : `${by} ${t("حدّث بيانات المجموعة", "updated the group info")}`;
   };
-  const closePanel = () => { creating = false; root.classList.toggle("chatting", !!peer); drawList(); };
+  document.head.append(el("style", "", `
+  .dm dialog.dm-modal{width:min(440px,94vw);max-height:88vh;padding:0;border:1px solid #2a3942;border-radius:16px;background:#111b21;color:#e9edef;box-shadow:0 24px 70px #0009;overflow:auto}
+  .dm-modal::backdrop{background:#000a;backdrop-filter:blur(3px)}
+  .dm-modal[open]{animation:dm-pop .18s ease}@keyframes dm-pop{from{opacity:0;transform:scale(.96)}}
+  .dm-modal header{position:sticky;top:0;z-index:1;justify-content:space-between}
+  .dm-hero{display:grid;justify-items:center;gap:6px;padding:20px;text-align:center}
+  .dm-face{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:#2a3942;font-weight:700}
+  .dm-hero .dm-face{width:84px;height:84px;font-size:34px;background:#00a884;color:#111b21}
+  .dm-card{margin:0 12px 12px;border-radius:12px;background:#202c33;overflow:hidden}
+  .dm-card h4{margin:0;padding:12px 14px 4px;font-size:13px;color:#00a884}
+  .dm-line{display:flex;align-items:center;gap:10px;padding:10px 14px}.dm-line>span:nth-child(-n+2):not(.dm-face){flex:1;min-width:0;text-align:start}
+  .dm .dm-line input{flex:1;min-width:0}
+  .dm dialog button.dm-chip{padding:4px 10px;border:1px solid #3b4a54;border-radius:20px;font-size:12px}
+  .dm dialog button.dm-danger{color:#f15c6d;border-color:#f15c6d55}
+  .dm dialog button.dm-wide{width:100%;padding:12px;text-align:center;font-weight:700}
+  .dm dialog button.dm-switch{width:38px;height:22px;flex:none;border-radius:11px;background:#3b4a54;padding:3px;display:flex}
+  .dm-switch::after{content:"";width:16px;height:16px;border-radius:50%;background:#fff}
+  .dm dialog button.dm-switch.on{background:#00a884;justify-content:flex-end}
+  .dm-error{margin:0 14px 12px;color:#f15c6d;text-align:center}`));
+  // In-app confirmation card. Resolves with the chosen value, or null if dismissed.
+  document.head.append(el("style", "", `
+  .dm dialog.dm-ask{width:min(340px,90vw);padding:22px;text-align:center}
+  .dm-ask .dm-face{margin:0 auto 12px;width:56px;height:56px;font-size:24px;background:#f15c6d22;color:#f15c6d}
+  .dm-ask p{margin:8px 0 20px;color:#8696a0;line-height:1.6}
+  .dm-actions{display:flex;gap:10px}
+  .dm dialog .dm-actions button{flex:1;padding:11px;border-radius:24px;border:1px solid #3b4a54;font-weight:700}
+  .dm dialog .dm-actions button.dm-yes{background:#00a884;border-color:#00a884;color:#111b21}
+  .dm dialog .dm-actions button.dm-red{background:#f15c6d;border-color:#f15c6d;color:#111b21}`));
+  const askBox = el("dialog", "dm-modal dm-ask");
+  root.append(askBox);
+  function ask(icon, heading, text, choices) {
+    return new Promise((resolve) => {
+      let answer = null;
+      const buttons = choices.map(([label, value, cls]) => tap(cls || "", label, () => { answer = value; askBox.close(); }));
+      askBox.replaceChildren(el("span", "dm-face", icon), el("b", "", heading), el("p", "", text), el("div", "dm-actions", ...buttons));
+      askBox.onclick = (e) => { if (e.target === askBox) askBox.close(); };
+      askBox.addEventListener("close", () => resolve(answer), { once: true });
+      askBox.showModal();
+      buttons[0].focus(); // The safe choice has the focus.
+    });
+  }
+
+  const modal = el("dialog", "dm-modal");
+  root.append(modal);
+  // A click on the dimmed backdrop closes the popup.
+  modal.onclick = (e) => { if (e.target === modal) modal.close(); };
   async function groupInfo(id) {
     const path = `/chat/groups/${-id}`;
     let g;
     try { g = (await api(path)).data; } catch { return; }
     if (id !== peer) return;
-    creating = true; root.classList.remove("chatting");
+    const error = el("p", "dm-error"), failed = () => { error.textContent = t("تعذر تنفيذ الطلب", "That did not work"); error.scrollIntoView({ block: "nearest" }); };
     const run = async (sub, data, method) => {
-      try { await api(path + sub, data, method); await pollList(); pollThread(); groupInfo(id); }
-      catch { alert(t("تعذر تنفيذ الطلب", "That did not work")); }
+      try { await api(path + sub, data, method); await pollList(); pollThread(); if (modal.open) groupInfo(id); }
+      catch { failed(); }
     };
-    const row = (label, onclick) => tap("dm-row", label, onclick);
-    const canEdit = g.am_admin || !g.only_admins_edit;
-    const nodes = [row(t("→ رجوع", "← Back"), closePanel), el("p", "dm-empty", el("b", "", g.name), "\n", g.description)];
-    if (canEdit) nodes.push(row(t("تعديل الاسم", "Edit name"), () => {
-      const name = prompt(t("اسم المجموعة", "Group name"), g.name)?.trim();
-      if (name) run("", { name }, "PATCH");
-    }), row(t("تعديل الوصف", "Edit description"), () => {
-      const description = prompt(t("الوصف", "Description"), g.description);
-      if (description !== null) run("", { description }, "PATCH");
-    }));
-    if (g.am_admin) [["only_admins_send", t("المشرفون فقط يرسلون", "Only admins send")],
+    const face = (name) => el("span", "dm-face", Array.from(name.trim())[0] || "👥");
+    const card = (heading, ...kids) => el("section", "dm-card", ...(heading ? [el("h4", "", heading)] : []), ...kids);
+    const person = (name, note, ...actions) => el("div", "dm-line", face(name), el("span", "", el("b", "", name), el("small", "", note)), ...actions);
+    const close = tap("", "✕", () => modal.close());
+    close.setAttribute("aria-label", t("إغلاق", "Close"));
+    const nodes = [el("header", "", el("h3", "", t("معلومات المجموعة", "Group info")), close),
+      el("div", "dm-hero", face(g.name), el("b", "", g.name), el("small", "", `${t("الأعضاء", "Members")}: ${g.members.length}`), ...(g.description ? [el("span", "", g.description)] : []))];
+    if (g.am_admin || !g.only_admins_edit) {
+      const field = (key, value, label, max) => {
+        const box = Object.assign(el("input"), { value, maxLength: max, placeholder: label });
+        box.setAttribute("aria-label", label);
+        const save = () => { const next = box.value.trim(); if (next !== value && (next || key !== "name")) run("", { [key]: next }, "PATCH"); };
+        box.onkeydown = (e) => { if (e.key === "Enter") save(); };
+        return el("div", "dm-line", box, tap("dm-chip", t("حفظ", "Save"), save));
+      };
+      nodes.push(card(t("التفاصيل", "Details"), field("name", g.name, t("اسم المجموعة", "Group name"), 80), field("description", g.description, t("الوصف", "Description"), 512)));
+    }
+    if (g.am_admin) nodes.push(card(t("الصلاحيات", "Permissions"), ...[["only_admins_send", t("المشرفون فقط يرسلون", "Only admins send")],
       ["only_admins_edit", t("المشرفون فقط يعدّلون البيانات", "Only admins edit info")],
-      ["only_admins_add", t("المشرفون فقط يضيفون أعضاء", "Only admins add members")]].forEach(([key, label]) =>
-      nodes.push(row(`${g[key] ? "☑" : "☐"} ${label}`, () => run("", { [key]: !g[key] }, "PATCH"))));
-    g.members.forEach((u) => {
-      const line = el("div", "dm-row", el("span", "dm-info", el("b", "", u.me ? t("أنت", "You") : u.name), el("small", "", u.admin ? t("مشرف", "Admin") : "")));
-      if (g.am_admin && !u.me) line.append(
-        tap("", u.admin ? t("إلغاء الإشراف", "Dismiss") : t("تعيين مشرفًا", "Make admin"), () => run(`/members/${u.id}/admin`, { admin: !u.admin })),
-        tap("", t("إزالة", "Remove"), () => confirm(`${t("إزالة", "Remove")} ${u.name}?`) && run(`/members/${u.id}`, null, "DELETE")));
-      nodes.push(line);
-    });
-    if (g.am_admin || !g.only_admins_add) contacts.filter((c) => c.id > 0 && !g.members.some((u) => u.id === c.id)).forEach((c) =>
-      nodes.push(row(`＋ ${c.name}`, () => run("/members", { member_ids: [c.id],
-        share_history: confirm(t("مشاركة آخر 100 رسالة معه؟ (إلغاء = لا)", "Share the last 100 messages? (Cancel = no)")) }))));
+      ["only_admins_add", t("المشرفون فقط يضيفون أعضاء", "Only admins add members")]].map(([key, label]) => {
+      const toggle = tap(g[key] ? "dm-switch on" : "dm-switch", "", () => run("", { [key]: !g[key] }, "PATCH"));
+      toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(!!g[key])); toggle.setAttribute("aria-label", label);
+      return el("div", "dm-line", el("span", "", label), toggle);
+    })));
+    nodes.push(card(t("الأعضاء", "Members"), ...g.members.map((u) => person(u.me ? t("أنت", "You") : u.name, u.admin ? t("مشرف", "Admin") : "",
+      ...(g.am_admin && !u.me ? [
+        tap("dm-chip", u.admin ? t("إلغاء الإشراف", "Dismiss admin") : t("تعيين مشرفًا", "Make admin"), () => run(`/members/${u.id}/admin`, { admin: !u.admin })),
+        tap("dm-chip dm-danger", t("إزالة", "Remove"), async () => {
+          const yes = await ask("🗑", `${t("إزالة", "Remove")} ${u.name}؟`.replace("؟", t("؟", "?")), t("لن يتمكن من رؤية هذه المجموعة بعد الآن.", "They will no longer see this group."),
+            [[t("إلغاء", "Cancel"), false], [t("إزالة", "Remove"), true, "dm-red"]]);
+          if (yes) run(`/members/${u.id}`, null, "DELETE");
+        })] : [])))));
+    const others = contacts.filter((c) => c.id > 0 && !g.members.some((u) => u.id === c.id));
+    if (others.length && (g.am_admin || !g.only_admins_add)) nodes.push(card(t("إضافة أعضاء", "Add members"), ...others.map((c) =>
+      person(c.name, "", tap("dm-chip", t("＋ إضافة", "＋ Add"), async () => {
+        const share = await ask("💬", `${t("إضافة", "Add")} ${c.name}`, t("هل تريد مشاركة آخر 100 رسالة معه؟", "Share the last 100 messages with them?"),
+          [[t("بدون السجل", "Don't share"), false], [t("مشاركة", "Share"), true, "dm-yes"]]);
+        if (share !== null) run("/members", { member_ids: [c.id], share_history: share });
+      })))));
     const me = g.members.find((u) => u.me);
-    nodes.push(row(t("مغادرة المجموعة", "Leave group"), async () => {
-      if (!confirm(t("مغادرة المجموعة؟", "Leave this group?"))) return;
-      try { await api(`${path}/members/${me.id}`, null, "DELETE"); } catch { return alert(t("تعذر تنفيذ الطلب", "That did not work")); }
-      abort(); peer = null; closePanel(); drawThread(); pollList();
-    }));
-    list.replaceChildren(...nodes);
+    nodes.push(card("", tap("dm-wide dm-danger", t("مغادرة المجموعة", "Leave group"), async () => {
+      if (!await ask("🚪", t("مغادرة المجموعة؟", "Leave this group?"), t("لن تتمكن من رؤية رسائلها بعد الآن.", "You will no longer see its messages."),
+        [[t("إلغاء", "Cancel"), false], [t("مغادرة", "Leave"), true, "dm-red"]])) return;
+      try { await api(`${path}/members/${me.id}`, null, "DELETE"); } catch { return failed(); }
+      abort(); peer = null; root.classList.remove("chatting"); drawList(); drawThread(); pollList();
+    })), error);
+    const top = modal.open ? modal.scrollTop : 0;
+    modal.replaceChildren(...nodes);
+    if (!modal.open) modal.showModal();
+    modal.scrollTop = top;
   }
 
   // Reactions: one per person per message, as in WhatsApp.
@@ -295,19 +360,42 @@
       // Same limits as the server, which has the final say.
       if (m.mine && !m.attachment && age < 15 * 60e3) menu.append(item(t("تعديل", "Edit"), () => startEdit(m)));
     }
-    if (m.id) menu.append(tap("", t("حذف", "Delete"), () => askDelete(m, bubble)));
+    if (m.mine) menu.append(tap("", t("حذف", "Delete"), () => askDelete(m)));
     if (!rows.length && !menu.childElementCount) return closePicker();
     picks.replaceChildren(...rows, menu);
     place(bubble);
   }
 
-  function askDelete(m, bubble) {
-    const option = (label, scope) => tap("", label, () => { closePicker(); remove(m, scope); });
-    const menu = el("div", "dm-menu", el("b", "", t("حذف الرسالة؟", "Delete message?")));
-    if ((m.mine || (peer < 0 && meta.am_admin)) && !m.deleted && Date.now() - new Date(m.at) < 48 * 3600e3) menu.append(option(t("الحذف لدى الجميع", "Delete for everyone"), "everyone"));
-    menu.append(option(t("الحذف لدي", "Delete for me"), "me"), tap("", t("إلغاء", "Cancel"), closePicker));
-    picks.replaceChildren(menu);
-    place(bubble);
+  // Delete card, stacked like WhatsApp's.
+  document.head.append(el("style", "", `
+  .dm-stack .dm-actions{flex-direction:column}
+  .dm dialog.dm-stack .dm-actions button{flex:none;width:100%}
+  .dm dialog .dm-actions button{transition:transform .12s,filter .12s}
+  .dm dialog .dm-actions button:hover{filter:brightness(1.15)}.dm dialog .dm-actions button:active{transform:scale(.97)}
+  .dm-row.dm-in{animation:dm-in .32s ease both}@keyframes dm-in{from{opacity:0;transform:translateY(10px)}}
+  .dm-row.dm-news{animation:dm-news 1.2s ease}@keyframes dm-news{30%{background:#00a88440}}
+  .dm-row.dm-news .dm-badge{animation:dm-badge .5s ease}@keyframes dm-badge{50%{transform:scale(1.4)}}
+  .dm .dm-row{transition:background .2s}.dm-row .dm-av{transition:transform .2s}.dm-row:hover .dm-av{transform:scale(1.08)}
+  @media (prefers-reduced-motion:reduce){.dm *{animation:none!important;transition:none!important}}`));
+  // The list is rebuilt on every check, so only new or changed rows are animated.
+  const rowStamps = new Map();
+  function animateRow(row, c, index) {
+    const stamp = `${c.unread}|${c.last?.id}|${c.reaction?.at}`, before = rowStamps.get(c.id);
+    rowStamps.set(c.id, stamp);
+    if (before === undefined) { row.classList.add("dm-in"); row.style.animationDelay = `${Math.min(index, 10) * 35}ms`; }
+    else if (before !== stamp) row.classList.add("dm-news");
+  }
+  async function askDelete(m) {
+    closePicker();
+    const choices = [];
+    if (m.mine && !m.deleted && Date.now() - new Date(m.at) < 48 * 3600e3) choices.push([t("الحذف لدى الجميع", "Delete for everyone"), "everyone", "dm-red"]);
+    choices.push([t("الحذف لدي", "Delete for me"), "me"], [t("إلغاء", "Cancel"), null]);
+    const answer = ask("🗑", t("حذف الرسالة؟", "Delete message?"), m.deleted ? "" : `“${summary(m).slice(0, 80)}”`, choices);
+    askBox.classList.add("dm-stack");
+    askBox.querySelector(".dm-actions").lastChild.focus();
+    const scope = await answer;
+    askBox.classList.remove("dm-stack");
+    if (scope) remove(m, scope);
   }
 
   // Drop a downloaded attachment that should no longer be shown.
@@ -390,6 +478,47 @@
     }
   }
 
+  // Who reacted, as in WhatsApp: a tab for each emoji and a list of people.
+  document.head.append(el("style", "", `
+  .dm dialog.dm-reacts{width:min(380px,100vw);max-width:100vw;height:min(420px,70vh);padding:0;overflow:hidden}
+  .dm dialog.dm-reacts[open]{display:flex;flex-direction:column}
+  .dm-tabs{display:flex;gap:4px;overflow-x:auto;flex:none;padding:8px 10px 0;border-bottom:1px solid #2a3942}
+  .dm dialog .dm-tabs button{padding:8px 14px;white-space:nowrap;border-bottom:3px solid transparent}
+  .dm dialog .dm-tabs button.on{border-bottom-color:#00a884;color:#00a884;font-weight:700}
+  .dm-people{flex:1;overflow-y:auto}
+  .dm dialog .dm-people button,.dm-people>div{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px;text-align:start}
+  .dm-people .dm-who{flex:1;min-width:0}.dm-emoji{font-size:22px}
+  @media (max-width:600px){.dm dialog.dm-reacts{margin:auto 0 0;width:100vw;border-radius:16px 16px 0 0}}`));
+  const reactBox = el("dialog", "dm-modal dm-reacts");
+  root.append(reactBox);
+  reactBox.onclick = (e) => { if (e.target === reactBox) reactBox.close(); };
+  let shownFor = 0, tab = "";
+  function renderReactors() {
+    if (!reactBox.open) return;
+    const all = meta.reactions?.[shownFor] || [];
+    if (!all.length || msgs.get(shownFor)?.deleted) return reactBox.close();
+    const emojis = [...new Set(all.map((r) => r.emoji))];
+    if (!emojis.includes(tab)) tab = "";
+    const chip = (value, label) => tap(tab === value ? "on" : "", label, () => { tab = value; renderReactors(); });
+    const people = all.filter((r) => !tab || r.emoji === tab).sort((a, b) => b.mine - a.mine).map((r) => {
+      const person = contacts.find((c) => c.id === r.user_id);
+      const name = r.mine ? t("أنت", "You") : r.name || "";
+      const parts = [avatar({ name, avatar_url: person?.avatar_url }),
+        el("span", "dm-who", el("b", "", ...nameLine({ name, role: person?.role })), el("small", "", r.mine ? t("اضغط للإزالة", "Tap to remove") : "")),
+        el("span", "dm-emoji", r.emoji)];
+      if (!r.mine) return el("div", "", ...parts);
+      const id = shownFor, row = tap("", "", () => { reactBox.close(); react(id, null); });
+      row.replaceChildren(...parts);
+      return row;
+    });
+    reactBox.replaceChildren(el("div", "dm-tabs", chip("", `${t("الكل", "All")} ${all.length}`),
+      ...emojis.map((e) => chip(e, `${e} ${all.filter((r) => r.emoji === e).length}`))), el("div", "dm-people", ...people));
+  }
+  function showReactors(id) {
+    closePicker(); shownFor = id; tab = "";
+    reactBox.showModal(); renderReactors();
+  }
+
   function reactable(bubble, m) {
     const id = m.id;
     const add = el("button", "dm-add", "🙂");
@@ -402,7 +531,7 @@
       pill.type = "button";
       pill.title = list.map((r) => `${r.mine ? t("أنت", "You") : r.name} ${r.emoji}`).join("، ");
       pill.setAttribute("aria-label", pill.title);
-      pill.onclick = () => openPicker(m, bubble);
+      pill.onclick = () => showReactors(id);
       bubble.classList.add("reacted");
       bubble.append(pill);
     }
@@ -429,6 +558,27 @@
     bubble.addEventListener("click", (e) => { if (held) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);
     bubble.oncontextmenu = (e) => { e.preventDefault(); cancel(); openPicker(m, bubble); };
     bubble.ondblclick = (e) => { if (!e.target.closest("button,a,.dm-wave")) openPicker(m, bubble); };
+  }
+
+  // As in WhatsApp: avatar and coloured name on the first message of each person's run.
+  document.head.append(el("style", "", `
+  .dm .dm-msg.from{margin-inline-start:38px;max-width:calc(75% - 38px)}
+  .dm .dm-msg.from.first{margin-top:6px}
+  .dm .dm-msg .dm-av{position:absolute;top:0;inset-inline-start:-38px;width:30px;height:30px;font-size:13px;white-space:normal}
+  .dm .dm-msg .dm-av img{width:100%;max-width:none;height:100%}
+  .dm-sender{display:block;font-size:12.5px;font-weight:700;margin-bottom:2px}`));
+  const NAME_COLORS = ["#53bdeb", "#ff8a65", "#a5d64c", "#ffd279", "#d98cff", "#ff72a1", "#4dd0b5", "#8fa8ff"];
+  function addSender(bubble, m, all) {
+    bubble.classList.add("from");
+    const before = all[all.indexOf(m) - 1];
+    if (before && !before.event && before.sender_id === m.sender_id && day(before.at) === day(m.at)) return;
+    bubble.classList.add("first");
+    const person = contacts.find((c) => c.id === m.sender_id);
+    const name = el("b", "dm-sender", ...nameLine({ name: m.sender, role: person?.role }));
+    name.style.color = NAME_COLORS[(m.sender_id || 0) % NAME_COLORS.length];
+    const face = avatar({ name: m.sender, avatar_url: person?.avatar_url });
+    face.setAttribute("aria-hidden", "true");
+    bubble.prepend(face, name);
   }
 
   function drawThread(force) {
@@ -468,7 +618,7 @@
         };
         bubble.append(q);
       }
-      if (!m.mine && m.sender) bubble.prepend(el("b", "dm-role", m.sender), "\n");
+      if (peer < 0 && !m.mine && m.sender) addSender(bubble, m, all);
       bubble.append(m.deleted ? el("span", "dm-gone", goneText()) : content(m),
         el("small", "", (m.edited && !m.deleted ? t("معدلة ", "Edited ") : "") + time(m.at) + " ", el("span", read ? "dm-read" : "", m.deleted ? "" : tick)));
       if (m.id) bubble.dataset.id = m.id;
@@ -476,6 +626,7 @@
       if (m.id) reactable(bubble, m);
       nodes.push(bubble);
     });
+    renderReactors();
     body.replaceChildren(...(nodes.length ? nodes : [el("p", "dm-empty", t("ابدأ المحادثة 👋", "Say hello 👋"))]));
     if (bottom || force) body.scrollTop = body.scrollHeight;
   }
@@ -483,7 +634,7 @@
   function openChat(id) {
     abort();
     if (peer) drafts[peer] = input.value;
-    if (creating) creating = false;
+    creating = false;
     peer = id; msgs = new Map(); pending = []; cursor = 0; meta = {}; sig = ""; older = false; threadBusy = false;
     input.value = drafts[id] || "";
     root.classList.add("chatting");
@@ -636,7 +787,7 @@
   picker.onchange = () => { if (picker.files[0] && peer && peer === pickedFor) openCompose(picker.files[0]); picker.value = ""; };
 
   function resetMic() { recorder = null; micBtn.replaceChildren(micIcon()); micBtn.classList.remove("dm-rec"); cancelBtn.hidden = true; labels(); }
-  function abort() { closePicker(); endMode(); closeCompose(); stopRecording(); }
+  function abort() { reactBox.close(); askBox.close(); modal.close(); closePicker(); endMode(); closeCompose(); stopRecording(); }
   function stopRecording() { playing?.pause(); if (recorder) { recorder.discard = true; recorder.stop(); resetMic(); } }
   cancelBtn.onclick = stopRecording;
   micBtn.onclick = async () => {
@@ -700,7 +851,11 @@
   const toast = el("button", "dm-toast");
   toast.type = "button"; toast.hidden = true; toast.setAttribute("aria-live", "polite");
   document.body.append(toast);
-  const reacted = (r) => `${t("تفاعل بـ", "Reacted")} ${r.emoji} ${t("على:", "to:")} "${r.body.slice(0, 40)}"`;
+  // Group reactions carry the member's name: "Sara reacted with ❤️ to: …".
+  const reacted = (r) => {
+    const who = r.name ? nameLine({ name: r.name, role: contacts.find((c) => c.id === r.user_id)?.role }).map((x) => x.textContent ?? x).join("") + " " : "";
+    return `${who}${r.name ? t("تفاعل بـ", "reacted with") : t("تفاعل بـ", "Reacted")} ${r.emoji} ${t("على:", "to:")} "${r.body.slice(0, 40)}"`;
+  };
   let seen = null, seenReactions = null, toastTimer;
   function announce() {
     const fresh = seen && contacts.find((c) => c.unread && c.last && !c.last.mine && c.last.id > (seen[c.id] || 0));
@@ -721,7 +876,7 @@
     root.classList.toggle("inline", !!host);
     (host || document.body).append(root);
     root.hidden = false;
-    sig = ""; drawList(); drawThread(); pollList(); pollThread();
+    sig = ""; rowStamps.clear(); drawList(); drawThread(); pollList(); pollThread();
   }
 
   fab.onclick = () => show(null);
