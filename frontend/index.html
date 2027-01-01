@@ -44,18 +44,18 @@
       }
     </script>
     <title>Pharmacy Management Software for Pharmacists | Pharmora</title>
-    <link rel="stylesheet" href="./styles.css?v=41" />
+    <link rel="stylesheet" href="./styles.css?v=42" />
     <script src="./api-config.js?v=2" defer></script>
     <script src="./qr-auth-bundle.js?v=3" defer></script>
     <script src="./form-data-bundle.js?v=3" defer></script>
     <script src="./locales-west.js?v=2" defer></script><script src="./locales-east.js?v=2" defer></script><script src="./locales-south.js?v=2" defer></script><script src="./locales-other.js?v=2" defer></script><script src="./page-controller.js?v=3" defer></script>
     <script src="./code128.js?v=1" defer></script>
-    <script src="./medicine-inventory.js?v=2" defer></script>
+    <script src="./medicine-inventory.js?v=3" defer></script>
     <script src="./pharmacist-sidebar.js?v=6" defer></script>
-    <script src="./staff-shell.js?v=5" defer></script>
-    <script src="./app.js?v=64" defer></script>
-    <script src="./staff-permissions.js?v=4" defer></script>
-<script src="./chat.js?v=19" defer></script>
+    <script src="./staff-shell.js?v=6" defer></script>
+    <script src="./app.js?v=65" defer></script>
+    <script src="./staff-permissions.js?v=5" defer></script>
+<script src="./chat.js?v=20" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -863,9 +863,23 @@
                   <div class="barcode-flags"></div>
                   <dl class="barcode-details"></dl>
                 </div>
+                <p class="barcode-export-status" role="status" aria-live="polite"></p>
                 <div class="medicine-dialog-actions">
                   <button type="button" class="button button-outline" data-dialog-close data-i18n="medicineClose">Close</button>
+                  <button type="button" class="button button-outline barcode-view" data-i18n="medicineBarcodeView">View</button>
+                  <button type="button" class="button button-outline barcode-download barcode-download-png" data-i18n="medicineBarcodeDownloadPng">Download PNG</button>
+                  <button type="button" class="button button-outline barcode-download barcode-download-pdf" data-i18n="medicineBarcodeDownloadPdf">Download PDF</button>
                   <button type="button" class="button button-primary barcode-print" data-i18n="medicinePrintLabel">Print label</button>
+                </div>
+              </dialog>
+
+              <dialog class="medicine-dialog barcode-preview-dialog" id="medicine-barcode-preview-dialog" aria-labelledby="medicine-barcode-preview-title">
+                <p class="panel-kicker" data-i18n="medicineBarcodePreviewTitle">Barcode preview</p>
+                <h3 class="barcode-preview-name" id="medicine-barcode-preview-title" dir="auto"></h3>
+                <div class="barcode-preview-graphic"></div>
+                <p class="barcode-preview-code" dir="ltr"></p>
+                <div class="medicine-dialog-actions">
+                  <button type="button" class="button button-outline" data-dialog-close data-i18n="medicineClose">Close</button>
                 </div>
               </dialog>
 

@@ -72,6 +72,63 @@ async function downloadStaffReportPdf(html, filename) {
   }
 }
 
+async function renderExportCanvas(element) {
+  if (!(element instanceof HTMLElement)) throw new Error("The barcode label is unavailable.");
+  await document.fonts?.ready;
+  const canvas = await html2canvas(element, {
+    backgroundColor: "#fff",
+    logging: false,
+    scale: 3,
+    useCORS: false
+  });
+  if (!canvas.width || !canvas.height) throw new Error("The barcode label has no printable content.");
+  return canvas;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function downloadBarcodePng(element, filename) {
+  const canvas = await renderExportCanvas(element);
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob((image) => {
+      if (image) resolve(image);
+      else reject(new Error("The barcode image could not be encoded."));
+    }, "image/png");
+  });
+  downloadBlob(blob, filename);
+}
+
+async function downloadBarcodePdf(element, filename, medicineName) {
+  const canvas = await renderExportCanvas(element);
+  const pageWidth = 80;
+  const margin = 3;
+  const imageWidth = pageWidth - margin * 2;
+  const imageHeight = canvas.height / canvas.width * imageWidth;
+  const pageHeight = imageHeight + margin * 2;
+  const pdf = new jsPDF({
+    // Preserve the roll's 80 mm width; portrait swaps the custom dimensions in jsPDF.
+    orientation: "landscape",
+    unit: "mm",
+    format: [pageWidth, pageHeight],
+    compress: true
+  });
+  pdf.setProperties({ title: medicineName, subject: "Pharmacy barcode label" });
+  pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, margin, imageWidth, imageHeight, undefined, "FAST");
+  await pdf.save(filename, { returnPromise: true });
+}
+
 window.pharmoraStaffReportPdf = Object.freeze({
-  download: downloadStaffReportPdf
+  download: downloadStaffReportPdf,
+  downloadBarcodePng,
+  downloadBarcodePdf
 });

@@ -13,6 +13,7 @@
     menu: ["القائمة", "Menu"], grpMain: ["عملي", "My work"], grpActivity: ["النشاط", "Activity"], grpAccount: ["الحساب", "Account"],
     overview: ["نظرة عامة", "Overview"], attendance: ["حضوري", "My attendance"], notifications: ["الإشعارات", "Notifications"], account: ["حسابي", "My account"],
     signout: ["تسجيل الخروج", "Sign out"], role: ["موظف صيدلية", "Pharmacy staff"],
+    pos: ["نقطة البيع", "Point of sale"],
     gm: ["صباح الخير", "Good morning"], ga: ["نهارك سعيد", "Good afternoon"], ge: ["مساء الخير", "Good evening"],
     sub_overview: ["ملخص يومك وأدائك هذا الشهر", "Your day and your month at a glance"],
     sub_attendance: ["ساعات العمل وأيام الحضور", "Work hours and attendance days"],
@@ -63,6 +64,7 @@
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     logout: '<path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+    pos: '<path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
     zoomIn: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>', zoomOut: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>', check: '<path d="M4 12l5 5L20 6"/>'
@@ -70,8 +72,8 @@
   const ico = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
   const PAGES = { overview: "home", attendance: "clock", notifications: "bell", account: "user", inventory: "box", messages: "mail" };
-  // Sidebar pages that appear only when the pharmacist grants the permission.
-  const TOOLS = { inventory: "medicines.view", messages: "messages.send" };
+  // Sidebar tools appear only when the matching permission is granted.
+  const TOOLS = { inventory: "medicines.view", pos: "pos.sell", messages: "messages.send" };
   const allowed = (p) => !TOOLS[p] || !!S.perms?.includes(TOOLS[p]);
   const route = () => { const h = location.hash.replace(/^#\/?/, ""); return PAGES[h] ? h : null; };
 
@@ -176,7 +178,13 @@
   /* ---------- builders ---------- */
   function buildSide() {
     side.dir = ar() ? "rtl" : "ltr";
-    const link = (p, badge) => `<a class="pp-link" href="#/${p}" data-p="${p}">${ico(PAGES[p])}<span>${t(p)}</span>${badge ? `<em class="pp-badge sp-b" data-b="${p}" hidden></em>` : ""}</a>`;
+    const locale = location.pathname.match(/^\/([a-z]{2})(?:\/|$)/)?.[1] || (ar() ? "ar" : "en");
+    const link = (p, badge) => {
+      const isPos = p === "pos";
+      const href = isPos ? `/${locale}/pos.html` : `#/${p}`;
+      const page = isPos ? "" : `data-p="${p}"`;
+      return `<a class="pp-link" href="${href}" ${page}>${ico(isPos ? "pos" : PAGES[p])}<span>${t(p)}</span>${badge ? `<em class="pp-badge sp-b" data-b="${p}" hidden></em>` : ""}</a>`;
+    };
     side.innerHTML = `
       <div class="pp-brand"><img data-brand src="${abs(S.brand) || PH_PHARM}" alt=""><div><b>Pharmora</b><small data-pname>${esc(S.pharm)}</small></div></div>
       <nav aria-label="${esc(t("menu"))}">

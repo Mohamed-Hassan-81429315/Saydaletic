@@ -197,10 +197,6 @@
   }
 
   // Called by staff-shell.js to draw the "inventory" and "messages" sidebar pages.
-  if (sessionStorage.getItem("habbaty_api_token")) {
-    document.body.append(el("a", { href: "./pos.html", textContent: "🧾 POS", style: "position:fixed;bottom:16px;left:16px;z-index:999;padding:12px 18px;border-radius:24px;background:#1f9d6a;color:#fff;font-weight:700" }));
-  }
-
   window.pharmoraStaffTools = {
     render(page, host, pharmacyId, permissions) {
       const content = el("div"), status = el("p", { role: "status" });

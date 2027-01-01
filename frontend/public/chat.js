@@ -61,7 +61,18 @@
   .dm-msg{max-width:75%;padding:6px 9px;border-radius:8px;background:#202c33;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
   .dm-msg.mine{align-self:flex-end;background:#005c4b}.dm-msg small{text-align:end;font-size:11px}.dm-read{color:#53bdeb}
   .dm-day{align-self:center;background:#182229;border-radius:8px;padding:3px 10px;font-size:12px;color:#8696a0}
-  .dm footer{display:flex;gap:8px;padding:10px;background:#202c33}.dm textarea{flex:1;resize:none;max-height:120px}
+  .dm footer{display:flex;align-items:center;gap:8px;padding:8px;background:#111b21}
+  .dm-composer{position:relative;display:flex;align-items:center;gap:3px;flex:1;min-width:0;min-height:46px;padding:4px 7px;border-radius:28px;background:#2a3942}
+  .dm .dm-composer>button{display:grid;place-items:center;flex:none;width:38px;height:38px;padding:0;border-radius:50%;color:#aebac1;font-size:20px}
+  .dm .dm-composer>button[hidden]{display:none}
+  .dm .dm-composer>button:hover{background:#3b4a54}
+  .dm .dm-composer .dm-send{background:#00a884;color:#111b21}
+  .dm .dm-composer .dm-send:hover{background:#06cf9c}
+  .dm .dm-composer textarea{box-sizing:border-box;flex:1;min-width:0;min-height:40px;max-height:120px;resize:none;padding:9px 6px;border:0;border-radius:0;background:transparent}
+  .dm-compose-emojis[hidden]{display:none!important}
+  .dm-compose-emojis{position:absolute;bottom:calc(100% + 10px);inset-inline-start:4px;display:grid;grid-template-columns:repeat(6,38px);gap:2px;max-width:min(94vw,250px);padding:6px;border-radius:14px;background:#233138;box-shadow:0 6px 20px #0009}
+  .dm .dm-compose-emojis button{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;font-size:21px}
+  .dm .dm-cancel{flex:none;padding:6px;color:#f15c6d}
   .dm-empty{margin:auto;color:#8696a0;text-align:center;padding:20px}.dm .dm-back{display:none}
   .dm.inline{position:relative}.dm .dm-x{position:absolute;top:14px;inset-inline-end:12px;z-index:2;font-size:18px;padding:4px 8px}
   .dm main header{padding-inline-end:52px}.dm footer{align-items:center}.dm footer button{padding:6px}.dm .dm-rec{color:#f15c6d}.dm footer [hidden]{display:none}
@@ -72,6 +83,8 @@
   .dm-compose{position:absolute;inset:60px 0 0;z-index:3;display:flex;flex-direction:column;gap:12px;padding:16px;background:#0b141a}.dm-compose[hidden]{display:none}
   .dm-preview{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;overflow-wrap:anywhere}
   .dm-preview img{max-width:100%;max-height:100%;min-height:0;object-fit:contain}.dm-caption{display:flex;gap:8px}.dm-caption input{flex:1;min-width:0}
+  .dm .dm-caption .dm-send{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;background:#00a884;color:#111b21}
+  .dm .dm-caption .dm-send:hover{background:#06cf9c}
   .dm-msg audio,.dm-msg img{display:block;max-width:260px;width:100%}.dm-msg a{color:#53bdeb}
   .dm-msg{position:relative}.dm-msg.reacted{margin-bottom:18px}
   .dm .dm-add{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:calc(100% + 6px);width:28px;height:28px;border-radius:50%;background:#202c33;opacity:0;padding:0;line-height:28px;white-space:normal}
@@ -96,9 +109,14 @@
 
   const fab = el("button", "dm-fab"), title = el("h3"), search = el("input"), list = el("div", "dm-list");
   const closeBtn = el("button", "", "✕"), back = el("button", "dm-back", "←"), head = el("div", "dm-info");
-  const body = el("div", "dm-body"), input = el("textarea"), sendBtn = el("button", "", "➤"), attachBtn = el("button", "", "📎"), micBtn = el("button", "", micIcon()), cancelBtn = el("button", "", "🗑"), picker = el("input");
-  const foot = el("footer", "", attachBtn, micBtn, cancelBtn, input, sendBtn, picker);
-  attachBtn.type = micBtn.type = cancelBtn.type = "button"; picker.type = "file"; picker.hidden = cancelBtn.hidden = true;
+  const body = el("div", "dm-body"), input = el("textarea"), sendBtn = el("button", "dm-send", "➤"),
+    attachBtn = el("button", "dm-attach", "📎"), emojiBtn = el("button", "dm-emoji", "🙂"),
+    micBtn = el("button", "dm-mic", micIcon()), cancelBtn = el("button", "dm-cancel", "🗑"),
+    picker = el("input"), emojiMenu = el("div", "dm-compose-emojis");
+  const composer = el("div", "dm-composer", attachBtn, emojiBtn, input, micBtn, sendBtn, picker, emojiMenu);
+  const foot = el("footer", "", composer, cancelBtn);
+  attachBtn.type = emojiBtn.type = micBtn.type = cancelBtn.type = sendBtn.type = "button";
+  picker.type = "file"; picker.hidden = cancelBtn.hidden = sendBtn.hidden = emojiMenu.hidden = true;
   picker.accept = "image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt";
   const root = el("div", "dm", el("aside", "", el("header", "", title), search, list),
     el("main", "", el("header", "", back, head), body, foot), closeBtn);
@@ -107,6 +125,31 @@
   search.type = "search"; input.rows = 1; input.maxLength = 5000;
   fab.hidden = root.hidden = true;
   document.body.append(fab, root);
+
+  function updateComposer() {
+    const hasText = !!input.value.trim();
+    const recording = !!recorder;
+    sendBtn.hidden = !hasText || recording;
+    micBtn.hidden = !!editing || (hasText && !recording);
+    attachBtn.hidden = emojiBtn.hidden = !!editing || recording;
+    input.disabled = recording;
+  }
+
+  const composeEmojis = ["😀", "😂", "😍", "🥰", "😊", "😎", "👍", "🙏", "❤️", "🎉", "🔥", "✅"];
+  emojiMenu.replaceChildren(...composeEmojis.map((emoji) => {
+    const choice = el("button", "", emoji);
+    choice.type = "button";
+    choice.setAttribute("aria-label", emoji);
+    choice.onclick = () => {
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? start;
+      input.setRangeText(emoji, start, end, "end");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+      emojiMenu.hidden = true;
+    };
+    return choice;
+  }));
 
   const isOpen = () => root.isConnected && !root.hidden;
   const loggedIn = () => !!token() && [...document.querySelectorAll(".staff-manager, .staff-signed-in, [data-pp-page]")]
@@ -136,6 +179,8 @@
     input.placeholder = t("اكتب رسالة", "Type a message");
     const name = (b, text) => { b.title = text; b.setAttribute("aria-label", text); };
     name(attachBtn, t("إرفاق ملف", "Attach file")); name(cancelBtn, t("إلغاء التسجيل", "Cancel recording"));
+    name(emojiBtn, t("إدراج رمز تعبيري", "Insert emoji"));
+    name(sendBtn, t("إرسال", "Send"));
     name(micBtn, recorder ? t("إيقاف وإرسال", "Stop and send") : t("تسجيل رسالة صوتية", "Record voice message"));
     name(closeBtn, t("إغلاق", "Close"));
     root.dir = ar() ? "rtl" : "ltr";
@@ -147,6 +192,7 @@
     const next = allowed && total ? `(${count}) ${base}` : base;
     if (document.title !== next) document.title = next;
     if (!allowed || !loggedIn()) toast.hidden = true;
+    updateComposer();
   }
 
   function drawList() {
@@ -445,12 +491,12 @@
   function endMode() {
     if (editing) input.value = stash;
     replyTo = editing = null; bar.hidden = true;
-    attachBtn.hidden = micBtn.hidden = false;
+    updateComposer();
   }
   function startReply(m) { endMode(); replyTo = asQuote(m); showBar("", replyTo); input.focus(); }
   function startEdit(m) {
     abort(); stash = input.value; editing = m; input.value = m.body;
-    attachBtn.hidden = micBtn.hidden = true;
+    updateComposer();
     showBar(t("تعديل الرسالة", "Edit message"), asQuote(m)); input.focus();
   }
   async function saveEdit(text) {
@@ -637,6 +683,7 @@
     creating = false;
     peer = id; msgs = new Map(); pending = []; cursor = 0; meta = {}; sig = ""; older = false; threadBusy = false;
     input.value = drafts[id] || "";
+    updateComposer();
     root.classList.add("chatting");
     body.replaceChildren();
     drawList(); drawThread(); pollThread(); input.focus();
@@ -721,7 +768,7 @@
   }
 
   // Preview of the chosen file with an optional message, shown before sending.
-  const preview = el("div", "dm-preview"), caption = el("input"), okBtn = el("button", "", "➤"), noBtn = el("button", "", "✕");
+  const preview = el("div", "dm-preview"), caption = el("input"), okBtn = el("button", "dm-send", "➤"), noBtn = el("button", "", "✕");
   const compose = el("div", "dm-compose", preview, el("div", "dm-caption", noBtn, caption, okBtn));
   okBtn.type = noBtn.type = "button"; caption.maxLength = 5000; compose.hidden = true;
   body.parentNode.append(compose);
@@ -787,7 +834,7 @@
   picker.onchange = () => { if (picker.files[0] && peer && peer === pickedFor) openCompose(picker.files[0]); picker.value = ""; };
 
   function resetMic() { recorder = null; micBtn.replaceChildren(micIcon()); micBtn.classList.remove("dm-rec"); cancelBtn.hidden = true; labels(); }
-  function abort() { reactBox.close(); askBox.close(); modal.close(); closePicker(); endMode(); closeCompose(); stopRecording(); }
+  function abort() { reactBox.close(); askBox.close(); modal.close(); closePicker(); emojiMenu.hidden = true; endMode(); closeCompose(); stopRecording(); }
   function stopRecording() { playing?.pause(); if (recorder) { recorder.discard = true; recorder.stop(); resetMic(); } }
   cancelBtn.onclick = stopRecording;
   micBtn.onclick = async () => {
@@ -824,6 +871,7 @@
     const m = { mine: true, body: text, reply: replyTo, at: new Date().toISOString() };
     endMode();
     pending.push(m); input.value = ""; drafts[peer] = ""; typedAt = 0;
+    emojiMenu.hidden = true; updateComposer();
     drawThread(true); deliver(m);
   }
 
@@ -886,13 +934,21 @@
   sendBtn.onclick = submit;
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } };
   input.oninput = () => {
+    updateComposer();
     if (peer > 0 && !editing && input.value && Date.now() - typedAt > 3000) { typedAt = Date.now(); api(`/chat/${peer}/typing`, null, "POST").catch(() => {}); }
+  };
+  emojiBtn.onclick = () => {
+    emojiMenu.hidden = !emojiMenu.hidden;
+    if (!emojiMenu.hidden) closePicker();
   };
 
   root.append(picks);
   body.parentNode.insertBefore(bar, foot);
-  document.addEventListener("pointerdown", (e) => { if (!picks.contains(e.target)) closePicker(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePicker(); endMode(); } });
+  document.addEventListener("pointerdown", (e) => {
+    if (!picks.contains(e.target)) closePicker();
+    if (!composer.contains(e.target)) emojiMenu.hidden = true;
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePicker(); emojiMenu.hidden = true; endMode(); } });
   body.addEventListener("scroll", closePicker);
 
   // The staff sidebar "messages" page now shows the chat.

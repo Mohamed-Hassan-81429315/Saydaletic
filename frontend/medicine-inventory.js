@@ -29,6 +29,7 @@
     bound: false
   };
   let ctx = null;
+  let activeBarcodeMedicine = null;
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const t = (key, values = {}) => Object.entries(values).reduce(
@@ -230,6 +231,8 @@
     const dialog = $("#medicine-barcode-dialog");
     if (!dialog) return;
 
+    activeBarcodeMedicine = medicine;
+    setBarcodeExportStatus("");
     $(".barcode-title", dialog).textContent = medicine.name;
     const graphic = $(".barcode-graphic", dialog);
     graphic.replaceChildren();
@@ -265,6 +268,84 @@
     });
 
     if (!dialog.open) dialog.showModal();
+  }
+
+  function setBarcodeExportStatus(message, isError = false) {
+    const status = $(".barcode-export-status");
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle("is-error", isError);
+  }
+
+  function barcodeFilename(medicine, extension) {
+    const safeName = Array.from(
+      String(medicine.name || "").normalize("NFKC")
+        .replace(/[\/\\:*?"<>|\u0000-\u001f\u007f]/g, " ")
+        .replace(/\s+/g, " ")
+        .replace(/[. ]+$/g, "")
+        .trim()
+    ).slice(0, 100).join("");
+    return `${safeName || "medicine"}-barcode.${extension}`;
+  }
+
+  function createBarcodeExportLabel() {
+    const dialog = $("#medicine-barcode-dialog");
+    const graphic = $(".barcode-graphic", dialog);
+    if (!activeBarcodeMedicine || !graphic?.querySelector("svg")) {
+      throw new Error(t("medicineBarcodeUnsupported"));
+    }
+
+    const label = document.createElement("div");
+    label.className = "barcode-export-label";
+    [".barcode-title", ".barcode-graphic", ".barcode-code"].forEach((selector) => {
+      const node = $(selector, dialog).cloneNode(true);
+      node.removeAttribute("id");
+      label.append(node);
+    });
+    document.body.append(label);
+    return label;
+  }
+
+  function viewBarcodeLabel() {
+    const previewDialog = $("#medicine-barcode-preview-dialog");
+    const labelDialog = $("#medicine-barcode-dialog");
+    const svg = $(".barcode-graphic svg", labelDialog);
+    if (!activeBarcodeMedicine || !svg) {
+      setBarcodeExportStatus(t("medicineBarcodeUnsupported"), true);
+      return;
+    }
+
+    $(".barcode-preview-name", previewDialog).textContent = activeBarcodeMedicine.name;
+    $(".barcode-preview-graphic", previewDialog).replaceChildren(svg.cloneNode(true));
+    $(".barcode-preview-code", previewDialog).textContent = activeBarcodeMedicine.barcode || "";
+    if (!previewDialog.open) previewDialog.showModal();
+  }
+
+  async function downloadBarcodeLabel(format) {
+    const dialog = $("#medicine-barcode-dialog");
+    const medicine = activeBarcodeMedicine;
+    const buttons = dialog.querySelectorAll(".barcode-download");
+    buttons.forEach((button) => { button.disabled = true; });
+    setBarcodeExportStatus(t("medicineBarcodeExportPreparing"));
+
+    let label;
+    try {
+      label = createBarcodeExportLabel();
+      const renderer = await window.pharmoraLoadStaffReportPdfRenderer();
+      const filename = barcodeFilename(medicine, format);
+      if (format === "png") await renderer.downloadBarcodePng(label, filename);
+      else await renderer.downloadBarcodePdf(label, filename, medicine.name);
+      setBarcodeExportStatus(t("medicineBarcodeExported", { filename }));
+    } catch (error) {
+      console.error("Medicine barcode export failed.", error);
+      setBarcodeExportStatus(
+        `${t("medicineBarcodeExportFailed")} ${error.message || ""}`.trim(),
+        true
+      );
+    } finally {
+      label?.remove();
+      buttons.forEach((button) => { button.disabled = false; });
+    }
   }
 
   function printBarcodeLabel() {
@@ -495,6 +576,9 @@
     $(".medicine-edit-form")?.addEventListener("submit", submitEdit);
     $(".medicine-delete-confirm")?.addEventListener("click", confirmDelete);
     $(".barcode-print")?.addEventListener("click", printBarcodeLabel);
+    $(".barcode-view")?.addEventListener("click", viewBarcodeLabel);
+    $(".barcode-download-png")?.addEventListener("click", () => downloadBarcodeLabel("png"));
+    $(".barcode-download-pdf")?.addEventListener("click", () => downloadBarcodeLabel("pdf"));
     document.querySelectorAll(".medicine-dialog [data-dialog-close]").forEach((button) => {
       button.addEventListener("click", () => button.closest("dialog").close());
     });

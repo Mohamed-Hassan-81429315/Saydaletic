@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Reuses the schema/users seeded by PharmacyInventoryApiTest::setUp().
@@ -86,6 +88,148 @@ class MedicineManagementApiTest extends PharmacyInventoryApiTest
         $this->withToken($this->pharmacistToken)
             ->getJson("/api/v1/pharmacies/{$this->pharmacyId}/inventory/lookup?barcode=missing")
             ->assertNotFound();
+    }
+
+    public function test_pos_barcode_lookup_uses_sales_permission_and_hides_cost_data(): void
+    {
+        $this->seedMedicine($this->pharmacyId, [
+            'name' => 'POS scanned medicine',
+            'barcode' => 'POS-ONLY-622',
+            'purchase_price' => 7.25,
+            'supplier' => 'Private supplier',
+        ]);
+        $staffId = DB::table('users')->insertGetId([
+            'name' => 'POS Staff',
+            'email' => 'pos-staff@example.test',
+            'phone' => '+15550000501',
+            'password' => 'x',
+            'role' => 'staff',
+        ]);
+        DB::table('pharmacy_staff')->insert([
+            'user_id' => $staffId,
+            'pharmacy_id' => $this->pharmacyId,
+            'created_at' => now(),
+        ]);
+        DB::table('api_tokens')->insert([
+            'user_id' => $staffId,
+            'token_hash' => hash('sha256', 'pos-lookup-token'),
+            'name' => 'test',
+            'expires_at' => now()->addDay(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $url = "/api/v1/pharmacies/{$this->pharmacyId}/pos/inventory/lookup?barcode=POS-ONLY-622";
+
+        $this->withToken('pos-lookup-token')->getJson($url)->assertForbidden();
+
+        DB::table('staff_permissions')->insert([
+            'user_id' => $staffId,
+            'permission' => 'pos.sell',
+            'granted_by' => null,
+            'created_at' => now(),
+        ]);
+
+        $this->withToken('pos-lookup-token')
+            ->getJson($url)
+            ->assertOk()
+            ->assertJsonPath('data.name', 'POS scanned medicine')
+            ->assertJsonPath('data.selling_price', 15)
+            ->assertJsonMissingPath('data.purchase_price')
+            ->assertJsonMissingPath('data.supplier');
+    }
+
+    public function test_multi_item_invoice_preserves_entry_order_and_is_visible_only_with_sales_view(): void
+    {
+        Schema::create('sales', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->unsignedBigInteger('cashier_id')->nullable();
+            $table->string('client_ref', 64);
+            $table->string('payment_method', 10);
+            $table->decimal('subtotal', 12, 2);
+            $table->decimal('discount', 12, 2);
+            $table->decimal('total', 12, 2);
+            $table->decimal('paid', 12, 2);
+            $table->timestamp('refunded_at')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('sale_items', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('sale_id');
+            $table->unsignedBigInteger('medicine_id');
+            $table->string('name', 160);
+            $table->string('barcode', 64);
+            $table->unsignedInteger('quantity');
+            $table->decimal('unit_price', 10, 2);
+        });
+
+        $this->seedMedicine($this->pharmacyId, ['name' => 'First entered', 'barcode' => 'ORDER-1']);
+        $this->seedMedicine($this->pharmacyId, ['name' => 'Second entered', 'barcode' => 'ORDER-2']);
+        $staffId = DB::table('users')->insertGetId([
+            'name' => 'Invoice Staff',
+            'email' => 'invoice-staff@example.test',
+            'phone' => '+15550000502',
+            'password' => 'x',
+            'role' => 'staff',
+        ]);
+        DB::table('pharmacy_staff')->insert([
+            'user_id' => $staffId,
+            'pharmacy_id' => $this->pharmacyId,
+            'created_at' => now(),
+        ]);
+        DB::table('api_tokens')->insert([
+            'user_id' => $staffId,
+            'token_hash' => hash('sha256', 'invoice-staff-token'),
+            'name' => 'test',
+            'expires_at' => now()->addDay(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('staff_permissions')->insert([
+            'user_id' => $staffId,
+            'permission' => 'pos.sell',
+            'created_at' => now(),
+        ]);
+
+        $salesUrl = "/api/v1/pharmacies/{$this->pharmacyId}/sales";
+        $response = $this->withToken('invoice-staff-token')->postJson($salesUrl, [
+            'client_ref' => 'ordered-invoice-test',
+            'payment_method' => 'cash',
+            'paid' => 30,
+            'items' => [
+                ['barcode' => 'ORDER-2', 'quantity' => 1],
+                ['barcode' => 'ORDER-1', 'quantity' => 1],
+            ],
+        ])->assertCreated()
+            ->assertJsonCount(2, 'data.items')
+            ->assertJsonPath('data.items.0.barcode', 'ORDER-2')
+            ->assertJsonPath('data.items.1.barcode', 'ORDER-1');
+
+        $saleId = $response->json('data.sale.id');
+        $this->assertSame(1, DB::table('sales')->count());
+        $this->assertSame(2, DB::table('sale_items')->where('sale_id', $saleId)->count());
+        $this->withToken('invoice-staff-token')->getJson("{$salesUrl}/{$saleId}")->assertForbidden();
+        $this->withToken('invoice-staff-token')->getJson($salesUrl)->assertForbidden();
+
+        DB::table('staff_permissions')->insert([
+            'user_id' => $staffId,
+            'permission' => 'sales.view',
+            'created_at' => now(),
+        ]);
+
+        $this->withToken('invoice-staff-token')
+            ->getJson("{$salesUrl}/{$saleId}")
+            ->assertOk()
+            ->assertJsonPath('data.items.0.barcode', 'ORDER-2')
+            ->assertJsonPath('data.items.1.barcode', 'ORDER-1');
+        $this->withToken('invoice-staff-token')
+            ->getJson($salesUrl)
+            ->assertOk()
+            ->assertJsonCount(1, 'data.sales');
+        $this->withToken($this->pharmacistToken)
+            ->getJson("{$salesUrl}/{$saleId}")
+            ->assertOk()
+            ->assertJsonPath('data.items.0.barcode', 'ORDER-2');
     }
 
     public function test_medicine_can_be_edited_and_stale_edits_conflict(): void

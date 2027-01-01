@@ -12,7 +12,13 @@
       pharmacyLabel: "Pharmacy location", loading: "Loading pharmacies…", currentSale: "CURRENT SALE",
       cartTitle: "Cart", clearCart: "Clear cart", scanLabel: "Barcode or product code",
       scanPlaceholder: "Scan or enter a barcode", camera: "Use camera", stopCamera: "Stop camera",
-      scanHint: "Scan a barcode and press Enter to add the product.", cameraLabel: "Camera barcode preview",
+      cameraSelect: "Select camera", cameraOption: "Camera {number}",
+      scanHint: "Center the barcode in frame. The camera closes after it reads a code.",
+      cameraLabel: "Camera barcode preview",
+      cameraPermission: "Allow camera access in your browser, then try again.",
+      cameraNotFound: "No camera was found on this device.", cameraBusy: "The camera is busy in another app.",
+      cameraError: "The camera could not start. Check browser permissions and try again.",
+      pharmacyAccess: "You do not have permission to sell from this pharmacy. Select another pharmacy or contact your manager.",
       emptyTitle: "Your cart is ready", emptySubtitle: "Scan a product to start a new sale.",
       cartCaption: "Products in the current sale", product: "Product", unitPrice: "Unit price",
       quantity: "Quantity", lineTotal: "Line total", actions: "Actions", stockLeft: "In stock: {count}",
@@ -21,18 +27,19 @@
       paymentMethod: "Payment method", cash: "Cash", card: "Card", amountReceived: "Amount received",
       enterAmount: "Enter the amount received.", amountCovered: "Amount received covers the total.", change: "Change", prescriptionChecked: "Prescription reviewed and verified",
       completeSale: "Complete sale", checkoutNote: "Check the items and payment details before completing this transaction.",
-      activity: "ACTIVITY", todaySales: "Today’s sales", loadSales: "View sales", hideSales: "Hide sales",
-      totalToday: "Net sales today", sale: "Sale", payment: "Payment", date: "Date", action: "Action",
-      refund: "Refund", refunded: "Refunded", noSales: "No sales have been recorded today.",
+      activity: "ACTIVITY", salesHistory: "Sales & invoices", loadSales: "View invoices", hideSales: "Hide invoices",
+      totalToday: "Net sales today", sale: "Invoice", payment: "Payment", date: "Date", action: "Action",
+      order: "No.", viewInvoice: "View invoice", refund: "Refund", refunded: "Refunded", noSales: "No invoices have been recorded.",
       footerNote: "For authorized pharmacy staff only.", authRequired: "Your session has expired. Please sign in again.",
-      noPharmacies: "No pharmacy locations are available for this account.", added: "Added: {name}",
+      noPharmacies: "No pharmacy locations are available for this account.",
+      itemAddedAnnouncement: "Added {name}, item {order}, quantity {quantity}.",
       expired: "{name} is expired.", stockLimit: "Only {count} of {name} are in stock.",
       invalidDiscount: "Discount must be between 0 and 100%.", amountTooLow: "Received amount is less than the total due.",
       selectPharmacy: "Select a pharmacy location first.", cartCleared: "Cart cleared.",
       saleComplete: "Sale completed successfully.", lowStock: "Low stock: {items}",
-      refundPrompt: "Refund sale #{id}? This will restore the items to inventory.",
-      saleReceipt: "Sale receipt", receiptNumber: "Receipt #{id}", quantityShort: "Qty",
-      paid: "Paid", print: "Print receipt", cashOption: "Cash", cardOption: "Card",
+      refundPrompt: "Refund invoice #{id}? This will restore the items to inventory.",
+      saleReceipt: "Invoice", receiptNumber: "Invoice #{id}", quantityShort: "Qty",
+      paid: "Paid", print: "Print invoice", cashOption: "Cash", cardOption: "Card",
       emptySearch: "No products in this sale.", refundDone: "Sale refunded successfully.",
       saleDate: "Date", cameraUnsupported: "Camera scanning is not available in this browser.",
     },
@@ -43,7 +50,13 @@
       pharmacyLabel: "موقع الصيدلية", loading: "جارٍ تحميل الصيدليات…", currentSale: "عملية البيع الحالية",
       cartTitle: "السلة", clearCart: "إفراغ السلة", scanLabel: "الباركود أو رمز المنتج",
       scanPlaceholder: "امسح الباركود أو أدخله", camera: "استخدام الكاميرا", stopCamera: "إيقاف الكاميرا",
-      scanHint: "امسح الباركود واضغط Enter لإضافة المنتج.", cameraLabel: "معاينة كاميرا الباركود",
+      cameraSelect: "اختر الكاميرا", cameraOption: "كاميرا {number}",
+      scanHint: "ضع الباركود في منتصف الإطار. ستُغلق الكاميرا بعد قراءة الرمز.",
+      cameraLabel: "معاينة كاميرا الباركود",
+      cameraPermission: "اسمح باستخدام الكاميرا من إعدادات المتصفح ثم أعد المحاولة.",
+      cameraNotFound: "لم يتم العثور على كاميرا في هذا الجهاز.", cameraBusy: "الكاميرا قيد الاستخدام في تطبيق آخر.",
+      cameraError: "تعذّر تشغيل الكاميرا. تحقق من الأذونات ثم أعد المحاولة.",
+      pharmacyAccess: "ليس لديك إذن البيع من هذه الصيدلية. اختر صيدلية أخرى أو تواصل مع المدير.",
       emptyTitle: "السلة جاهزة", emptySubtitle: "امسح منتجًا لبدء عملية بيع جديدة.",
       cartCaption: "المنتجات في عملية البيع الحالية", product: "المنتج", unitPrice: "سعر الوحدة",
       quantity: "الكمية", lineTotal: "الإجمالي", actions: "الإجراءات", stockLeft: "المتاح: {count}",
@@ -52,18 +65,19 @@
       paymentMethod: "طريقة الدفع", cash: "نقدًا", card: "بطاقة", amountReceived: "المبلغ المستلم",
       enterAmount: "أدخل المبلغ المستلم.", amountCovered: "المبلغ المستلم يغطي الإجمالي.", change: "الباقي", prescriptionChecked: "تمت مراجعة الروشتة والتحقق منها",
       completeSale: "إتمام البيع", checkoutNote: "راجع المنتجات وتفاصيل الدفع قبل إتمام العملية.",
-      activity: "النشاط", todaySales: "مبيعات اليوم", loadSales: "عرض المبيعات", hideSales: "إخفاء المبيعات",
-      totalToday: "صافي مبيعات اليوم", sale: "البيع", payment: "الدفع", date: "التاريخ", action: "الإجراء",
-      refund: "استرجاع", refunded: "مسترجع", noSales: "لا توجد مبيعات مسجلة اليوم.",
+      activity: "النشاط", salesHistory: "المبيعات والفواتير", loadSales: "عرض الفواتير", hideSales: "إخفاء الفواتير",
+      totalToday: "صافي مبيعات اليوم", sale: "الفاتورة", payment: "الدفع", date: "التاريخ", action: "الإجراء",
+      order: "الترتيب", viewInvoice: "عرض الفاتورة", refund: "استرجاع", refunded: "مسترجع", noSales: "لا توجد فواتير مسجلة.",
       footerNote: "للعاملين المصرح لهم في الصيدلية فقط.", authRequired: "انتهت صلاحية الجلسة. سجّل الدخول مرة أخرى.",
-      noPharmacies: "لا توجد صيدليات متاحة لهذا الحساب.", added: "تمت الإضافة: {name}",
+      noPharmacies: "لا توجد صيدليات متاحة لهذا الحساب.",
+      itemAddedAnnouncement: "تمت إضافة {name}، رقم {order}، الكمية {quantity}.",
       expired: "المنتج {name} منتهي الصلاحية.", stockLimit: "المتاح من {name}: {count} فقط.",
       invalidDiscount: "يجب أن يكون الخصم بين 0 و100٪.", amountTooLow: "المبلغ المستلم أقل من الإجمالي المستحق.",
       selectPharmacy: "اختر موقع الصيدلية أولًا.", cartCleared: "تم إفراغ السلة.",
       saleComplete: "اكتملت عملية البيع بنجاح.", lowStock: "مخزون منخفض: {items}",
-      refundPrompt: "استرجاع البيع رقم {id}؟ ستتم إعادة المنتجات إلى المخزون.",
-      saleReceipt: "إيصال بيع", receiptNumber: "إيصال رقم {id}", quantityShort: "الكمية",
-      paid: "المدفوع", print: "طباعة الإيصال", cashOption: "نقدًا", cardOption: "بطاقة",
+      refundPrompt: "استرجاع الفاتورة رقم {id}؟ ستتم إعادة المنتجات إلى المخزون.",
+      saleReceipt: "فاتورة بيع", receiptNumber: "فاتورة رقم {id}", quantityShort: "الكمية",
+      paid: "المدفوع", print: "طباعة الفاتورة", cashOption: "نقدًا", cardOption: "بطاقة",
       emptySearch: "لا توجد منتجات في عملية البيع هذه.", refundDone: "تم استرجاع عملية البيع بنجاح.",
       saleDate: "التاريخ", cameraUnsupported: "مسح الباركود بالكاميرا غير متاح في هذا المتصفح.",
     },
@@ -74,11 +88,20 @@
   let ref = crypto.randomUUID();
   let busy = false;
   let camera;
+  let cameraReader;
+  let cameraActive = false;
+  let lastCameraCode = "";
+  let lastCameraResultAt = 0;
+  let nextItemOrder = 0;
+  let canViewSales = false;
+  let canRefundSales = false;
+  let scanAudio = null;
 
   document.documentElement.lang = isArabic ? "ar" : "en";
   document.documentElement.dir = isArabic ? "rtl" : "ltr";
   document.title = text.title;
   document.querySelector('meta[name="description"]').content = text.description;
+  $("receipt").setAttribute("aria-label", text.saleReceipt);
   document.querySelectorAll("[data-i18n]").forEach((node) => {
     const key = node.dataset.i18n;
     if (text[key]) node.textContent = text[key];
@@ -86,6 +109,7 @@
   $("code").placeholder = text.scanPlaceholder;
   $("code").setAttribute("aria-label", text.scanLabel);
   $("video").setAttribute("aria-label", text.cameraLabel);
+  $("camera-device").setAttribute("aria-label", text.cameraSelect);
   $("discount").setAttribute("aria-label", `${text.discount} (%)`);
   $("language").textContent = isArabic ? "English" : "العربية";
   $("back").href = `/${locale}/index`;
@@ -134,6 +158,39 @@
   const totalCents = () => subtotalCents() - discountCents();
   const total = () => totalCents() / 100;
   const hasPrescriptionItem = () => [...cart.values()].some((line) => Number(line.requires_prescription));
+  const orderedCartLines = () => [...cart.values()].sort((first, second) => first.entryOrder - second.entryOrder);
+
+  function enableScanSound() {
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) return;
+    try {
+      scanAudio ??= new AudioContextConstructor();
+      if (scanAudio.state === "suspended") {
+        void scanAudio.resume().catch((error) => console.warn("POS scan sound could not be enabled.", error));
+      }
+    } catch (error) {
+      console.warn("POS scan sound is unavailable.", error);
+    }
+  }
+
+  function playScanSound() {
+    if (!scanAudio || scanAudio.state !== "running") return;
+    try {
+      const start = scanAudio.currentTime;
+      const oscillator = scanAudio.createOscillator();
+      const volume = scanAudio.createGain();
+      oscillator.frequency.setValueAtTime(880, start);
+      volume.gain.setValueAtTime(0.0001, start);
+      volume.gain.exponentialRampToValueAtTime(0.06, start + 0.01);
+      volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.1);
+      oscillator.connect(volume);
+      volume.connect(scanAudio.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.11);
+    } catch (error) {
+      console.warn("POS scan sound failed.", error);
+    }
+  }
 
   async function api(path, method = "GET", body) {
     const token = sessionStorage.getItem("habbaty_api_token");
@@ -157,6 +214,7 @@
       window.location.replace(loginPath);
       throw new Error(text.authRequired);
     }
+    if (response.status === 403) throw new Error(text.pharmacyAccess);
     if (!response.ok) {
       throw new Error(Object.values(result.errors || {}).flat()[0] || result.message || response.status);
     }
@@ -189,10 +247,10 @@
   }
 
   function render() {
-    const lines = [...cart.values()];
+    const lines = orderedCartLines();
     $("empty-cart").hidden = lines.length > 0;
     $("cart-table-wrap").hidden = lines.length === 0;
-    $("cart").replaceChildren(...lines.map((line) => {
+    $("cart").replaceChildren(...lines.map((line, index) => {
       const name = el("span", line.name);
       name.className = "cart-product-name";
       const stock = el("span", format(text.stockLeft, { count: line.quantity }));
@@ -221,6 +279,7 @@
       remove.firstElementChild.firstElementChild.setAttribute("d", "M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5");
       const lineTotal = (Math.round(Number(line.selling_price) * 100) * line.qty) / 100;
       return el("tr",
+        el("td", String(index + 1)),
         el("td", name, stock),
         el("td", `${money(line.selling_price)} EGP`),
         el("td", qty),
@@ -236,73 +295,158 @@
     render();
   }
 
-  async function scan(raw) {
+  async function scan(raw, entryOrder) {
     const code = raw.trim().replace(/[٠-٩]/g, (digit) => digit.charCodeAt(0) - 0x660);
     if (!code) return;
     if (!currentPharmacy()) throw new Error(text.selectPharmacy);
-    const medicine = await api(`${base()}/inventory/lookup?barcode=${encodeURIComponent(code)}`);
+    const medicine = await api(`${base()}/pos/inventory/lookup?barcode=${encodeURIComponent(code)}`);
     if (medicine.expiration_date && medicine.expiration_date.slice(0, 10) < new Date().toLocaleDateString("en-CA")) {
       throw new Error(format(text.expired, { name: medicine.name }));
     }
-    const quantity = (cart.get(medicine.barcode)?.qty || 0) + 1;
+    const existing = cart.get(medicine.barcode);
+    const quantity = (existing?.qty || 0) + 1;
     if (quantity > medicine.quantity) {
       throw new Error(format(text.stockLimit, { name: medicine.name, count: medicine.quantity }));
     }
-    cart.set(medicine.barcode, { ...medicine, qty: quantity });
+    cart.set(medicine.barcode, { ...medicine, qty: quantity, entryOrder: existing?.entryOrder ?? entryOrder });
     changed();
-    status(format(text.added, { name: medicine.name }));
+    const order = orderedCartLines().findIndex((line) => line.barcode === medicine.barcode) + 1;
+    $("scan-announcement").textContent = format(text.itemAddedAnnouncement, {
+      name: medicine.name,
+      order,
+      quantity,
+    });
+    status("");
+    playScanSound();
   }
 
   let scanQueue = Promise.resolve();
   const enqueue = (code) => {
-    scanQueue = scanQueue.then(() => scan(code)).catch((error) => status(error.message, true));
+    const entryOrder = ++nextItemOrder;
+    scanQueue = scanQueue.then(() => scan(code, entryOrder)).catch((error) => status(error.message, true));
   };
   $("code").onkeydown = (event) => {
     if (event.key !== "Enter") return;
     event.preventDefault();
+    enableScanSound();
     enqueue($("code").value);
     $("code").value = "";
   };
 
-  $("camera").onclick = () => {
-    if (camera) {
-      camera.stop();
-      camera = null;
-      $("video").hidden = true;
-      $("camera").setAttribute("aria-pressed", "false");
-      $("camera").querySelector("span").textContent = text.camera;
+  function cameraConstraints(deviceId) {
+    return {
+      audio: false,
+      video: {
+        ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } }),
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        advanced: [{ focusMode: "continuous" }],
+      },
+    };
+  }
+
+  function cameraErrorMessage(error) {
+    if (error?.name === "NotAllowedError" || error?.name === "SecurityError") return text.cameraPermission;
+    if (error?.name === "NotFoundError" || error?.name === "DevicesNotFoundError") return text.cameraNotFound;
+    if (error?.name === "NotReadableError" || error?.name === "AbortError") return text.cameraBusy;
+    return error?.message || text.cameraError;
+  }
+
+  function handleCameraResult(result) {
+    if (!cameraActive) return;
+    if (!result) {
+      if (lastCameraCode && Date.now() - lastCameraResultAt >= 300) lastCameraCode = "";
       return;
     }
-    if (!window.HabbatyQr?.BrowserMultiFormatReader) {
+    const code = result.getText().trim();
+    if (!code) return;
+    lastCameraResultAt = Date.now();
+    if (code === lastCameraCode) return;
+    lastCameraCode = code;
+    stopCamera();
+    enqueue(code);
+  }
+
+  async function connectCamera(deviceId) {
+    camera?.stop();
+    camera = await cameraReader.decodeFromConstraints(cameraConstraints(deviceId), $("video"), handleCameraResult);
+    if (!cameraActive) {
+      camera.stop();
+      camera = null;
+    }
+  }
+
+  async function listCameras(activeDeviceId) {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    const devices = (await navigator.mediaDevices.enumerateDevices())
+      .filter((device) => device.kind === "videoinput");
+    $("camera-device").replaceChildren(...devices.map((device, index) => new Option(
+      device.label || format(text.cameraOption, { number: index + 1 }),
+      device.deviceId,
+    )));
+    $("camera-device").hidden = devices.length < 2;
+    if (activeDeviceId) $("camera-device").value = activeDeviceId;
+
+    const rearCamera = devices.find((device) => /\b(back|rear|environment|world)\b/i.test(device.label));
+    if (rearCamera && rearCamera.deviceId !== activeDeviceId) {
+      $("camera-device").value = rearCamera.deviceId;
+      await connectCamera(rearCamera.deviceId);
+    }
+  }
+
+  function stopCamera() {
+    cameraActive = false;
+    camera?.stop();
+    camera = null;
+    cameraReader = null;
+    $("video").hidden = true;
+    $("camera-device").hidden = true;
+    $("camera").setAttribute("aria-pressed", "false");
+    $("camera").querySelector("span").textContent = text.camera;
+  }
+
+  $("camera").onclick = async () => {
+    enableScanSound();
+    if (cameraActive) {
+      stopCamera();
+      return;
+    }
+    if (!window.HabbatyQr?.BrowserMultiFormatReader || !navigator.mediaDevices?.getUserMedia) {
       status(text.cameraUnsupported, true);
       return;
     }
-    let last = "";
-    let at = 0;
+
+    cameraActive = true;
+    lastCameraCode = "";
+    lastCameraResultAt = 0;
+    cameraReader = new window.HabbatyQr.BrowserMultiFormatReader(undefined, {
+      delayBetweenScanAttempts: 10,
+      delayBetweenScanSuccess: 10,
+    });
     $("video").hidden = false;
     $("camera").setAttribute("aria-pressed", "true");
     $("camera").querySelector("span").textContent = text.stopCamera;
-    scanCamera();
-    async function scanCamera() {
-      try {
-        camera = await new window.HabbatyQr.BrowserMultiFormatReader().decodeFromConstraints(
-          { video: { facingMode: "environment" } },
-          $("video"),
-          (result) => {
-            if (!result) return;
-            const code = result.getText();
-            if (code !== last || Date.now() - at > 2500) enqueue(code);
-            last = code;
-            at = Date.now();
-          },
-        );
-      } catch (error) {
-        camera = null;
-        $("video").hidden = true;
-        $("camera").setAttribute("aria-pressed", "false");
-        $("camera").querySelector("span").textContent = text.camera;
-        status(error.message, true);
-      }
+
+    try {
+      await connectCamera();
+      if (!cameraActive) return;
+      const activeDeviceId = $("video").srcObject?.getVideoTracks()[0]?.getSettings().deviceId;
+      await listCameras(activeDeviceId);
+      status("");
+    } catch (error) {
+      stopCamera();
+      status(cameraErrorMessage(error), true);
+    }
+  };
+
+  $("camera-device").onchange = async () => {
+    if (!cameraActive) return;
+    try {
+      await connectCamera($("camera-device").value);
+      status("");
+    } catch (error) {
+      stopCamera();
+      status(cameraErrorMessage(error), true);
     }
   };
 
@@ -334,12 +478,14 @@
     const table = el("table");
     table.className = "receipt-items";
     table.append(el("thead", el("tr",
+      el("th", text.order),
       el("th", text.product),
       el("th", text.quantityShort),
       el("th", text.lineTotal),
     )));
     const body = el("tbody");
-    items.forEach((item) => body.append(el("tr",
+    items.forEach((item, index) => body.append(el("tr",
+      el("td", String(index + 1)),
       el("td", item.name),
       el("td", String(item.quantity)),
       el("td", `${money(Number(item.unit_price) * item.quantity)} EGP`),
@@ -385,7 +531,7 @@
         discount_percent: discountPercent(),
         paid: $("method").value === "card" ? total() : Number($("paid").value),
         prescription_checked: $("rxok").checked,
-        items: [...cart.values()].map((line) => ({ barcode: line.barcode, quantity: line.qty })),
+        items: orderedCartLines().map((line) => ({ barcode: line.barcode, quantity: line.qty })),
       });
       createReceipt(sale, items);
       cart.clear();
@@ -404,6 +550,7 @@
   };
 
   async function loadHistory() {
+    if (!canViewSales) return;
     const data = await api(`${base()}/sales`);
     const overview = el("div",
       el("span", `${text.totalToday}:`),
@@ -429,16 +576,20 @@
     data.sales.forEach((sale) => {
       const row = el("tr",
         el("td", `#${sale.id}`),
-        el("td", new Date(sale.created_at).toLocaleTimeString(isArabic ? "ar-EG" : "en-EG", { hour: "2-digit", minute: "2-digit" })),
+        el("td", new Date(sale.created_at).toLocaleString(isArabic ? "ar-EG" : "en-EG")),
         el("td", sale.payment_method === "card" ? text.card : text.cash),
         el("td", `${money(sale.total)} EGP`),
       );
       const actionCell = el("td");
+      actionCell.className = "sales-actions";
+      actionCell.append(button(text.viewInvoice, () => {
+        void viewInvoice(sale.id);
+      }, "invoice-view-button"));
       if (sale.refunded_at) {
         const label = el("span", text.refunded);
         label.className = "refunded-label";
         actionCell.append(label);
-      } else {
+      } else if (canRefundSales) {
         const refundButton = button(text.refund, () => {
           if (!window.confirm(format(text.refundPrompt, { id: sale.id }))) return;
           void refundSale(sale.id);
@@ -452,7 +603,18 @@
     $("sales").replaceChildren(overview, table);
   }
 
+  async function viewInvoice(saleId) {
+    try {
+      const { sale, items } = await api(`${base()}/sales/${saleId}`);
+      createReceipt(sale, items);
+      $("receipt").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (error) {
+      status(error.message, true);
+    }
+  }
+
   async function refundSale(saleId) {
+    if (!canRefundSales) return;
     try {
       await api(`${base()}/sales/${saleId}/refund`, "POST");
       await loadHistory();
@@ -463,6 +625,7 @@
   }
 
   $("history").onclick = async () => {
+    if (!canViewSales) return;
     const expanded = $("history").getAttribute("aria-expanded") !== "true";
     $("history").setAttribute("aria-expanded", String(expanded));
     $("sales").hidden = !expanded;
@@ -490,7 +653,21 @@
 
   (async () => {
     try {
-      const { pharmacies } = await api("/me");
+      const { user, pharmacies } = await api("/me");
+      if (user?.role === "staff") {
+        try {
+          const { permissions } = await api("/me/permissions");
+          canViewSales = permissions.includes("sales.view");
+          canRefundSales = permissions.includes("sales.refund");
+        } catch (error) {
+          status(error.message, true);
+        }
+      } else {
+        canViewSales = true;
+        canRefundSales = true;
+      }
+      $("history").hidden = !canViewSales;
+      $("history").disabled = !canViewSales;
       $("pharmacy").replaceChildren();
       if (!pharmacies.length) {
         $("pharmacy").add(new Option(text.noPharmacies, ""));
@@ -500,7 +677,6 @@
       }
       $("pharmacy").append(...pharmacies.map((pharmacy) => new Option(pharmacy.name, pharmacy.id)));
       $("pharmacy").disabled = pharmacies.length < 2;
-      $("history").disabled = false;
       updateCheckout();
       $("code").focus();
     } catch (error) {

@@ -1311,6 +1311,8 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
 .medicine-dialog-error { min-height: 16px; margin: 4px 0 0; color: #b23a22; font-size: 11px; line-height: 1.5; }
 .medicine-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .medicine-delete-question { margin: 0; color: var(--ink); font-size: 12px; line-height: 1.7; }
+.barcode-export-status { min-height: 16px; margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.barcode-export-status.is-error { color: #b23a22; }
 
 .barcode-label { display: grid; gap: 8px; justify-items: center; text-align: center; }
 .barcode-label .barcode-title { margin: 0; }
@@ -1323,10 +1325,23 @@ body.dark-mode .story-symbol, body.dark-mode .guide-step .journey-number, body.d
 .barcode-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; width: 100%; margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); text-align: start; }
 .barcode-details dt { color: var(--muted); font-size: 9px; font-weight: 700; }
 .barcode-details dd { margin: 2px 0 0; overflow-wrap: anywhere; color: var(--ink); font-size: 12px; font-weight: 600; }
+.barcode-preview-dialog { width: min(760px, calc(100vw - 28px)); }
+.barcode-preview-dialog .panel-kicker { margin-bottom: 6px; }
+.barcode-preview-name { overflow-wrap: anywhere; text-align: center; }
+.barcode-preview-graphic { display: grid; place-items: center; min-height: 180px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.barcode-preview-graphic .barcode-svg { display: block; width: min(100%, 640px); height: 180px; shape-rendering: crispEdges; }
+.barcode-preview-code { margin: 12px 0 0; color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .14em; text-align: center; }
+.medicine-dialog-actions .barcode-download { min-width: 110px; }
+.barcode-export-label { position: fixed; top: 0; left: -10000px; z-index: -1; box-sizing: border-box; display: grid; justify-items: center; gap: 8px; width: 360px; padding: 16px; color: #10233d; background: #fff; font-family: Arial, sans-serif; text-align: center; }
+.barcode-export-label .barcode-title { max-height: 48px; margin: 0; overflow: hidden; color: #10233d; font-size: 20px; line-height: 1.2; }
+.barcode-export-label .barcode-graphic { width: 100%; }
+.barcode-export-label .barcode-svg { display: block; width: 100%; height: 86px; border: 0; border-radius: 0; background: #fff; shape-rendering: crispEdges; }
+.barcode-export-label .barcode-code { margin: 0; color: #10233d; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .14em; }
 
 body.dark-mode .pharmacist-profile, body.dark-mode .medicine-dialog { background: #0e2b56; border-color: #36577c; }
 body.dark-mode .pharmacist-name, body.dark-mode .medicine-dialog h3 { color: #d9f4f1; }
 body.dark-mode .barcode-flag { background: #4a2a24; color: #ffb4a3; }
+body.dark-mode .barcode-preview-graphic { border-color: #36577c; }
 
 @media (max-width: 760px) {
   .inventory-toolbar { grid-template-columns: 1fr; gap: 10px; }

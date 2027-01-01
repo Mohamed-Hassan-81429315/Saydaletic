@@ -11,6 +11,23 @@ class SaleController extends Controller
 {
     use ResolvesManagedPharmacy;
 
+    public function lookup(Request $request, int $pharmacyId): JsonResponse
+    {
+        $this->authorizeSale($request, $pharmacyId, 'pos.sell');
+        $data = $request->validate([
+            'barcode' => ['required', 'string', 'max:64'],
+        ]);
+
+        $medicine = DB::table('pharmacy_medicines')
+            ->where('pharmacy_id', $pharmacyId)
+            ->where('barcode', trim($data['barcode']))
+            ->first(['barcode', 'name', 'selling_price', 'quantity', 'expiration_date', 'requires_prescription']);
+
+        return $medicine === null
+            ? response()->json(['message' => 'Medicine not found.'], 404)
+            : response()->json(['data' => $medicine]);
+    }
+
     public function store(Request $request, int $pharmacyId): JsonResponse
     {
         $this->authorizeSale($request, $pharmacyId, 'pos.sell');
@@ -77,7 +94,7 @@ class SaleController extends Controller
             return DB::table('sales')->where('id', $saleId)->first();
         });
 
-        $items = DB::table('sale_items')->where('sale_id', $sale->id)->get();
+        $items = DB::table('sale_items')->where('sale_id', $sale->id)->orderBy('id')->get();
         $low = DB::table('pharmacy_medicines')->whereIn('id', $items->pluck('medicine_id'))
             ->whereColumn('quantity', '<=', 'minimum_stock')->pluck('name');
 
@@ -91,8 +108,20 @@ class SaleController extends Controller
 
         return response()->json(['data' => [
             'total' => (float) (clone $today)->whereNull('refunded_at')->sum('total'),
-            'sales' => $today->orderByDesc('id')->limit(50)->get(),
+            'sales' => DB::table('sales')->where('pharmacy_id', $pharmacyId)
+                ->orderByDesc('created_at')->orderByDesc('id')->limit(50)->get(),
         ]]);
+    }
+
+    public function show(Request $request, int $pharmacyId, int $saleId): JsonResponse
+    {
+        $this->authorizeSale($request, $pharmacyId, 'sales.view');
+        $sale = DB::table('sales')->where('pharmacy_id', $pharmacyId)->where('id', $saleId)->first();
+        abort_if(! $sale, 404, 'Sale not found.');
+
+        $items = DB::table('sale_items')->where('sale_id', $saleId)->orderBy('id')->get();
+
+        return response()->json(['data' => ['sale' => $sale, 'items' => $items]]);
     }
 
     public function refund(Request $request, int $pharmacyId, int $saleId): JsonResponse

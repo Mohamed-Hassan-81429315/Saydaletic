@@ -442,6 +442,13 @@ const translations = {
     medicinePrintLabel: "Print label",
     medicineExpiredTag: "Expired",
     medicineBarcodeUnsupported: "This barcode contains characters that cannot be drawn. Use letters, digits and common symbols.",
+    medicineBarcodeView: "View",
+    medicineBarcodeDownloadPng: "Download PNG",
+    medicineBarcodeDownloadPdf: "Download PDF",
+    medicineBarcodePreviewTitle: "Barcode preview",
+    medicineBarcodeExportPreparing: "Preparing the medicine label…",
+    medicineBarcodeExported: "Downloaded {filename}.",
+    medicineBarcodeExportFailed: "The barcode file could not be created.",
     medicineDetailGeneric: "Generic name",
     medicineDetailBarcode: "Barcode",
     medicineDetailBatch: "Batch",
@@ -1066,6 +1073,13 @@ const translations = {
     medicinePrintLabel: "طباعة الملصق",
     medicineExpiredTag: "منتهي الصلاحية",
     medicineBarcodeUnsupported: "يحتوي هذا الباركود على رموز لا يمكن رسمها. استخدم الحروف الإنجليزية والأرقام والرموز الشائعة.",
+    medicineBarcodeView: "عرض",
+    medicineBarcodeDownloadPng: "تنزيل PNG",
+    medicineBarcodeDownloadPdf: "تنزيل PDF",
+    medicineBarcodePreviewTitle: "معاينة الباركود",
+    medicineBarcodeExportPreparing: "جارٍ تجهيز ملصق الدواء…",
+    medicineBarcodeExported: "تم تنزيل {filename}.",
+    medicineBarcodeExportFailed: "تعذّر إنشاء ملف الباركود.",
     medicineDetailGeneric: "الاسم العلمي",
     medicineDetailBarcode: "الباركود",
     medicineDetailBatch: "التشغيلة",
@@ -2500,7 +2514,7 @@ function loadStaffReportPdfRenderer() {
 
   staffReportPdfLoadPromise = new Promise((resolve, reject) => {
     const bundleUrl = new URL("/staff-report-bundle.js", window.location.origin);
-    bundleUrl.searchParams.set("v", "1");
+    bundleUrl.searchParams.set("v", "2");
     const script = document.createElement("script");
     script.src = bundleUrl.href;
     script.async = true;
@@ -2522,6 +2536,8 @@ function loadStaffReportPdfRenderer() {
   });
   return staffReportPdfLoadPromise;
 }
+
+window.pharmoraLoadStaffReportPdfRenderer = loadStaffReportPdfRenderer;
 
 async function downloadStaffReport(staff, reportLanguage) {
   const pharmacy = managerPharmacies.find((item) => String(item.id) === selectedPharmacyId);

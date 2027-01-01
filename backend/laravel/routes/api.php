@@ -64,6 +64,9 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/pharmacies/{pharmacyId}/inventory/lookup', [MedicineController::class, 'lookup'])
             ->whereNumber('pharmacyId')
             ->middleware('throttle:600,1,lookup');
+        Route::get('/pharmacies/{pharmacyId}/pos/inventory/lookup', [\App\Http\Controllers\SaleController::class, 'lookup'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:600,1,lookup');
         Route::patch('/pharmacies/{pharmacyId}/inventory/{medicineId}', [MedicineController::class, 'update'])
             ->whereNumber('pharmacyId')
             ->whereNumber('medicineId')
@@ -77,6 +80,7 @@ Route::prefix('v1')->group(function (): void {
         Route::controller(\App\Http\Controllers\SaleController::class)->prefix('/pharmacies/{pharmacyId}/sales')->group(function (): void {
             Route::get('/', 'index')->whereNumber('pharmacyId');
             Route::post('/', 'store')->whereNumber('pharmacyId');
+            Route::get('/{saleId}', 'show')->whereNumber(['pharmacyId', 'saleId']);
             Route::post('/{saleId}/refund', 'refund')->whereNumber(['pharmacyId', 'saleId']);
         });
         Route::get('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'staff'])
