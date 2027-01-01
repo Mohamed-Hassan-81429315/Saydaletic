@@ -189,6 +189,16 @@ class ApiController extends Controller
 
     public function login(Request $request): JsonResponse
     {
+        return $this->authenticateUser($request, false);
+    }
+
+    public function platformLogin(Request $request): JsonResponse
+    {
+        return $this->authenticateUser($request, true);
+    }
+
+    private function authenticateUser(Request $request, bool $platformOwner): JsonResponse
+    {
         $validator = Validator::make($request->all(), [
             'identifier' => ['required', 'string', 'max:190'],
             'password' => ['required', 'string', 'max:128'],
@@ -209,9 +219,10 @@ class ApiController extends Controller
             ], 422);
         }
 
-        $user = User::query()
-            ->where(str_contains($identifier, '@') ? 'email' : 'phone', $identifier)
-            ->first();
+        $userQuery = User::query()->where(str_contains($identifier, '@') ? 'email' : 'phone', $identifier);
+        $user = $platformOwner
+            ? $userQuery->where('role', 'owner')->first()
+            : $userQuery->where('role', '!=', 'owner')->first();
 
         if (! $user || ! Hash::check($validator->validated()['password'], $user->password)) {
             return response()->json(['message' => 'The provided credentials are incorrect.'], 401);

@@ -1341,7 +1341,7 @@ function exportCsv() {
 }
 
 async function login(email, password) {
-  const result = await request("/auth/login", {
+  const result = await request("/auth/platform-login", {
     token: null,
     method: "POST",
     body: JSON.stringify({ identifier: email, password })

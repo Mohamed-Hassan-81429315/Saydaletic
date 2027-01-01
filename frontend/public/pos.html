@@ -1,26 +1,166 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Point of sale | نقطة البيع</title>
-<style>
-:root{color-scheme:dark}body{margin:0 auto;max-width:860px;padding:16px;font:16px system-ui;background:#0f2447;color:#fff}
-input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #5b7db1;background:#17335f;color:#fff}
-button{background:#0f4a5c;cursor:pointer}#code{width:100%;box-sizing:border-box;font-size:22px}
-table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #3b5b8c;text-align:start}
-video{width:100%;max-height:240px}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-#total{font-size:32px;font-weight:700}@media print{body{background:#fff;color:#000}body>:not(#receipt){display:none}}
-</style></head><body>
-<div class="bar"><a href="./index.html" style="color:#9cf">رجوع / Back</a><select id="pharmacy"></select></div>
-<h1>نقطة البيع / Point of sale</h1>
-<input id="code" placeholder="امسح الباركود / Scan barcode, then Enter" autocomplete="off" dir="ltr">
-<div class="bar"><button id="camera">كاميرا / Camera</button></div><video id="video" hidden playsinline muted></video>
-<p id="status" role="status"></p>
-<table><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th></th></tr></thead><tbody id="cart"></tbody></table>
-<div class="bar"><label>خصم % Discount <input id="discount" type="number" min="0" max="100" value="0"></label>
-<select id="method"><option value="cash">نقدي Cash</option><option value="card">بطاقة Card</option></select>
-<label>المدفوع Paid <input id="paid" type="number" min="0" step="0.01"></label>
-<label id="rx" hidden><input id="rxok" type="checkbox"> تم فحص الروشتة / Prescription checked</label></div>
-<div class="bar"><span id="total">0.00</span> EGP <button id="pay">إتمام البيع / Complete sale</button></div>
-<div id="receipt"></div>
-<div class="bar"><button id="history">مبيعات اليوم / Today's sales</button></div><div id="sales"></div>
-<script src="./api-config.js"></script><script src="./qr-auth-bundle.js"></script><script src="./pos.js"></script>
-</body></html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="description" content="Private pharmacy point-of-sale workspace. Sign in to process sales.">
+  <meta name="theme-color" content="#f4f8f7">
+  <title>Point of sale | Pharmora</title>
+  <link rel="stylesheet" href="./pos.css">
+</head>
+<body>
+  <header class="pos-header">
+    <a class="brand" id="brand-link" href="./index.html">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span class="brand-copy">
+        <strong>Pharmora</strong>
+        <small data-i18n="brandTagline">Pharmacy operations</small>
+      </span>
+    </a>
+    <nav class="header-actions" aria-label="Page controls">
+      <button class="language-button" id="language" type="button">العربية</button>
+      <a class="back-link" id="back" href="./index.html" data-i18n="back">Back to dashboard</a>
+    </nav>
+  </header>
+
+  <main class="pos-shell">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="eyebrow">PHARMACY WORKSPACE</span></p>
+        <h1 id="page-title" data-i18n="pageTitle">Point of sale</h1>
+        <p class="page-subtitle" data-i18n="pageSubtitle">Scan products, review the cart, and complete the sale.</p>
+      </div>
+      <div class="pharmacy-picker">
+        <label for="pharmacy" data-i18n="pharmacyLabel">Pharmacy location</label>
+        <select id="pharmacy" disabled>
+          <option value="" data-i18n="loading">Loading pharmacies…</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="pos-layout">
+      <section class="panel cart-panel" aria-labelledby="cart-title">
+        <header class="panel-heading">
+          <div>
+            <p class="panel-kicker" data-i18n="currentSale">CURRENT SALE</p>
+            <h2 id="cart-title"><span data-i18n="cartTitle">Cart</span> <span class="count-badge" id="cart-count">0</span></h2>
+          </div>
+          <button class="text-button" id="clear-cart" type="button" disabled data-i18n="clearCart">Clear cart</button>
+        </header>
+
+        <div class="scanner">
+          <label for="code" data-i18n="scanLabel">Barcode or product code</label>
+          <div class="scanner-row">
+            <div class="scan-input-wrap">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8m3-8v8m3-8v8m3-8v8"/></svg>
+              <input id="code" type="text" autocomplete="off" inputmode="text" dir="ltr" placeholder="Scan or enter a barcode" aria-describedby="scan-hint">
+            </div>
+            <button class="button button-outline camera-button" id="camera" type="button" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              <span data-i18n="camera">Use camera</span>
+            </button>
+          </div>
+          <p class="scan-hint" id="scan-hint" data-i18n="scanHint">Scan a barcode and press Enter to add the product.</p>
+          <video id="video" hidden playsinline muted></video>
+        </div>
+
+        <p class="status-message" id="status" role="status" aria-live="polite" hidden></p>
+        <div class="empty-cart" id="empty-cart">
+          <span class="empty-cart-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 4h2l2.1 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H6M10 20h.01M17 20h.01"/></svg>
+          </span>
+          <strong data-i18n="emptyTitle">Your cart is ready</strong>
+          <span data-i18n="emptySubtitle">Scan a product to start a new sale.</span>
+        </div>
+        <div class="table-wrap" id="cart-table-wrap" hidden>
+          <table class="cart-table">
+            <caption class="sr-only" data-i18n="cartCaption">Products in the current sale</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="product">Product</th>
+                <th scope="col" data-i18n="unitPrice">Unit price</th>
+                <th scope="col" data-i18n="quantity">Quantity</th>
+                <th scope="col" data-i18n="lineTotal">Line total</th>
+                <th scope="col"><span class="sr-only" data-i18n="actions">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="cart"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel checkout-panel" aria-labelledby="checkout-title">
+        <header class="panel-heading">
+          <div>
+            <p class="panel-kicker" data-i18n="orderSummary">ORDER SUMMARY</p>
+            <h2 id="checkout-title" data-i18n="checkoutTitle">Checkout</h2>
+          </div>
+          <span class="secure-badge"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 9V6a5 5 0 0 1 10 0v3m-11 0h12v9H4z"/></svg><span data-i18n="secure">Secure</span></span>
+        </header>
+
+        <div class="summary-lines">
+          <div class="summary-row"><span data-i18n="subtotal">Subtotal</span><strong id="subtotal">0.00 EGP</strong></div>
+          <div class="summary-row discount-row">
+            <label for="discount" data-i18n="discount">Discount</label>
+            <div class="discount-input-wrap">
+              <input id="discount" type="number" min="0" max="100" step="0.1" value="0" inputmode="decimal" aria-label="Discount percentage">
+              <span>%</span>
+            </div>
+          </div>
+          <div class="summary-row discount-amount-row"><span data-i18n="discountAmount">Discount amount</span><strong id="discount-amount">0.00 EGP</strong></div>
+          <div class="total-row">
+            <span data-i18n="totalDue">Total due</span>
+            <strong><span id="total">0.00</span><small>EGP</small></strong>
+          </div>
+        </div>
+
+        <div class="payment-fields">
+          <label class="field-label" for="method" data-i18n="paymentMethod">Payment method</label>
+          <select id="method">
+            <option value="cash" data-i18n="cash">Cash</option>
+            <option value="card" data-i18n="card">Card</option>
+          </select>
+          <label class="field-label" for="paid" data-i18n="amountReceived">Amount received</label>
+          <div class="paid-input-wrap">
+            <input id="paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" autocomplete="off">
+            <span>EGP</span>
+          </div>
+          <div class="change-row"><span id="paid-hint" data-i18n="enterAmount">Enter the amount received.</span><strong><span data-i18n="change">Change</span>: <span id="change">0.00 EGP</span></strong></div>
+          <label class="prescription-check" id="rx" hidden>
+            <input id="rxok" type="checkbox">
+            <span data-i18n="prescriptionChecked">Prescription reviewed and verified</span>
+          </label>
+        </div>
+
+        <button class="button button-primary pay-button" id="pay" type="button" disabled>
+          <span data-i18n="completeSale">Complete sale</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+        <p class="checkout-note" data-i18n="checkoutNote">Check the items and payment details before completing this transaction.</p>
+      </aside>
+    </div>
+
+    <section class="panel sales-panel" aria-labelledby="sales-title">
+      <header class="panel-heading">
+        <div>
+          <p class="panel-kicker" data-i18n="activity">ACTIVITY</p>
+          <h2 id="sales-title" data-i18n="todaySales">Today’s sales</h2>
+        </div>
+        <button class="button button-outline" id="history" type="button" aria-expanded="false" disabled>
+          <span data-i18n="loadSales">View sales</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </header>
+      <div class="sales-content" id="sales" hidden></div>
+    </section>
+
+    <section class="receipt-print" id="receipt" aria-label="Sale receipt" hidden></section>
+  </main>
+
+  <footer class="pos-footer"><span data-i18n="footerNote">For authorized pharmacy staff only.</span></footer>
+  <script src="./api-config.js"></script>
+  <script src="./qr-auth-bundle.js"></script>
+  <script src="./pos.js"></script>
+</body>
+</html>

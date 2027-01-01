@@ -14,6 +14,7 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/contact', [ApiController::class, 'submitContact'])->middleware('throttle:5,1');
     Route::post('/auth/register', [ApiController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/auth/login', [ApiController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/auth/platform-login', [ApiController::class, 'platformLogin'])->middleware('throttle:10,1');
     Route::post('/auth/staff/qr', [ApiController::class, 'staffQrLogin'])->middleware('throttle:10,1');
     Route::post('/auth/forgot-password', [ApiController::class, 'sendPasswordResetCode'])->middleware('throttle:5,1');
     Route::post('/auth/reset-password', [ApiController::class, 'resetPassword'])->middleware('throttle:10,1');

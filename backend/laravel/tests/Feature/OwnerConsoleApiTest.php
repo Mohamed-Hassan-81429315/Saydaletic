@@ -201,6 +201,30 @@ class OwnerConsoleApiTest extends TestCase
         ]);
     }
 
+    public function test_platform_owner_uses_a_separate_login_from_regular_accounts(): void
+    {
+        $ownerCredentials = [
+            'identifier' => 'owner@example.test',
+            'password' => 'test-password',
+        ];
+        $pharmacistCredentials = [
+            'identifier' => 'pharmacist@example.test',
+            'password' => 'test-password',
+        ];
+
+        $this->postJson('/api/v1/auth/login', $ownerCredentials)
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'The provided credentials are incorrect.');
+        $this->postJson('/api/v1/auth/platform-login', $ownerCredentials)
+            ->assertOk()
+            ->assertJsonPath('data.user.role', 'owner');
+        $this->postJson('/api/v1/auth/platform-login', $pharmacistCredentials)
+            ->assertUnauthorized();
+        $this->postJson('/api/v1/auth/login', $pharmacistCredentials)
+            ->assertOk()
+            ->assertJsonPath('data.user.role', 'pharmacist');
+    }
+
     public function test_owner_lists_new_pharmacies_registered_by_other_accounts(): void
     {
         $pharmacist = User::query()->where('role', 'pharmacist')->firstOrFail();
