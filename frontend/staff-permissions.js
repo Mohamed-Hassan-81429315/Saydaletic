@@ -7,6 +7,9 @@
     "medicines.view": ["عرض المخزون", "View inventory"], "medicines.add": ["إضافة أدوية ومنتجات", "Add products"],
     "medicines.edit": ["تعديل المنتجات", "Edit products"], "medicines.delete": ["حذف المنتجات", "Delete products"],
     "messages.send": ["إرسال رسائل مباشرة", "Send direct messages"],
+    "pos.sell": ["البيع من نقطة البيع", "Sell at POS"], "pos.discount": ["منح خصم", "Give discounts"],
+    "sales.view": ["عرض المبيعات", "View sales"], "sales.refund": ["استرجاع المبيعات", "Refund sales"],
+    "prescription.dispense": ["صرف أدوية الروشتة", "Dispense prescription drugs"], rx: ["يحتاج روشتة", "Needs prescription"], scan: ["مسح بالكاميرا", "Scan with camera"],
     inventory: ["المخزون", "Inventory"], search: ["بحث", "Search"], add: ["إضافة منتج", "Add product"], edit: ["تعديل", "Edit"],
     del: ["حذف", "Delete"], sure: ["تأكيد الحذف؟", "Confirm delete?"], message: ["رسالة", "Message"], to: ["إلى", "To"],
     title: ["العنوان", "Title"], body: ["الرسالة", "Message"], send: ["إرسال", "Send"], name: ["الاسم", "Name"],
@@ -120,11 +123,24 @@
       return [name, el("input", { type, required: true, ...(type === "number" ? { step: name.includes("price") ? "0.01" : "1" } : {}) })];
     }));
     if (item) names.forEach((n) => { inputs[n].value = n === "expiration_date" ? String(item[n] || "").slice(0, 10) : item[n]; });
-    const form = el("form", {}, ...names.map((n) => field(t(n), inputs[n])), button(t("save"), null, "submit"));
+    const rx = el("input", { type: "checkbox", checked: Boolean(Number(item?.requires_prescription)) });
+    // USB scanners send Enter after the code; don't let that submit a half-filled form.
+    inputs.barcode.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); inputs.quantity.focus(); } };
+    const video = el("video", { hidden: true, muted: true, playsInline: true, width: 280 });
+    const scan = button(t("scan"), () => view.run(async () => {
+      video.hidden = false;
+      let found = false;
+      await new window.HabbatyQr.BrowserMultiFormatReader().decodeFromConstraints({ video: { facingMode: "environment" } }, video, (result, _error, controls) => {
+        if (result) { found = true; inputs.barcode.value = result.getText(); }
+        if (found || !video.isConnected) { controls.stop(); video.hidden = true; }
+      });
+    }));
+    const form = el("form", {}, ...names.map((n) => field(t(n), inputs[n])), scan, video, field(t("rx"), rx), button(t("save"), null, "submit"));
     form.onsubmit = (event) => {
       event.preventDefault();
       view.run(async () => {
         const values = Object.fromEntries(names.map((n) => [n, inputs[n].value]));
+        values.requires_prescription = rx.checked;
         if (item) await api(`${base}/${item.id}`, "PATCH", { ...values, updated_at: item.updated_at });
         else await api(base, "POST", values);
         await done();
@@ -181,6 +197,10 @@
   }
 
   // Called by staff-shell.js to draw the "inventory" and "messages" sidebar pages.
+  if (sessionStorage.getItem("habbaty_api_token")) {
+    document.body.append(el("a", { href: "./pos.html", textContent: "🧾 POS", style: "position:fixed;bottom:16px;left:16px;z-index:999;padding:12px 18px;border-radius:24px;background:#1f9d6a;color:#fff;font-weight:700" }));
+  }
+
   window.pharmoraStaffTools = {
     render(page, host, pharmacyId, permissions) {
       const content = el("div"), status = el("p", { role: "status" });

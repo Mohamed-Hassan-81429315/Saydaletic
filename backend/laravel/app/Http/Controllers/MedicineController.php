@@ -31,7 +31,7 @@ class MedicineController extends Controller
 
     private const EDITABLE_FIELDS = [
         'name', 'generic_name', 'barcode', 'batch_number', 'quantity', 'minimum_stock',
-        'unit', 'expiration_date', 'purchase_price', 'selling_price', 'supplier',
+        'unit', 'expiration_date', 'purchase_price', 'selling_price', 'supplier', 'requires_prescription',
     ];
 
     public function index(Request $request, int $pharmacyId): JsonResponse
@@ -141,6 +141,7 @@ class MedicineController extends Controller
             'purchase_price' => ['sometimes', 'required', 'numeric', 'min:0.01', 'max:99999999.99'],
             'selling_price' => ['sometimes', 'required', 'numeric', 'min:0.01', 'max:99999999.99'],
             'supplier' => ['sometimes', 'nullable', 'string', 'max:160'],
+            'requires_prescription' => ['sometimes', 'boolean'],
             // Optimistic-lock token: the updated_at value the client last saw.
             'updated_at' => ['required', 'string', 'max:40'],
         ]);

@@ -19,7 +19,13 @@ class StaffQrAuthTest extends TestCase
     private User $owner;
 
     private Pharmacy $pharmacy;
+    
+    protected function tearDown(): void
+{
+    CarbonImmutable::setTestNow();
 
+    parent::tearDown();
+}
     protected function setUp(): void
     {
         parent::setUp();
@@ -329,10 +335,37 @@ class StaffQrAuthTest extends TestCase
             ])
             ->assertCreated();
         $staffId = $created->json('data.user.id');
+
+        $now = CarbonImmutable::now('UTC')
+            ->startOfMonth()
+            ->addDays(14)
+            ->setTime(12, 0);
+
+        CarbonImmutable::setTestNow($now);
+
+        // Keep the owner's test token valid under the frozen clock.
+        DB::table('api_tokens')
+            ->where('token_hash', hash('sha256', $this->ownerToken))
+            ->update(['expires_at' => $now->addDay()]);
+
         $token = $this->postJson('/api/v1/auth/staff/qr', [
             'credential' => $created->json('data.badge.credential'),
         ])->assertOk()->json('data.token');
-        $now = CarbonImmutable::now('UTC');
+
+        // Simulate today's four-hour shift (08:00–12:00).
+        $todayStart = $now->startOfDay()->addHours(8);
+        $apiTokenId = DB::table('api_tokens')
+            ->where('token_hash', hash('sha256', $token))
+            ->value('id');
+
+        DB::table('staff_attendance_sessions')
+            ->where('api_token_id', $apiTokenId)
+            ->update([
+                'started_at' => $todayStart,
+                'last_seen_at' => $now,
+                'updated_at' => $now,
+            ]);
+
         $previousWorkDay = $now->startOfDay()->subDay()->addHours(8);
         DB::table('staff_attendance_sessions')->insert([
             'user_id' => $staffId,

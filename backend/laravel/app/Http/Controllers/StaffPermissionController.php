@@ -41,6 +41,10 @@ class StaffPermissionController extends Controller
         if (preg_grep('/^medicines\./', $permissions)) {
             $permissions[] = 'medicines.view';
         }
+        // The till looks products up by barcode.
+        if (in_array('pos.sell', $permissions, true)) {
+            $permissions[] = 'medicines.view';
+        }
         $permissions = array_values(array_unique($permissions));
 
         DB::transaction(function () use ($request, $pharmacyId, $staffId, $permissions): void {

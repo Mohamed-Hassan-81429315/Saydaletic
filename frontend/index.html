@@ -54,7 +54,7 @@
     <script src="./pharmacist-sidebar.js?v=6" defer></script>
     <script src="./staff-shell.js?v=5" defer></script>
     <script src="./app.js?v=64" defer></script>
-    <script src="./staff-permissions.js?v=3" defer></script>
+    <script src="./staff-permissions.js?v=4" defer></script>
 <script src="./chat.js?v=19" defer></script>
   </head>
   <body>
@@ -743,6 +743,7 @@
                     <button class="button button-outline medicine-barcode-scan" type="button" aria-controls="medicine-barcode-camera" data-i18n="medicineBarcodeScan">Scan with camera</button>
                   </div>
                 </div>
+                <label class="form-field"><span>يحتاج روشتة / Needs prescription</span><input type="checkbox" name="requires_prescription" value="1" /></label>
                 <div class="medicine-barcode-camera" id="medicine-barcode-camera" hidden>
                   <video class="medicine-barcode-video" playsinline muted></video>
                   <p class="medicine-barcode-camera-status" role="status" aria-live="polite"></p>

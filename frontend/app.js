@@ -5556,6 +5556,7 @@ if (medicineCreateForm) medicineCreateForm.addEventListener("submit", async (eve
     await requestApi(`/pharmacies/${selectedPharmacyId}/inventory`, {
       method: "POST",
       body: {
+        requires_prescription: formData.has("requires_prescription"),
         name: formData.get("name"),
         generic_name: formData.get("generic_name") || null,
         barcode: formData.get("barcode") || null,
@@ -5772,3 +5773,10 @@ if ("IntersectionObserver" in window) {
       revealObserver.observe(element);
     });
 }
+
+// USB barcode scanners end with Enter: move on instead of submitting the form.
+medicineCreateForm?.elements.namedItem("barcode")?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  medicineCreateForm.elements.namedItem("batch_number")?.focus();
+});

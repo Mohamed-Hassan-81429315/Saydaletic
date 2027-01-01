@@ -1093,6 +1093,7 @@ class ApiController extends Controller
             'purchase_price' => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
             'selling_price' => ['required', 'numeric', 'min:0.01', 'gt:purchase_price', 'max:99999999.99'],
             'supplier' => ['nullable', 'string', 'max:160'],
+            'requires_prescription' => ['sometimes', 'boolean'],
         ]);
         if ($validator->fails()) {
             return response()->json(['message' => 'The given data was invalid.', 'errors' => $validator->errors()], 422);
@@ -1115,6 +1116,7 @@ class ApiController extends Controller
                 'purchase_price' => $data['purchase_price'] ?? 0,
                 'selling_price' => $data['selling_price'] ?? 0,
                 'supplier' => isset($data['supplier']) ? trim($data['supplier']) : null,
+                'requires_prescription' => (bool) ($data['requires_prescription'] ?? false),
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

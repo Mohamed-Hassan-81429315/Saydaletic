@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Point of sale | نقطة البيع</title>
+<style>
+:root{color-scheme:dark}body{margin:0 auto;max-width:860px;padding:16px;font:16px system-ui;background:#0f2447;color:#fff}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #5b7db1;background:#17335f;color:#fff}
+button{background:#0f4a5c;cursor:pointer}#code{width:100%;box-sizing:border-box;font-size:22px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #3b5b8c;text-align:start}
+video{width:100%;max-height:240px}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+#total{font-size:32px;font-weight:700}@media print{body{background:#fff;color:#000}body>:not(#receipt){display:none}}
+</style></head><body>
+<div class="bar"><a href="./index.html" style="color:#9cf">رجوع / Back</a><select id="pharmacy"></select></div>
+<h1>نقطة البيع / Point of sale</h1>
+<input id="code" placeholder="امسح الباركود / Scan barcode, then Enter" autocomplete="off" dir="ltr">
+<div class="bar"><button id="camera">كاميرا / Camera</button></div><video id="video" hidden playsinline muted></video>
+<p id="status" role="status"></p>
+<table><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th></th></tr></thead><tbody id="cart"></tbody></table>
+<div class="bar"><label>خصم % Discount <input id="discount" type="number" min="0" max="100" value="0"></label>
+<select id="method"><option value="cash">نقدي Cash</option><option value="card">بطاقة Card</option></select>
+<label>المدفوع Paid <input id="paid" type="number" min="0" step="0.01"></label>
+<label id="rx" hidden><input id="rxok" type="checkbox"> تم فحص الروشتة / Prescription checked</label></div>
+<div class="bar"><span id="total">0.00</span> EGP <button id="pay">إتمام البيع / Complete sale</button></div>
+<div id="receipt"></div>
+<div class="bar"><button id="history">مبيعات اليوم / Today's sales</button></div><div id="sales"></div>
+<script src="./api-config.js"></script><script src="./qr-auth-bundle.js"></script><script src="./pos.js"></script>
+</body></html>
