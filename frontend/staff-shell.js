@@ -21,6 +21,7 @@
     grpTools: ["أدواتي", "My tools"], inventory: ["المخزون", "Inventory"], messages: ["الرسائل", "Messages"],
     sub_inventory: ["أدوية الصيدلية حسب صلاحياتك", "Pharmacy products, based on your permissions"],
     sub_messages: ["إرسال رسالة مباشرة", "Send a direct message"],
+    themeLight: ["الوضع الفاتح", "Light mode"], themeDark: ["الوضع الداكن", "Dark mode"],
     live: ["الجلسة نشطة", "Session active"], todayH: ["ساعات اليوم", "Hours today"], avgH: ["متوسط الساعات / يوم عمل", "Avg hours / work day"],
     days: ["أيام العمل هذا الشهر", "Work days this month"], ofTarget: ["من هدف 8 ساعات", "of an 8-hour target"],
     left: ["تبقّى %s لإكمال هدف اليوم", "%s left to reach today's target"], reached: ["أكملت هدف اليوم 🎉", "You've reached today's target 🎉"],
@@ -55,6 +56,8 @@
   const I = {
     box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
     mail: '<path d="M3 5h18v14H3z"/><path d="M3 7l9 6 9-6"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+    moon: '<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
@@ -121,6 +124,15 @@
   .staff-signed-in .account-notification-card.is-unread{border-inline-start:4px solid var(--aqua)}
   .staff-signed-in .account-notification-card.is-unread .account-notification-open{font-weight:800}
   .staff-signed-in .account-notification-card.is-read{opacity:.7}
+  body.staff-on .sperm-page{padding:22px}
+  body.staff-on .sperm-page :is(input,select,textarea){box-sizing:border-box;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  body.staff-on .sperm-page :is(input,select,textarea):focus{outline:2px solid var(--aqua);outline-offset:1px}
+  body.staff-on .sperm-page label{color:var(--muted);font-size:13px;font-weight:600}
+  body.staff-on .sperm-page form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 14px;margin:14px 0}
+  body.staff-on .sperm-page form label:has(textarea),body.staff-on .sperm-page form button{grid-column:1/-1;justify-self:stretch}
+  body.staff-on .sperm-page .row{flex-wrap:wrap;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+  body.staff-on .sperm-page .row:hover{border-color:var(--aqua)}
+  body.staff-on .sperm-page button{background:var(--teal);border:0;border-radius:10px}
   .pp-badge.sp-b{background:#ff6b6b;color:#fff}`;
   document.head.append(css);
 
@@ -175,8 +187,14 @@
       </nav>
       <div class="pp-foot">
         <a class="pp-me" href="#/account"><img class="pp-av" data-av src="${abs(S.avatar) || PH_USER}" alt=""><span><b data-uname>${esc(S.name)}</b><small>${t("role")}</small></span></a>
+        <button type="button" class="pp-theme"><span class="pp-sun">${ico("sun")}</span><span class="pp-moon">${ico("moon")}</span><span>${t(document.body.classList.contains("dark-mode") ? "themeLight" : "themeDark")}</span></button>
         <button type="button" class="pp-link pp-out auth-logout">${ico("logout")}<span>${t("signout")}</span></button>
       </div>`;
+    $(".pp-theme", side).onclick = () => {
+      const toggle = $(".theme-toggle");
+      if (toggle) toggle.click(); else document.body.classList.toggle("dark-mode");
+      buildSide();
+    };
     markActive(); updateBadges(true);
   }
 

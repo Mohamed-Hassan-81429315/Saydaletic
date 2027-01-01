@@ -11,6 +11,7 @@
 
   /* ---------- i18n ---------- */
   const T = {
+    activity: ["سجل التعديلات", "Change log"], sub_activity: ["من قام بكل تعديل ومتى", "Who changed what, and when"],
     menu: ["القائمة الرئيسية", "Main menu"], grpMain: ["الرئيسية", "Main"], grpActivity: ["النشاط", "Activity"], grpAccount: ["الحساب", "Account"],
     overview: ["نظرة عامة", "Overview"], inventory: ["مخزون الأدوية", "Inventory"], team: ["فريق العمل", "Team"],
     attendance: ["حضور الموظفين", "Attendance"], notifications: ["الإشعارات", "Notifications"], account: ["حسابي", "My account"],
@@ -88,6 +89,7 @@
     team: { icon: "users", show: ["team"] },
     attendance: { icon: "clock", show: ["attendance"] },
     notifications: { icon: "bell", show: ["notif"] },
+    activity: { icon: "clock", show: [] },
     account: { icon: "user", show: [] }
   };
   const route = () => { const h = location.hash.replace(/^#\/?/, ""); return PAGES[h] ? h : null; };
@@ -98,6 +100,9 @@
 
   const css = document.createElement("style");
   css.textContent = `${hideRules}
+  .pp-log{display:none}body[data-pp="activity"] .pp-log{display:block}
+  .pp-log-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+  .pp-log-row small{color:var(--muted)}
   body.pharm-on{padding-left:264px;background:var(--page)}
   html[lang^="ar"] body.pharm-on{padding-left:0;padding-right:264px}
   body.pharm-on .site-header,body.pharm-on .site-footer,body.pharm-on .auth-back,body.pharm-on .auth-brand,body.pharm-on .auth-kicker,
@@ -311,7 +316,7 @@
       <div class="pp-brand"><img data-brand src="${abs(S.brand) || PH_PHARM}" alt=""><div><b data-bname>${esc(brandName())}</b><small data-pname></small></div></div>
       <nav aria-label="${esc(t("menu"))}">
         <p class="pp-grp">${t("grpMain")}</p>${link("overview")}${link("inventory", 1)}${link("team")}${link("attendance")}
-        <p class="pp-grp">${t("grpActivity")}</p>${link("notifications", 1)}
+        <p class="pp-grp">${t("grpActivity")}</p>${link("notifications", 1)}${link("activity")}
         <p class="pp-grp">${t("grpAccount")}</p>${link("account")}
       </nav>
       <div class="pp-foot">
@@ -359,6 +364,7 @@
       ok = await window.pharmoraRefreshData();
       await load();
       updateBadges();
+      if (route() === "activity") await buildLog();
     } catch (e) { ok = false; console.error("Pharmora update failed.", e); }
     updating = false; buildTop();
     toast(t(ok ? "updated" : "updateFail"), !ok);
@@ -581,6 +587,36 @@
   }
 
   /* ---------- routing ---------- */
+  const log = document.createElement("div"); log.className = "pp-log";
+  manager.append(log);
+  const ACT = {
+    "medicine.created": ["أضاف منتجًا", "added a product"], "medicine.updated": ["عدّل منتجًا", "edited a product"],
+    "medicine.deleted": ["حذف منتجًا", "deleted a product"], "staff.created": ["أضاف موظفًا", "added a staff member"],
+    "staff.account_deleted": ["حذف موظفًا", "removed a staff member"], "staff.permissions_updated": ["عدّل صلاحيات", "changed permissions of"],
+    "staff.qr_badge_issued": ["أصدر بطاقة QR", "issued a QR badge for"], "staff.qr_badge_reissued": ["أعاد إصدار بطاقة QR", "reissued a QR badge for"],
+    "staff.qr_badge_revoked": ["ألغى بطاقة QR", "revoked a QR badge of"]
+  };
+  async function buildLog() {
+    const id = typeof selectedPharmacyId !== "undefined" ? selectedPharmacyId : null;
+    const card = document.createElement("section"); card.className = "pp-card";
+    log.replaceChildren(card);
+    if (!id) return;
+    const add = (tag, text, parent) => { const n = document.createElement(tag); n.textContent = text; parent.append(n); return n; };
+    try {
+      const rows = await call(`/pharmacies/${id}/activity`);
+      if (!rows.length) return void add("p", ar() ? "لا توجد تعديلات بعد" : "No changes yet", card);
+      rows.forEach((r) => {
+        const row = add("div", "", card); row.className = "pp-log-row";
+        const what = add("span", "", row);
+        add("b", r.actor || (ar() ? "حساب محذوف" : "Deleted account"), what);
+        what.append(` ${(ACT[r.action] || [r.action, r.action])[ar() ? 0 : 1]} ${r.subject || ""}`);
+        add("small", new Date(r.at).toLocaleString(ar() ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short" }), row);
+      });
+    } catch (e) { add("p", e.message, card); }
+  }
+  manager.addEventListener("change", (e) => { if (route() === "activity" && e.target.matches(".staff-pharmacy-select")) setTimeout(buildLog); });
+  document.addEventListener("change", (e) => { if (route() === "activity" && e.target.closest(".pp-top .staff-pharmacy-select")) setTimeout(buildLog); });
+
   function apply() {
     if (manager.hidden) return;
     let p = route();
@@ -589,6 +625,7 @@
     buildTop(); markActive(); setTitle();
     document.body.classList.remove("pp-open");
     if (p === "account") buildAccount();
+    if (p === "activity") buildLog();
     if (p === "inventory" && pendingFilter) {
       const sel = $(".inventory-status");
       if (sel) { sel.value = pendingFilter; sel.dispatchEvent(new Event("change", { bubbles: true })); }

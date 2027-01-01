@@ -79,6 +79,8 @@ Route::prefix('v1')->group(function (): void {
             ->whereNumber('pharmacyId');
         Route::post('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'createStaff'])
             ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/activity', [\App\Http\Controllers\PharmacyActivityController::class, 'index'])
+            ->whereNumber('pharmacyId');
         Route::get('/me/permissions', [StaffPermissionController::class, 'mine']);
         Route::get('/pharmacies/{pharmacyId}/staff/{staffId}/permissions', [StaffPermissionController::class, 'show'])
             ->whereNumber(['pharmacyId', 'staffId']);

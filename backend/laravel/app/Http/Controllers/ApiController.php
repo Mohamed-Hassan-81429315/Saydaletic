@@ -379,6 +379,13 @@ class ApiController extends Controller
             DB::table('activity_logs')->insert([
                 'actor_id' => $actor->id,
                 'pharmacy_id' => $pharmacy->id,
+                'action' => 'staff.created',
+                'metadata' => json_encode(['staff_id' => $staffUser->id, 'name' => $staffUser->name], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+            ]);
+            DB::table('activity_logs')->insert([
+                'actor_id' => $actor->id,
+                'pharmacy_id' => $pharmacy->id,
                 'action' => 'staff.qr_badge_issued',
                 'metadata' => json_encode(['staff_id' => $staffUser->id], JSON_THROW_ON_ERROR),
                 'created_at' => now(),
