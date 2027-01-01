@@ -1892,7 +1892,7 @@ function updateArticleShareLinks() {
     x: `https://twitter.com/intent/tweet?url=${url}&text=${title}`,
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
-    whatsapp: `https://wa.me/?text=${title}%20${url}`
+    whatsapp: `https://wa.me/?text=${title}%0A${url}`
   };
 
   shareLinks.forEach((link) => {

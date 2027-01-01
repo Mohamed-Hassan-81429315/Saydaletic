@@ -1,0 +1,884 @@
+{
+ "en": {
+  "article-create-account": {
+   "title": "Create Your Pharmacy Account | Pharmora",
+   "description": "Follow this beginner-friendly guide to register your pharmacy with Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Daily Pharmacy Opening and Closing Checklist | Pharmora",
+   "description": "Build a clear pharmacy opening, shift, and closing checklist that supports safer handovers and more consistent daily operations."
+  },
+  "article-expiry-waste": {
+   "title": "How to Reduce Medicine Expiry Waste | Pharmora",
+   "description": "Use a simple expiry review, stock rotation, and ordering routine to help reduce avoidable medicine waste in your pharmacy."
+  },
+  "article-inventory-checklist": {
+   "title": "A Practical Pharmacy Inventory Checklist | Pharmora",
+   "description": "A practical pharmacy inventory checklist for cleaner stock records, smarter reorder points, careful receiving, and regular counts."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "How to Choose Pharmacy Management Software | Pharmora",
+   "description": "Compare pharmacy software by checking real workflows, inventory tools, staff access, data handling, support, and migration needs."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Sign In & Recover Your Password | Pharmora",
+   "description": "Learn how to sign in to Pharmora or reset your password using a one-time email code."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Website Tour | Pharmora",
+   "description": "A simple tour of the Pharmora website, its pages, language setting, and appearance controls."
+  }
+ },
+ "ar": {
+  "article-create-account": {
+   "title": "إنشاء حساب الصيدلية | فارمورا",
+   "description": "اتبع هذا الدليل البسيط لإعداد حساب الصيدلية على فارمورا."
+  },
+  "article-cycle-counts": {
+   "title": "الجرد الدوري للصيدلية وتحسين دقة المخزون | فارمورا",
+   "description": "تعرّف على طريقة الجرد الدوري لاكتشاف فروق السجلات وتحسين دقة المخزون ودعم قرارات إعادة الطلب."
+  },
+  "article-daily-routines": {
+   "title": "قائمة فتح وإغلاق الصيدلية اليومية | فارمورا",
+   "description": "أنشئ قائمة واضحة لفتح الصيدلية وتبديل النوبات والإغلاق لتسهيل تسليم المهام وتنظيم العمل."
+  },
+  "article-expiry-waste": {
+   "title": "تقليل هدر الأدوية بسبب انتهاء الصلاحية | فارمورا",
+   "description": "نظّم مراجعة الصلاحية وتدوير المخزون وقرارات الشراء لتقليل الهدر الممكن في الصيدلية."
+  },
+  "article-inventory-checklist": {
+   "title": "قائمة عملية لمخزون الصيدلية | فارمورا",
+   "description": "خطوات عملية لتنظيم سجلات المخزون وتحديد إعادة الطلب وفحص الاستلام والجرد الدوري في الصيدلية."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "قائمة استلام توريدات الصيدلية خطوة بخطوة | فارمورا",
+   "description": "استخدم قائمة واضحة لمطابقة الطلبات وفحص المنتجات وتسجيل الفروق وتحديث مخزون الصيدلية بعد الاستلام."
+  },
+  "article-pharmacy-software": {
+   "title": "كيف تختار برنامج إدارة الصيدلية؟ | فارمورا",
+   "description": "قارن برامج الصيدليات باختبار سير العمل والمخزون وصلاحيات الفريق وحماية البيانات والدعم وخطة الانتقال."
+  },
+  "article-prevent-stockouts": {
+   "title": "كيف تمنع نقص الأدوية في صيدليتك؟ | فارمورا",
+   "description": "أنشئ روتيناً عملياً لإعادة طلب المخزون بالاعتماد على الاستخدام الفعلي ومواعيد المورد والطلبات المفتوحة ومتابعة النواقص."
+  },
+  "article-sign-in-password": {
+   "title": "تسجيل الدخول واستعادة كلمة المرور | فارمورا",
+   "description": "تعرّف على تسجيل الدخول أو إعادة تعيين كلمة المرور باستخدام رمز يصل إلى بريدك."
+  },
+  "article-website-tour": {
+   "title": "جولة في موقع فارمورا",
+   "description": "جولة بسيطة في صفحات فارمورا وإعدادات اللغة وشكل الموقع."
+  }
+ },
+ "fr": {
+  "article-create-account": {
+   "title": "Créez votre compte pharmaceutique | Pharmora",
+   "description": "Suivez ce guide convivial pour les débutants pour enregistrer votre pharmacie auprès de Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Liste de contrôle quotidienne d'ouverture et de fermeture de pharmacie | Pharmora",
+   "description": "Créez une liste de contrôle claire pour l'ouverture, le changement et la fermeture de la pharmacie qui prend en charge des transferts plus sûrs et des opérations quotidiennes plus cohérentes."
+  },
+  "article-expiry-waste": {
+   "title": "Comment réduire les déchets de médicaments périmés | Pharmora",
+   "description": "Utilisez un simple examen des péremptions, une rotation des stocks et une routine de commande pour aider à réduire le gaspillage de médicaments évitable dans votre pharmacie."
+  },
+  "article-inventory-checklist": {
+   "title": "Une liste de contrôle pratique pour l'inventaire des pharmacies | Pharmora",
+   "description": "Une liste de contrôle pratique de l'inventaire des pharmacies pour des registres de stocks plus propres, des points de réapprovisionnement plus intelligents, une réception soignée et des décomptes réguliers."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Comment choisir un logiciel de gestion de pharmacie | Pharmora",
+   "description": "Comparez les logiciels de pharmacie en vérifiant les flux de travail réels, les outils d'inventaire, l'accès du personnel, la gestion des données, l'assistance et les besoins de migration."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Connectez-vous et récupérez votre mot de passe | Pharmora",
+   "description": "Découvrez comment vous connecter à Pharmora ou réinitialiser votre mot de passe à l'aide d'un code de courrier électronique à usage unique."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Visite du site Web | Pharmora",
+   "description": "Une visite simple du site Web Pharmora, de ses pages, des paramètres de langue et des commandes d'apparence."
+  }
+ },
+ "es": {
+  "article-create-account": {
+   "title": "Cree su cuenta de farmacia | Pharmora",
+   "description": "Siga esta guía para principiantes para registrar su farmacia con Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Lista de verificación diaria de apertura y cierre de farmacias | Pharmora",
+   "description": "Cree una lista de verificación clara de apertura, turnos y cierre de farmacias que respalde entregas más seguras y operaciones diarias más consistentes."
+  },
+  "article-expiry-waste": {
+   "title": "Cómo reducir el desperdicio de medicamentos caducados | Pharmora",
+   "description": "Utilice una revisión de vencimiento simple, rotación de existencias y una rutina de pedidos para ayudar a reducir el desperdicio evitable de medicamentos en su farmacia."
+  },
+  "article-inventory-checklist": {
+   "title": "Una lista de verificación práctica de inventario de farmacia | Pharmora",
+   "description": "Una práctica lista de verificación de inventario de farmacia para registros de existencias más limpios, puntos de pedido más inteligentes, recepción cuidadosa y recuentos regulares."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Cómo elegir el software de gestión de farmacias | Pharmora",
+   "description": "Compare software de farmacia verificando flujos de trabajo reales, herramientas de inventario, acceso del personal, manejo de datos, soporte y necesidades de migración."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Inicie sesión y recupere su contraseña | Pharmora",
+   "description": "Aprenda cómo iniciar sesión en Pharmora o restablecer su contraseña usando un código de correo electrónico de un solo uso."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Visita al sitio web | Pharmora",
+   "description": "Un recorrido sencillo por el sitio web de Pharmora, sus páginas, configuración de idioma y controles de apariencia."
+  }
+ },
+ "de": {
+  "article-create-account": {
+   "title": "Erstellen Sie Ihr Apothekenkonto | Pharmora",
+   "description": "Befolgen Sie diese einsteigerfreundliche Anleitung, um Ihre Apotheke bei Pharmora zu registrieren."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Checkliste für die tägliche Öffnung und Schließung von Apotheken | Pharmora",
+   "description": "Erstellen Sie eine klare Checkliste für die Eröffnung, Schicht und Schließung von Apotheken, die sicherere Übergaben und konsistentere tägliche Abläufe unterstützt."
+  },
+  "article-expiry-waste": {
+   "title": "So reduzieren Sie die Verschwendung verfallender Medikamente | Pharmora",
+   "description": "Nutzen Sie eine einfache Ablaufkontrolle, Lagerrotation und Bestellroutine, um vermeidbaren Medikamentenabfall in Ihrer Apotheke zu reduzieren."
+  },
+  "article-inventory-checklist": {
+   "title": "Eine praktische Checkliste für das Apothekeninventar | Pharmora",
+   "description": "Eine praktische Checkliste für den Apothekenbestand für sauberere Bestandsaufzeichnungen, intelligentere Bestellpunkte, sorgfältigen Empfang und regelmäßige Zählungen."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "So wählen Sie eine Apothekenverwaltungssoftware aus | Pharmora",
+   "description": "Vergleichen Sie Apothekensoftware, indem Sie reale Arbeitsabläufe, Inventarisierungstools, Personalzugriff, Datenverarbeitung, Support und Migrationsanforderungen überprüfen."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Anmelden und Passwort wiederherstellen | Pharmora",
+   "description": "Erfahren Sie, wie Sie sich bei Pharmora anmelden oder Ihr Passwort mithilfe eines Einmal-E-Mail-Codes zurücksetzen."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Website-Tour | Pharmora",
+   "description": "Eine einfache Tour durch die Pharmora-Website, ihre Seiten, Spracheinstellungen und Steuerelemente für das Erscheinungsbild."
+  }
+ },
+ "it": {
+  "article-create-account": {
+   "title": "Crea il tuo account in farmacia | Pharmora",
+   "description": "Segui questa guida per principianti per registrare la tua farmacia con Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Lista di controllo giornaliera per l'apertura e la chiusura della farmacia | Pharmora",
+   "description": "Crea una lista di controllo chiara per l'apertura, i turni e la chiusura delle farmacie che supporti passaggi di consegna più sicuri e operazioni quotidiane più coerenti."
+  },
+  "article-expiry-waste": {
+   "title": "Come ridurre gli sprechi di farmaci in scadenza | Pharmora",
+   "description": "Utilizza una semplice revisione della scadenza, rotazione delle scorte e routine di ordinazione per contribuire a ridurre gli sprechi evitabili di medicinali nella tua farmacia."
+  },
+  "article-inventory-checklist": {
+   "title": "Un elenco di controllo pratico per l'inventario delle farmacie | Pharmora",
+   "description": "Una pratica lista di controllo dell'inventario della farmacia per registri di magazzino più puliti, punti di riordino più intelligenti, ricezione attenta e conteggi regolari."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Come scegliere il software di gestione della farmacia | Pharmora",
+   "description": "Confronta i software farmaceutici verificando flussi di lavoro reali, strumenti di inventario, accesso del personale, gestione dei dati, supporto ed esigenze di migrazione."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Accedi e recupera la password | Pharmora",
+   "description": "Scopri come accedere a Pharmora o reimpostare la password utilizzando un codice e-mail monouso."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Tour del sito web | Pharmora",
+   "description": "Un semplice tour del sito web Pharmora, delle sue pagine, dell'impostazione della lingua e dei controlli dell'aspetto."
+  }
+ },
+ "pt": {
+  "article-create-account": {
+   "title": "Crie sua conta de farmácia | Pharmora",
+   "description": "Siga este guia para iniciantes para registrar sua farmácia em Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Lista de verificação diária de abertura e fechamento de farmácia | Pharmora",
+   "description": "Crie uma lista de verificação clara de abertura, turno e fechamento de farmácia que ofereça suporte a transferências mais seguras e operações diárias mais consistentes."
+  },
+  "article-expiry-waste": {
+   "title": "Como reduzir o desperdício de medicamentos vencidos | Pharmora",
+   "description": "Use uma simples revisão de vencimento, rotação de estoque e rotina de pedidos para ajudar a reduzir o desperdício de medicamentos evitáveis ​​em sua farmácia."
+  },
+  "article-inventory-checklist": {
+   "title": "Uma lista de verificação prática de inventário farmacêutico | Pharmora",
+   "description": "Uma lista prática de verificação de estoque de farmácia para registros de estoque mais limpos, pontos de reabastecimento mais inteligentes, recebimento cuidadoso e contagens regulares."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Como escolher um software de gerenciamento de farmácia | Pharmora",
+   "description": "Compare software de farmácia verificando fluxos de trabalho reais, ferramentas de inventário, acesso da equipe, manuseio de dados, suporte e necessidades de migração."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Faça login e recupere sua senha | Pharmora",
+   "description": "Aprenda como fazer login no Pharmora ou redefinir sua senha usando um código de e-mail único."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Tour pelo site | Pharmora",
+   "description": "Um simples tour pelo site Pharmora, suas páginas, configuração de idioma e controles de aparência."
+  }
+ },
+ "ru": {
+  "article-create-account": {
+   "title": "создать ваш аптека аккаунт | Pharmora",
+   "description": "следовать этот бегиннер-удобный руководство в зарегистрировать ваш аптека с Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "ежедневно аптека открытие и закрытие контрольный список | Pharmora",
+   "description": "создать  понятный аптека открытие, смена, и закрытие контрольный список тот суппортс безопаснее хандоверс и больше последовательный ежедневно операции."
+  },
+  "article-expiry-waste": {
+   "title": "как в сократить лекарство срок годности потери | Pharmora",
+   "description": "использовать  простой срок годности проверка, запас ротация, и заказ распорядок в помощь сократить предотвратимый лекарство потери в ваш аптека."
+  },
+  "article-inventory-checklist": {
+   "title": " практический аптека запасы контрольный список | Pharmora",
+   "description": " практический аптека запасы контрольный список для клеанер запас записи, умнее повторный заказ поинтс, карефул приемка, и регулярный коунтс."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "как в выбрать аптека управление программное обеспечение | Pharmora",
+   "description": "сравнить аптека программное обеспечение по проверка реальный воркфловс, запасы инструменты, персонал доступ, дата обработка, поддержка, и перенос данных нужно."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "вход в & рековер ваш пароль | Pharmora",
+   "description": "узнать как в вход в в Pharmora или сбросить ваш пароль используя  один-время электронная почта код."
+  },
+  "article-website-tour": {
+   "title": "Pharmora веб-сайт обзор | Pharmora",
+   "description": " простой обзор из  Pharmora веб-сайт, его страницы, язык сеттинг, и внешний вид настройки."
+  }
+ },
+ "zh": {
+  "article-create-account": {
+   "title": "创建 您的 药房 账户 | Pharmora",
+   "description": "按照 此 布埃格伊恩恩埃尔-友好 指南 到 注册 您的 药房 与 Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "每日 药房 开门 和 关门 清单 | Pharmora",
+   "description": "构建  清晰 药房 开门, 班次, 和 关门 清单 那个 斯乌普普奥尔特斯 更安全 赫阿恩德奥维埃尔斯 和 更多 一致 每日 运营."
+  },
+  "article-expiry-waste": {
+   "title": "如何 到 减少 药品 有效期 浪费 | Pharmora",
+   "description": "使用  简单 有效期 审核, 库存 轮换, 和 订购 例行工作 到 帮助 减少 可避免 药品 浪费 在 您的 药房."
+  },
+  "article-inventory-checklist": {
+   "title": " 实用 药房 库存 清单 | Pharmora",
+   "description": " 实用 药房 库存 清单 为 克勒埃阿恩埃尔 库存 记录, 更智能 补货 普奥伊恩特斯, 克阿尔埃夫乌勒 收货, 和 定期 克奥乌恩特斯."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "如何 到 选择 药房 管理 软件 | Pharmora",
+   "description": "比较 药房 软件 由 检查 真实 瓦奥尔克夫勒奥瓦斯, 库存 工具, 员工 访问权限, 德阿特阿 处理, 支持, 和 迁移 需求."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "登录 在 & 尔埃克奥维埃尔 您的 密码 | Pharmora",
+   "description": "了解 如何 到 登录 在 到 Pharmora 或 重置 您的 密码 使用  一-时间 电子邮件 代码."
+  },
+  "article-website-tour": {
+   "title": "Pharmora 网站 导览 | Pharmora",
+   "description": " 简单 导览 的  Pharmora 网站, 其 页面, 语言 斯埃特特伊恩格, 和 外观 控件."
+  }
+ },
+ "ja": {
+  "article-create-account": {
+   "title": "作成 あなたの 薬局 アカウント | Pharmora",
+   "description": "従う この ブエグインンエル-使いやすい ガイド へ 登録 あなたの 薬局 と Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "毎日 薬局 開店 と 閉店 チェックリスト | Pharmora",
+   "description": "構築する  明確な 薬局 開店, シフト, と 閉店 チェックリスト その スウププオルトス より安全 ハアンドオヴエルス と さらに 一貫した 毎日 業務."
+  },
+  "article-expiry-waste": {
+   "title": "方法 へ 減らす 医薬品 有効期限 無駄 | Pharmora",
+   "description": "使う  簡単 有効期限 審査, 在庫 ローテーション, と 注文 ルーティン へ ヘルプ 減らす 回避可能 医薬品 無駄 で あなたの 薬局."
+  },
+  "article-inventory-checklist": {
+   "title": " 実用的な 薬局 在庫 チェックリスト | Pharmora",
+   "description": " 実用的な 薬局 在庫 チェックリスト のために クルエアンエル 在庫 記録, よりスマート 再注文 プオイントス, クアルエフウル 受け入れ, と 定期的な クオウントス."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "方法 へ 選択 薬局 管理 ソフトウェア | Pharmora",
+   "description": "比較 薬局 ソフトウェア によって 確認 実際の ワオルクフルオワス, 在庫 ツール, スタッフ アクセス, ドアトア 取り扱い, サポート, と 移行 必要."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "サインイン で & ルエクオヴエル あなたの パスワード | Pharmora",
+   "description": "学ぶ 方法 へ サインイン で へ Pharmora または リセット あなたの パスワード 使用  1つ-時間 メール コード."
+  },
+  "article-website-tour": {
+   "title": "Pharmora ウェブサイト ツアー | Pharmora",
+   "description": " 簡単 ツアー の  Pharmora ウェブサイト, その ページ, 言語 スエトトイング, と 外観 コントロール."
+  }
+ },
+ "ko": {
+  "article-create-account": {
+   "title": "만들기 귀하의 약국 계정 | Pharmora",
+   "description": "따르기 이 브에그이느느에르-친근한 가이드 에 등록 귀하의 약국 와 Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "매일 약국 개점 및 마감 체크리스트 | Pharmora",
+   "description": "구축  명확한 약국 개점, 근무조, 및 마감 체크리스트 그 스우프프오르트스 더 안전한 흐아느드오브에르스 및 더 일관된 매일 운영."
+  },
+  "article-expiry-waste": {
+   "title": "방법 에 줄이기 의약품 유효기간 낭비 | Pharmora",
+   "description": "사용  간단한 유효기간 검토, 재고 순환, 및 주문 일상 업무 에 도움말 줄이기 피할 수 있는 의약품 낭비 에서 귀하의 약국."
+  },
+  "article-inventory-checklist": {
+   "title": " 실용적인 약국 재고 체크리스트 | Pharmora",
+   "description": " 실용적인 약국 재고 체크리스트 을 위한 크르에아느에르 재고 기록, 더 스마트한 재주문 프오이느트스, 크아르에프우르 입고, 및 정기적인 크오우느트스."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "방법 에 선택 약국 관리 소프트웨어 | Pharmora",
+   "description": "비교 약국 소프트웨어 에 의해 확인 중 실제 우오르크프르오우스, 재고 도구, 직원 접근 권한, 드아트아 처리, 지원, 및 마이그레이션 필요."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "로그인 에서 & 르에크오브에르 귀하의 비밀번호 | Pharmora",
+   "description": "배우기 방법 에 로그인 에서 에 Pharmora 또는 재설정 귀하의 비밀번호 사용하여  하나-시간 이메일 코드."
+  },
+  "article-website-tour": {
+   "title": "Pharmora 웹사이트 둘러보기 | Pharmora",
+   "description": " 간단한 둘러보기 의  Pharmora 웹사이트, 그것의 페이지, 언어 스에트트이느그, 및 모양 제어."
+  }
+ },
+ "hi": {
+  "article-create-account": {
+   "title": "बनाएँ आपका फ़ार्मेसी खाता | Pharmora",
+   "description": "पालन करें यह बएगइननएर-अनुकूल मार्गदर्शिका को पंजीकरण करें आपका फ़ार्मेसी के साथ Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "दैनिक फ़ार्मेसी खोलना और बंद करना जाँच सूची | Pharmora",
+   "description": "निर्माण करें  स्पष्ट फ़ार्मेसी खोलना, पाली, और बंद करना जाँच सूची वह सउपपओरतस अधिक सुरक्षित हअनदओवएरस और अधिक सुसंगत दैनिक संचालन."
+  },
+  "article-expiry-waste": {
+   "title": "कैसे को कम करें दवा समाप्ति बर्बादी | Pharmora",
+   "description": "उपयोग  सरल समाप्ति समीक्षा, स्टॉक रोटेशन, और ऑर्डर करना दिनचर्या को मदद कम करें टालने योग्य दवा बर्बादी में आपका फ़ार्मेसी."
+  },
+  "article-inventory-checklist": {
+   "title": " व्यावहारिक फ़ार्मेसी इन्वेंटरी जाँच सूची | Pharmora",
+   "description": " व्यावहारिक फ़ार्मेसी इन्वेंटरी जाँच सूची के लिए कलएअनएर स्टॉक रिकॉर्डы, अधिक स्मार्ट पुनः ऑर्डर पओइनतस, कअरएफउल प्राप्त करना, और नियमित कओउनतस."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "कैसे को चुनें फ़ार्मेसी प्रबंधन सॉफ़्टवेयर | Pharmora",
+   "description": "तुलना करें फ़ार्मेसी सॉफ़्टवेयर द्वारा जाँच वास्तविक वओरकफलओवस, इन्वेंटरी उपकरण, कर्मचारी पहुँच, दअतअ प्रबंधन, सहायता, और माइग्रेशन ज़रूरत."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "साइन इन में & रएकओवएर आपका पासवर्ड | Pharmora",
+   "description": "जानें कैसे को साइन इन में को Pharmora या रीसेट करें आपका पासवर्ड उपयोग करके  एक-समय ईमेल कोड."
+  },
+  "article-website-tour": {
+   "title": "Pharmora वेबसाइट परिचय | Pharmora",
+   "description": " सरल परिचय का  Pharmora वेबसाइट, इसका पृष्ठ, भाषा सएततइनग, और रूप नियंत्रण."
+  }
+ },
+ "tr": {
+  "article-create-account": {
+   "title": "Eczane Hesabınızı Oluşturun | Pharmora",
+   "description": "Eczanenizi Pharmora'ye kaydettirmek için bu başlangıç ​​dostu kılavuzu izleyin."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Günlük Eczane Açılış ve Kapanış Kontrol Listesi | Pharmora",
+   "description": "Daha güvenli devir teslimleri ve daha tutarlı günlük operasyonları destekleyen net bir eczane açılış, vardiya ve kapanış kontrol listesi oluşturun."
+  },
+  "article-expiry-waste": {
+   "title": "İlaç Son Kullanma Atığı Nasıl Azaltılır | Pharmora",
+   "description": "Eczanenizde önlenebilir ilaç israfını azaltmaya yardımcı olmak için basit bir son kullanma tarihi incelemesi, stok rotasyonu ve sipariş rutini kullanın."
+  },
+  "article-inventory-checklist": {
+   "title": "Pratik Bir Eczane Envanter Kontrol Listesi | Pharmora",
+   "description": "Daha temiz stok kayıtları, daha akıllı yeniden sipariş noktaları, dikkatli alım ve düzenli sayımlar için pratik bir eczane envanter kontrol listesi."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Eczane Yönetim Yazılımı Nasıl Seçilir | Pharmora",
+   "description": "Gerçek iş akışlarını, envanter araçlarını, personel erişimini, veri işlemeyi, desteği ve geçiş ihtiyaçlarını kontrol ederek eczane yazılımlarını karşılaştırın."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Oturum Açın ve Şifrenizi Kurtarın | Pharmora",
+   "description": "Pharmora'de nasıl oturum açacağınızı veya tek kullanımlık e-posta kodunu kullanarak şifrenizi nasıl sıfırlayacağınızı öğrenin."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Web Sitesi Turu | Pharmora",
+   "description": "Pharmora web sitesinde, sayfalarında, dil ayarlarında ve görünüm kontrollerinde basit bir tur."
+  }
+ },
+ "nl": {
+  "article-create-account": {
+   "title": "Maak uw apotheekaccount aan | Pharmora",
+   "description": "Volg deze beginnersvriendelijke gids om uw apotheek te registreren bij Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Dagelijkse checklist voor het openen en sluiten van apotheken | Pharmora",
+   "description": "Creëer een duidelijke checklist voor het openen, werken en sluiten van apotheken die veiligere overdrachten en consistentere dagelijkse werkzaamheden ondersteunt."
+  },
+  "article-expiry-waste": {
+   "title": "Hoe u de vervaldatum van medicijnen kunt verminderen | Pharmora",
+   "description": "Gebruik een eenvoudige houdbaarheidsbeoordeling, voorraadrotatie en bestelroutine om vermijdbare medicijnverspilling in uw apotheek te helpen verminderen."
+  },
+  "article-inventory-checklist": {
+   "title": "Een praktische checklist voor de apotheekinventaris | Pharmora",
+   "description": "Een praktische checklist voor de inventaris van apotheken voor schonere voorraadadministratie, slimmere bestelpunten, zorgvuldige ontvangst en regelmatige tellingen."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Hoe u apotheekbeheersoftware kiest | Pharmora",
+   "description": "Vergelijk apotheeksoftware door echte workflows, inventarisatietools, personeelstoegang, gegevensverwerking, ondersteuning en migratiebehoeften te controleren."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Meld u aan en herstel uw wachtwoord | Pharmora",
+   "description": "Leer hoe u zich aanmeldt bij Pharmora of uw wachtwoord opnieuw instelt met een eenmalige e-mailcode."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Websiterondleiding | Pharmora",
+   "description": "Een eenvoudige rondleiding door de Pharmora-website, de pagina's, de taalinstelling en de uiterlijkinstellingen."
+  }
+ },
+ "ur": {
+  "article-create-account": {
+   "title": "اپنا فارمیسی اکاؤنٹ بنائیں | Pharmora",
+   "description": "اپنی فارمیسی کو Pharmora کے ساتھ رجسٹر کرنے کے لیے اس ابتدائی دوست گائیڈ پر عمل کریں۔"
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "روزانہ فارمیسی کی افتتاحی اور اختتامی چیک لسٹ | Pharmora",
+   "description": "فارمیسی کھولنے، شفٹ کرنے، اور بند کرنے کی ایک واضح فہرست بنائیں جو محفوظ حوالے کرنے اور روزانہ کی زیادہ مستقل کارروائیوں کی حمایت کرتی ہے۔"
+  },
+  "article-expiry-waste": {
+   "title": "ادویات کے ختم ہونے والے فضلے کو کیسے کم کیا جائے | Pharmora",
+   "description": "اپنی فارمیسی میں قابل اجتناب ادویات کے فضلے کو کم کرنے میں مدد کے لیے ایک سادہ میعاد ختم ہونے کا جائزہ، اسٹاک کی گردش، اور آرڈر کرنے کا معمول استعمال کریں۔"
+  },
+  "article-inventory-checklist": {
+   "title": "ایک عملی فارمیسی انوینٹری چیک لسٹ | Pharmora",
+   "description": "کلینر سٹاک ریکارڈز، بہتر ری آرڈر پوائنٹس، احتیاط سے وصول کرنے، اور باقاعدہ گنتی کے لیے ایک عملی فارمیسی انوینٹری چیک لسٹ۔"
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "فارمیسی مینجمنٹ سوفٹ ویئر کا انتخاب کیسے کریں | Pharmora",
+   "description": "اصلی ورک فلوز، انوینٹری ٹولز، عملے تک رسائی، ڈیٹا ہینڈلنگ، سپورٹ، اور ہجرت کی ضروریات کو چیک کرکے فارمیسی سافٹ ویئر کا موازنہ کریں۔"
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "سائن ان کریں اور اپنا پاس ورڈ بازیافت کریں | Pharmora",
+   "description": "Pharmora میں سائن ان کرنے کا طریقہ سیکھیں یا ایک وقتی ای میل کوڈ کا استعمال کرکے اپنا پاس ورڈ دوبارہ ترتیب دیں۔"
+  },
+  "article-website-tour": {
+   "title": "Pharmora ویب سائٹ ٹور | Pharmora",
+   "description": "Pharmora ویب سائٹ کا ایک سادہ دورہ، اس کے صفحات، زبان کی ترتیب، اور ظاہری شکل کے کنٹرول۔"
+  }
+ },
+ "id": {
+  "article-create-account": {
+   "title": "Buat Akun Apotek Anda | Pharmora",
+   "description": "Ikuti panduan ramah pemula ini untuk mendaftarkan apotek Anda dengan Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Daftar Periksa Pembukaan dan Penutupan Apotek Harian | Pharmora",
+   "description": "Buat daftar periksa pembukaan, shift, dan penutupan apotek yang jelas yang mendukung serah terima yang lebih aman dan operasional harian yang lebih konsisten."
+  },
+  "article-expiry-waste": {
+   "title": "Cara Mengurangi Limbah Kedaluwarsa Obat | Pharmora",
+   "description": "Gunakan tinjauan kadaluwarsa yang sederhana, rotasi stok, dan rutinitas pemesanan untuk membantu mengurangi pemborosan obat yang dapat dihindari di apotek Anda."
+  },
+  "article-inventory-checklist": {
+   "title": "Daftar Periksa Inventarisasi Farmasi Praktis | Pharmora",
+   "description": "Daftar periksa inventaris apotek yang praktis untuk catatan stok yang lebih bersih, titik pemesanan ulang yang lebih cerdas, penerimaan yang cermat, dan penghitungan yang teratur."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Cara Memilih Software Manajemen Apotek | Pharmora",
+   "description": "Bandingkan perangkat lunak farmasi dengan memeriksa alur kerja nyata, alat inventaris, akses staf, penanganan data, dukungan, dan kebutuhan migrasi."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Masuk & Pulihkan Kata Sandi Anda | Pharmora",
+   "description": "Pelajari cara masuk ke Pharmora atau mengatur ulang kata sandi Anda menggunakan kode email satu kali."
+  },
+  "article-website-tour": {
+   "title": "Tur Situs Web Pharmora | Pharmora",
+   "description": "Tur sederhana tentang situs web Pharmora, halamannya, pengaturan bahasa, dan kontrol tampilan."
+  }
+ },
+ "fa": {
+  "article-create-account": {
+   "title": "حساب داروخانه خود را بسازید | Pharmora",
+   "description": "این راهنمای مبتدی را دنبال کنید تا داروخانه خود را با Pharmora ثبت کنید."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "چک لیست روزانه افتتاح و بسته شدن داروخانه | Pharmora",
+   "description": "یک چک لیست باز کردن، شیفت و بسته شدن داروخانه واضح بسازید که از تحویل ایمن تر و عملیات روزانه منسجم تر پشتیبانی می کند."
+  },
+  "article-expiry-waste": {
+   "title": "نحوه کاهش ضایعات انقضای دارو | Pharmora",
+   "description": "برای کمک به کاهش ضایعات دارویی قابل اجتناب در داروخانه خود، از یک مرور ساده در انقضا، چرخش سهام، و روال سفارش استفاده کنید."
+  },
+  "article-inventory-checklist": {
+   "title": "چک لیست موجودی داروخانه کاربردی | Pharmora",
+   "description": "یک چک لیست عملی موجودی داروخانه برای سوابق سهام تمیزتر، امتیازهای سفارش مجدد هوشمندتر، دریافت دقیق، و شمارش منظم."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "نحوه انتخاب نرم افزار مدیریت داروخانه | Pharmora",
+   "description": "نرم افزار داروخانه را با بررسی گردش کار واقعی، ابزار موجودی، دسترسی کارکنان، مدیریت داده ها، پشتیبانی و نیازهای مهاجرت مقایسه کنید."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "وارد شوید و رمز عبور خود را بازیابی کنید | Pharmora",
+   "description": "با نحوه ورود به Pharmora یا بازنشانی رمز عبور خود با استفاده از یک کد ایمیل یکبار مصرف آشنا شوید."
+  },
+  "article-website-tour": {
+   "title": "تور وب سایت Pharmora | Pharmora",
+   "description": "یک تور ساده از وب سایت Pharmora، صفحات، تنظیمات زبان و کنترل های ظاهری آن."
+  }
+ },
+ "el": {
+  "article-create-account": {
+   "title": "Δημιουργήστε τον λογαριασμό σας στο φαρμακείο | Pharmora",
+   "description": "Ακολουθήστε αυτόν τον φιλικό προς τους αρχάριους οδηγό για να δηλώσετε το φαρμακείο σας με το Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Καθημερινή λίστα ελέγχου ανοίγματος και κλεισίματος φαρμακείου | Pharmora",
+   "description": "Δημιουργήστε μια σαφή λίστα ελέγχου ανοίγματος, αλλαγής και κλεισίματος φαρμακείου που υποστηρίζει ασφαλέστερες μεταβιβάσεις και πιο συνεπείς καθημερινές λειτουργίες."
+  },
+  "article-expiry-waste": {
+   "title": "Πώς να μειώσετε τα απόβλητα λήξης του φαρμάκου | Pharmora",
+   "description": "Χρησιμοποιήστε μια απλή ανασκόπηση λήξης, εναλλαγή αποθεμάτων και ρουτίνα παραγγελιών για να μειώσετε τα απόβλητα φαρμάκων που μπορούν να αποφευχθούν στο φαρμακείο σας."
+  },
+  "article-inventory-checklist": {
+   "title": "Μια πρακτική λίστα ελέγχου απογραφής φαρμακείου | Pharmora",
+   "description": "Μια πρακτική λίστα ελέγχου απογραφής φαρμακείου για πιο καθαρά αρχεία αποθεμάτων, πιο έξυπνα σημεία αναπαραγγελίας, προσεκτική παραλαβή και τακτικές μετρήσεις."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Πώς να επιλέξετε λογισμικό διαχείρισης φαρμακείου | Pharmora",
+   "description": "Συγκρίνετε το λογισμικό φαρμακείων ελέγχοντας πραγματικές ροές εργασίας, εργαλεία απογραφής, πρόσβαση προσωπικού, διαχείριση δεδομένων, υποστήριξη και ανάγκες μετεγκατάστασης."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Είσοδος και ανάκτηση του κωδικού πρόσβασής σας | Pharmora",
+   "description": "Μάθετε πώς να συνδέεστε στο Pharmora ή να επαναφέρετε τον κωδικό πρόσβασής σας χρησιμοποιώντας έναν κωδικό email μίας χρήσης."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Περιήγηση στον ιστότοπο | Pharmora",
+   "description": "Μια απλή περιήγηση στον ιστότοπο Pharmora, τις σελίδες του, τις ρυθμίσεις γλώσσας και τα στοιχεία ελέγχου εμφάνισης."
+  }
+ },
+ "pl": {
+  "article-create-account": {
+   "title": "Utwórz konto w aptece | Pharmora",
+   "description": "Postępuj zgodnie z tym przyjaznym dla początkujących przewodnikiem, aby zarejestrować swoją aptekę w Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Codzienna lista kontrolna otwierania i zamykania aptek | Pharmora",
+   "description": "Stwórz przejrzystą listę kontrolną otwierania, zmiany i zamykania apteki, która zapewni bezpieczniejsze przekazywanie aptek i bardziej spójne codzienne operacje."
+  },
+  "article-expiry-waste": {
+   "title": "Jak zmniejszyć ilość odpadów po upływie terminu ważności leków | Pharmora",
+   "description": "Skorzystaj z prostego przeglądu ważności, rotacji zapasów i rutyny zamawiania, aby zmniejszyć możliwe do uniknięcia marnotrawstwo leków w Twojej aptece."
+  },
+  "article-inventory-checklist": {
+   "title": "Praktyczna lista kontrolna inwentarza apteki | Pharmora",
+   "description": "Praktyczna lista kontrolna inwentarza apteki zapewniająca czystszą dokumentację magazynową, inteligentniejsze punkty ponownego zamawiania, ostrożny odbiór i regularne liczenie."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Jak wybrać oprogramowanie do zarządzania apteką | Pharmora",
+   "description": "Porównaj oprogramowanie dla aptek, sprawdzając rzeczywiste przepływy pracy, narzędzia inwentaryzacyjne, dostęp personelu, obsługę danych, wsparcie i potrzeby migracyjne."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Zaloguj się i odzyskaj hasło | Pharmora",
+   "description": "Dowiedz się, jak zalogować się do Pharmora lub zresetować hasło za pomocą jednorazowego kodu e-mail."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Prezentacja strony internetowej | Pharmora",
+   "description": "Prosta prezentacja witryny Pharmora, jej stron, ustawień językowych i elementów sterujących wyglądem."
+  }
+ },
+ "vi": {
+  "article-create-account": {
+   "title": "Tạo Tài khoản Nhà thuốc của bạn | Pharmora",
+   "description": "Hãy làm theo hướng dẫn thân thiện với người mới bắt đầu này để đăng ký hiệu thuốc của bạn với Pharmora."
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "Danh sách kiểm tra mở và đóng cửa hiệu thuốc hàng ngày | Pharmora",
+   "description": "Xây dựng danh sách kiểm tra mở, thay đổi và đóng cửa hiệu thuốc rõ ràng nhằm hỗ trợ việc bàn giao an toàn hơn và hoạt động hàng ngày nhất quán hơn."
+  },
+  "article-expiry-waste": {
+   "title": "Làm thế nào để giảm thiểu lãng phí thuốc hết hạn | Pharmora",
+   "description": "Sử dụng quy trình đánh giá hạn sử dụng đơn giản, luân chuyển hàng tồn kho và đặt hàng để giúp giảm lãng phí thuốc có thể tránh được trong nhà thuốc của bạn."
+  },
+  "article-inventory-checklist": {
+   "title": "Danh sách kiểm tra hàng tồn kho dược phẩm thực tế | Pharmora",
+   "description": "Danh sách kiểm tra tồn kho hiệu thuốc thực tế giúp hồ sơ tồn kho sạch hơn, điểm đặt hàng lại thông minh hơn, nhận hàng cẩn thận và đếm thường xuyên."
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "Cách Chọn Phần Mềm Quản Lý Nhà Thuốc | Pharmora",
+   "description": "So sánh phần mềm dược phẩm bằng cách kiểm tra quy trình làm việc thực tế, công cụ kiểm kê, quyền truy cập của nhân viên, xử lý dữ liệu, hỗ trợ và nhu cầu di chuyển."
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "Đăng nhập và khôi phục mật khẩu của bạn | Pharmora",
+   "description": "Tìm hiểu cách đăng nhập vào Pharmora hoặc đặt lại mật khẩu của bạn bằng mã email một lần."
+  },
+  "article-website-tour": {
+   "title": "Pharmora Tham quan trang web | Pharmora",
+   "description": "Chuyến tham quan đơn giản về trang web Pharmora, các trang, cài đặt ngôn ngữ và điều khiển giao diện của trang web."
+  }
+ },
+ "th": {
+  "article-create-account": {
+   "title": "สร้างบัญชีร้านขายยาของคุณ | Pharmora",
+   "description": "ปฏิบัติตามคำแนะนำที่เหมาะสำหรับผู้เริ่มต้นเพื่อลงทะเบียนร้านขายยาของคุณกับ Pharmora"
+  },
+  "article-cycle-counts": {
+   "title": "Pharmacy Cycle Counting: Improve Inventory Accuracy | Pharmora",
+   "description": "Learn how pharmacy cycle counts can find stock-record discrepancies, improve inventory accuracy, and support better reordering."
+  },
+  "article-daily-routines": {
+   "title": "รายการตรวจสอบการเปิดและปิดร้านขายยารายวัน | Pharmora",
+   "description": "สร้างรายการตรวจสอบการเปิด กะ และปิดร้านขายยาที่ชัดเจน ซึ่งสนับสนุนการส่งมอบที่ปลอดภัยยิ่งขึ้นและการดำเนินงานในแต่ละวันมีความสม่ำเสมอมากขึ้น"
+  },
+  "article-expiry-waste": {
+   "title": "วิธีลดของเสียจากการหมดอายุยา | Pharmora",
+   "description": "ใช้การตรวจสอบการหมดอายุ การหมุนเวียนสินค้าคงคลัง และขั้นตอนการสั่งซื้อแบบง่ายๆ เพื่อช่วยลดปริมาณยาที่หลีกเลี่ยงไม่ได้ในร้านขายยาของคุณ"
+  },
+  "article-inventory-checklist": {
+   "title": "รายการตรวจสอบสินค้าคงคลังร้านขายยาที่ใช้งานได้จริง | Pharmora",
+   "description": "รายการตรวจสอบสินค้าคงคลังของร้านขายยาที่ใช้งานได้จริงสำหรับบันทึกสต็อคที่สะอาดขึ้น จุดสั่งซื้อใหม่อย่างชาญฉลาด การรับอย่างระมัดระวัง และการนับจำนวนสม่ำเสมอ"
+  },
+  "article-pharmacy-delivery-checklist": {
+   "title": "Pharmacy Delivery Receiving Checklist | Pharmora",
+   "description": "Use a step-by-step pharmacy delivery checklist to verify orders, inspect products, record discrepancies, and update stock."
+  },
+  "article-pharmacy-software": {
+   "title": "วิธีเลือกซอฟต์แวร์การจัดการร้านขายยา | Pharmora",
+   "description": "เปรียบเทียบซอฟต์แวร์ร้านขายยาโดยการตรวจสอบขั้นตอนการทำงานจริง เครื่องมือสินค้าคงคลัง การเข้าถึงของพนักงาน การจัดการข้อมูล การสนับสนุน และความต้องการในการโยกย้าย"
+  },
+  "article-prevent-stockouts": {
+   "title": "How to Prevent Medicine Stockouts at Your Pharmacy | Pharmora",
+   "description": "Build a practical pharmacy reorder routine using real demand, supplier lead times, open orders, and clear shortage follow-up."
+  },
+  "article-sign-in-password": {
+   "title": "ลงชื่อเข้าใช้และกู้คืนรหัสผ่านของคุณ | Pharmora",
+   "description": "เรียนรู้วิธีลงชื่อเข้าใช้ Pharmora หรือรีเซ็ตรหัสผ่านของคุณโดยใช้รหัสอีเมลแบบใช้ครั้งเดียว"
+  },
+  "article-website-tour": {
+   "title": "Pharmora ทัวร์ชมเว็บไซต์ | Pharmora",
+   "description": "ทัวร์ชมเว็บไซต์ Pharmora แบบง่ายๆ หน้าเว็บไซต์ การตั้งค่าภาษา และการควบคุมรูปลักษณ์"
+  }
+ }
+}

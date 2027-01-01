@@ -28,6 +28,14 @@ const pages = [
 
 const apiOrigin = (process.env.PHARMORA_API_ORIGIN || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
+// Articles go through a route that adds link-preview tags for WhatsApp and other apps.
+const localePattern = locales.join("|");
+const articlePattern = pages.filter((page) => page.startsWith("article-")).join("|");
+const articlePreviewRewrites = ["", ".html"].flatMap((suffix) => [
+  { source: `/:slug(${articlePattern})${suffix}`, destination: "/article-preview/en/:slug" },
+  { source: `/:locale(${localePattern})/:slug(${articlePattern})${suffix}`, destination: "/article-preview/:locale/:slug" },
+]);
+
 const localizedPageRewrites = locales.flatMap((locale) =>
   pages.flatMap((page) => [
     { source: `/${locale}/${page}`, destination: `/${page}.html` },
@@ -37,6 +45,10 @@ const localizedPageRewrites = locales.flatMap((locale) =>
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The article preview route reads these pages at run time.
+  outputFileTracingIncludes: {
+    "/article-preview/[locale]/[slug]": ["./public/article-*.html"],
+  },
   turbopack: {
     root: projectRoot,
   },
@@ -48,6 +60,7 @@ const nextConfig = {
         { source: "/storage/:path*", destination: `${apiOrigin}/storage/:path*` },
         ...locales.map((locale) => ({ source: `/${locale}`, destination: "/index.html" })),
         ...locales.map((locale) => ({ source: `/${locale}/index`, destination: "/index.html" })),
+        ...articlePreviewRewrites,
         ...localizedPageRewrites,
         ...locales.map((locale) => ({ source: `/${locale}/:path*`, destination: "/:path*" })),
         {

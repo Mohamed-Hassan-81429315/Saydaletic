@@ -6,9 +6,10 @@
   "scripts": {
     "sync:public": "node scripts/sync-public-assets.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
-    "predev": "npm run build:staff-report && npm run generate:sitemap",
-    "prebuild": "npm run build:staff-report && npm run generate:sitemap",
-    "prestart": "npm run build:staff-report && npm run generate:sitemap",
+    "generate:previews": "node scripts/generate-article-previews.mjs",
+    "predev": "npm run build:staff-report && npm run generate:sitemap && npm run generate:previews",
+    "prebuild": "npm run build:staff-report && npm run generate:sitemap && npm run generate:previews",
+    "prestart": "npm run build:staff-report && npm run generate:sitemap && npm run generate:previews",
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0 --port 3000",
