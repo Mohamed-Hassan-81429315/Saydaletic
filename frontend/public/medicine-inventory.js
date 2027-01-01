@@ -268,11 +268,40 @@
   }
 
   function printBarcodeLabel() {
-    document.body.classList.add("printing-barcode");
-    const cleanup = () => document.body.classList.remove("printing-barcode");
-    window.addEventListener("afterprint", cleanup, { once: true });
     window.print();
   }
+
+  // Runs for both the print button and Ctrl+P while the barcode window is open.
+  function prepareBarcodePrint() {
+    cleanupBarcodePrint();
+    const dialog = $("#medicine-barcode-dialog");
+    if (!dialog?.open) return;
+
+    const label = document.createElement("div");
+    label.id = "barcode-print";
+    [".barcode-title", ".barcode-graphic", ".barcode-code"].forEach((selector) => {
+      const node = $(selector, dialog).cloneNode(true);
+      node.removeAttribute("id");
+      label.append(node);
+    });
+
+    const page = document.createElement("style");
+    page.id = "barcode-print-page";
+    page.textContent = "@page { size: 80mm 40mm; margin: 0; }";
+
+    document.head.append(page);
+    document.body.append(label);
+    document.body.classList.add("printing-barcode");
+  }
+
+  function cleanupBarcodePrint() {
+    $("#barcode-print")?.remove();
+    $("#barcode-print-page")?.remove();
+    document.body.classList.remove("printing-barcode");
+  }
+
+  window.addEventListener("beforeprint", prepareBarcodePrint);
+  window.addEventListener("afterprint", cleanupBarcodePrint);
 
   /* ---------- edit ---------- */
 

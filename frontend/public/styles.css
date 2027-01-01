@@ -1334,11 +1334,16 @@ body.dark-mode .barcode-flag { background: #4a2a24; color: #ffb4a3; }
   .inventory-pagination { justify-content: center; }
 }
 
+#barcode-print { display: none; }
 @media print {
-  body.printing-barcode * { visibility: hidden !important; }
-  body.printing-barcode #medicine-barcode-dialog .barcode-label,
-  body.printing-barcode #medicine-barcode-dialog .barcode-label * { visibility: visible !important; }
-  body.printing-barcode #medicine-barcode-dialog .barcode-label { position: fixed; inset: 0 auto auto 0; width: 100%; padding: 12mm; color: #000; }
+  html:has(body.printing-barcode), body.printing-barcode { width: 80mm !important; height: 40mm !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: #fff !important; }
+  body.printing-barcode > *:not(#barcode-print) { display: none !important; }
+  body.printing-barcode::before, body.printing-barcode::after { content: none !important; }
+  body.printing-barcode #barcode-print { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm; box-sizing: border-box; width: 72mm; height: 39mm; margin: 0 auto; overflow: hidden; color: #000; text-align: center; }
+  #barcode-print .barcode-title { margin: 0; max-height: 10mm; overflow: hidden; color: #000; font-size: 12pt; line-height: 1.2; }
+  #barcode-print .barcode-graphic { width: 100%; }
+  #barcode-print .barcode-svg { width: 100%; height: 20mm; border: 0; border-radius: 0; }
+  #barcode-print .barcode-code { margin: 0; color: #000; font-size: 11pt; }
 }
 .badge-copy.is-copied { border-color: #19a469; background: rgb(25 164 105 / 14%); color: #19a469; }
 body.dark-mode .badge-copy.is-copied { border-color: #3fd197; background: rgb(63 209 151 / 14%); color: #5fe3ae; }
