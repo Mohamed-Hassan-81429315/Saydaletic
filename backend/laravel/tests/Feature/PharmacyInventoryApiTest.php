@@ -72,6 +72,8 @@ class PharmacyInventoryApiTest extends TestCase
             $table->string('batch_number', 80)->nullable();
             $table->unsignedInteger('quantity')->default(0);
             $table->unsignedInteger('minimum_stock')->default(5);
+            $table->timestamp('low_stock_notified_at')->nullable();
+            $table->unsignedBigInteger('low_stock_notification_id')->nullable();
             $table->string('unit', 32)->default('piece');
             $table->date('expiration_date')->nullable();
             $table->decimal('purchase_price', 10, 2)->default(0);
@@ -99,6 +101,24 @@ class PharmacyInventoryApiTest extends TestCase
             $table->timestamp('email_sent_at')->nullable();
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
+        });
+        Schema::create('expiration_notification_runs', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->date('run_date');
+            $table->timestamp('created_at');
+            $table->unique(['pharmacy_id', 'run_date']);
+        });
+        Schema::create('pos_cart_reservations', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('pharmacy_id');
+            $table->unsignedBigInteger('actor_id');
+            $table->unsignedBigInteger('medicine_id');
+            $table->uuid('cart_id');
+            $table->unsignedInteger('quantity');
+            $table->timestamp('expires_at');
+            $table->timestamps();
+            $table->unique(['cart_id', 'medicine_id']);
         });
         Schema::create('messages', function (Blueprint $table): void {
             $table->id();
@@ -205,6 +225,69 @@ class PharmacyInventoryApiTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_expiration_notifications_only_include_in_stock_medicines_within_three_months_and_are_daily(): void
+    {
+        DB::table('pharmacy_medicines')->insert([
+            [
+                'pharmacy_id' => $this->pharmacyId,
+                'name' => 'Expiring medicine',
+                'barcode' => 'EXPIRING-1',
+                'quantity' => 8,
+                'minimum_stock' => 2,
+                'unit' => 'box',
+                'expiration_date' => today()->addMonths(2)->toDateString(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'pharmacy_id' => $this->pharmacyId,
+                'name' => 'Not expiring yet',
+                'barcode' => 'EXPIRING-2',
+                'quantity' => 8,
+                'minimum_stock' => 2,
+                'unit' => 'box',
+                'expiration_date' => today()->addMonths(4)->toDateString(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'pharmacy_id' => $this->pharmacyId,
+                'name' => 'Out of stock expiry',
+                'barcode' => 'EXPIRING-3',
+                'quantity' => 0,
+                'minimum_stock' => 2,
+                'unit' => 'box',
+                'expiration_date' => today()->addMonth()->toDateString(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+
+        $url = "/api/v1/pharmacies/{$this->pharmacyId}/inventory/expiration-notifications";
+        $this->withToken($this->pharmacistToken)
+            ->postJson($url)
+            ->assertCreated()
+            ->assertJsonPath('data.notification_sent', true)
+            ->assertJsonPath('data.medicine_count', 1);
+
+        $ownerId = DB::table('pharmacies')->where('id', $this->pharmacyId)->value('owner_id');
+        $this->assertDatabaseHas('account_notifications', [
+            'recipient_id' => $ownerId,
+            'title' => 'Upcoming medicine expiries | أدوية تقترب من انتهاء الصلاحية',
+        ]);
+        $notification = DB::table('account_notifications')->where('recipient_id', $ownerId)->first();
+        $this->assertStringContainsString('Expiring medicine', $notification->body);
+        $this->assertStringNotContainsString('Not expiring yet', $notification->body);
+        $this->assertStringNotContainsString('Out of stock expiry', $notification->body);
+
+        $this->withToken($this->pharmacistToken)
+            ->postJson($url)
+            ->assertOk()
+            ->assertJsonPath('data.already_notified', true);
+        $this->assertDatabaseCount('account_notifications', 1);
+        $this->assertDatabaseCount('expiration_notification_runs', 1);
+    }
+
     public function test_pharmacist_can_alert_only_staff_assigned_to_their_pharmacy(): void
     {
         Mail::fake();
@@ -244,7 +327,7 @@ class PharmacyInventoryApiTest extends TestCase
             'sender_id' => $pharmacist->id,
             'title' => 'Shift update',
         ]);
-        $this->assertDatabaseHas('messages', [
+        $this->assertDatabaseMissing('messages', [
             'pharmacy_id' => $this->pharmacyId,
             'sender_id' => $pharmacist->id,
             'recipient_id' => $staff->id,
@@ -366,7 +449,7 @@ class PharmacyInventoryApiTest extends TestCase
 
         Mail::assertNothingSent();
         $this->assertDatabaseCount('account_notifications', 2);
-        $this->assertDatabaseCount('messages', 2);
+        $this->assertDatabaseCount('messages', 1);
         $this->assertDatabaseCount('staff_attendance_sessions', 1);
     }
 

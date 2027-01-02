@@ -51,9 +51,9 @@
     <script src="./locales-west.js?v=2" defer></script><script src="./locales-east.js?v=2" defer></script><script src="./locales-south.js?v=2" defer></script><script src="./locales-other.js?v=2" defer></script><script src="./page-controller.js?v=3" defer></script>
     <script src="./code128.js?v=1" defer></script>
     <script src="./medicine-inventory.js?v=3" defer></script>
-    <script src="./pharmacist-sidebar.js?v=6" defer></script>
+    <script src="./pharmacist-sidebar.js?v=7" defer></script>
     <script src="./staff-shell.js?v=6" defer></script>
-    <script src="./app.js?v=65" defer></script>
+    <script src="./app.js?v=66" defer></script>
     <script src="./staff-permissions.js?v=5" defer></script>
 <script src="./chat.js?v=20" defer></script>
   </head>
@@ -723,6 +723,192 @@
                     </table>
                   </div>
                 </section>
+              </div>
+            </section>
+
+            <div class="dashboard-report-controls">
+              <form class="dashboard-report-filter" id="dashboard-report-filter">
+                <label class="form-field">
+                  <span data-i18n="reportPeriod">Reporting period</span>
+                  <select name="period">
+                    <option value="today" data-i18n="attendanceToday">Today</option>
+                    <option value="month" selected data-i18n="attendanceMonth">This month</option>
+                    <option value="custom" data-i18n="reportCustomPeriod">Custom period</option>
+                  </select>
+                </label>
+                <label class="form-field report-custom-date" hidden>
+                  <span data-i18n="attendanceFrom">From</span>
+                  <input name="from" type="date" />
+                </label>
+                <label class="form-field report-custom-date" hidden>
+                  <span data-i18n="attendanceTo">To</span>
+                  <input name="to" type="date" />
+                </label>
+                <label class="form-field">
+                  <span data-i18n="invoicePaymentType">Payment type</span>
+                  <select name="payment_method">
+                    <option value="" data-i18n="reportAllTypes">All types</option>
+                    <option value="cash" data-i18n="invoiceCash">Cash</option>
+                    <option value="card" data-i18n="invoiceCard">Card</option>
+                  </select>
+                </label>
+                <button class="button button-outline" type="submit" data-i18n="reportApply">Apply filters</button>
+              </form>
+            </div>
+            <p class="dashboard-report-status" role="status" aria-live="polite"></p>
+
+            <section class="dashboard-report-section dashboard-invoices-report" aria-labelledby="pharmacy-sales-title">
+              <div class="inventory-section-heading">
+                <div>
+                  <h3 id="pharmacy-sales-title" data-i18n="pharmacySalesTitle">Pharmacy sales</h3>
+                  <p data-i18n="pharmacySalesIntro">Review completed sales invoices for the selected period.</p>
+                </div>
+              </div>
+              <section class="dashboard-report-panel" aria-labelledby="invoice-list-title">
+                <div class="dashboard-report-panel-heading">
+                  <h4 id="invoice-list-title" data-i18n="invoiceListTitle">Invoices</h4>
+                </div>
+                <div class="attendance-table-wrap">
+                  <table class="attendance-table dashboard-invoice-table">
+                    <thead><tr>
+                      <th scope="col" data-i18n="invoiceNumber">Invoice</th>
+                      <th scope="col" data-i18n="invoiceDate">Date</th>
+                      <th scope="col" data-i18n="attendanceStaff">Done by</th>
+                      <th scope="col" data-i18n="invoicePaymentType">Payment type</th>
+                      <th scope="col" data-i18n="invoiceTotal">Total</th>
+                      <th scope="col" data-invoice-restored-by hidden data-i18n="invoiceRestoredBy">Restored by</th>
+                    </tr></thead>
+                    <tbody data-dashboard-invoices></tbody>
+                  </table>
+                </div>
+                <div class="dashboard-pagination">
+                  <span data-invoice-pagination></span>
+                  <div>
+                    <button class="button button-outline" type="button" data-invoice-page="previous" data-i18n="reportPrevious">Previous</button>
+                    <button class="button button-outline" type="button" data-invoice-page="next" data-i18n="reportNext">Next</button>
+                  </div>
+                </div>
+              </section>
+            </section>
+
+            <section class="dashboard-report-section dashboard-store-report" aria-labelledby="pharmacy-store-title">
+              <div class="inventory-section-heading">
+                <div>
+                  <h3 id="pharmacy-store-title" data-i18n="pharmacyStoreTitle">Pharmacy store</h3>
+                  <p data-i18n="pharmacyStoreIntro">Net sales only; restored invoices are excluded.</p>
+                </div>
+              </div>
+              <div class="dashboard-report-kpis" aria-label="Pharmacy sales totals">
+                <article class="dashboard-report-kpi">
+                  <span data-i18n="storeToday">Net sales today</span>
+                  <strong data-report-total="today">—</strong>
+                  <small data-report-count="today"></small>
+                </article>
+                <article class="dashboard-report-kpi">
+                  <span data-i18n="storeMonth">Net sales this month</span>
+                  <strong data-report-total="month">—</strong>
+                  <small data-report-count="month"></small>
+                </article>
+                <article class="dashboard-report-kpi">
+                  <span data-i18n="storeSelected">Net sales in selected period</span>
+                  <strong data-report-total="selected">—</strong>
+                  <small data-report-count="selected"></small>
+                </article>
+              </div>
+            </section>
+
+            <section class="dashboard-report-section dashboard-staff-revenue-report" aria-labelledby="staff-revenue-title">
+              <div class="inventory-section-heading">
+                <h3 id="staff-revenue-title" data-i18n="staffRevenueTitle">Staff revenue</h3>
+              </div>
+              <section class="dashboard-report-panel">
+                <p data-i18n="staffRevenueDescription">Net invoice revenue by staff member for the selected period.</p>
+                <div class="staff-revenue-kpis" data-staff-revenue-kpis></div>
+                <div class="staff-revenue-list" data-staff-revenue></div>
+              </section>
+            </section>
+
+            <section class="dashboard-report-section dashboard-staff-discounts-report" aria-labelledby="staff-discounts-title">
+              <div class="inventory-section-heading">
+                <h3 id="staff-discounts-title" data-i18n="staffDeductionsTitle">Staff deductions (lateness)</h3>
+              </div>
+              <section class="dashboard-report-panel">
+                <p data-i18n="staffDeductionsDescription">Estimated amounts only. These reports do not change payroll or invoice totals.</p>
+                <div class="staff-deductions-list" data-staff-deductions></div>
+              </section>
+            </section>
+
+            <section class="dashboard-report-section dashboard-staff-timetable-report" aria-labelledby="timetable-title">
+              <div class="inventory-section-heading">
+                <div>
+                  <h3 id="timetable-title" data-i18n="staffTimetableTitle">Staff timetable</h3>
+                  <p data-i18n="staffTimetableDescription">Set weekly start times and a grace period. Late amounts are estimates only and never change salary or invoices.</p>
+                </div>
+              </div>
+              <form class="attendance-policy-form" id="attendance-policy-form">
+                <label class="form-field">
+                  <span data-i18n="attendanceGracePeriod">Grace period (minutes)</span>
+                  <input name="grace_minutes" type="number" min="0" max="180" value="10" required />
+                </label>
+                <label class="form-field">
+                  <span data-i18n="pharmacyTimezone">Pharmacy timezone</span>
+                  <input name="timezone" type="text" maxlength="64" required />
+                </label>
+                <button class="button button-outline" type="submit" data-i18n="saveAttendancePolicy">Save attendance settings</button>
+              </form>
+              <p class="attendance-policy-status" role="status" aria-live="polite"></p>
+              <div class="staff-schedule-editor" data-staff-schedules></div>
+              <section class="dashboard-report-panel timetable-panel" aria-labelledby="timetable-today-title">
+                <h4 id="timetable-today-title" data-i18n="timetableTodayTitle">Today’s arrivals</h4>
+                <div class="attendance-table-wrap">
+                  <table class="attendance-table">
+                    <thead><tr>
+                      <th scope="col" data-i18n="attendanceStaff">Staff member</th>
+                      <th scope="col" data-i18n="scheduleStart">Scheduled start</th>
+                      <th scope="col" data-i18n="attendanceFirstLogin">First sign-in</th>
+                      <th scope="col" data-i18n="attendanceStatus">Status</th>
+                      <th scope="col" data-i18n="lateMinutes">Minutes late</th>
+                      <th scope="col" data-i18n="estimatedDeduction">Estimated deduction</th>
+                    </tr></thead>
+                    <tbody data-staff-timetable></tbody>
+                  </table>
+                </div>
+              </section>
+            </section>
+
+            <section class="dashboard-report-section dashboard-expiry-report" aria-labelledby="expiry-report-title">
+              <div class="inventory-section-heading">
+                <div>
+                  <h3 id="expiry-report-title" data-i18n="expiryReportTitle">Expiring medicines</h3>
+                  <p data-i18n="expiryReportDescription">Review medicines approaching their recorded expiration date.</p>
+                </div>
+              </div>
+              <form class="expiry-report-filter" id="expiry-report-filter">
+                <label class="form-field">
+                  <span data-i18n="expiryMonthsLabel">Show next (months)</span>
+                  <input name="months" type="number" min="1" max="24" value="3" required />
+                </label>
+                <button class="button button-outline" type="submit" data-i18n="reportApply">Apply filters</button>
+              </form>
+              <div class="attendance-table-wrap">
+                <table class="attendance-table">
+                  <thead><tr>
+                    <th scope="col" data-i18n="medicineName">Medicine</th>
+                    <th scope="col" data-i18n="expiryBatch">Batch number</th>
+                    <th scope="col" data-i18n="reportBarcode">Barcode</th>
+                    <th scope="col" data-i18n="medicineQuantity">Quantity</th>
+                    <th scope="col" data-i18n="expiryDate">Expiration date</th>
+                    <th scope="col" data-i18n="daysUntilExpiry">Days remaining</th>
+                  </tr></thead>
+                  <tbody data-expiring-medicines></tbody>
+                </table>
+              </div>
+              <div class="dashboard-pagination">
+                <span data-expiry-pagination></span>
+                <div>
+                  <button class="button button-outline" type="button" data-expiry-page="previous" data-i18n="reportPrevious">Previous</button>
+                  <button class="button button-outline" type="button" data-expiry-page="next" data-i18n="reportNext">Next</button>
+                </div>
               </div>
             </section>
 

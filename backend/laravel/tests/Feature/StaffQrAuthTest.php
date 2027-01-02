@@ -53,6 +53,8 @@ class StaffQrAuthTest extends TestCase
             $table->unsignedBigInteger('user_id')->primary();
             $table->unsignedBigInteger('pharmacy_id');
             $table->unsignedBigInteger('created_by')->nullable();
+            $table->json('weekly_schedule')->nullable();
+            $table->decimal('late_deduction_amount', 10, 2)->default(0);
             $table->timestamp('created_at')->useCurrent();
         });
         Schema::create('staff_qr_badges', function (Blueprint $table): void {

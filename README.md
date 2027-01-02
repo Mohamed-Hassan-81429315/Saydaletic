@@ -48,6 +48,7 @@ The platform supports both Arabic and English interfaces, with RTL support for A
 - Pharmacists can review daily hours, month-to-date averages per recorded workday, and a timezone-aware custom period (up to 366 days).
 - A day without a recorded sign-in is shown as such; it is not treated as an absence because the system does not define staff schedules.
 - Deployments using the Laravel API must apply the attendance migration with `cd backend/laravel && php artisan migrate --force`.
+- POS scans reserve stock immediately; removing an item restores it, and abandoned reservations expire after 30 minutes. Enable Laravel's scheduler in production with a once-per-minute cron entry such as `* * * * * cd /path/to/project/backend/laravel && php artisan schedule:run >> /dev/null 2>&1`; this releases expired carts every five minutes and sends medicine-expiry alerts daily at 09:00 in the application timezone.
 
 ### 4. Secure Authentication
 

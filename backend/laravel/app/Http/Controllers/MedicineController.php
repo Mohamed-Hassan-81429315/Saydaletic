@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ResolvesManagedPharmacy;
+use App\Services\InventoryNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,9 +79,14 @@ class MedicineController extends Controller
 
         $page = $query->orderBy('name')->orderBy('id')
             ->paginate((int) ($filters['per_page'] ?? self::DEFAULT_PER_PAGE));
+        $medicines = array_map(static function (object $medicine): object {
+            unset($medicine->low_stock_notified_at, $medicine->low_stock_notification_id);
+
+            return $medicine;
+        }, $page->items());
 
         return response()->json([
-            'data' => $page->items(),
+            'data' => $medicines,
             'meta' => [
                 'current_page' => $page->currentPage(),
                 'last_page' => $page->lastPage(),
@@ -107,13 +113,16 @@ class MedicineController extends Controller
             ->where('pharmacy_id', $pharmacyId)
             ->where('barcode', trim($validator->validated()['barcode']))
             ->first();
+        if ($medicine !== null) {
+            unset($medicine->low_stock_notified_at, $medicine->low_stock_notification_id);
+        }
 
         return $medicine === null
             ? response()->json(['message' => 'Medicine not found.'], 404)
             : response()->json(['data' => $medicine]);
     }
 
-    public function update(Request $request, int $pharmacyId, int $medicineId): JsonResponse
+    public function update(Request $request, int $pharmacyId, int $medicineId, InventoryNotificationService $notifications): JsonResponse
     {
         $actor = $request->attributes->get('apiUser');
         $pharmacy = $this->permittedPharmacy($actor, $pharmacyId, 'medicines.edit');
@@ -159,7 +168,7 @@ class MedicineController extends Controller
             }
         }
 
-        $result = DB::transaction(function () use ($actor, $pharmacyId, $medicineId, $seenVersion, $changes): array|string {
+        $result = DB::transaction(function () use ($actor, $pharmacyId, $medicineId, $seenVersion, $changes, $notifications): array|string {
             $current = DB::table('pharmacy_medicines')
                 ->where('pharmacy_id', $pharmacyId)
                 ->where('id', $medicineId)
@@ -179,9 +188,12 @@ class MedicineController extends Controller
             }
 
             $now = now();
+            $quantity = (int) ($changes['quantity'] ?? $current->quantity);
+            $minimumStock = (int) ($changes['minimum_stock'] ?? $current->minimum_stock);
+            $stockTracking = $notifications->syncLowStockAlert($pharmacyId, $current, $quantity, $minimumStock);
             DB::table('pharmacy_medicines')
                 ->where('id', $medicineId)
-                ->update($changes + ['updated_at' => $now]);
+                ->update($changes + $stockTracking + ['updated_at' => $now]);
             DB::table('activity_logs')->insert([
                 'actor_id' => $actor->id,
                 'pharmacy_id' => $pharmacyId,
@@ -193,7 +205,10 @@ class MedicineController extends Controller
                 'created_at' => $now,
             ]);
 
-            return ['medicine' => DB::table('pharmacy_medicines')->where('id', $medicineId)->first()];
+            $medicine = DB::table('pharmacy_medicines')->where('id', $medicineId)->first();
+            unset($medicine->low_stock_notified_at, $medicine->low_stock_notification_id);
+
+            return ['medicine' => $medicine];
         });
 
         return match (true) {

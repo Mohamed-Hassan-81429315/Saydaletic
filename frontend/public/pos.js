@@ -4,11 +4,40 @@
   const pathLocale = window.location.pathname.match(/^\/([a-z]{2})(?:\/|$)/)?.[1];
   const locale = supportedLocales.includes(pathLocale) ? pathLocale : "en";
   const isArabic = locale === "ar";
+  const restorePageRequested = new URLSearchParams(window.location.search).get("view") === "restore";
+  const applyTheme = (theme) => {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    document.querySelector('meta[name="theme-color"]').content = isDark ? "#071d47" : "#f5fbf9";
+  };
+  applyTheme(localStorage.getItem("habbaty-theme") || (
+    window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+  ));
+  window.addEventListener("storage", (event) => {
+    if (event.key === "habbaty-theme") {
+      applyTheme(event.newValue || (
+        window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+      ));
+      updateThemeLabel();
+    }
+  });
   const messages = {
     en: {
-      title: "Point of sale | Pharmora", description: "Private pharmacy point-of-sale workspace. Sign in to process sales.",
+      title: "Point of sale | Pharmacy", description: "Private pharmacy point-of-sale workspace. Sign in to process sales.",
       brandTagline: "Pharmacy operations", back: "Back to dashboard", eyebrow: "PHARMACY WORKSPACE",
+      navigation: "Pharmacy navigation", navMain: "Main", navOverview: "Overview",
+      mainNavigation: "Main navigation",
+      navAttendance: "Attendance", navOperations: "Operations", navInventory: "Inventory",
+      navPos: "Point of sale", navRestoreInvoice: "Restore invoice", navActivity: "Activity",
+      navNotifications: "Notifications", navActivityLog: "Activity log", navAccount: "Account",
+      navProfile: "Profile", openMenu: "Open navigation", closeMenu: "Close navigation",
+      themeDark: "Dark mode", themeLight: "Light mode", signOut: "Sign out",
+      roleOwner: "Pharmacy owner", rolePharmacist: "Pharmacist", roleStaff: "Staff member",
+      roleUser: "Account",
       pageTitle: "Point of sale", pageSubtitle: "Scan products, review the cart, and complete the sale.",
+      staffKicker: "YOUR TEAM", staffTitle: "Staff", staffLoading: "Loading staff…",
+      staffEmpty: "No staff members are assigned to this pharmacy yet.",
+      staffLoadFailed: "The staff list could not be loaded.",
       pharmacyLabel: "Pharmacy location", loading: "Loading pharmacies…", currentSale: "CURRENT SALE",
       cartTitle: "Cart", clearCart: "Clear cart", scanLabel: "Barcode or product code",
       scanPlaceholder: "Scan or enter a barcode", camera: "Use camera", stopCamera: "Stop camera",
@@ -21,15 +50,24 @@
       pharmacyAccess: "You do not have permission to sell from this pharmacy. Select another pharmacy or contact your manager.",
       emptyTitle: "Your cart is ready", emptySubtitle: "Scan a product to start a new sale.",
       cartCaption: "Products in the current sale", product: "Product", unitPrice: "Unit price",
-      quantity: "Quantity", lineTotal: "Line total", actions: "Actions", stockLeft: "In stock: {count}",
+      quantity: "Quantity", lineTotal: "Line total", actions: "Actions", stockLeft: "Available in store: {count}",
       remove: "Remove {name}", orderSummary: "ORDER SUMMARY", checkoutTitle: "Checkout", secure: "Secure",
       subtotal: "Subtotal", discount: "Discount", discountAmount: "Discount amount", totalDue: "Total due",
       paymentMethod: "Payment method", cash: "Cash", card: "Card", amountReceived: "Amount received",
       enterAmount: "Enter the amount received.", amountCovered: "Amount received covers the total.", change: "Change", prescriptionChecked: "Prescription reviewed and verified",
       completeSale: "Complete sale", checkoutNote: "Check the items and payment details before completing this transaction.",
       activity: "ACTIVITY", salesHistory: "Sales & invoices", loadSales: "View invoices", hideSales: "Hide invoices",
-      totalToday: "Net sales today", sale: "Invoice", payment: "Payment", date: "Date", action: "Action",
-      order: "No.", viewInvoice: "View invoice", refund: "Refund", refunded: "Refunded", noSales: "No invoices have been recorded.",
+      invoiceTotal: "Total for filtered invoices", sale: "Invoice", payment: "Payment", date: "Date", action: "Action",
+      order: "No.", viewInvoice: "View invoice", refund: "Restore", refunded: "Restored", noSales: "No invoices have been recorded.",
+      noRestoredInvoices: "No restored invoices match these filters.", cashier: "Cashier", restoredBy: "Restored by",
+      salesView: "Sales", restoredView: "Restored invoices", invoiceSearch: "Search invoice number",
+      period: "Period", today: "Today", last7Days: "Last 7 days", last30Days: "Last 30 days", allTime: "All time",
+      paymentFilter: "Payment", allPayments: "All methods", refresh: "Refresh", previousPage: "Previous", nextPage: "Next",
+      pageOf: "Page {page} of {pages}", staffTodayOnly: "Staff can view today’s invoices from all staff.",
+      pharmacySafe: "Pharmacy safe", todaySales: "Today’s sales", previousSales: "Previous sales (before today)",
+      salesOverview: "LIVE SALES SUMMARY", allTimeSales: "Total sales", safeUpdating: "Updating…", safeUpdated: "Updated {time}",
+      doneByStaff: "Processed by {name} under pharmacist supervision", pharmacistProcessed: "Pharmacist: {name}",
+      unknownCashier: "Staff member", unknownRestorer: "Staff member",
       footerNote: "For authorized pharmacy staff only.", authRequired: "Your session has expired. Please sign in again.",
       noPharmacies: "No pharmacy locations are available for this account.",
       itemAddedAnnouncement: "Added {name}, item {order}, quantity {quantity}.",
@@ -37,16 +75,54 @@
       invalidDiscount: "Discount must be between 0 and 100%.", amountTooLow: "Received amount is less than the total due.",
       selectPharmacy: "Select a pharmacy location first.", cartCleared: "Cart cleared.",
       saleComplete: "Sale completed successfully.", lowStock: "Low stock: {items}",
-      refundPrompt: "Refund invoice #{id}? This will restore the items to inventory.",
+      restoreEyebrow: "INVOICE CONTROL", restoreTitle: "Restore this invoice?",
+      restoreIntro: "Review the invoice details and inventory impact before continuing.",
+      restoreInvoice: "Invoice number", restoreTotal: "Invoice total",
+      restoreImpactTitle: "Inventory and audit",
+      restoreImpact: "The invoice will be marked as restored, all recorded items returned to available stock, and this action logged under your account.",
+      restorePaymentNote: "This action does not issue a payment refund.",
+      restoreCancel: "Keep invoice", restoreConfirm: "Confirm restore",
+      restoreDialogUnavailable: "This browser cannot open the secure restore confirmation.",
+      restorePageTitle: "Restore invoice",
+      restorePageSubtitle: "Scan the invoice barcode or enter its ID to restore its items to stock.",
+      restorePageBack: "Back to POS",
+      restoreInputLabel: "Invoice barcode or ID",
+      restoreInputPlaceholder: "Scan INV-1042 or enter 1042",
+      restoreInputHint: "Scan with a barcode reader or enter an invoice ID, then confirm the restore.",
+      restoreStockNote: "All items on the invoice will be returned to available stock. This does not issue a payment refund.",
+      restoreSubmit: "Continue to restore",
+      restoreInvalidId: "Enter an invoice ID or scan a valid invoice barcode such as INV-1042.",
+      restorePermissionDenied: "You do not have permission to restore invoices.",
+      restoreProcessing: "Waiting for your confirmation…",
+      restoreCanceled: "Invoice restoration canceled.",
+      invoiceBarcodeLabel: "Scan this barcode to restore the invoice",
+      invoiceBarcodeAria: "Restore invoice barcode {id}",
+      invoiceBarcodeUnavailable: "The restore barcode could not be generated. Please try viewing the invoice again.",
       saleReceipt: "Invoice", receiptNumber: "Invoice #{id}", quantityShort: "Qty",
       paid: "Paid", print: "Print invoice", cashOption: "Cash", cardOption: "Card",
-      emptySearch: "No products in this sale.", refundDone: "Sale refunded successfully.",
+      printShortcutHint: "or press Ctrl+P (⌘P on Mac)",
+      printInvoiceUnavailable: "Complete a sale before printing an invoice.",
+      emptySearch: "No products in this sale.", refundDone: "Invoice restored successfully.",
       saleDate: "Date", cameraUnsupported: "Camera scanning is not available in this browser.",
+      pharmacyGeneric: "Pharmacy", pharmacyPhone: "Phone", pharmacyAddress: "Address",
+      pharmacyLicense: "License", pharmacyLogoUnavailable: "The pharmacy logo could not be loaded.",
     },
     ar: {
-      title: "نقطة البيع | فارمورا", description: "نظام نقطة بيع خاص بالصيدلية. سجّل الدخول لمعالجة المبيعات.",
+      title: "نقطة البيع | الصيدلية", description: "نظام نقطة بيع خاص بالصيدلية. سجّل الدخول لمعالجة المبيعات.",
       brandTagline: "إدارة الصيدلية", back: "العودة إلى لوحة التحكم", eyebrow: "مساحة عمل الصيدلية",
+      navigation: "التنقل في الصيدلية", navMain: "الرئيسية", navOverview: "نظرة عامة",
+      mainNavigation: "القائمة الرئيسية",
+      navAttendance: "الحضور", navOperations: "العمليات", navInventory: "المخزون",
+      navPos: "نقطة البيع", navRestoreInvoice: "استرجاع فاتورة", navActivity: "النشاط",
+      navNotifications: "الإشعارات", navActivityLog: "سجل النشاط", navAccount: "الحساب",
+      navProfile: "الملف الشخصي", openMenu: "فتح قائمة التنقل", closeMenu: "إغلاق قائمة التنقل",
+      themeDark: "الوضع الداكن", themeLight: "الوضع الفاتح", signOut: "تسجيل الخروج",
+      roleOwner: "مالك الصيدلية", rolePharmacist: "صيدلي", roleStaff: "موظف",
+      roleUser: "الحساب",
       pageTitle: "نقطة البيع", pageSubtitle: "امسح المنتجات، راجع السلة، ثم أكمل عملية البيع.",
+      staffKicker: "فريق الصيدلية", staffTitle: "الموظفون", staffLoading: "جارٍ تحميل الموظفين…",
+      staffEmpty: "لا يوجد موظفون تابعون لهذه الصيدلية حتى الآن.",
+      staffLoadFailed: "تعذّر تحميل قائمة الموظفين.",
       pharmacyLabel: "موقع الصيدلية", loading: "جارٍ تحميل الصيدليات…", currentSale: "عملية البيع الحالية",
       cartTitle: "السلة", clearCart: "إفراغ السلة", scanLabel: "الباركود أو رمز المنتج",
       scanPlaceholder: "امسح الباركود أو أدخله", camera: "استخدام الكاميرا", stopCamera: "إيقاف الكاميرا",
@@ -59,15 +135,24 @@
       pharmacyAccess: "ليس لديك إذن البيع من هذه الصيدلية. اختر صيدلية أخرى أو تواصل مع المدير.",
       emptyTitle: "السلة جاهزة", emptySubtitle: "امسح منتجًا لبدء عملية بيع جديدة.",
       cartCaption: "المنتجات في عملية البيع الحالية", product: "المنتج", unitPrice: "سعر الوحدة",
-      quantity: "الكمية", lineTotal: "الإجمالي", actions: "الإجراءات", stockLeft: "المتاح: {count}",
+      quantity: "الكمية", lineTotal: "الإجمالي", actions: "الإجراءات", stockLeft: "المتاح في المخزن: {count}",
       remove: "إزالة {name}", orderSummary: "ملخص الطلب", checkoutTitle: "إتمام البيع", secure: "آمن",
       subtotal: "المجموع الفرعي", discount: "الخصم", discountAmount: "قيمة الخصم", totalDue: "الإجمالي المستحق",
       paymentMethod: "طريقة الدفع", cash: "نقدًا", card: "بطاقة", amountReceived: "المبلغ المستلم",
       enterAmount: "أدخل المبلغ المستلم.", amountCovered: "المبلغ المستلم يغطي الإجمالي.", change: "الباقي", prescriptionChecked: "تمت مراجعة الروشتة والتحقق منها",
       completeSale: "إتمام البيع", checkoutNote: "راجع المنتجات وتفاصيل الدفع قبل إتمام العملية.",
       activity: "النشاط", salesHistory: "المبيعات والفواتير", loadSales: "عرض الفواتير", hideSales: "إخفاء الفواتير",
-      totalToday: "صافي مبيعات اليوم", sale: "الفاتورة", payment: "الدفع", date: "التاريخ", action: "الإجراء",
+      invoiceTotal: "إجمالي الفواتير المحددة", sale: "الفاتورة", payment: "الدفع", date: "التاريخ", action: "الإجراء",
       order: "الترتيب", viewInvoice: "عرض الفاتورة", refund: "استرجاع", refunded: "مسترجع", noSales: "لا توجد فواتير مسجلة.",
+      noRestoredInvoices: "لا توجد فواتير مسترجعة تطابق عوامل التصفية.", cashier: "الموظف", restoredBy: "استرجعها",
+      salesView: "المبيعات", restoredView: "الفواتير المسترجعة", invoiceSearch: "ابحث برقم الفاتورة",
+      period: "الفترة", today: "اليوم", last7Days: "آخر 7 أيام", last30Days: "آخر 30 يومًا", allTime: "كل الفترات",
+      paymentFilter: "الدفع", allPayments: "كل الطرق", refresh: "تحديث", previousPage: "السابق", nextPage: "التالي",
+      pageOf: "صفحة {page} من {pages}", staffTodayOnly: "يمكن للموظفين عرض فواتير اليوم التي أنشأها جميع الموظفين.",
+      pharmacySafe: "خزنة الصيدلية", todaySales: "مبيعات اليوم", previousSales: "المبيعات السابقة (قبل اليوم)",
+      salesOverview: "ملخص المبيعات المباشر", allTimeSales: "إجمالي المبيعات", safeUpdating: "جارٍ التحديث…", safeUpdated: "آخر تحديث {time}",
+      doneByStaff: "تمت بواسطة {name} تحت إشراف الصيدلي", pharmacistProcessed: "الصيدلي: {name}",
+      unknownCashier: "أحد الموظفين", unknownRestorer: "أحد الموظفين",
       footerNote: "للعاملين المصرح لهم في الصيدلية فقط.", authRequired: "انتهت صلاحية الجلسة. سجّل الدخول مرة أخرى.",
       noPharmacies: "لا توجد صيدليات متاحة لهذا الحساب.",
       itemAddedAnnouncement: "تمت إضافة {name}، رقم {order}، الكمية {quantity}.",
@@ -75,16 +160,62 @@
       invalidDiscount: "يجب أن يكون الخصم بين 0 و100٪.", amountTooLow: "المبلغ المستلم أقل من الإجمالي المستحق.",
       selectPharmacy: "اختر موقع الصيدلية أولًا.", cartCleared: "تم إفراغ السلة.",
       saleComplete: "اكتملت عملية البيع بنجاح.", lowStock: "مخزون منخفض: {items}",
-      refundPrompt: "استرجاع الفاتورة رقم {id}؟ ستتم إعادة المنتجات إلى المخزون.",
+      restoreEyebrow: "إدارة الفواتير", restoreTitle: "تأكيد استرجاع الفاتورة",
+      restoreIntro: "راجع بيانات الفاتورة وأثر العملية على المخزون قبل المتابعة.",
+      restoreInvoice: "رقم الفاتورة", restoreTotal: "إجمالي الفاتورة",
+      restoreImpactTitle: "تحديث المخزون وتوثيق الإجراء",
+      restoreImpact: "ستُسجّل الفاتورة كمسترجعة، وتُعاد جميع الأصناف المسجلة إلى المخزون المتاح، مع توثيق الإجراء باسم حسابك.",
+      restorePaymentNote: "هذه الخطوة لا تنفذ ردًا للمبلغ المدفوع.",
+      restoreCancel: "إبقاء الفاتورة", restoreConfirm: "تأكيد الاسترجاع",
+      restoreDialogUnavailable: "يتعذر فتح نافذة التأكيد الآمنة في هذا المتصفح.",
+      restorePageTitle: "استرجاع فاتورة",
+      restorePageSubtitle: "امسح باركود الفاتورة أو أدخل رقمها لإعادة أصنافها إلى المخزون.",
+      restorePageBack: "العودة إلى نقطة البيع",
+      restoreInputLabel: "باركود الفاتورة أو رقمها",
+      restoreInputPlaceholder: "امسح INV-1042 أو أدخل 1042",
+      restoreInputHint: "استخدم قارئ الباركود أو أدخل رقم الفاتورة، ثم أكّد الاسترجاع.",
+      restoreStockNote: "ستُعاد جميع أصناف الفاتورة إلى المخزون المتاح. لا تنفذ هذه الخطوة ردًا للمبلغ المدفوع.",
+      restoreSubmit: "متابعة الاسترجاع",
+      restoreInvalidId: "أدخل رقم فاتورة صحيحًا أو امسح باركودًا مثل INV-1042.",
+      restorePermissionDenied: "ليس لديك صلاحية استرجاع الفواتير.",
+      restoreProcessing: "بانتظار تأكيدك…",
+      restoreCanceled: "تم إلغاء استرجاع الفاتورة.",
+      invoiceBarcodeLabel: "امسح هذا الباركود لاسترجاع الفاتورة",
+      invoiceBarcodeAria: "باركود استرجاع الفاتورة {id}",
+      invoiceBarcodeUnavailable: "تعذّر إنشاء باركود الاسترجاع. حاول عرض الفاتورة مرة أخرى.",
       saleReceipt: "فاتورة بيع", receiptNumber: "فاتورة رقم {id}", quantityShort: "الكمية",
       paid: "المدفوع", print: "طباعة الفاتورة", cashOption: "نقدًا", cardOption: "بطاقة",
-      emptySearch: "لا توجد منتجات في عملية البيع هذه.", refundDone: "تم استرجاع عملية البيع بنجاح.",
+      printShortcutHint: "أو اضغط Ctrl+P (⌘P على Mac)",
+      printInvoiceUnavailable: "أكمل عملية بيع أولًا قبل طباعة الفاتورة.",
+      emptySearch: "لا توجد منتجات في عملية البيع هذه.", refundDone: "تم استرجاع الفاتورة بنجاح.",
       saleDate: "التاريخ", cameraUnsupported: "مسح الباركود بالكاميرا غير متاح في هذا المتصفح.",
+      pharmacyGeneric: "الصيدلية", pharmacyPhone: "الهاتف", pharmacyAddress: "العنوان",
+      pharmacyLicense: "رقم الترخيص", pharmacyLogoUnavailable: "تعذّر تحميل شعار الصيدلية.",
     },
   };
   const text = messages[isArabic ? "ar" : "en"];
   const $ = (id) => document.getElementById(id);
   const cart = new Map();
+  const pharmaciesById = new Map();
+  const pharmacyBrandUrls = new Map();
+  const pharmacyBrandRequests = new Map();
+  const tokenKey = (sessionStorage.getItem("habbaty_api_token") || "").slice(-12);
+  const cartStorageKey = (pharmacyId) => `habbaty_pos_cart_id:${tokenKey}:${pharmacyId}`;
+  const validCartId = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || "");
+  const getOrCreateCartId = (pharmacyId) => {
+    const key = cartStorageKey(pharmacyId);
+    const saved = sessionStorage.getItem(key);
+    if (validCartId(saved)) return saved;
+    const created = crypto.randomUUID();
+    sessionStorage.setItem(key, created);
+    return created;
+  };
+  const createCartId = (pharmacyId) => {
+    const created = crypto.randomUUID();
+    sessionStorage.setItem(cartStorageKey(pharmacyId), created);
+    return created;
+  };
+  let cartId = "";
   let ref = crypto.randomUUID();
   let busy = false;
   let camera;
@@ -92,10 +223,20 @@
   let cameraActive = false;
   let lastCameraCode = "";
   let lastCameraResultAt = 0;
-  let nextItemOrder = 0;
+  let canViewInventory = false;
   let canViewSales = false;
   let canRefundSales = false;
+  let canViewStaff = false;
+  let isStaff = false;
+  let canViewSafe = false;
+  let invoiceView = "sales";
+  let invoicePage = 1;
+  let historyRequest = 0;
+  let invoiceSearchTimer;
   let scanAudio = null;
+  let activePharmacyId = "";
+  let posUser = null;
+  let profileImageUrl = "";
 
   document.documentElement.lang = isArabic ? "ar" : "en";
   document.documentElement.dir = isArabic ? "rtl" : "ltr";
@@ -106,6 +247,10 @@
     const key = node.dataset.i18n;
     if (text[key]) node.textContent = text[key];
   });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    const key = node.dataset.i18nPlaceholder;
+    if (text[key]) node.setAttribute("placeholder", text[key]);
+  });
   $("code").placeholder = text.scanPlaceholder;
   $("code").setAttribute("aria-label", text.scanLabel);
   $("video").setAttribute("aria-label", text.cameraLabel);
@@ -114,6 +259,17 @@
   $("language").textContent = isArabic ? "English" : "العربية";
   $("back").href = `/${locale}/index`;
   $("brand-link").href = `/${locale}/index`;
+  $("pos-sidebar-brand").href = `/${locale}/index`;
+  $("pos-sidebar").setAttribute("aria-label", text.navigation);
+  $("pos-sidebar").querySelector("nav").setAttribute("aria-label", text.mainNavigation);
+  $("pos-nav-toggle").setAttribute("aria-label", text.openMenu);
+  $("pos-sidebar-scrim").setAttribute("aria-label", text.closeMenu);
+  $("pos-sidebar-pos-link").href = `/${locale}/pos.html`;
+  $("pos-sidebar-restore-link").href = `/${locale}/pos.html?view=restore`;
+  $("restore-page-back").href = `/${locale}/pos.html`;
+  $("pos-sidebar").querySelectorAll("[data-dashboard-page]").forEach((link) => {
+    link.href = `/${locale}/index#/${link.dataset.dashboardPage}`;
+  });
   $("pharmacy").options[0].textContent = text.loading;
   $("method").options[0].textContent = text.cashOption;
   $("method").options[1].textContent = text.cardOption;
@@ -140,11 +296,138 @@
     onclick,
     className,
   });
+  function confirmInvoiceRestore(sale) {
+    const dialog = el("dialog");
+    dialog.className = "pos-restore-dialog";
+    dialog.lang = locale;
+    dialog.dir = isArabic ? "rtl" : "ltr";
+
+    const titleId = `restore-title-${sale.id}`;
+    const introId = `restore-intro-${sale.id}`;
+    const card = el("section");
+    card.className = "restore-dialog-card";
+
+    const icon = el("span");
+    icon.className = "restore-dialog-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 1 1-6.5 9"/></svg>';
+
+    const heading = el("header");
+    heading.className = "restore-dialog-header";
+    const title = el("h2", text.restoreTitle);
+    title.id = titleId;
+    heading.append(icon, el("div", el("p", text.restoreEyebrow), title));
+
+    const intro = el("p", text.restoreIntro);
+    intro.className = "restore-dialog-intro";
+    intro.id = introId;
+
+    const invoiceNumber = el("bdi", `#${sale.id}`);
+    invoiceNumber.dir = "ltr";
+    const summary = el("dl");
+    summary.className = "restore-invoice-summary";
+    const summaryRows = [[text.restoreInvoice, invoiceNumber]];
+    if (sale.payment_method) {
+      summaryRows.push([text.payment, sale.payment_method === "card" ? text.card : text.cash]);
+    }
+    if (sale.total !== undefined && sale.total !== null) {
+      const invoiceTotal = el("bdi", `${money(sale.total)} EGP`);
+      invoiceTotal.dir = "ltr";
+      summaryRows.push([text.restoreTotal, invoiceTotal]);
+    }
+    summaryRows.forEach(([label, value]) => {
+      const item = el("div", el("dt", label), el("dd", value));
+      summary.append(item);
+    });
+
+    const impactIcon = el("span");
+    impactIcon.className = "restore-impact-icon";
+    impactIcon.setAttribute("aria-hidden", "true");
+    impactIcon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+    const impact = el("div");
+    impact.className = "restore-dialog-impact";
+    const impactDescription = el("p", text.restoreImpact);
+    impactDescription.id = `restore-impact-${sale.id}`;
+    impact.append(
+      impactIcon,
+      el("div", el("strong", text.restoreImpactTitle), impactDescription),
+    );
+
+    const paymentNote = el("p", text.restorePaymentNote);
+    paymentNote.className = "restore-dialog-payment-note";
+    paymentNote.id = `restore-payment-note-${sale.id}`;
+
+    const actions = el("div");
+    actions.className = "restore-dialog-actions";
+    const cancelButton = button(text.restoreCancel, () => dialog.close("cancel"), "button button-outline restore-dialog-cancel");
+    const confirmButton = button(text.restoreConfirm, () => dialog.close("confirm"), "button button-primary restore-dialog-confirm");
+    actions.append(cancelButton, confirmButton);
+    card.append(heading, intro, summary, impact, paymentNote, actions);
+    dialog.setAttribute("aria-labelledby", titleId);
+    dialog.setAttribute("aria-describedby", `${introId} ${impactDescription.id} ${paymentNote.id}`);
+    dialog.append(card);
+    document.body.append(dialog);
+
+    return new Promise((resolve, reject) => {
+      dialog.addEventListener("close", () => {
+        resolve(dialog.returnValue === "confirm");
+        dialog.remove();
+      }, { once: true });
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close("cancel");
+      });
+
+      try {
+        if (typeof dialog.showModal !== "function") throw new Error(text.restoreDialogUnavailable);
+        dialog.showModal();
+        cancelButton.focus();
+      } catch (error) {
+        dialog.remove();
+        reject(error);
+      }
+    });
+  }
   const status = (message, isError = false) => {
     $("status").textContent = message;
     $("status").classList.toggle("is-error", isError);
     $("status").hidden = !message;
   };
+  async function loadStaff() {
+    if (!canViewStaff || !currentPharmacy()) return;
+    const pharmacyId = currentPharmacy();
+    const staffStatus = $("staff-list-status");
+    const staffList = $("staff-list");
+    staffList.replaceChildren();
+    staffList.setAttribute("aria-busy", "true");
+    staffStatus.hidden = false;
+    staffStatus.textContent = text.staffLoading;
+
+    try {
+      const members = await api(`/pharmacies/${pharmacyId}/staff`);
+      if (pharmacyId !== currentPharmacy()) return;
+      if (!Array.isArray(members)) throw new Error(text.staffLoadFailed);
+      staffList.replaceChildren(...members.map((member) => {
+        const name = String(member.name || text.unknownCashier);
+        const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("");
+        const avatar = el("span", initials);
+        avatar.className = "staff-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        const label = el("span", name);
+        label.className = "staff-name";
+        return el("li", avatar, label);
+      }));
+      $("staff-count").textContent = String(members.length);
+      staffList.setAttribute("aria-busy", "false");
+      staffStatus.hidden = members.length > 0;
+      staffStatus.textContent = members.length ? "" : text.staffEmpty;
+    } catch (error) {
+      if (pharmacyId !== currentPharmacy()) return;
+      staffList.setAttribute("aria-busy", "false");
+      staffStatus.hidden = false;
+      staffStatus.textContent = text.staffLoadFailed;
+      status(error.message, true);
+    }
+  }
   const currentPharmacy = () => $("pharmacy").value;
   const base = () => `/pharmacies/${currentPharmacy()}`;
   const subtotalCents = () => [...cart.values()].reduce(
@@ -221,6 +504,154 @@
     return result.data;
   }
 
+  function updateThemeLabel() {
+    const label = $("pos-theme-toggle").querySelector("span");
+    label.textContent = document.documentElement.dataset.theme === "dark" ? text.themeLight : text.themeDark;
+  }
+
+  function renderSidebarProfile() {
+    const name = posUser?.name?.trim() || text.roleUser;
+    const roleKey = {
+      owner: "roleOwner",
+      pharmacist: "rolePharmacist",
+      staff: "roleStaff",
+    }[posUser?.role] || "roleUser";
+    $("pos-user-name").textContent = name;
+    $("pos-user-role").textContent = text[roleKey];
+    $("pos-user-initial").textContent = Array.from(name)[0] || "P";
+    const image = $("pos-user-image");
+    const fallback = $("pos-user-initial");
+    image.onerror = () => {
+      image.hidden = true;
+      fallback.hidden = false;
+      console.warn("POS account avatar could not be loaded.");
+    };
+    if (profileImageUrl) {
+      image.src = profileImageUrl;
+      image.hidden = false;
+      fallback.hidden = true;
+    } else {
+      image.removeAttribute("src");
+      image.hidden = true;
+      fallback.hidden = false;
+    }
+  }
+
+  function renderPharmacyIdentity() {
+    const id = String(currentPharmacy() || activePharmacyId || "");
+    const pharmacy = pharmaciesById.get(id);
+    const name = pharmacy?.name?.trim() || text.pharmacyGeneric;
+    const location = [pharmacy?.city, pharmacy?.state]
+      .filter((value) => typeof value === "string" && value.trim())
+      .join(", ");
+    const initial = Array.from(name)[0] || "P";
+    $("pharmacy-brand-name").textContent = name;
+    $("pharmacy-brand-subtitle").textContent = location || text.brandTagline;
+    $("pos-sidebar-pharmacy").textContent = name;
+    $("pos-sidebar-location").textContent = location || text.brandTagline;
+    $("pharmacy-brand-mark").textContent = initial;
+    $("pos-sidebar-mark").textContent = initial;
+    document.title = `${name} | ${text.pageTitle}`;
+
+    const url = pharmacyBrandUrls.get(id) || "";
+    const showLogo = (image, fallback, reportError) => {
+      image.onerror = () => {
+        image.hidden = true;
+        fallback.hidden = false;
+        if (reportError) status(text.pharmacyLogoUnavailable, true);
+      };
+      if (url) {
+        image.src = url;
+        image.hidden = false;
+        fallback.hidden = true;
+      } else {
+        image.removeAttribute("src");
+        image.hidden = true;
+        fallback.hidden = false;
+      }
+    };
+    showLogo($("pharmacy-brand-logo"), $("pharmacy-brand-mark"), true);
+    showLogo($("pos-sidebar-logo"), $("pos-sidebar-mark"), false);
+  }
+
+  function closeMobileNavigation() {
+    document.body.classList.remove("pos-nav-open");
+    $("pos-nav-toggle").setAttribute("aria-expanded", "false");
+    $("pos-nav-toggle").setAttribute("aria-label", text.openMenu);
+  }
+
+  $("pos-nav-toggle").onclick = () => {
+    const open = !document.body.classList.contains("pos-nav-open");
+    document.body.classList.toggle("pos-nav-open", open);
+    $("pos-nav-toggle").setAttribute("aria-expanded", String(open));
+    $("pos-nav-toggle").setAttribute("aria-label", open ? text.closeMenu : text.openMenu);
+  };
+  $("pos-sidebar-scrim").onclick = closeMobileNavigation;
+  $("pos-sidebar").querySelectorAll(".pos-nav-link").forEach((link) => {
+    link.addEventListener("click", closeMobileNavigation);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMobileNavigation();
+  });
+  window.matchMedia("(min-width: 1101px)").addEventListener("change", (event) => {
+    if (event.matches) closeMobileNavigation();
+  });
+  $("pos-theme-toggle").onclick = () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("habbaty-theme", nextTheme);
+    applyTheme(nextTheme);
+    updateThemeLabel();
+  };
+  $("pos-signout").onclick = async () => {
+    const signout = $("pos-signout");
+    signout.disabled = true;
+    try {
+      await api("/auth/logout", "POST");
+      sessionStorage.removeItem("habbaty_api_token");
+      window.location.assign(loginPath);
+    } catch (error) {
+      status(error.message, true);
+      signout.disabled = false;
+    }
+  };
+  updateThemeLabel();
+
+  async function loadPharmacyBrand(pharmacyId) {
+    const id = String(pharmacyId || "");
+    if (!id) return "";
+    if (pharmacyBrandUrls.has(id)) return pharmacyBrandUrls.get(id);
+    if (pharmacyBrandRequests.has(id)) return pharmacyBrandRequests.get(id);
+
+    const request = api(`/me/images?pharmacy_id=${encodeURIComponent(id)}`)
+      .then(({ brand_url: brandUrl, avatar_url: avatarUrl } = {}) => {
+        const pharmacy = pharmaciesById.get(id);
+        const legacyPath = pharmacy?.brand_image_path;
+        const url = brandUrl
+          ? new URL(brandUrl, API).href
+          : legacyPath
+            ? new URL(`/storage/${legacyPath.split("/").map(encodeURIComponent).join("/")}`, API).href
+            : "";
+        pharmacyBrandUrls.set(id, url);
+        profileImageUrl = avatarUrl ? new URL(avatarUrl, API).href : "";
+        renderSidebarProfile();
+        if (id === String(currentPharmacy())) renderPharmacyIdentity();
+        return url;
+      })
+      .finally(() => pharmacyBrandRequests.delete(id));
+    pharmacyBrandRequests.set(id, request);
+    return request;
+  }
+
+  async function prepareReceiptBrand(pharmacyId) {
+    try {
+      await loadPharmacyBrand(pharmacyId);
+      return null;
+    } catch (error) {
+      console.error("POS pharmacy logo could not be loaded.", error);
+      return error;
+    }
+  }
+
   function updateCheckout() {
     const subtotal = subtotalCents() / 100;
     const discount = discountCents() / 100;
@@ -253,7 +684,7 @@
     $("cart").replaceChildren(...lines.map((line, index) => {
       const name = el("span", line.name);
       name.className = "cart-product-name";
-      const stock = el("span", format(text.stockLeft, { count: line.quantity }));
+      const stock = el("span", format(text.stockLeft, { count: line.availableQuantity }));
       stock.className = "cart-product-stock";
       const qty = Object.assign(el("input"), {
         type: "number",
@@ -264,27 +695,57 @@
         inputMode: "numeric",
       });
       qty.setAttribute("aria-label", `${text.quantity}: ${line.name}`);
-      qty.onchange = () => {
-        line.qty = Math.min(line.quantity, Math.max(1, Math.floor(Number(qty.value)) || 1));
-        changed();
+      qty.onchange = async () => {
+        const nextQuantity = Math.min(line.quantity, Math.max(1, Math.floor(Number(qty.value)) || 1));
+        if (nextQuantity === line.qty) return;
+        qty.disabled = true;
+        try {
+          const state = await api(`${base()}/pos/cart/items`, "PATCH", {
+            cart_id: cartId,
+            barcode: line.barcode,
+            quantity: nextQuantity,
+          });
+          replaceCart(state.cart_items);
+        } catch (error) {
+          try {
+            await loadCart();
+          } catch (loadError) {
+            status(loadError.message, true);
+            return;
+          }
+          status(error.message, true);
+        }
       };
-      const remove = button("", () => {
-        cart.delete(line.barcode);
-        changed();
+      const remove = button("×", async () => {
+        remove.disabled = true;
+        try {
+          await api(`${base()}/pos/cart/items`, "DELETE", { cart_id: cartId, barcode: line.barcode });
+          await loadCart();
+        } catch (error) {
+          try {
+            await loadCart();
+          } catch (loadError) {
+            status(loadError.message, true);
+            return;
+          }
+          status(error.message, true);
+          remove.disabled = false;
+        }
       }, "remove-button");
-      remove.setAttribute("aria-label", format(text.remove, { name: line.name }));
-      remove.append(el("svg", el("path")));
-      remove.firstElementChild.setAttribute("viewBox", "0 0 24 24");
-      remove.firstElementChild.setAttribute("aria-hidden", "true");
-      remove.firstElementChild.firstElementChild.setAttribute("d", "M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5");
+      const removeLabel = format(text.remove, { name: line.name });
+      remove.setAttribute("aria-label", removeLabel);
+      remove.title = removeLabel;
+      const productDetails = el("div", name, stock);
+      productDetails.className = "cart-product-copy";
+      const product = el("div", productDetails, remove);
+      product.className = "cart-product-info";
       const lineTotal = (Math.round(Number(line.selling_price) * 100) * line.qty) / 100;
       return el("tr",
         el("td", String(index + 1)),
-        el("td", name, stock),
+        el("td", product),
         el("td", `${money(line.selling_price)} EGP`),
         el("td", qty),
         Object.assign(el("td", `${money(lineTotal)} EGP`), { className: "line-total" }),
-        el("td", remove),
       );
     }));
     updateCheckout();
@@ -295,21 +756,36 @@
     render();
   }
 
-  async function scan(raw, entryOrder) {
+  function replaceCart(items) {
+    cart.clear();
+    items.forEach((item, entryOrder) => {
+      const quantity = Number(item.reserved_quantity);
+      const availableQuantity = Number(item.available_quantity);
+      cart.set(item.barcode, {
+        ...item,
+        qty: quantity,
+        quantity: availableQuantity + quantity,
+        availableQuantity,
+        entryOrder,
+      });
+    });
+    changed();
+  }
+
+  async function loadCart() {
+    if (!cartId || !currentPharmacy()) return;
+    const items = await api(`${base()}/pos/cart?cart_id=${encodeURIComponent(cartId)}`);
+    replaceCart(items);
+  }
+
+  async function scan(raw) {
     const code = raw.trim().replace(/[٠-٩]/g, (digit) => digit.charCodeAt(0) - 0x660);
     if (!code) return;
     if (!currentPharmacy()) throw new Error(text.selectPharmacy);
-    const medicine = await api(`${base()}/pos/inventory/lookup?barcode=${encodeURIComponent(code)}`);
-    if (medicine.expiration_date && medicine.expiration_date.slice(0, 10) < new Date().toLocaleDateString("en-CA")) {
-      throw new Error(format(text.expired, { name: medicine.name }));
-    }
-    const existing = cart.get(medicine.barcode);
-    const quantity = (existing?.qty || 0) + 1;
-    if (quantity > medicine.quantity) {
-      throw new Error(format(text.stockLimit, { name: medicine.name, count: medicine.quantity }));
-    }
-    cart.set(medicine.barcode, { ...medicine, qty: quantity, entryOrder: existing?.entryOrder ?? entryOrder });
-    changed();
+    const state = await api(`${base()}/pos/cart/items`, "POST", { cart_id: cartId, barcode: code });
+    const medicine = state.medicine;
+    const quantity = state.reserved_quantity;
+    replaceCart(state.cart_items);
     const order = orderedCartLines().findIndex((line) => line.barcode === medicine.barcode) + 1;
     $("scan-announcement").textContent = format(text.itemAddedAnnouncement, {
       name: medicine.name,
@@ -322,8 +798,7 @@
 
   let scanQueue = Promise.resolve();
   const enqueue = (code) => {
-    const entryOrder = ++nextItemOrder;
-    scanQueue = scanQueue.then(() => scan(code, entryOrder)).catch((error) => status(error.message, true));
+    scanQueue = scanQueue.then(() => scan(code)).catch((error) => status(error.message, true));
   };
   $("code").onkeydown = (event) => {
     if (event.key !== "Enter") return;
@@ -458,22 +933,98 @@
   $("method").onchange = updateCheckout;
   $("rxok").onchange = updateCheckout;
   $("clear-cart").onclick = () => {
-    cart.clear();
-    changed();
-    status(text.cartCleared);
-    $("code").focus();
+    void (async () => {
+      try {
+        await api(`${base()}/pos/cart`, "DELETE", { cart_id: cartId });
+        cart.clear();
+        cartId = createCartId(currentPharmacy());
+        changed();
+        status(text.cartCleared);
+        $("code").focus();
+      } catch (error) {
+        status(error.message, true);
+      }
+    })();
   };
 
   function createReceipt(sale, items) {
-    const header = el("header",
-      el("div", el("p", text.saleReceipt), el("h2", "Pharmora")),
-      el("strong", format(text.receiptNumber, { id: sale.id })),
+    const cashierName = sale.cashier_name || text.unknownCashier;
+    const processor = sale.cashier_role === "staff"
+      ? format(text.doneByStaff, { name: cashierName })
+      : format(text.pharmacistProcessed, { name: cashierName });
+    const pharmacyId = String(sale.pharmacy_id || activePharmacyId);
+    const pharmacy = pharmaciesById.get(pharmacyId);
+    const pharmacyName = pharmacy?.name?.trim() || text.pharmacyGeneric;
+    const invoiceHeading = el("div",
+      el("p", text.saleReceipt),
+      Object.assign(el("strong", format(text.receiptNumber, { id: sale.id })), {
+        className: "receipt-number",
+        dir: "auto",
+      }),
     );
+    invoiceHeading.className = "receipt-invoice-heading";
+    invoiceHeading.dir = isArabic ? "rtl" : "ltr";
+    const pharmacyDetails = [];
+    const countryCode = pharmacy?.country_code?.trim().toUpperCase();
+    const countryName = countryCode
+      ? new Intl.DisplayNames([locale], { type: "region" }).of(countryCode) || countryCode
+      : "";
+    const location = [...new Set([pharmacy?.city, pharmacy?.state, countryName])]
+      .filter((value) => typeof value === "string" && value.trim())
+      .join(", ");
+    if (location) pharmacyDetails.push(`${text.pharmacyAddress}: ${location}`);
+    if (pharmacy?.phone) pharmacyDetails.push(`${text.pharmacyPhone}: ${pharmacy.phone}`);
+    if (pharmacy?.license_number) pharmacyDetails.push(`${text.pharmacyLicense}: ${pharmacy.license_number}`);
+    const pharmacyCopy = el("div", el("h2", pharmacyName), ...pharmacyDetails.map((detail) => el("span", detail)));
+    pharmacyCopy.className = "receipt-pharmacy-copy";
+    pharmacyCopy.dir = isArabic ? "rtl" : "ltr";
+    const pharmacyBrand = el("div", pharmacyCopy);
+    pharmacyBrand.className = "receipt-pharmacy";
+    const brandUrl = pharmacyBrandUrls.get(pharmacyId);
+    if (brandUrl) {
+      const logo = el("img");
+      logo.className = "receipt-logo";
+      logo.src = brandUrl;
+      logo.alt = pharmacyName;
+      pharmacyBrand.prepend(logo);
+    }
+    const header = el("header", invoiceHeading, pharmacyBrand);
     header.className = "receipt-header";
-    const meta = el("div",
-      el("span", `${text.saleDate}: ${new Date(sale.created_at || Date.now()).toLocaleString(isArabic ? "ar-EG" : "en-EG")}`),
-      el("span", `${text.payment}: ${sale.payment_method === "card" ? text.card : text.cash}`),
-    );
+    const barcodePayload = `INV-${sale.id}`;
+    const barcodeSvg = typeof window.PharmoraCode128?.toSvg === "function"
+      ? window.PharmoraCode128.toSvg(barcodePayload)
+      : null;
+    let barcodeBlock = null;
+    if (barcodeSvg) {
+      barcodeSvg.setAttribute("aria-hidden", "true");
+      barcodeSvg.setAttribute("focusable", "false");
+      barcodeBlock = el("div",
+        el("span", text.invoiceBarcodeLabel),
+        barcodeSvg,
+        el("span", barcodePayload),
+      );
+      barcodeBlock.className = "receipt-barcode";
+      barcodeBlock.setAttribute("aria-label", format(text.invoiceBarcodeAria, { id: sale.id }));
+      barcodeBlock.children[0].className = "receipt-barcode-label";
+      barcodeBlock.children[2].className = "receipt-barcode-value";
+      barcodeBlock.children[2].dir = "ltr";
+    }
+    const metaItems = [];
+    const addMetaItem = (label, value) => {
+      const row = el("div", el("dt", label), el("dd", value));
+      row.className = "receipt-meta-row";
+      metaItems.push(row);
+    };
+    const saleDate = el("bdi", new Date(sale.created_at || Date.now())
+      .toLocaleString(isArabic ? "ar-EG" : "en-EG"));
+    saleDate.dir = "auto";
+    addMetaItem(text.saleDate, saleDate);
+    addMetaItem(text.payment, sale.payment_method === "card" ? text.card : text.cash);
+    addMetaItem(text.cashier, processor);
+    if (sale.restored_at || sale.refunded_at) {
+      addMetaItem(text.restoredBy, sale.restored_by_name || text.unknownRestorer);
+    }
+    const meta = el("dl", ...metaItems);
     meta.className = "receipt-meta";
     const table = el("table");
     table.className = "receipt-items";
@@ -484,27 +1035,58 @@
       el("th", text.lineTotal),
     )));
     const body = el("tbody");
-    items.forEach((item, index) => body.append(el("tr",
-      el("td", String(index + 1)),
-      el("td", item.name),
-      el("td", String(item.quantity)),
-      el("td", `${money(Number(item.unit_price) * item.quantity)} EGP`),
-    )));
+    items.forEach((item, index) => {
+      const position = el("bdi", String(index + 1));
+      position.dir = "ltr";
+      const quantity = el("bdi", String(item.quantity));
+      quantity.dir = "ltr";
+      const lineTotal = el("bdi", `${money(Number(item.unit_price) * item.quantity)} EGP`);
+      lineTotal.dir = "ltr";
+      body.append(el("tr",
+        el("td", position),
+        el("td", item.name),
+        el("td", quantity),
+        el("td", lineTotal),
+      ));
+    });
     table.append(body);
-    const totals = el("div",
-      el("span", `${text.subtotal}: ${money(sale.subtotal)} EGP`),
-      el("span", `${text.discount}: ${money(sale.discount)} EGP`),
-      Object.assign(el("strong", `${text.totalDue}: ${money(sale.total)} EGP`), { className: "receipt-total" }),
-      el("span", `${text.paid}: ${money(sale.paid)} EGP`),
-      el("span", `${text.change}: ${money(Number(sale.paid) - Number(sale.total))} EGP`),
-    );
+    const totals = el("div");
     totals.className = "receipt-totals";
-    const print = button(text.print, () => window.print(), "button button-outline");
-    const actions = el("div", print);
+    const addTotal = (label, amount, className = "") => {
+      const value = el("bdi", `${money(amount)} EGP`);
+      value.dir = "ltr";
+      const row = el("div", el("span", label), value);
+      row.className = `receipt-total-row ${className}`.trim();
+      totals.append(row);
+    };
+    addTotal(text.subtotal, sale.subtotal);
+    addTotal(text.discount, sale.discount, "receipt-discount");
+    addTotal(text.totalDue, sale.total, "receipt-total");
+    addTotal(text.paid, sale.paid);
+    addTotal(text.change, Number(sale.paid) - Number(sale.total), "receipt-change");
+    const print = button(text.print, printReceipt, "button button-outline");
+    const printHint = el("span", text.printShortcutHint);
+    printHint.className = "receipt-print-hint";
+    const actions = el("div", print, printHint);
     actions.className = "receipt-actions";
-    $("receipt").replaceChildren(header, meta, table, totals, actions);
+    $("receipt").replaceChildren(...[header, barcodeBlock, meta, table, totals, actions].filter(Boolean));
     $("receipt").hidden = false;
+    return !barcodeSvg;
   }
+
+  function printReceipt() {
+    if ($("receipt").hidden) {
+      status(text.printInvoiceUnavailable, true);
+      return;
+    }
+    window.print();
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "p") return;
+    event.preventDefault();
+    printReceipt();
+  });
 
   $("pay").onclick = async () => {
     if (busy || !cart.size) return;
@@ -527,19 +1109,31 @@
     try {
       const { sale, items, low_stock: lowStock } = await api(`${base()}/sales`, "POST", {
         client_ref: ref,
+        cart_id: cartId,
         payment_method: $("method").value,
         discount_percent: discountPercent(),
         paid: $("method").value === "card" ? total() : Number($("paid").value),
         prescription_checked: $("rxok").checked,
         items: orderedCartLines().map((line) => ({ barcode: line.barcode, quantity: line.qty })),
       });
-      createReceipt(sale, items);
+      const logoError = await prepareReceiptBrand(sale.pharmacy_id || activePharmacyId);
+      const barcodeError = createReceipt(sale, items);
       cart.clear();
+      cartId = createCartId(currentPharmacy());
       $("paid").value = "";
       $("discount").value = "0";
       $("rxok").checked = false;
       changed();
-      status(lowStock.length ? format(text.lowStock, { items: lowStock.join(", ") }) : text.saleComplete);
+      const saleStatus = lowStock.length ? format(text.lowStock, { items: lowStock.join(", ") }) : text.saleComplete;
+      const receiptWarnings = [
+        ...(logoError ? [text.pharmacyLogoUnavailable] : []),
+        ...(barcodeError ? [text.invoiceBarcodeUnavailable] : []),
+      ];
+      status(receiptWarnings.length ? `${saleStatus} ${receiptWarnings.join(" ")}` : saleStatus, receiptWarnings.length > 0);
+      if (canViewSafe) void loadSafe();
+      if (canViewSales && !$("sales-content").hidden) {
+        void loadHistory(invoicePage).catch((error) => status(error.message, true));
+      }
     } catch (error) {
       status(error.message, true);
     } finally {
@@ -549,125 +1143,306 @@
     }
   };
 
-  async function loadHistory() {
+  async function loadHistory(page = invoicePage) {
     if (!canViewSales) return;
-    const data = await api(`${base()}/sales`);
+    invoicePage = page;
+    const requestId = ++historyRequest;
+    const filters = new URLSearchParams({
+      view: invoiceView,
+      period: isStaff ? "today" : $("invoice-period").value,
+      page: String(invoicePage),
+    });
+    const search = $("invoice-search").value.trim();
+    if (search) filters.set("search", search);
+    if ($("invoice-payment").value) filters.set("payment_method", $("invoice-payment").value);
+    const data = await api(`${base()}/sales?${filters}`);
+    if (requestId !== historyRequest) return;
     const overview = el("div",
-      el("span", `${text.totalToday}:`),
-      el("strong", `${money(data.total)} EGP`),
+      el("span", `${text.invoiceTotal}:`),
+      el("strong", `${money(data.filtered_total)} EGP`),
     );
     overview.className = "sales-overview";
     if (!data.sales.length) {
-      const empty = el("p", text.noSales);
+      const empty = el("p", invoiceView === "restored" ? text.noRestoredInvoices : text.noSales);
       empty.className = "sales-empty";
       $("sales").replaceChildren(overview, empty);
-      return;
+    } else {
+      const table = el("table");
+      table.className = "sales-table";
+      const headings = [text.sale, text.cashier, text.date, text.payment, text.totalDue];
+      if (invoiceView === "restored") headings.push(text.restoredBy);
+      headings.push(text.action);
+      table.append(el("thead", el("tr", ...headings.map((heading) => el("th", heading)))));
+      const body = el("tbody");
+      data.sales.forEach((sale) => {
+        const cells = [
+          el("td", `#${sale.id}`),
+          el("td", sale.cashier_name || text.unknownCashier),
+          el("td", new Date(sale.created_at).toLocaleString(isArabic ? "ar-EG" : "en-EG")),
+          el("td", sale.payment_method === "card" ? text.card : text.cash),
+          el("td", `${money(sale.total)} EGP`),
+        ];
+        if (invoiceView === "restored") {
+          cells.push(el("td", `${text.restoredBy}: ${sale.restored_by_name || text.unknownRestorer}`));
+        }
+        const actionCell = el("td");
+        actionCell.className = "sales-actions";
+        actionCell.append(button(text.viewInvoice, () => {
+          void viewInvoice(sale.id);
+        }, "invoice-view-button"));
+        if (invoiceView === "sales" && canRefundSales) {
+          actionCell.append(button(text.refund, () => {
+            void confirmInvoiceRestore(sale)
+              .then((confirmed) => {
+                if (confirmed) return restoreSale(sale.id);
+              })
+              .catch((error) => status(error.message, true));
+          }, "refund-button"));
+        }
+        cells.push(actionCell);
+        body.append(el("tr", ...cells));
+      });
+      table.append(body);
+      $("sales").replaceChildren(overview, table);
     }
-    const table = el("table");
-    table.className = "sales-table";
-    table.append(el("thead", el("tr",
-      el("th", text.sale),
-      el("th", text.date),
-      el("th", text.payment),
-      el("th", text.totalDue),
-      el("th", text.action),
-    )));
-    const body = el("tbody");
-    data.sales.forEach((sale) => {
-      const row = el("tr",
-        el("td", `#${sale.id}`),
-        el("td", new Date(sale.created_at).toLocaleString(isArabic ? "ar-EG" : "en-EG")),
-        el("td", sale.payment_method === "card" ? text.card : text.cash),
-        el("td", `${money(sale.total)} EGP`),
-      );
-      const actionCell = el("td");
-      actionCell.className = "sales-actions";
-      actionCell.append(button(text.viewInvoice, () => {
-        void viewInvoice(sale.id);
-      }, "invoice-view-button"));
-      if (sale.refunded_at) {
-        const label = el("span", text.refunded);
-        label.className = "refunded-label";
-        actionCell.append(label);
-      } else if (canRefundSales) {
-        const refundButton = button(text.refund, () => {
-          if (!window.confirm(format(text.refundPrompt, { id: sale.id }))) return;
-          void refundSale(sale.id);
-        }, "refund-button");
-        actionCell.append(refundButton);
-      }
-      row.append(actionCell);
-      body.append(row);
-    });
-    table.append(body);
-    $("sales").replaceChildren(overview, table);
+
+    const pagination = data.pagination;
+    $("invoice-pagination").hidden = pagination.last_page <= 1;
+    $("invoice-page").textContent = format(text.pageOf, { page: pagination.page, pages: pagination.last_page });
+    $("invoice-previous").disabled = pagination.page <= 1;
+    $("invoice-next").disabled = pagination.page >= pagination.last_page;
   }
+
+  async function loadSafe() {
+    if (!canViewSafe || !currentPharmacy()) return;
+    try {
+      const safe = await api(`${base()}/sales/safe`);
+      $("safe-today").textContent = `${money(safe.today_sales)} EGP`;
+      $("safe-previous").textContent = `${money(safe.previous_sales)} EGP`;
+      $("safe-total").textContent = `${money(safe.total_sales)} EGP`;
+      $("safe-updated").textContent = format(text.safeUpdated, {
+        time: new Date(safe.updated_at).toLocaleTimeString(isArabic ? "ar-EG" : "en-EG"),
+      });
+    } catch (error) {
+      status(error.message, true);
+    }
+  }
+
+  function setInvoiceView(view) {
+    invoiceView = view;
+    invoicePage = 1;
+    document.querySelectorAll(".invoice-tab").forEach((tab) => {
+      const selected = tab.dataset.view === view;
+      tab.setAttribute("aria-selected", String(selected));
+    });
+  }
+
+  async function refreshHistory() {
+    try {
+      await loadHistory(1);
+    } catch (error) {
+      status(error.message, true);
+    }
+  }
+
+  $("sales-tab").onclick = () => {
+    setInvoiceView("sales");
+    void refreshHistory();
+  };
+  $("restored-tab").onclick = () => {
+    setInvoiceView("restored");
+    void refreshHistory();
+  };
+  $("invoice-period").onchange = () => { void refreshHistory(); };
+  $("invoice-payment").onchange = () => { void refreshHistory(); };
+  $("invoice-search").oninput = () => {
+    window.clearTimeout(invoiceSearchTimer);
+    invoiceSearchTimer = window.setTimeout(() => { void refreshHistory(); }, 250);
+  };
+  $("invoice-refresh").onclick = () => { void refreshHistory(); };
+  $("invoice-previous").onclick = () => {
+    if (invoicePage > 1) void loadHistory(invoicePage - 1).catch((error) => status(error.message, true));
+  };
+  $("invoice-next").onclick = () => {
+    void loadHistory(invoicePage + 1).catch((error) => status(error.message, true));
+  };
+  $("safe-refresh").onclick = () => { void loadSafe(); };
 
   async function viewInvoice(saleId) {
     try {
       const { sale, items } = await api(`${base()}/sales/${saleId}`);
-      createReceipt(sale, items);
+      const logoError = await prepareReceiptBrand(sale.pharmacy_id || activePharmacyId);
+      const barcodeError = createReceipt(sale, items);
       $("receipt").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const receiptWarnings = [
+        ...(logoError ? [text.pharmacyLogoUnavailable] : []),
+        ...(barcodeError ? [text.invoiceBarcodeUnavailable] : []),
+      ];
+      if (receiptWarnings.length) status(receiptWarnings.join(" "), true);
     } catch (error) {
       status(error.message, true);
     }
   }
 
-  async function refundSale(saleId) {
-    if (!canRefundSales) return;
+  async function restoreSale(saleId) {
+    if (!canRefundSales) throw new Error(text.restorePermissionDenied);
+    await api(`${base()}/sales/${saleId}/restore`, "POST");
+    if (canViewSales) {
+      setInvoiceView("restored");
+      void loadHistory(1).catch((error) => status(error.message, true));
+    }
+    if (canViewSafe) void loadSafe();
+    status(text.refundDone);
+  }
+
+  function parseInvoiceId(value) {
+    const match = value.trim().match(/^(?:INV-?|#)?\s*(\d+)$/i);
+    if (!match) return null;
+    const id = Number(match[1]);
+    return Number.isSafeInteger(id) && id > 0 ? String(id) : null;
+  }
+
+  function setRestorePageStatus(message, isError = false) {
+    const restoreStatus = $("restore-invoice-status");
+    restoreStatus.textContent = message;
+    restoreStatus.classList.toggle("is-error", isError);
+    restoreStatus.hidden = !message;
+  }
+
+  function activateRestorePage() {
+    if (!canRefundSales) {
+      status(text.restorePermissionDenied, true);
+      return;
+    }
+    document.body.classList.add("pos-restore-page-active");
+    $("invoice-restore-page").hidden = false;
+    $("pos-sidebar-pos-link").classList.remove("is-active");
+    $("pos-sidebar-pos-link").removeAttribute("aria-current");
+    $("pos-sidebar-restore-link").classList.add("is-active");
+    $("pos-sidebar-restore-link").setAttribute("aria-current", "page");
+    document.title = `${text.restorePageTitle} | ${text.pageTitle}`;
+    window.requestAnimationFrame(() => $("restore-invoice-code").focus());
+  }
+
+  $("invoice-restore-form").onsubmit = async (event) => {
+    event.preventDefault();
+    if ($("restore-invoice-submit").disabled) return;
+    const input = $("restore-invoice-code");
+    const invoiceId = parseInvoiceId(input.value);
+    if (!canRefundSales) {
+      setRestorePageStatus(text.restorePermissionDenied, true);
+      return;
+    }
+    if (!invoiceId) {
+      setRestorePageStatus(text.restoreInvalidId, true);
+      input.focus();
+      return;
+    }
+
+    const submit = $("restore-invoice-submit");
+    submit.disabled = true;
+    setRestorePageStatus(text.restoreProcessing);
     try {
-      await api(`${base()}/sales/${saleId}/refund`, "POST");
-      await loadHistory();
-      status(text.refundDone);
+      const confirmed = await confirmInvoiceRestore({ id: invoiceId });
+      if (!confirmed) {
+        setRestorePageStatus(text.restoreCanceled);
+        return;
+      }
+      await restoreSale(invoiceId);
+      input.value = "";
+      setRestorePageStatus(text.refundDone);
+      input.focus();
     } catch (error) {
       status(error.message, true);
+      setRestorePageStatus(error.message, true);
+      input.focus();
+    } finally {
+      submit.disabled = false;
     }
-  }
+  };
 
   $("history").onclick = async () => {
     if (!canViewSales) return;
     const expanded = $("history").getAttribute("aria-expanded") !== "true";
     $("history").setAttribute("aria-expanded", String(expanded));
-    $("sales").hidden = !expanded;
+    $("sales-content").hidden = !expanded;
     $("history").querySelector("span").textContent = expanded ? text.hideSales : text.loadSales;
     if (!expanded) return;
     try {
-      await loadHistory();
+      await loadHistory(1);
     } catch (error) {
       status(error.message, true);
     }
   };
 
-  $("pharmacy").onchange = () => {
+  $("pharmacy").onchange = async () => {
+    const previousPharmacyId = activePharmacyId;
+    if (previousPharmacyId && cart.size) {
+      try {
+        await api(`/pharmacies/${previousPharmacyId}/pos/cart`, "DELETE", { cart_id: cartId });
+      } catch (error) {
+        status(error.message, true);
+      }
+    }
     cart.clear();
+    activePharmacyId = currentPharmacy();
+    cartId = getOrCreateCartId(activePharmacyId);
+    renderPharmacyIdentity();
+    void loadPharmacyBrand(activePharmacyId).catch((error) => status(error.message, true));
+    void loadStaff();
     $("receipt").replaceChildren();
     $("receipt").hidden = true;
     $("sales").replaceChildren();
-    $("sales").hidden = true;
+    $("sales-content").hidden = true;
+    $("invoice-pagination").hidden = true;
     $("history").setAttribute("aria-expanded", "false");
     $("history").querySelector("span").textContent = text.loadSales;
+    historyRequest++;
+    setInvoiceView("sales");
     status("");
+    try {
+      await loadCart();
+    } catch (error) {
+      status(error.message, true);
+    }
     changed();
-    $("code").focus();
+    if (canViewSafe) void loadSafe();
+    if (!restorePageRequested) $("code").focus();
   };
 
   (async () => {
     try {
       const { user, pharmacies } = await api("/me");
-      if (user?.role === "staff") {
+      posUser = user;
+      renderSidebarProfile();
+      isStaff = user?.role === "staff";
+      canViewSafe = user?.role === "pharmacist";
+      canViewStaff = user?.role === "owner" || user?.role === "pharmacist";
+      $("staff-panel").hidden = !canViewStaff;
+      if (isStaff) {
         try {
           const { permissions } = await api("/me/permissions");
+          canViewInventory = permissions.includes("medicines.view");
           canViewSales = permissions.includes("sales.view");
           canRefundSales = permissions.includes("sales.refund");
         } catch (error) {
           status(error.message, true);
         }
       } else {
+        canViewInventory = true;
         canViewSales = true;
         canRefundSales = true;
       }
       $("history").hidden = !canViewSales;
       $("history").disabled = !canViewSales;
+      $("pos-sidebar-inventory-link").hidden = isStaff && !canViewInventory;
+      $("pos-sidebar-restore-link").hidden = !canRefundSales;
+      $("pos-sidebar-activity-link").hidden = isStaff;
+      if (restorePageRequested && !canRefundSales) status(text.restorePermissionDenied, true);
+      $("safe-panel").hidden = !canViewSafe;
+      $("staff-today-note").hidden = !isStaff || !canViewSales;
+      $("invoice-period").disabled = isStaff;
+      $("invoice-period").value = isStaff ? "today" : "all";
       $("pharmacy").replaceChildren();
       if (!pharmacies.length) {
         $("pharmacy").add(new Option(text.noPharmacies, ""));
@@ -677,8 +1452,35 @@
       }
       $("pharmacy").append(...pharmacies.map((pharmacy) => new Option(pharmacy.name, pharmacy.id)));
       $("pharmacy").disabled = pharmacies.length < 2;
+      pharmaciesById.clear();
+      pharmacies.forEach((pharmacy) => pharmaciesById.set(String(pharmacy.id), pharmacy));
+      activePharmacyId = currentPharmacy();
+      cartId = getOrCreateCartId(activePharmacyId);
+      renderPharmacyIdentity();
+      void loadPharmacyBrand(activePharmacyId).catch((error) => status(error.message, true));
+      void loadStaff();
+      await loadCart();
+      if (restorePageRequested && canRefundSales) activateRestorePage();
+      window.setInterval(() => {
+        if (document.hidden || !cart.size || !currentPharmacy()) return;
+        void api(`${base()}/pos/cart/heartbeat`, "POST", { cart_id: cartId }).catch(async (error) => {
+          try {
+            await loadCart();
+          } catch (loadError) {
+            status(loadError.message, true);
+            return;
+          }
+          status(error.message, true);
+        });
+      }, 5 * 60 * 1000);
       updateCheckout();
-      $("code").focus();
+      if (canViewSafe) {
+        void loadSafe();
+        window.setInterval(() => {
+          if (!document.hidden) void loadSafe();
+        }, 30000);
+      }
+      if (!restorePageRequested) $("code").focus();
     } catch (error) {
       status(error.message, true);
     }

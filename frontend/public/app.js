@@ -338,7 +338,7 @@ const translations = {
     dashboardMedicineCount: "Medicines",
     dashboardUnitsInStock: "Units in stock",
     dashboardLowStock: "Low-stock medicines",
-    dashboardExpiringSoon: "Expiring in 90 days",
+    dashboardExpiringSoon: "Expiring soon",
     dashboardStaffCount: "Team members",
     dashboardNeedsApproval: "Inventory and staff tools are available after the pharmacy is approved.",
     attendanceTitle: "Staff attendance",
@@ -361,6 +361,77 @@ const translations = {
     attendanceNoStaff: "No staff members to report.",
     attendanceLoadFailed: "Attendance could not be loaded. Please try again.",
     attendanceExpired: "Your session ended after 15 minutes without activity. Please sign in again.",
+    pharmacySalesTitle: "Pharmacy sales",
+    pharmacySalesIntro: "Review completed sales invoices for the selected period.",
+    pharmacyStoreTitle: "Pharmacy store",
+    pharmacyStoreIntro: "Net sales only; restored invoices are excluded.",
+    reportPeriod: "Reporting period",
+    reportCustomPeriod: "Custom period",
+    invoicePaymentType: "Payment type",
+    reportAllTypes: "All types",
+    reportApply: "Apply filters",
+    storeToday: "Net sales today",
+    storeMonth: "Net sales this month",
+    storeSelected: "Net sales in selected period",
+    invoiceListTitle: "Invoices",
+    invoiceSalesTab: "Sales",
+    invoiceRestoredTab: "Restored",
+    invoiceNumber: "Invoice",
+    invoiceDate: "Date",
+    invoiceCash: "Cash",
+    invoiceCard: "Card",
+    invoiceTotal: "Total",
+    invoiceRestoredBy: "Restored by",
+    staffRevenueTitle: "Staff revenue",
+    staffRevenueDescription: "Net invoice revenue by staff member for the selected period.",
+    staffRevenueTotal: "Team net revenue",
+    staffRevenueLeader: "Top revenue",
+    staffInvoiceCount: "Staff invoices",
+    staffDeductionsTitle: "Staff deductions (lateness)",
+    staffDeductionsDescription: "Estimated amounts only. These reports do not change payroll or invoice totals.",
+    staffTimetableTitle: "Staff timetable",
+    staffTimetableDescription: "Set weekly start times and a grace period. Late amounts are estimates only and never change salary or invoices.",
+    attendanceGracePeriod: "Grace period (minutes)",
+    pharmacyTimezone: "Pharmacy timezone",
+    saveAttendancePolicy: "Save attendance settings",
+    scheduleWeekly: "Weekly schedule",
+    scheduleStart: "Scheduled start",
+    scheduleSave: "Save schedule",
+    scheduleDeductionAmount: "Estimated amount per late shift (EGP)",
+    timetableTodayTitle: "Today's arrivals",
+    lateMinutes: "Minutes late",
+    estimatedDeduction: "Estimated deduction",
+    scheduleNotSet: "Not scheduled",
+    scheduleNotLoggedIn: "No sign-in recorded",
+    scheduleOnTime: "On time",
+    scheduleLate: "Late",
+    expiryReportTitle: "Expiring medicines",
+    expiryReportDescription: "Review medicines approaching their recorded expiration date.",
+    expiryMonthsLabel: "Show next (months)",
+    expiryDate: "Expiration date",
+    expiryBatch: "Batch number",
+    reportBarcode: "Barcode",
+    daysUntilExpiry: "Days remaining",
+    reportPrevious: "Previous",
+    reportNext: "Next",
+    reportPage: "Page",
+    reportOf: "of",
+    reportNoInvoices: "No invoices match these filters.",
+    reportNoStaff: "No staff members to report.",
+    reportNoMedicines: "No medicines expire in this period.",
+    reportLoadFailed: "The pharmacy reports could not be loaded. Please try again.",
+    reportSettingsSaved: "Attendance settings saved.",
+    reportScheduleSaved: "Staff schedule saved.",
+    reportSaveFailed: "The attendance settings could not be saved.",
+    reportStatusLateAmountNotSet: "Set a positive estimate to record late-arrival amounts.",
+    reportNoEstimateConfigured: "No estimate configured",
+    daySunday: "Sunday",
+    dayMonday: "Monday",
+    dayTuesday: "Tuesday",
+    dayWednesday: "Wednesday",
+    dayThursday: "Thursday",
+    dayFriday: "Friday",
+    daySaturday: "Saturday",
     accountNotificationsTitle: "Account notifications",
     accountNotificationReceipt: "Notification receipt",
     accountNotificationOpenHint: "Select a notification title to read its message.",
@@ -505,7 +576,7 @@ const translations = {
     staffSendAlert: "Send alert",
     staffAlertTitle: "Send an alert to a staff member",
     staffAlertRecipient: "To: {name}",
-    staffAlertDescription: "This message will appear in the staff member's in-app notifications.",
+    staffAlertDescription: "This alert will appear only in the staff member's in-app notifications.",
     staffAlertSubject: "Subject",
     staffAlertSubjectPlaceholder: "e.g. Shift schedule update",
     staffAlertDefaultSubject: "Update from {pharmacy}",
@@ -516,7 +587,7 @@ const translations = {
     staffAlertCancel: "Cancel",
     staffAlertSubmit: "Send alert",
     staffAlertSending: "Sending...",
-    staffAlertSent: "Message sent to the staff member.",
+    staffAlertSent: "Alert sent to the staff member.",
     staffAlertFailed: "Could not send the alert.",
     staffNotificationsCount: "Notifications received",
     staffHoursToday: "Hours today",
@@ -969,7 +1040,7 @@ const translations = {
     dashboardMedicineCount: "الأدوية",
     dashboardUnitsInStock: "الوحدات في المخزون",
     dashboardLowStock: "أدوية قاربت على النفاد",
-    dashboardExpiringSoon: "تنتهي خلال ٩٠ يوماً",
+    dashboardExpiringSoon: "قريبة من الانتهاء",
     dashboardStaffCount: "أعضاء الفريق",
     dashboardNeedsApproval: "تتاح إدارة المخزون والموظفين بعد الموافقة على الصيدلية.",
     attendanceTitle: "حضور الموظفين",
@@ -992,6 +1063,77 @@ const translations = {
     attendanceNoStaff: "لا يوجد موظفون لعرض بياناتهم.",
     attendanceLoadFailed: "تعذّر تحميل الحضور. حاول مرة أخرى.",
     attendanceExpired: "انتهت جلستك بعد ١٥ دقيقة من عدم النشاط. سجّل الدخول مرة أخرى.",
+    pharmacySalesTitle: "مبيعات الصيدلية",
+    pharmacySalesIntro: "راجع فواتير المبيعات المكتملة خلال الفترة المحددة.",
+    pharmacyStoreTitle: "خزنة الصيدلية",
+    pharmacyStoreIntro: "صافي المبيعات فقط، مع استبعاد الفواتير المسترجعة.",
+    reportPeriod: "الفترة",
+    reportCustomPeriod: "فترة مخصصة",
+    invoicePaymentType: "طريقة الدفع",
+    reportAllTypes: "كل الأنواع",
+    reportApply: "تطبيق الفلاتر",
+    storeToday: "صافي مبيعات اليوم",
+    storeMonth: "صافي مبيعات الشهر",
+    storeSelected: "صافي المبيعات في الفترة المحددة",
+    invoiceListTitle: "الفواتير",
+    invoiceSalesTab: "المبيعات",
+    invoiceRestoredTab: "المستعادة",
+    invoiceNumber: "الفاتورة",
+    invoiceDate: "التاريخ",
+    invoiceCash: "نقداً",
+    invoiceCard: "بطاقة",
+    invoiceTotal: "الإجمالي",
+    invoiceRestoredBy: "استعادها",
+    staffRevenueTitle: "إيرادات الموظفين",
+    staffRevenueDescription: "صافي قيمة الفواتير لكل موظف خلال الفترة المحددة.",
+    staffRevenueTotal: "صافي إيرادات الفريق",
+    staffRevenueLeader: "الأعلى إيراداً",
+    staffInvoiceCount: "فواتير الموظفين",
+    staffDeductionsTitle: "استقطاعات الموظفين (التأخير)",
+    staffDeductionsDescription: "مبالغ تقديرية فقط؛ لا تغيّر هذه التقارير الرواتب أو إجمالي الفواتير.",
+    staffTimetableTitle: "جدول الموظفين",
+    staffTimetableDescription: "حدد مواعيد بدء العمل الأسبوعية وفترة السماح. مبالغ التأخير تقديرية ولا تغيّر الرواتب أو الفواتير.",
+    attendanceGracePeriod: "فترة السماح (بالدقائق)",
+    pharmacyTimezone: "المنطقة الزمنية للصيدلية",
+    saveAttendancePolicy: "حفظ إعدادات الحضور",
+    scheduleWeekly: "الجدول الأسبوعي",
+    scheduleStart: "موعد البدء",
+    scheduleSave: "حفظ الجدول",
+    scheduleDeductionAmount: "التقدير لكل تأخير (جنيه)",
+    timetableTodayTitle: "حضور اليوم",
+    lateMinutes: "دقائق التأخير",
+    estimatedDeduction: "الخصم التقديري",
+    scheduleNotSet: "غير مجدول",
+    scheduleNotLoggedIn: "لا يوجد تسجيل دخول",
+    scheduleOnTime: "في الموعد",
+    scheduleLate: "متأخر",
+    expiryReportTitle: "الأدوية القريبة من الانتهاء",
+    expiryReportDescription: "راجع الأدوية التي تقترب من تاريخ انتهاء الصلاحية المسجل.",
+    expiryMonthsLabel: "عرض الأشهر القادمة",
+    expiryDate: "تاريخ الانتهاء",
+    expiryBatch: "رقم التشغيلة",
+    reportBarcode: "الباركود",
+    daysUntilExpiry: "الأيام المتبقية",
+    reportPrevious: "السابق",
+    reportNext: "التالي",
+    reportPage: "صفحة",
+    reportOf: "من",
+    reportNoInvoices: "لا توجد فواتير تطابق هذه الفلاتر.",
+    reportNoStaff: "لا يوجد موظفون لعرض بياناتهم.",
+    reportNoMedicines: "لا توجد أدوية تنتهي خلال هذه الفترة.",
+    reportLoadFailed: "تعذّر تحميل تقارير الصيدلية. حاول مرة أخرى.",
+    reportSettingsSaved: "تم حفظ إعدادات الحضور.",
+    reportScheduleSaved: "تم حفظ جدول الموظف.",
+    reportSaveFailed: "تعذّر حفظ إعدادات الحضور.",
+    reportStatusLateAmountNotSet: "أدخل تقديراً موجباً لتسجيل مبالغ التأخير.",
+    reportNoEstimateConfigured: "لم يتم تحديد تقدير",
+    daySunday: "الأحد",
+    dayMonday: "الاثنين",
+    dayTuesday: "الثلاثاء",
+    dayWednesday: "الأربعاء",
+    dayThursday: "الخميس",
+    dayFriday: "الجمعة",
+    daySaturday: "السبت",
     accountNotificationsTitle: "إشعارات الحساب",
     accountNotificationReceipt: "إيصال الإشعارات",
     accountNotificationOpenHint: "اختر عنوان إشعار لقراءة رسالته.",
@@ -1136,7 +1278,7 @@ const translations = {
     staffSendAlert: "إرسال تنبيه",
     staffAlertTitle: "إرسال تنبيه إلى موظف",
     staffAlertRecipient: "إلى: {name}",
-    staffAlertDescription: "سيظهر هذا التنبيه ضمن إشعارات الموظف داخل التطبيق.",
+    staffAlertDescription: "سيظهر هذا التنبيه في إشعارات الموظف داخل التطبيق فقط.",
     staffAlertSubject: "الموضوع",
     staffAlertSubjectPlaceholder: "مثال: تحديث جدول الورديات",
     staffAlertDefaultSubject: "تحديث من {pharmacy}",
@@ -1147,7 +1289,7 @@ const translations = {
     staffAlertCancel: "إلغاء",
     staffAlertSubmit: "إرسال التنبيه",
     staffAlertSending: "جارٍ الإرسال...",
-    staffAlertSent: "تم إرسال الرسالة إلى الموظف.",
+    staffAlertSent: "تم إرسال التنبيه إلى الموظف.",
     staffAlertFailed: "تعذر إرسال التنبيه.",
     staffNotificationsCount: "الإشعارات المستلمة",
     staffHoursToday: "ساعات اليوم",
@@ -1788,6 +1930,14 @@ let managerPharmacies = [];
 let managerStaffMembers = [];
 let selectedPharmacyId = null;
 let pharmacyDashboardSummary = {};
+let dashboardReportsData = null;
+let staffAttendancePolicy = null;
+const dashboardInvoiceViewFromRoute = () =>
+  window.location.hash.replace(/^#\/?/, "") === "restored-invoices" ? "restored" : "sales";
+let dashboardInvoiceView = dashboardInvoiceViewFromRoute();
+let dashboardInvoicePage = 1;
+let dashboardExpiryPage = 1;
+let dashboardReportGeneration = 0;
 let staffAttendanceReport = null;
 let staffAttendanceRefreshTimer = null;
 let staffAttendanceRequestController = null;
@@ -1993,6 +2143,8 @@ function setLanguage(nextLanguage, updateUrl = true) {
   if (staffManager && !staffManager.hidden && selectedPharmacyId) {
     updateDashboardMetrics(pharmacyDashboardSummary);
     if (staffAttendanceReport) renderStaffAttendance(staffAttendanceReport);
+    if (dashboardReportsData) renderDashboardReports(dashboardReportsData);
+    if (staffAttendancePolicy) renderStaffScheduleEditor(staffAttendancePolicy);
     if (staffAttendanceReport) {
       document.querySelector("#attendance-custom-title").textContent =
         `${translate("attendancePeriod")} · ${staffAttendanceReport.period.from} – ${staffAttendanceReport.period.to}`;
@@ -2766,6 +2918,12 @@ function renderStaffRoster() {
 
 function updateDashboardMetrics(summary) {
   pharmacyDashboardSummary = summary;
+  if (dashboardReportsData?.expiring_medicines?.pagination) {
+    summary = {
+      ...summary,
+      expiring_soon_count: dashboardReportsData.expiring_medicines.pagination.total
+    };
+  }
   document.querySelectorAll("[data-dashboard-metric]").forEach((metric) => {
     const value = Number(summary[metric.dataset.dashboardMetric] || 0);
     metric.textContent = new Intl.NumberFormat(
@@ -2777,6 +2935,379 @@ function updateDashboardMetrics(summary) {
 async function loadPharmacyDashboard() {
   const result = await requestApi(`/pharmacies/${selectedPharmacyId}/dashboard`);
   updateDashboardMetrics(result.data);
+}
+
+function dashboardMoney(amount) {
+  return new Intl.NumberFormat(window.habbatyPageController.getLanguageTag(language), {
+    style: "currency",
+    currency: "EGP",
+    maximumFractionDigits: 2
+  }).format(Number(amount || 0));
+}
+
+function reportEmptyRow(tableBody, message, columnCount) {
+  const row = document.createElement("tr");
+  const cell = document.createElement("td");
+  cell.className = "attendance-empty";
+  cell.colSpan = columnCount;
+  cell.textContent = message;
+  row.append(cell);
+  tableBody.replaceChildren(row);
+}
+
+function formatReportDate(value, timezone = undefined) {
+  if (!value) return "—";
+  const normalized = typeof value === "string" && !/[zZ]|[+-]\d\d:\d\d$/.test(value)
+    ? `${value.replace(" ", "T")}Z`
+    : value;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(window.habbatyPageController.getLanguageTag(language), {
+    dateStyle: "medium",
+    timeStyle: "short",
+    ...(timezone ? { timeZone: timezone } : {})
+  }).format(date);
+}
+
+function renderDashboardInvoices(report) {
+  const tableBody = document.querySelector("[data-dashboard-invoices]");
+  const rows = report.invoices.rows || [];
+  const restoredView = report.invoices.view === "restored";
+  document.querySelector("[data-invoice-restored-by]").hidden = !restoredView;
+  tableBody.replaceChildren();
+  if (!rows.length) {
+    reportEmptyRow(tableBody, translate("reportNoInvoices"), restoredView ? 6 : 5);
+  } else {
+    rows.forEach((invoice) => {
+      const row = document.createElement("tr");
+      const values = [
+        `#${invoice.id}`,
+        formatReportDate(invoice.created_at, report.period.timezone),
+        invoice.cashier_name || "—",
+        translate(invoice.payment_method === "card" ? "invoiceCard" : "invoiceCash"),
+        dashboardMoney(invoice.total)
+      ];
+      if (restoredView) values.push(invoice.restored_by_name || "—");
+      values.forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      });
+      tableBody.append(row);
+    });
+  }
+  const pagination = report.invoices.pagination;
+  document.querySelector("[data-invoice-pagination]").textContent =
+    `${translate("reportPage")} ${pagination.page} ${translate("reportOf")} ${pagination.last_page} · ${pagination.total}`;
+  document.querySelector('[data-invoice-page="previous"]').disabled = pagination.page <= 1;
+  document.querySelector('[data-invoice-page="next"]').disabled = pagination.page >= pagination.last_page;
+  const invoiceTitleKey = restoredView ? "invoiceRestoredTab" : "invoiceListTitle";
+  const invoiceTitle = document.querySelector("#invoice-list-title");
+  invoiceTitle.dataset.i18n = invoiceTitleKey;
+  invoiceTitle.textContent = translate(invoiceTitleKey);
+}
+
+function renderStaffRevenue(rows) {
+  const list = document.querySelector("[data-staff-revenue]");
+  const kpis = document.querySelector("[data-staff-revenue-kpis]");
+  list.replaceChildren();
+  kpis.replaceChildren();
+  const totalRevenue = rows.reduce((total, row) => total + Number(row.revenue || 0), 0);
+  const totalInvoices = rows.reduce((total, row) => total + Number(row.invoice_count || 0), 0);
+  [
+    [translate("staffRevenueTotal"), dashboardMoney(totalRevenue)],
+    [translate("staffRevenueLeader"), rows.find((row) => Number(row.revenue) > 0)?.name || "—"],
+    [translate("staffInvoiceCount"), new Intl.NumberFormat(window.habbatyPageController.getLanguageTag(language)).format(totalInvoices)]
+  ].forEach(([label, value]) => {
+    const card = document.createElement("article");
+    card.className = "staff-revenue-kpi";
+    const title = document.createElement("span");
+    title.textContent = label;
+    const metric = document.createElement("strong");
+    metric.textContent = value;
+    card.append(title, metric);
+    kpis.append(card);
+  });
+  if (!rows.length) {
+    const empty = document.createElement("p");
+    empty.className = "report-empty";
+    empty.textContent = translate("reportNoStaff");
+    list.append(empty);
+    return;
+  }
+  const maximum = Math.max(1, ...rows.map((row) => Number(row.revenue)));
+  rows.forEach((member) => {
+    const item = document.createElement("article");
+    item.className = "staff-revenue-row";
+    const header = document.createElement("div");
+    header.className = "staff-revenue-heading";
+    const name = document.createElement("strong");
+    name.textContent = member.name;
+    const revenue = document.createElement("span");
+    revenue.textContent = dashboardMoney(member.revenue);
+    header.append(name, revenue);
+    const track = document.createElement("div");
+    track.className = "staff-revenue-track";
+    const bar = document.createElement("span");
+    bar.style.width = `${Math.max(0, Math.min(100, Number(member.revenue) / maximum * 100))}%`;
+    track.append(bar);
+    const detail = document.createElement("small");
+    detail.textContent = `${new Intl.NumberFormat(window.habbatyPageController.getLanguageTag(language)).format(member.invoice_count)} · ${translate("invoiceListTitle")}`;
+    item.append(header, track, detail);
+    list.append(item);
+  });
+}
+
+function renderStaffDeductions(rows) {
+  const list = document.querySelector("[data-staff-deductions]");
+  list.replaceChildren();
+  if (!rows.length) {
+    const empty = document.createElement("p");
+    empty.className = "report-empty";
+    empty.textContent = translate("reportNoStaff");
+    list.append(empty);
+    return;
+  }
+  rows.forEach((member) => {
+    const item = document.createElement("article");
+    item.className = "staff-deduction-row";
+    const name = document.createElement("strong");
+    name.textContent = member.name;
+    const amount = document.createElement("span");
+    amount.textContent = dashboardMoney(member.amount);
+    const details = document.createElement("small");
+    details.textContent = `${member.late_shifts} · ${translate("scheduleLate")}`;
+    item.append(name, amount, details);
+    list.append(item);
+  });
+}
+
+function renderStaffTimetable(report) {
+  const tableBody = document.querySelector("[data-staff-timetable]");
+  const rows = report.timetable.staff || [];
+  if (!rows.length) {
+    reportEmptyRow(tableBody, translate("reportNoStaff"), 6);
+    return;
+  }
+  tableBody.replaceChildren();
+  const statusLabels = {
+    not_scheduled: "scheduleNotSet",
+    not_logged_in: "scheduleNotLoggedIn",
+    on_time: "scheduleOnTime",
+    late: "scheduleLate"
+  };
+  rows.forEach((member) => {
+    const row = document.createElement("tr");
+    const values = [
+      member.name,
+      member.scheduled_start || "—",
+      formatReportDate(member.actual_start, report.timetable.timezone),
+      translate(statusLabels[member.status] || "scheduleNotSet"),
+      member.late_minutes === null ? "—" : String(member.late_minutes),
+      member.status !== "late"
+        ? "—"
+        : Number(member.estimated_deduction) > 0
+          ? dashboardMoney(member.estimated_deduction)
+          : translate("reportNoEstimateConfigured")
+    ];
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    });
+    tableBody.append(row);
+  });
+}
+
+function renderExpiringMedicines(report) {
+  const tableBody = document.querySelector("[data-expiring-medicines]");
+  const rows = report.expiring_medicines.rows || [];
+  tableBody.replaceChildren();
+  if (!rows.length) {
+    reportEmptyRow(tableBody, translate("reportNoMedicines"), 6);
+  } else {
+    rows.forEach((medicine) => {
+      const row = document.createElement("tr");
+      [
+        medicine.name,
+        medicine.batch_number || "—",
+        medicine.barcode || "—",
+        new Intl.NumberFormat(window.habbatyPageController.getLanguageTag(language)).format(medicine.quantity),
+        medicine.expiration_date,
+        new Intl.NumberFormat(window.habbatyPageController.getLanguageTag(language)).format(medicine.days_until_expiry)
+      ].forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      });
+      tableBody.append(row);
+    });
+  }
+  const pagination = report.expiring_medicines.pagination;
+  document.querySelector("[data-expiry-pagination]").textContent =
+    `${translate("reportPage")} ${pagination.page} ${translate("reportOf")} ${pagination.last_page} · ${pagination.total}`;
+  document.querySelector('[data-expiry-page="previous"]').disabled = pagination.page <= 1;
+  document.querySelector('[data-expiry-page="next"]').disabled = pagination.page >= pagination.last_page;
+}
+
+function renderDashboardReports(report) {
+  if (!report) return;
+  dashboardReportsData = report;
+  dashboardInvoicePage = report.invoices.pagination.page;
+  dashboardExpiryPage = report.expiring_medicines.pagination.page;
+  ["today", "month", "selected"].forEach((key) => {
+    document.querySelector(`[data-report-total="${key}"]`).textContent = dashboardMoney(report.store[key].amount);
+    document.querySelector(`[data-report-count="${key}"]`).textContent =
+      `${new Intl.NumberFormat(window.habbatyPageController.getLanguageTag(language)).format(report.store[key].invoice_count)} · ${translate("invoiceListTitle")}`;
+  });
+  renderDashboardInvoices(report);
+  renderStaffRevenue(report.staff_revenue);
+  renderStaffDeductions(report.staff_deductions);
+  renderStaffTimetable(report);
+  renderExpiringMedicines(report);
+  updateDashboardMetrics(pharmacyDashboardSummary);
+}
+
+async function loadDashboardReports() {
+  const pharmacyId = selectedPharmacyId;
+  if (!pharmacyId) return;
+  const generation = ++dashboardReportGeneration;
+  const formData = new FormData(document.querySelector("#dashboard-report-filter"));
+  const period = String(formData.get("period") || "today");
+  const params = new URLSearchParams({
+    period,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    view: dashboardInvoiceView,
+    page: String(dashboardInvoicePage),
+    expiry_months: document.querySelector('#expiry-report-filter input[name="months"]').value || "3",
+    expiry_page: String(dashboardExpiryPage)
+  });
+  if (period === "custom") {
+    params.set("from", String(formData.get("from") || ""));
+    params.set("to", String(formData.get("to") || ""));
+  }
+  const paymentMethod = String(formData.get("payment_method") || "");
+  if (paymentMethod) params.set("payment_method", paymentMethod);
+  const status = document.querySelector(".dashboard-report-status");
+  try {
+    const result = await requestApi(`/pharmacies/${pharmacyId}/dashboard/reports?${params}`);
+    if (generation !== dashboardReportGeneration || pharmacyId !== selectedPharmacyId) return;
+    status.textContent = "";
+    renderDashboardReports(result);
+  } catch (error) {
+    if (generation !== dashboardReportGeneration) return;
+    console.error("Pharmora dashboard reports request failed.", error);
+    status.textContent = error.message || translate("reportLoadFailed");
+  }
+}
+
+function syncDashboardInvoiceView() {
+  const view = dashboardInvoiceViewFromRoute();
+  if (view === dashboardInvoiceView) return;
+  dashboardInvoiceView = view;
+  dashboardInvoicePage = 1;
+  if (!staffManager.hidden && selectedPharmacyId) void loadDashboardReports();
+}
+window.addEventListener("hashchange", syncDashboardInvoiceView);
+
+function renderStaffScheduleEditor(policy) {
+  const editor = document.querySelector("[data-staff-schedules]");
+  editor.replaceChildren();
+  const days = [
+    "daySunday", "dayMonday", "dayTuesday", "dayWednesday",
+    "dayThursday", "dayFriday", "daySaturday"
+  ];
+  if (!policy.staff.length) {
+    const empty = document.createElement("p");
+    empty.className = "report-empty";
+    empty.textContent = translate("reportNoStaff");
+    editor.append(empty);
+    return;
+  }
+  policy.staff.forEach((member) => {
+    const form = document.createElement("form");
+    form.className = "staff-schedule-form";
+    form.dataset.staffId = String(member.id);
+    const heading = document.createElement("h4");
+    heading.textContent = member.name;
+    const scheduleTitle = document.createElement("p");
+    scheduleTitle.className = "staff-schedule-label";
+    scheduleTitle.textContent = translate("scheduleWeekly");
+    const dayGrid = document.createElement("div");
+    dayGrid.className = "staff-schedule-days";
+    days.forEach((dayLabel, day) => {
+      const item = document.createElement("div");
+      item.className = "staff-schedule-day";
+      const dayLabelElement = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.name = "day_of_week";
+      checkbox.value = String(day);
+      checkbox.checked = member.weekly_schedule.some((shift) => Number(shift.day_of_week) === day);
+      const dayName = document.createElement("span");
+      dayName.textContent = translate(dayLabel);
+      dayLabelElement.append(checkbox, dayName);
+      const timeInput = document.createElement("input");
+      timeInput.type = "time";
+      timeInput.dataset.shiftDay = String(day);
+      timeInput.setAttribute("aria-label", `${translate("scheduleStart")} · ${translate(dayLabel)}`);
+      const savedShift = member.weekly_schedule.find((shift) => Number(shift.day_of_week) === day);
+      timeInput.value = savedShift?.start_time?.slice(0, 5) || "";
+      timeInput.disabled = !checkbox.checked;
+      checkbox.addEventListener("change", () => {
+        timeInput.disabled = !checkbox.checked;
+        timeInput.required = checkbox.checked;
+      });
+      timeInput.required = checkbox.checked;
+      item.append(dayLabelElement, timeInput);
+      dayGrid.append(item);
+    });
+    const amountLabel = document.createElement("label");
+    amountLabel.className = "form-field";
+    const amountText = document.createElement("span");
+    amountText.textContent = translate("scheduleDeductionAmount");
+    const amountInput = document.createElement("input");
+    amountInput.name = "late_deduction_amount";
+    amountInput.type = "number";
+    amountInput.min = "0";
+    amountInput.max = "99999999.99";
+    amountInput.step = "0.01";
+    amountInput.required = true;
+    amountInput.value = String(member.late_deduction_amount);
+    amountLabel.append(amountText, amountInput);
+    const save = document.createElement("button");
+    save.className = "button button-outline";
+    save.type = "submit";
+    save.textContent = translate("scheduleSave");
+    const status = document.createElement("p");
+    status.className = "staff-schedule-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    form.append(heading, scheduleTitle, dayGrid, amountLabel, save, status);
+    editor.append(form);
+  });
+}
+
+async function loadStaffAttendancePolicy() {
+  const pharmacyId = selectedPharmacyId;
+  if (!pharmacyId) return;
+  const status = document.querySelector(".attendance-policy-status");
+  try {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const result = await requestApi(
+      `/pharmacies/${pharmacyId}/attendance/settings?timezone=${encodeURIComponent(timezone)}`
+    );
+    if (pharmacyId !== selectedPharmacyId) return;
+    staffAttendancePolicy = result;
+    const form = document.querySelector("#attendance-policy-form");
+    form.elements.grace_minutes.value = String(result.grace_minutes);
+    form.elements.timezone.value = result.timezone;
+    renderStaffScheduleEditor(result);
+    status.textContent = "";
+  } catch (error) {
+    console.error("Pharmora attendance policy request failed.", error);
+    status.textContent = error.message || translate("reportSaveFailed");
+  }
 }
 
 const accountNotificationsById = new Map();
@@ -3233,6 +3764,7 @@ function startStaffAttendanceRefresh() {
       || document.visibilityState !== "visible"
     ) return;
     void loadStaffAttendance();
+    void loadDashboardReports();
   }, 30_000);
 }
 
@@ -3243,11 +3775,18 @@ document.addEventListener("visibilitychange", () => {
     && selectedPharmacyId
   ) {
     void loadStaffAttendance();
+    void loadDashboardReports();
   }
 });
 
 async function refreshSelectedPharmacy() {
   staffAttendanceReport = null;
+  dashboardReportsData = null;
+  staffAttendancePolicy = null;
+  dashboardReportGeneration++;
+  dashboardInvoiceView = dashboardInvoiceViewFromRoute();
+  dashboardInvoicePage = 1;
+  dashboardExpiryPage = 1;
   const pharmacy = managerPharmacies.find((item) => String(item.id) === selectedPharmacyId);
   const createForm = document.querySelector(".staff-create-form");
   createForm.hidden = pharmacy?.status !== "active";
@@ -3263,7 +3802,9 @@ async function refreshSelectedPharmacy() {
       loadStaffRoster(),
       loadMedicineInventory(),
       loadPharmacyDashboard(),
-      loadStaffAttendance()
+      loadStaffAttendance(),
+      loadDashboardReports(),
+      loadStaffAttendancePolicy()
     ]);
   } catch (error) {
     console.error("Pharmora staff roster request failed.", error);
@@ -3275,6 +3816,17 @@ async function refreshSelectedPharmacy() {
 
 function localDateInputValue(date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function dateInputValueInTimezone(date, timezone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
 async function loadStaffAttendance(from = null, to = null) {
@@ -5520,6 +6072,116 @@ document.querySelector(".attendance-period-form")?.addEventListener("submit", (e
   const from = String(formData.get("from") || "");
   const to = String(formData.get("to") || "");
   void loadStaffAttendance(from, to);
+});
+
+const dashboardReportFilter = document.querySelector("#dashboard-report-filter");
+const reportPeriodSelect = dashboardReportFilter?.elements.namedItem("period");
+function updateCustomReportDates() {
+  const custom = reportPeriodSelect?.value === "custom";
+  dashboardReportFilter?.querySelectorAll(".report-custom-date").forEach((field) => {
+    field.hidden = !custom;
+    const input = field.querySelector("input");
+    input.required = custom;
+    input.disabled = !custom;
+  });
+  if (custom) {
+    const from = dashboardReportFilter.elements.namedItem("from");
+    const to = dashboardReportFilter.elements.namedItem("to");
+    const timezone = dashboardReportsData?.period?.timezone
+      || staffAttendancePolicy?.timezone
+      || Intl.DateTimeFormat().resolvedOptions().timeZone
+      || "UTC";
+    const today = dateInputValueInTimezone(new Date(), timezone);
+    if (!from.value) from.value = `${today.slice(0, 7)}-01`;
+    if (!to.value) to.value = today;
+  }
+}
+reportPeriodSelect?.addEventListener("change", updateCustomReportDates);
+updateCustomReportDates();
+dashboardReportFilter?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  dashboardInvoicePage = 1;
+  void loadDashboardReports();
+});
+document.querySelectorAll("[data-invoice-page]").forEach((button) => {
+  button.addEventListener("click", () => {
+    dashboardInvoicePage = Math.max(
+      1,
+      dashboardInvoicePage + (button.dataset.invoicePage === "next" ? 1 : -1)
+    );
+    void loadDashboardReports();
+  });
+});
+document.querySelector("#expiry-report-filter")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  dashboardExpiryPage = 1;
+  void loadDashboardReports();
+});
+document.querySelectorAll("[data-expiry-page]").forEach((button) => {
+  button.addEventListener("click", () => {
+    dashboardExpiryPage = Math.max(
+      1,
+      dashboardExpiryPage + (button.dataset.expiryPage === "next" ? 1 : -1)
+    );
+    void loadDashboardReports();
+  });
+});
+document.querySelector("#attendance-policy-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!selectedPharmacyId) return;
+  const form = event.currentTarget;
+  const status = document.querySelector(".attendance-policy-status");
+  const values = new FormData(form);
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  status.textContent = "";
+  try {
+    await requestApi(`/pharmacies/${selectedPharmacyId}/attendance/settings`, {
+      method: "PUT",
+      body: {
+        grace_minutes: Number(values.get("grace_minutes")),
+        timezone: String(values.get("timezone") || "").trim()
+      }
+    });
+    await Promise.all([loadStaffAttendancePolicy(), loadDashboardReports()]);
+    status.textContent = translate("reportSettingsSaved");
+  } catch (error) {
+    console.error("Pharmora attendance settings update failed.", error);
+    status.textContent = error.message || translate("reportSaveFailed");
+  } finally {
+    button.disabled = false;
+  }
+});
+document.querySelector("[data-staff-schedules]")?.addEventListener("submit", async (event) => {
+  const form = event.target.closest(".staff-schedule-form");
+  if (!form) return;
+  event.preventDefault();
+  if (!selectedPharmacyId) return;
+  const status = form.querySelector(".staff-schedule-status");
+  const button = form.querySelector('button[type="submit"]');
+  const shifts = Array.from(form.querySelectorAll('input[name="day_of_week"]:checked'))
+    .map((checkbox) => ({
+      day_of_week: Number(checkbox.value),
+      start_time: form.querySelector(`[data-shift-day="${checkbox.value}"]`).value
+    }));
+  button.disabled = true;
+  status.textContent = "";
+  try {
+    await requestApi(`/pharmacies/${selectedPharmacyId}/staff/${form.dataset.staffId}/schedule`, {
+      method: "PUT",
+      body: {
+        weekly_schedule: shifts,
+        late_deduction_amount: Number(form.elements.namedItem("late_deduction_amount").value)
+      }
+    });
+    await Promise.all([loadStaffAttendancePolicy(), loadDashboardReports()]);
+    document.querySelector(".attendance-policy-status").textContent = translate("reportScheduleSaved");
+  } catch (error) {
+    console.error("Pharmora staff schedule update failed.", error);
+    status.textContent = error.message || translate("reportSaveFailed");
+  } finally {
+    button.disabled = false;
+  }
 });
 const staffDuplicateDialog = document.querySelector(".staff-duplicate-dialog");
 document.querySelector(".staff-duplicate-ok")?.addEventListener("click", () => {

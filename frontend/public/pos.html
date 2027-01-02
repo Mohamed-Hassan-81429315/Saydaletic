@@ -5,17 +5,97 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="description" content="Private pharmacy point-of-sale workspace. Sign in to process sales.">
-  <meta name="theme-color" content="#f4f8f7">
-  <title>Point of sale | Pharmora</title>
-  <link rel="stylesheet" href="./pos.css?v=2">
+  <meta name="theme-color" content="#f5fbf9">
+  <title>Point of sale | Pharmacy</title>
+  <script>
+    (() => {
+      const theme = localStorage.getItem("habbaty-theme");
+      document.documentElement.dataset.theme = theme === "dark"
+        || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches)
+        ? "dark"
+        : "light";
+    })();
+  </script>
+  <link rel="stylesheet" href="./pos.css?v=12">
 </head>
 <body>
+  <aside class="pos-sidebar" id="pos-sidebar" aria-label="Pharmacy navigation">
+    <a class="pos-sidebar-brand" id="pos-sidebar-brand" href="./index.html">
+      <span class="pos-sidebar-mark" id="pos-sidebar-mark" aria-hidden="true">P</span>
+      <img class="pos-sidebar-logo" id="pos-sidebar-logo" alt="" hidden>
+      <span class="pos-sidebar-brand-copy">
+        <strong id="pos-sidebar-pharmacy">Pharmacy</strong>
+        <small id="pos-sidebar-location" data-i18n="brandTagline">Pharmacy operations</small>
+      </span>
+    </a>
+    <nav class="pos-sidebar-nav" aria-label="Main navigation">
+      <p class="pos-sidebar-group" data-i18n="navMain">Main</p>
+      <a class="pos-nav-link" data-dashboard-page="overview" href="./index.html#/overview">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        <span data-i18n="navOverview">Overview</span>
+      </a>
+      <a class="pos-nav-link" data-dashboard-page="attendance" href="./index.html#/attendance">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span data-i18n="navAttendance">Attendance</span>
+      </a>
+      <p class="pos-sidebar-group" data-i18n="navOperations">Operations</p>
+      <a class="pos-nav-link" id="pos-sidebar-inventory-link" data-dashboard-page="inventory" href="./index.html#/inventory">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4z"/><path d="m4 7 8 4v10l-8-4z"/><path d="m20 7-8 4v10l8-4z"/></svg>
+        <span data-i18n="navInventory">Inventory</span>
+      </a>
+      <a class="pos-nav-link is-active" id="pos-sidebar-pos-link" href="./pos.html" aria-current="page">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+        <span data-i18n="navPos">Point of sale</span>
+      </a>
+      <a class="pos-nav-link" id="pos-sidebar-restore-link" href="./pos.html?view=restore" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v14m3-14v14m3-14v14m4-14v14m3-14v14m3-14v14"/><path d="M3 3h18M3 21h18"/></svg>
+        <span data-i18n="navRestoreInvoice">Restore invoice</span>
+      </a>
+      <p class="pos-sidebar-group" data-i18n="navActivity">Activity</p>
+      <a class="pos-nav-link" data-dashboard-page="notifications" href="./index.html#/notifications">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+        <span data-i18n="navNotifications">Notifications</span>
+      </a>
+      <a class="pos-nav-link" id="pos-sidebar-activity-link" data-dashboard-page="activity" href="./index.html#/activity">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg>
+        <span data-i18n="navActivityLog">Activity log</span>
+      </a>
+      <p class="pos-sidebar-group" data-i18n="navAccount">Account</p>
+      <a class="pos-nav-link" data-dashboard-page="account" href="./index.html#/account">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span data-i18n="navProfile">Profile</span>
+      </a>
+    </nav>
+    <div class="pos-sidebar-footer">
+      <a class="pos-user-link" data-dashboard-page="account" href="./index.html#/account">
+        <span class="pos-user-avatar">
+          <img id="pos-user-image" alt="" hidden>
+          <span id="pos-user-initial" aria-hidden="true">P</span>
+        </span>
+        <span class="pos-user-copy"><strong id="pos-user-name">—</strong><small id="pos-user-role"></small></span>
+      </a>
+      <button class="pos-sidebar-action" id="pos-theme-toggle" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg>
+        <span data-i18n="themeDark">Dark mode</span>
+      </button>
+      <button class="pos-sidebar-action" id="pos-signout" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5"/><path d="m16 17 5-5-5-5m5 5H9"/></svg>
+        <span data-i18n="signOut">Sign out</span>
+      </button>
+    </div>
+  </aside>
+  <button class="pos-sidebar-scrim" id="pos-sidebar-scrim" type="button" aria-label="Close navigation" tabindex="-1"></button>
   <header class="pos-header">
+    <button class="pos-nav-toggle" id="pos-nav-toggle" type="button" aria-controls="pos-sidebar" aria-expanded="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span class="sr-only" data-i18n="openMenu">Open navigation</span>
+    </button>
     <a class="brand" id="brand-link" href="./index.html">
-      <span class="brand-mark" aria-hidden="true">P</span>
+      <span class="brand-mark" id="pharmacy-brand-mark" aria-hidden="true">P</span>
+      <img class="brand-logo" id="pharmacy-brand-logo" alt="" hidden>
       <span class="brand-copy">
-        <strong>Pharmora</strong>
-        <small data-i18n="brandTagline">Pharmacy operations</small>
+        <strong id="pharmacy-brand-name" data-i18n="pharmacyGeneric">Pharmacy</strong>
+        <small id="pharmacy-brand-subtitle" data-i18n="brandTagline">Pharmacy operations</small>
       </span>
     </a>
     <nav class="header-actions" aria-label="Page controls">
@@ -40,6 +120,18 @@
     </section>
 
     <div class="pos-layout">
+      <aside class="panel staff-panel" id="staff-panel" aria-labelledby="staff-panel-title" hidden>
+        <header class="panel-heading">
+          <div>
+            <p class="panel-kicker" data-i18n="staffKicker">TEAM</p>
+            <h2 id="staff-panel-title" data-i18n="staffTitle">Staff</h2>
+          </div>
+          <span class="count-badge" id="staff-count">0</span>
+        </header>
+        <p class="staff-list-status" id="staff-list-status" role="status" aria-live="polite" data-i18n="staffLoading">Loading staff…</p>
+        <ul class="staff-list" id="staff-list" aria-labelledby="staff-panel-title" aria-busy="true"></ul>
+      </aside>
+
       <section class="panel cart-panel" aria-labelledby="cart-title">
         <header class="panel-heading">
           <div>
@@ -85,7 +177,6 @@
                 <th scope="col" data-i18n="unitPrice">Unit price</th>
                 <th scope="col" data-i18n="quantity">Quantity</th>
                 <th scope="col" data-i18n="lineTotal">Line total</th>
-                <th scope="col"><span class="sr-only" data-i18n="actions">Actions</span></th>
               </tr>
             </thead>
             <tbody id="cart"></tbody>
@@ -144,6 +235,33 @@
       </aside>
     </div>
 
+    <section class="panel safe-panel" id="safe-panel" aria-labelledby="safe-title" hidden>
+      <header class="panel-heading">
+        <div>
+          <p class="panel-kicker" data-i18n="salesOverview">LIVE SALES SUMMARY</p>
+          <h2 id="safe-title" data-i18n="pharmacySafe">Pharmacy safe</h2>
+        </div>
+        <div class="safe-refresh">
+          <span id="safe-updated" data-i18n="safeUpdating">Updating…</span>
+          <button class="button button-outline" id="safe-refresh" type="button" data-i18n="refresh">Refresh</button>
+        </div>
+      </header>
+      <div class="safe-grid" aria-live="polite">
+        <article class="safe-card">
+          <span data-i18n="todaySales">Today’s sales</span>
+          <strong id="safe-today">—</strong>
+        </article>
+        <article class="safe-card">
+          <span data-i18n="previousSales">Previous sales</span>
+          <strong id="safe-previous">—</strong>
+        </article>
+        <article class="safe-card">
+          <span data-i18n="allTimeSales">Total sales</span>
+          <strong id="safe-total">—</strong>
+        </article>
+      </div>
+    </section>
+
     <section class="panel sales-panel" aria-labelledby="sales-title">
       <header class="panel-heading">
         <div>
@@ -155,7 +273,71 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
         </button>
       </header>
-      <div class="sales-content" id="sales" hidden></div>
+      <div class="sales-content" id="sales-content" hidden>
+        <div class="invoice-tools">
+          <label class="invoice-search" for="invoice-search">
+            <span class="sr-only" data-i18n="invoiceSearch">Search by invoice number</span>
+            <input id="invoice-search" type="search" autocomplete="off" data-i18n-placeholder="invoiceSearch" placeholder="Search by invoice number">
+          </label>
+          <label class="invoice-filter">
+            <span data-i18n="period">Period</span>
+            <select id="invoice-period">
+              <option value="today" data-i18n="today">Today</option>
+              <option value="7d" data-i18n="last7Days">Last 7 days</option>
+              <option value="30d" data-i18n="last30Days">Last 30 days</option>
+              <option value="all" data-i18n="allTime">All time</option>
+            </select>
+          </label>
+          <label class="invoice-filter">
+            <span data-i18n="paymentFilter">Payment</span>
+            <select id="invoice-payment">
+              <option value="" data-i18n="allPayments">All methods</option>
+              <option value="cash" data-i18n="cashOption">Cash</option>
+              <option value="card" data-i18n="cardOption">Card</option>
+            </select>
+          </label>
+          <button class="button button-outline invoice-refresh" id="invoice-refresh" type="button" data-i18n="refresh">Refresh</button>
+        </div>
+        <p class="staff-today-note" id="staff-today-note" data-i18n="staffTodayOnly" hidden>
+          Staff can view today’s invoices from all staff.
+        </p>
+        <div class="invoice-tabs" role="tablist" aria-label="Invoice status">
+          <button class="invoice-tab" id="sales-tab" type="button" role="tab" aria-selected="true" data-view="sales" data-i18n="salesView">Sales</button>
+          <button class="invoice-tab" id="restored-tab" type="button" role="tab" aria-selected="false" data-view="restored" data-i18n="restoredView">Restored invoices</button>
+        </div>
+        <div class="invoice-list" id="sales"></div>
+        <nav class="invoice-pagination" id="invoice-pagination" aria-label="Invoice pages" hidden>
+          <button class="button button-outline" id="invoice-previous" type="button" data-i18n="previousPage">Previous</button>
+          <span id="invoice-page"></span>
+          <button class="button button-outline" id="invoice-next" type="button" data-i18n="nextPage">Next</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="invoice-restore-page" id="invoice-restore-page" aria-labelledby="restore-page-title" hidden>
+      <header class="invoice-restore-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="restoreEyebrow">INVOICE CONTROL</span></p>
+          <h1 id="restore-page-title" data-i18n="restorePageTitle">Restore invoice</h1>
+          <p class="page-subtitle" data-i18n="restorePageSubtitle">Scan the invoice barcode or enter its ID to restore its items to stock.</p>
+        </div>
+        <a class="button button-outline invoice-restore-back" id="restore-page-back" href="./pos.html" data-i18n="restorePageBack">Back to POS</a>
+      </header>
+      <div class="panel invoice-restore-card">
+        <span class="invoice-restore-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 5v14m3-14v14m3-14v14m4-14v14m3-14v14m3-14v14"/><path d="M3 3h18M3 21h18"/></svg>
+        </span>
+        <form id="invoice-restore-form">
+          <label class="field-label" for="restore-invoice-code" data-i18n="restoreInputLabel">Invoice barcode or ID</label>
+          <div class="invoice-restore-input-row">
+            <input id="restore-invoice-code" type="text" inputmode="text" autocomplete="off" maxlength="64" dir="ltr" data-i18n-placeholder="restoreInputPlaceholder" placeholder="Scan INV-1042 or enter 1042">
+            <button class="button button-primary" id="restore-invoice-submit" type="submit" data-i18n="restoreSubmit">Restore invoice</button>
+          </div>
+          <p class="invoice-restore-hint" data-i18n="restoreInputHint">Scan with a barcode reader or enter an invoice ID, then confirm the restore.</p>
+          <p class="invoice-restore-stock-note" data-i18n="restoreStockNote">All items on the invoice will be returned to available stock. This does not issue a payment refund.</p>
+          <p class="invoice-restore-status" id="restore-invoice-status" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
     </section>
 
     <section class="receipt-print" id="receipt" aria-label="Sale receipt" hidden></section>
@@ -164,6 +346,7 @@
   <footer class="pos-footer"><span data-i18n="footerNote">For authorized pharmacy staff only.</span></footer>
   <script src="./api-config.js"></script>
   <script src="./qr-auth-bundle.js"></script>
-  <script src="./pos.js?v=14"></script>
+  <script src="./code128.js?v=1"></script>
+  <script src="./pos.js?v=26"></script>
 </body>
 </html>

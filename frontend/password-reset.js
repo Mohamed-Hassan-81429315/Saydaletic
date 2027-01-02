@@ -23,7 +23,8 @@ const resetTranslations = {
     resend: "Send a new code",
     backToSignIn: "Back to sign in",
     sent: "If an account exists for this email, a verification code has been sent.",
-    updated: "Your password has been updated. You can now sign in with your new password.",
+    updated: "Your password has been updated successfully. You can use it to sign in now and in the future.",
+    loginNow: "Login now",
     mismatch: "The passwords do not match.",
     invalid: "That code is invalid or has expired. Request a new code and try again.",
     unavailable: "Email delivery is temporarily unavailable. Please try again later.",
@@ -58,7 +59,8 @@ const resetTranslations = {
     resend: "إرسال رمز جديد",
     backToSignIn: "العودة لتسجيل الدخول",
     sent: "إذا كان البريد مرتبطاً بحساب، فسيصلك رمز التحقق.",
-    updated: "تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
+    updated: "تم تحديث كلمة مرورك بنجاح. يمكنك استخدامها لتسجيل الدخول الآن وفي المرات القادمة.",
+    loginNow: "تسجيل الدخول الآن",
     mismatch: "كلمتا المرور غير متطابقتين.",
     invalid: "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً وحاول مرة أخرى.",
     unavailable: "إرسال البريد غير متاح مؤقتاً. حاول مرة أخرى لاحقاً.",
@@ -73,7 +75,10 @@ const resetTranslations = {
 
 for (const [locale, bundle] of Object.entries(window.PHARMORA_LOCALES || {})) {
   if (!bundle.reset) throw new Error(`Missing password-reset translations for locale: ${locale}`);
-  resetTranslations[locale] = bundle.reset;
+  resetTranslations[locale] = {
+    ...bundle.reset,
+    loginNow: bundle.reset.backToSignIn,
+  };
 }
 
 const apiBaseUrl = window.HABBATY_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
@@ -83,6 +88,7 @@ const emailInput = document.querySelector("#reset-email");
 const verifyEmail = document.querySelector("#verify-email");
 const notice = document.querySelector("#reset-notice");
 const resendButton = document.querySelector("#resend-code");
+const successPanel = document.querySelector("#reset-success");
 let language = window.habbatyPageController.getCurrentLanguage();
 let resendTimer;
 
@@ -175,12 +181,27 @@ function startResendCountdown() {
   }, 1000);
 }
 
+function showPasswordUpdated() {
+  requestForm.hidden = true;
+  verifyForm.hidden = true;
+  document.querySelector(".reset-icon").hidden = true;
+  document.querySelector(".auth-kicker").hidden = true;
+  document.querySelector("#reset-title").hidden = true;
+  document.querySelector(".reset-description").hidden = true;
+  document.querySelector(".reset-signin").hidden = true;
+  notice.textContent = "";
+  notice.hidden = true;
+  document.querySelector(".reset-card").setAttribute("aria-labelledby", "reset-success-message");
+  successPanel.hidden = false;
+  document.querySelector("#reset-login-now").focus();
+}
+
 async function sendCode(email) {
   notice.textContent = "";
   const response = await fetch(`${apiBaseUrl}/auth/forgot-password`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ email })
+    body: JSON.stringify({ email, locale: language })
   });
   const result = await response.json();
   if (response.status === 202) {
@@ -238,9 +259,8 @@ verifyForm.addEventListener("submit", async (event) => {
     });
     const result = await response.json();
     if (response.ok) {
-      verifyForm.hidden = true;
       clearInterval(resendTimer);
-      notice.textContent = resetTranslations[language].updated;
+      showPasswordUpdated();
       return;
     }
     notice.textContent = response.status === 422

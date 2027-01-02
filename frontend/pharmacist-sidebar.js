@@ -12,20 +12,32 @@
   /* ---------- i18n ---------- */
   const T = {
     activity: ["سجل التعديلات", "Change log"], sub_activity: ["من قام بكل تعديل ومتى", "Who changed what, and when"],
-    menu: ["القائمة الرئيسية", "Main menu"], grpMain: ["الرئيسية", "Main"], grpActivity: ["النشاط", "Activity"], grpAccount: ["الحساب", "Account"],
-    overview: ["نظرة عامة", "Overview"], inventory: ["مخزون الأدوية", "Inventory"], team: ["فريق العمل", "Team"],
+    menu: ["القائمة الرئيسية", "Main menu"], grpMain: ["الرئيسية", "Main"], grpReports: ["تقارير الصيدلية", "Pharmacy reports"], grpActivity: ["النشاط", "Activity"], grpAccount: ["الحساب", "Account"],
+    overview: ["نظرة عامة", "Overview"], inventory: ["مخزون الأدوية", "Inventory"],
     attendance: ["حضور الموظفين", "Attendance"], notifications: ["الإشعارات", "Notifications"], account: ["حسابي", "My account"],
+    "pharmacy-sales": ["مبيعات الصيدلية", "Pharmacy sales"],
+    "restored-invoices": ["الفواتير المسترجعة", "Restored invoices"],
+    "pharmacy-store": ["خزنة الصيدلية", "Pharmacy store"],
+    "staff-revenue": ["إيرادات الموظفين", "Staff revenue"],
+    "staff-timetable": ["جدول الموظفين", "Staff timetable"],
+    "staff-discounts": ["خصومات الموظفين", "Staff discounts"],
+    "expiring-medicines": ["الأدوية القريبة من الانتهاء", "Expiring medicines"],
     update: ["تحديث", "Update"], updating: ["جارٍ التحديث…", "Updating…"], updated: ["تم تحديث البيانات", "Data updated"], updateFail: ["تعذّر تحديث بعض البيانات", "Some data could not be updated"],
     signout: ["تسجيل الخروج", "Sign out"], role: ["صيدلي", "Pharmacist"],
     gm: ["صباح الخير", "Good morning"], ga: ["نهارك سعيد", "Good afternoon"], ge: ["مساء الخير", "Good evening"],
     sub_overview: ["ملخص سريع لحالة صيدليتك", "A quick look at how your pharmacy is doing"],
     sub_inventory: ["تتبع الكميات وتواريخ الانتهاء وحدود إعادة الطلب", "Track stock, expiry dates and reorder points"],
-    sub_team: ["إنشاء حسابات الموظفين وإصدار بطاقات QR", "Create staff accounts and issue QR badges"],
     sub_attendance: ["ساعات العمل وحضور الفريق", "Work hours and team attendance"],
     sub_notifications: ["كل ما يخص حسابك في مكان واحد", "Everything about your account in one place"],
     sub_account: ["بياناتك وهوية صيدليتك", "Your details and pharmacy identity"],
+    "sub_pharmacy-sales": ["فواتير المبيعات ضمن الفترة المحددة", "Sales invoices for the selected period"],
+    "sub_restored-invoices": ["فواتير الاسترجاع منفصلة عن المبيعات", "Restored invoices kept separate from sales"],
+    "sub_pharmacy-store": ["صافي المبيعات مع استبعاد الفواتير المسترجعة", "Net sales excluding restored invoices"],
+    "sub_staff-revenue": ["مقارنة إيرادات المبيعات حسب الموظف", "Compare sales revenue by staff member"],
+    "sub_staff-timetable": ["مواعيد الدوام والحضور اليومي", "Work schedules and today’s attendance"],
+    "sub_staff-discounts": ["مراجعة تقديرات خصومات التأخير", "Review lateness-based discount estimates"],
+    "sub_expiring-medicines": ["الأدوية التي تقترب من تاريخ الانتهاء", "Medicines approaching expiration"],
     q_inventory: ["إدارة المخزون وتواريخ الانتهاء", "Manage stock and expiry dates"],
-    q_team: ["إضافة موظف وإصدار بطاقة", "Add staff and issue badges"],
     q_attendance: ["متابعة ساعات الحضور", "Follow attendance hours"],
     q_account: ["صورتك وشعار الصيدلية", "Your photo and pharmacy logo"],
     cProfile: ["الملف الشخصي", "Profile"], cBrand: ["هوية الصيدلية", "Pharmacy branding"],
@@ -82,15 +94,36 @@
   const ico = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
   /* ---------- pages ---------- */
-  const SEL = { profile: ".pharmacist-profile", metrics: ".dashboard-metrics", inventory: ".inventory-section", team: ".team-section", attendance: ".attendance-section", notif: ".account-notifications" };
+  const SEL = {
+    profile: ".pharmacist-profile",
+    metrics: ".dashboard-metrics",
+    inventory: ".inventory-section",
+    team: ".team-section",
+    attendance: ".attendance-section",
+    notif: ".account-notifications",
+    reportControls: ".dashboard-report-controls",
+    reportStatus: ".dashboard-report-status",
+    invoicesReport: ".dashboard-invoices-report",
+    storeReport: ".dashboard-store-report",
+    revenueReport: ".dashboard-staff-revenue-report",
+    timetableReport: ".dashboard-staff-timetable-report",
+    discountsReport: ".dashboard-staff-discounts-report",
+    expiryReport: ".dashboard-expiry-report"
+  };
   const PAGES = {
     overview: { icon: "home", show: ["profile", "metrics"] },
     inventory: { icon: "pill", show: ["inventory"] },
-    team: { icon: "users", show: ["team"] },
     attendance: { icon: "clock", show: ["attendance"] },
     notifications: { icon: "bell", show: ["notif"] },
     activity: { icon: "clock", show: [] },
-    account: { icon: "user", show: [] }
+    account: { icon: "user", show: [] },
+    "pharmacy-sales": { icon: "cal", show: ["reportControls", "reportStatus", "invoicesReport"] },
+    "restored-invoices": { icon: "check", show: ["reportControls", "reportStatus", "invoicesReport"] },
+    "pharmacy-store": { icon: "pill", show: ["reportControls", "reportStatus", "storeReport"] },
+    "staff-revenue": { icon: "users", show: ["reportControls", "reportStatus", "revenueReport"] },
+    "staff-timetable": { icon: "clock", show: ["reportStatus", "timetableReport"] },
+    "staff-discounts": { icon: "warn", show: ["reportControls", "reportStatus", "discountsReport"] },
+    "expiring-medicines": { icon: "warn", show: ["reportStatus", "expiryReport"] }
   };
   const route = () => { const h = location.hash.replace(/^#\/?/, ""); return PAGES[h] ? h : null; };
 
@@ -315,7 +348,8 @@
     side.innerHTML = `
       <div class="pp-brand"><img data-brand src="${abs(S.brand) || PH_PHARM}" alt=""><div><b data-bname>${esc(brandName())}</b><small data-pname></small></div></div>
       <nav aria-label="${esc(t("menu"))}">
-        <p class="pp-grp">${t("grpMain")}</p>${link("overview")}${link("inventory", 1)}${link("team")}${link("attendance")}
+        <p class="pp-grp">${t("grpMain")}</p>${link("overview")}${link("inventory", 1)}${link("attendance")}
+        <p class="pp-grp">${t("grpReports")}</p>${link("pharmacy-sales")}${link("restored-invoices")}${link("pharmacy-store")}${link("staff-revenue")}${link("staff-timetable")}${link("staff-discounts")}${link("expiring-medicines")}
         <p class="pp-grp">${t("grpActivity")}</p>${link("notifications", 1)}${link("activity")}
         <p class="pp-grp">${t("grpAccount")}</p>${link("account")}
       </nav>
@@ -371,7 +405,7 @@
   }
 
   function buildQuick() {
-    quick.innerHTML = ["inventory", "team", "attendance", "account"].map((p) =>
+    quick.innerHTML = ["inventory", "attendance", "account"].map((p) =>
       `<a class="pp-qcard" href="#/${p}"><i>${ico(PAGES[p].icon, 22)}</i><span><b>${t(p)}</b><small>${t("q_" + p)}</small></span></a>`).join("");
   }
 
@@ -593,8 +627,12 @@
     "medicine.created": ["أضاف منتجًا", "added a product"], "medicine.updated": ["عدّل منتجًا", "edited a product"],
     "medicine.deleted": ["حذف منتجًا", "deleted a product"], "staff.created": ["أضاف موظفًا", "added a staff member"],
     "staff.account_deleted": ["حذف موظفًا", "removed a staff member"], "staff.permissions_updated": ["عدّل صلاحيات", "changed permissions of"],
+    "staff_attendance_settings_updated": ["عدّل إعدادات الحضور", "updated attendance settings"],
+    "staff_schedule_updated": ["حدّث جدول", "updated the schedule for"],
     "staff.qr_badge_issued": ["أصدر بطاقة QR", "issued a QR badge for"], "staff.qr_badge_reissued": ["أعاد إصدار بطاقة QR", "reissued a QR badge for"],
-    "staff.qr_badge_revoked": ["ألغى بطاقة QR", "revoked a QR badge of"]
+    "staff.qr_badge_revoked": ["ألغى بطاقة QR", "revoked a QR badge of"],
+    "sale.restored": ["استرجع فاتورة", "restored invoice"],
+    "sale.refunded": ["استرجع فاتورة", "restored invoice"]
   };
   async function buildLog() {
     const id = typeof selectedPharmacyId !== "undefined" ? selectedPharmacyId : null;

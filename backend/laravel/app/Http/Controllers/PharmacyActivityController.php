@@ -16,7 +16,9 @@ class PharmacyActivityController extends Controller
     private const ACTIONS = [
         'medicine.created', 'medicine.updated', 'medicine.deleted',
         'staff.created', 'staff.account_deleted', 'staff.permissions_updated',
+        'staff_attendance_settings_updated', 'staff_schedule_updated',
         'staff.qr_badge_issued', 'staff.qr_badge_reissued', 'staff.qr_badge_revoked',
+        'sale.restored', 'sale.refunded',
     ];
 
     public function index(Request $request, int $pharmacyId): JsonResponse
@@ -45,10 +47,11 @@ class PharmacyActivityController extends Controller
 
         return response()->json(['data' => $logs->map(fn ($l) => [
             'action' => $l->action,
-            'actor' => $l->actor_name,
+            'actor' => $l->actor_name ?? $l->meta['restored_by_name'] ?? null,
             'subject' => $l->meta['name']
                 ?? $medicines->get($l->meta['medicine_id'] ?? 0)
-                ?? $staff->get($l->meta['account_id'] ?? $l->meta['staff_id'] ?? 0),
+                ?? $staff->get($l->meta['account_id'] ?? $l->meta['staff_id'] ?? 0)
+                ?? (isset($l->meta['sale_id']) ? 'Invoice #'.$l->meta['sale_id'] : null),
             'at' => Carbon::parse($l->created_at)->toIso8601String(),
         ])]);
     }

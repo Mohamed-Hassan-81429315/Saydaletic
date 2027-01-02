@@ -791,6 +791,7 @@ class ApiController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'email' => ['required', 'email', 'max:190'],
+            'locale' => ['sometimes', 'nullable', 'string', 'max:10'],
         ]);
         if ($validator->fails()) {
             return response()->json([
@@ -799,7 +800,9 @@ class ApiController extends Controller
             ], 422);
         }
 
-        $email = strtolower(trim($validator->validated()['email']));
+        $data = $validator->validated();
+        $email = strtolower(trim($data['email']));
+        $mailLocale = $data['locale'] ?? app()->getLocale();
         $emailHash = hash('sha256', $email);
         $now = now();
         $reset = DB::transaction(function () use ($email, $emailHash, $now): ?array {
@@ -836,7 +839,7 @@ class ApiController extends Controller
 
         if ($reset !== null) {
             try {
-                Mail::to($email)->send(new PasswordResetCodeMail($reset['code']));
+                Mail::to($email)->send(new PasswordResetCodeMail($reset['code'], $mailLocale));
             } catch (TransportExceptionInterface $exception) {
                 DB::table('password_reset_codes')->where('id', $reset['id'])->delete();
                 Log::error('Password reset email delivery failed.', ['exception' => $exception::class]);
@@ -1139,7 +1142,10 @@ class ApiController extends Controller
                 'created_at' => $now,
             ]);
 
-            return DB::table('pharmacy_medicines')->where('id', $medicineId)->first();
+            $medicine = DB::table('pharmacy_medicines')->where('id', $medicineId)->first();
+            unset($medicine->low_stock_notified_at, $medicine->low_stock_notification_id);
+
+            return $medicine;
         });
 
         return response()->json(['data' => $medicine], 201);
@@ -1505,7 +1511,7 @@ class ApiController extends Controller
             return response()->json(['message' => 'Recipient not found in this pharmacy.'], 404);
         }
 
-        return $this->persistAccountNotification($actor, $recipient, $data['title'], $data['body'], $pharmacyId);
+        return $this->persistAccountNotification($actor, $recipient, $data['title'], $data['body'], $pharmacyId, true);
     }
 
     /** The pharmacist and staff of a pharmacy, except the sender. */
@@ -1525,10 +1531,11 @@ class ApiController extends Controller
         string $title,
         string $body,
         ?int $pharmacyId,
+        bool $alsoCreateMessage = false,
     ): JsonResponse {
-        $notificationId = DB::transaction(function () use ($actor, $body, $pharmacyId, $recipient, $title): int {
+        $notificationId = DB::transaction(function () use ($actor, $alsoCreateMessage, $body, $pharmacyId, $recipient, $title): int {
             $now = now();
-            if ($pharmacyId !== null) {
+            if ($alsoCreateMessage && $pharmacyId !== null) {
                 DB::table('messages')->insert([
                     'pharmacy_id' => $pharmacyId,
                     'sender_id' => $actor->id,

@@ -11,6 +11,8 @@ class StaffAttendanceService
 {
     private const IDLE_TIMEOUT_MINUTES = 15;
 
+    public function __construct(private readonly StaffLateDeductionService $lateDeductions) {}
+
     public function start(User $user, int $apiTokenId, CarbonImmutable $now): void
     {
         if ($user->role !== 'staff') {
@@ -33,6 +35,8 @@ class StaffAttendanceService
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+
+        $this->lateDeductions->recordForStart((int) $pharmacyId, (int) $user->id, $now);
     }
 
     public function touchOrStart(User $user, object $apiToken, CarbonImmutable $now): bool

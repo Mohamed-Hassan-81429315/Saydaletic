@@ -27,7 +27,7 @@ class ChatController extends Controller
         $users = $this->members($pharmacy, $me)->get(['id', 'name', 'role']);
         $presence = DB::table('chat_presence')->whereIn('user_id', $users->pluck('id'))->get()->keyBy('user_id');
         $unread = DB::table('messages')->where('pharmacy_id', $pharmacy->id)->where('recipient_id', $me->id)
-            ->whereNull('read_at')->whereNull('deleted_at')
+            ->whereNull('event')->whereNull('read_at')->whereNull('deleted_at')
             ->whereNotIn('id', $this->hidden($me->id))->groupBy('sender_id')->selectRaw('sender_id, COUNT(*) AS total')
             ->pluck('total', 'sender_id');
 
@@ -67,7 +67,7 @@ class ChatController extends Controller
         $before = (int) $request->query('before', 0);
 
         DB::table('messages')->where('pharmacy_id', $pharmacy->id)->where('sender_id', $peerId)
-            ->where('recipient_id', $me->id)->whereNull('read_at')->update(['read_at' => now()]);
+            ->where('recipient_id', $me->id)->whereNull('event')->whereNull('read_at')->update(['read_at' => now()]);
 
         $query = $this->thread($pharmacy->id, $me->id, $peerId)->whereNotIn('id', $this->hidden($me->id));
         // Oldest message the client holds, so later edits and deletions reach it.
@@ -83,7 +83,7 @@ class ChatController extends Controller
 
         $presence = DB::table('chat_presence')->where('user_id', $peerId)->first();
         $mine = fn () => DB::table('messages')->where('pharmacy_id', $pharmacy->id)
-            ->where('sender_id', $me->id)->where('recipient_id', $peerId);
+            ->where('sender_id', $me->id)->where('recipient_id', $peerId)->whereNull('event');
 
         return response()->json(['data' => $rows->map(fn ($m) => $this->format($m, $me->id)),
             'changed' => $changed->map(fn ($m) => $this->format($m, $me->id))->values(),
@@ -364,7 +364,7 @@ class ChatController extends Controller
     {
         return DB::table('message_reactions as r')->join('messages as m', 'm.id', '=', 'r.message_id')
             ->where('m.pharmacy_id', $pharmacyId)->where('m.sender_id', $me)->where('m.recipient_id', $peer)
-            ->where('r.user_id', $peer)->whereNull('m.deleted_at')->whereNotIn('m.id', $this->hidden($me))
+            ->where('r.user_id', $peer)->whereNull('m.event')->whereNull('m.deleted_at')->whereNotIn('m.id', $this->hidden($me))
             ->orderByDesc('r.updated_at')->first(['m.id', 'm.body', 'r.emoji', 'r.updated_at']);
     }
 
@@ -417,6 +417,7 @@ class ChatController extends Controller
     private function thread(int $pharmacyId, int $a, int $b)
     {
         return DB::table('messages')->where('pharmacy_id', $pharmacyId)
+            ->whereNull('event')
             ->where(fn ($q) => $q
                 ->where(fn ($x) => $x->where('sender_id', $a)->where('recipient_id', $b))
                 ->orWhere(fn ($x) => $x->where('sender_id', $b)->where('recipient_id', $a)));

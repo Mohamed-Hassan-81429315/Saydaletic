@@ -78,17 +78,26 @@ class PasswordResetTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $this->postJson('/api/v1/auth/forgot-password', ['email' => strtoupper($user->email)])
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => strtoupper($user->email), 'locale' => 'en'])
             ->assertAccepted()
             ->assertJsonPath('message', 'If an account exists for this email, a verification code has been sent.')
             ->assertJsonMissingPath('code');
 
         $code = null;
-        Mail::assertSent(PasswordResetCodeMail::class, function (PasswordResetCodeMail $mail) use (&$code): bool {
+        $sentMail = null;
+        Mail::assertSent(PasswordResetCodeMail::class, function (PasswordResetCodeMail $mail) use (&$code, &$sentMail): bool {
             $code = $mail->code;
+            $sentMail = $mail;
 
             return $mail->hasTo('pharmacist@example.test');
         });
+        $this->assertSame('Your Pharmora account recovery code', $sentMail->envelope()->subject);
+        $emailHtml = $sentMail->render();
+        $this->assertStringContainsString('lang="en" dir="ltr"', $emailHtml);
+        $this->assertStringContainsString('Smarter pharmacy management', $emailHtml);
+        $this->assertStringContainsString($code, $emailHtml);
+        $this->assertStringContainsString('Pharmora support will never ask you to share your verification code.', $emailHtml);
+        $this->assertStringNotContainsString('فارمورا', $emailHtml);
         $reset = DB::table('password_reset_codes')->first();
         $this->assertNotSame($code, $reset->code_hash);
         $this->assertTrue(Hash::check($code, $reset->code_hash));
@@ -102,6 +111,34 @@ class PasswordResetTest extends TestCase
         $this->assertTrue(Hash::check('new-secure-password', $user->fresh()->password));
         $this->assertDatabaseCount('api_tokens', 0);
         $this->assertNotNull(DB::table('password_reset_codes')->first()->used_at);
+    }
+
+    public function test_password_reset_email_uses_the_selected_arabic_language_and_rtl_layout(): void
+    {
+        Mail::fake();
+        $user = User::query()->create([
+            'name' => 'Arabic Pharmacist',
+            'email' => 'arabic@example.test',
+            'phone' => '+15550000004',
+            'password' => Hash::make('old-password'),
+            'role' => 'pharmacist',
+        ]);
+
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email, 'locale' => 'ar'])
+            ->assertAccepted();
+
+        $sentMail = null;
+        Mail::assertSent(PasswordResetCodeMail::class, function (PasswordResetCodeMail $mail) use (&$sentMail): bool {
+            $sentMail = $mail;
+
+            return $mail->hasTo('arabic@example.test') && $mail->emailLocale === 'ar';
+        });
+        $this->assertSame('رمز استعادة حسابك في فارمورا', $sentMail->envelope()->subject);
+        $emailHtml = $sentMail->render();
+        $this->assertStringContainsString('lang="ar" dir="rtl"', $emailHtml);
+        $this->assertStringContainsString('إعادة تعيين كلمة المرور', $emailHtml);
+        $this->assertStringContainsString('لن يطلب منك فريق دعم فارمورا مشاركة رمز التحقق.', $emailHtml);
+        $this->assertStringNotContainsString('Reset your password', $emailHtml);
     }
 
     public function test_unknown_email_receives_the_same_response_without_sending_mail(): void

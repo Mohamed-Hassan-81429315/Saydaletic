@@ -3,7 +3,9 @@
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\HomeDemoNarrationController;
 use App\Http\Controllers\MedicineController;
+use App\Http\Controllers\PharmacyDashboardReportsController;
 use App\Http\Controllers\StaffPermissionController;
+use App\Http\Controllers\StaffAttendancePolicyController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -59,6 +61,8 @@ Route::prefix('v1')->group(function (): void {
             ->whereNumber('pharmacyId');
         Route::get('/pharmacies/{pharmacyId}/dashboard', [ApiController::class, 'pharmacyDashboard'])
             ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/dashboard/reports', [PharmacyDashboardReportsController::class, 'index'])
+            ->whereNumber('pharmacyId');
         Route::get('/pharmacies/{pharmacyId}/inventory', [MedicineController::class, 'index'])
             ->whereNumber('pharmacyId');
         Route::get('/pharmacies/{pharmacyId}/inventory/lookup', [MedicineController::class, 'lookup'])
@@ -67,6 +71,23 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/pharmacies/{pharmacyId}/pos/inventory/lookup', [\App\Http\Controllers\SaleController::class, 'lookup'])
             ->whereNumber('pharmacyId')
             ->middleware('throttle:600,1,lookup');
+        Route::get('/pharmacies/{pharmacyId}/pos/cart', [\App\Http\Controllers\PosCartController::class, 'show'])
+            ->whereNumber('pharmacyId');
+        Route::post('/pharmacies/{pharmacyId}/pos/cart/items', [\App\Http\Controllers\PosCartController::class, 'add'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:600,1');
+        Route::patch('/pharmacies/{pharmacyId}/pos/cart/items', [\App\Http\Controllers\PosCartController::class, 'update'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:600,1');
+        Route::delete('/pharmacies/{pharmacyId}/pos/cart/items', [\App\Http\Controllers\PosCartController::class, 'remove'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:600,1');
+        Route::delete('/pharmacies/{pharmacyId}/pos/cart', [\App\Http\Controllers\PosCartController::class, 'clear'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:60,1');
+        Route::post('/pharmacies/{pharmacyId}/pos/cart/heartbeat', [\App\Http\Controllers\PosCartController::class, 'heartbeat'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:60,1');
         Route::patch('/pharmacies/{pharmacyId}/inventory/{medicineId}', [MedicineController::class, 'update'])
             ->whereNumber('pharmacyId')
             ->whereNumber('medicineId')
@@ -77,16 +98,27 @@ Route::prefix('v1')->group(function (): void {
             ->middleware('throttle:60,1');
         Route::post('/pharmacies/{pharmacyId}/inventory', [ApiController::class, 'createMedicine'])
             ->whereNumber('pharmacyId');
+        Route::post('/pharmacies/{pharmacyId}/inventory/expiration-notifications', [\App\Http\Controllers\InventoryNotificationController::class, 'expiring'])
+            ->whereNumber('pharmacyId')
+            ->middleware('throttle:10,1');
         Route::controller(\App\Http\Controllers\SaleController::class)->prefix('/pharmacies/{pharmacyId}/sales')->group(function (): void {
             Route::get('/', 'index')->whereNumber('pharmacyId');
+            Route::get('/safe', 'safe')->whereNumber('pharmacyId');
             Route::post('/', 'store')->whereNumber('pharmacyId');
             Route::get('/{saleId}', 'show')->whereNumber(['pharmacyId', 'saleId']);
+            Route::post('/{saleId}/restore', 'restore')->whereNumber(['pharmacyId', 'saleId']);
             Route::post('/{saleId}/refund', 'refund')->whereNumber(['pharmacyId', 'saleId']);
         });
         Route::get('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'staff'])
             ->whereNumber('pharmacyId');
         Route::get('/pharmacies/{pharmacyId}/attendance', [ApiController::class, 'staffAttendance'])
             ->whereNumber('pharmacyId');
+        Route::get('/pharmacies/{pharmacyId}/attendance/settings', [StaffAttendancePolicyController::class, 'show'])
+            ->whereNumber('pharmacyId');
+        Route::put('/pharmacies/{pharmacyId}/attendance/settings', [StaffAttendancePolicyController::class, 'updateSettings'])
+            ->whereNumber('pharmacyId');
+        Route::put('/pharmacies/{pharmacyId}/staff/{staffId}/schedule', [StaffAttendancePolicyController::class, 'updateStaffSchedule'])
+            ->whereNumber(['pharmacyId', 'staffId']);
         Route::post('/pharmacies/{pharmacyId}/staff', [ApiController::class, 'createStaff'])
             ->whereNumber('pharmacyId');
         Route::get('/pharmacies/{pharmacyId}/activity', [\App\Http\Controllers\PharmacyActivityController::class, 'index'])
